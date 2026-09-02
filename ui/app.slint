@@ -1,0 +1,59 @@
+import { Theme } from "theme.slint";
+import { SidebarItem, SettingGroup } from "types.slint";
+import { Sidebar } from "sidebar.slint";
+import { DetailPane } from "detail.slint";
+
+export { SidebarItem, SettingGroup, SettingRow } from "types.slint";
+
+export component AppWindow inherits Window {
+    title: "System Settings";
+    min-width: 720px;
+    min-height: 540px;
+    preferred-width: 800px;
+    preferred-height: 640px;
+    background: Theme.window-bg;
+    default-font-size: 13px;
+
+    in-out property <[SidebarItem]> items;
+    in-out property <[SettingGroup]> groups;
+    in-out property <string> selected-id: "wifi";
+    in-out property <string> page-title: "Wi-Fi";
+    in-out property <string> page-icon-kind: "wifi";
+    in-out property <color> page-icon-bg: #007aff;
+    in-out property <string> page-kind: "standard";
+    in-out property <string> search-text;
+
+    callback select-item(string);
+    callback search-edited(string);
+
+    HorizontalLayout {
+        Sidebar {
+            width: Theme.sidebar-width;
+            items: root.items;
+            selected-id <=> root.selected-id;
+            search-text <=> root.search-text;
+            select-item(id) => {
+                root.select-item(id);
+            }
+            search-edited(value) => {
+                root.search-edited(value);
+            }
+        }
+
+        Rectangle {
+            width: 1px;
+            background: Theme.divider;
+            horizontal-stretch: 0;
+        }
+
+        DetailPane {
+            horizontal-stretch: 1;
+            page-id: root.selected-id;
+            page-title: root.page-title;
+            page-icon-kind: root.page-icon-kind;
+            page-icon-bg: root.page-icon-bg;
+            page-kind: root.page-kind;
+            groups: root.groups;
+        }
+    }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "system-settings"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal macOS System Settings design clone"
+license = "MIT"
+authors = ["Alex Spaulding"]
+repository = "https://github.com/aspauldingcode/SystemSettings2"
+homepage = "https://github.com/aspauldingcode/SystemSettings2"
+publish = false
+include = ["src/**/*", "ui/**/*", "build.rs"]
+
+[dependencies]
+slint = "1.17"
+
+[build-dependencies]
+slint-build = "1.17"

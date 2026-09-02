@@ -1,0 +1,16 @@
+export struct SidebarItem {
+    id: string,
+    title: string,
+    icon-kind: string,
+    icon-bg: color,
+}
+
+export struct SettingRow {
+    label: string,
+    detail: string,
+    row-kind: string,
+}
+
+export struct SettingGroup {
+    rows: [SettingRow],
+}
