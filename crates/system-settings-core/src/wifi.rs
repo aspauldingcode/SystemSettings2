@@ -397,6 +397,48 @@ pub fn ask_join_networks_set(mode: &str) -> Result<()> {
     reload_airportd()
 }
 
+fn airport_bool(key: &str, default: bool) -> Result<bool> {
+    Ok(airport_dict()?
+        .get(key)
+        .and_then(plist::Value::as_boolean)
+        .unwrap_or(default))
+}
+
+fn airport_bool_set(key: &str, enabled: bool, remove_when_false: bool) -> Result<()> {
+    let mut dict = airport_dict()?;
+    if !enabled && remove_when_false {
+        dict.remove(key);
+    } else {
+        dict.insert(key.into(), plist::Value::Boolean(enabled));
+    }
+    write_plist_dictionary(AIRPORT_PLIST, dict)?;
+    reload_airportd()
+}
+
+pub fn require_admin_network_change_get() -> Result<bool> {
+    airport_bool("RequireAdminNetworkChange", false)
+}
+
+pub fn require_admin_network_change_set(enabled: bool) -> Result<()> {
+    airport_bool_set("RequireAdminNetworkChange", enabled, false)
+}
+
+pub fn require_admin_power_toggle_get() -> Result<bool> {
+    airport_bool("RequireAdminPowerToggle", false)
+}
+
+pub fn require_admin_power_toggle_set(enabled: bool) -> Result<()> {
+    airport_bool_set("RequireAdminPowerToggle", enabled, false)
+}
+
+pub fn legacy_networks_get() -> Result<bool> {
+    airport_bool("AllowLegacyNetworks", false)
+}
+
+pub fn legacy_networks_set(enabled: bool) -> Result<()> {
+    airport_bool_set("AllowLegacyNetworks", enabled, true)
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -430,6 +472,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         "ask-to-join-networks" => ask_join_networks_set(next),
         "auto-hotspot" => auto_hotspot_mode_set(next),
+        "require-admin-network-change" => require_admin_network_change_set(next == "on"),
+        "require-admin-power-toggle" => require_admin_power_toggle_set(next == "on"),
+        "show-legacy-networks" => legacy_networks_set(next == "on"),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }

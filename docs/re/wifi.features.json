@@ -100,8 +100,10 @@
       "label": "Show legacy networks and options",
       "kind": "toggle",
       "sources": ["searchTerms:Advanced"],
-      "store": null,
-      "state": "identified"
+      "store": "com.apple.airport.preferences.plist AllowLegacyNetworks; absent or false=disabled",
+      "state": "slint",
+      "home": false,
+      "notes": "Injected Advanced toggle added true. Rust restored disabled; airportd normalized the removed override to explicit false, and fresh Settings Advanced matched. CLI/C ABI and Slint toggle are wired; write requires root."
     },
     {
       "id": "require-administrator",
@@ -111,6 +113,26 @@
       "store": null,
       "state": "identified",
       "notes": "Nested administrator-requirement options for network changes and Wi-Fi power."
+    },
+    {
+      "id": "require-admin-network-change",
+      "label": "Change networks",
+      "kind": "toggle",
+      "sources": ["ax:Advanced/Require administrator authorization to"],
+      "store": "com.apple.airport.preferences.plist RequireAdminNetworkChange",
+      "state": "slint",
+      "home": false,
+      "notes": "Injected toggle changed false→true 1:1. Privileged Rust restored false; fresh Settings dump matched. CLI/C ABI and Slint toggle are wired."
+    },
+    {
+      "id": "require-admin-power-toggle",
+      "label": "Turn Wi-Fi on or off",
+      "kind": "toggle",
+      "sources": ["ax:Advanced/Require administrator authorization to"],
+      "store": "com.apple.airport.preferences.plist RequireAdminPowerToggle",
+      "state": "slint",
+      "home": false,
+      "notes": "Injected toggle changed false→true 1:1. Privileged Rust restored false; fresh Settings dump matched. CLI/C ABI and Slint toggle are wired."
     },
     {
       "id": "wifi-mac-address",

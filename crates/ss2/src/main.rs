@@ -59,7 +59,8 @@ Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
 Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  limit-ip-tracking:<SSID>, private-address:<SSID>,
-                 ask-to-join-networks, auto-hotspot (root);
+                 ask-to-join-networks, auto-hotspot, require-admin-*,
+                 show-legacy-networks (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -511,6 +512,33 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         wifi::ask_join_networks_mode().unwrap_or_else(|_| "notify".into()),
     );
     print_one(
+        "require-admin-network-change",
+        key,
+        if wifi::require_admin_network_change_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    print_one(
+        "require-admin-power-toggle",
+        key,
+        if wifi::require_admin_power_toggle_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    print_one(
+        "show-legacy-networks",
+        key,
+        if wifi::legacy_networks_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    print_one(
         "auto-hotspot",
         key,
         wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
@@ -527,6 +555,9 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "known-networks",
             "ask-to-join-networks",
             "auto-hotspot",
+            "require-admin-network-change",
+            "require-admin-power-toggle",
+            "show-legacy-networks",
         ]
         .contains(&key.unwrap())
     {

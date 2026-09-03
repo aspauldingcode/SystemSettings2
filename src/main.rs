@@ -611,6 +611,33 @@ fn wifi_fields() -> Vec<LiveField> {
             &wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
             Kind::Cycle(&["Automatic", "AskToJoin", "Never"]),
         ),
+        live(
+            "require-admin-network-change",
+            if wifi::require_admin_network_change_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "require-admin-power-toggle",
+            if wifi::require_admin_power_toggle_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "show-legacy-networks",
+            if wifi::legacy_networks_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
     ]
 }
 

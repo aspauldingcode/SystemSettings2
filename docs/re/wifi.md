@@ -167,6 +167,19 @@ the three-value cycle. Rust read the Settings `AskToJoin` commit, restored
 `rust-hotspot-restored-fresh-1788428712-swiftui.txt` matched. Writes to this
 root-owned plist require privilege.
 
+Advanced's three switches are also direct airport preferences:
+
+- Change networks → `RequireAdminNetworkChange`;
+- Turn Wi-Fi on or off → `RequireAdminPowerToggle`;
+- Show legacy networks and options → `AllowLegacyNetworks` (absent or false is
+  disabled; airportd normalized the Rust restore to explicit false).
+
+Each injected switch changed its field 1:1. The crate exposes gets/sets and
+CLI/C ABI keys for all three, and Slint has crate-backed toggles. Privileged
+Rust restored the original false values; fresh Advanced dump
+`rust-admin-controls-restored-1788428990-swiftui.txt` reported all three
+switches at 0.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved
