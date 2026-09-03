@@ -1,0 +1,947 @@
+{
+  "host": {
+    "product": "macOS",
+    "version": "26.5.1",
+    "build": "25F80",
+    "sidebar": "/System/Applications/System Settings.app/Contents/Resources/Sidebar.plist",
+    "note": "Live AX order can follow Sidebar124.plist; this catalog uses Sidebar.plist groups plus General hosted_bundles and catch-all panes present on the host."
+  },
+  "definition_of_done": [
+    "Every control labeled in Localizable.loctable / searchTerms is in the crate API",
+    "Every write path (plist, sqlite, XPC, disk, notify, agent) is implemented in Rust",
+    "agent-device flip of Apple Settings matches crate read",
+    "crate write matches Apple Settings snapshot",
+    "RE notes filed under docs/re/<id>.md"
+  ],
+  "waves": [
+    {
+      "id": 0,
+      "title": "Foundation",
+      "goal": "Crate, C ABI, SIP, listener dylib, Slint proto wired to crate-backed pages only",
+      "github_milestone": 1
+    },
+    {
+      "id": 1,
+      "title": "First panes",
+      "goal": "Appearance + Wallpaper + General hub to working crate + proto",
+      "github_milestone": 2
+    },
+    {
+      "id": 2,
+      "title": "Network",
+      "goal": "Wi-Fi, Bluetooth, Network, VPN, Battery",
+      "github_milestone": 3
+    },
+    {
+      "id": 3,
+      "title": "Attention",
+      "goal": "Notifications, Sound, Focus, Screen Time",
+      "github_milestone": 4
+    },
+    {
+      "id": 4,
+      "title": "Workspace",
+      "goal": "Desktop & Dock, Displays, Menu Bar, Spotlight, Accessibility, Siri, Privacy",
+      "github_milestone": 5
+    },
+    {
+      "id": 5,
+      "title": "Lock & users",
+      "goal": "Lock Screen, Touch ID, Users & Groups",
+      "github_milestone": 6
+    },
+    {
+      "id": 6,
+      "title": "Accounts",
+      "goal": "Apple Account, Family, Passwords, Internet Accounts, Game Center, Wallet",
+      "github_milestone": 7
+    },
+    {
+      "id": 7,
+      "title": "Input & output",
+      "goal": "Headphones, Keyboard, Mouse, Trackpad, Game Controllers, CDs, Printers",
+      "github_milestone": 8
+    },
+    {
+      "id": 8,
+      "title": "General hosted",
+      "goal": "Every General child pane to 100%",
+      "github_milestone": 9
+    },
+    {
+      "id": 9,
+      "title": "Others",
+      "goal": "Follow-up, Classroom, Class Progress, Home, remaining catch-all",
+      "github_milestone": 10
+    }
+  ],
+  "sections": [
+    {
+      "id": "foundation",
+      "title": "Foundation",
+      "bundle": null,
+      "url": null,
+      "group": "meta",
+      "wave": 0,
+      "kind": "engine",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "SIP + CFPreferences (global + current-host) + notify + ss2_/wallpaperkit C ABI + listen-only hook + proto nav of three crate pages. See docs/re/foundation.md",
+      "github": {
+        "issue": 1,
+        "milestone": 1
+      }
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "bundle": "com.apple.Appearance-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Appearance-Settings.extension",
+      "appex": "/System/Library/ExtensionKit/Extensions/Appearance.appex",
+      "legacy": "com.apple.preference.general",
+      "group": "look",
+      "wave": 1,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md",
+      "github": {
+        "issue": 2,
+        "milestone": 2
+      }
+    },
+    {
+      "id": "wallpaper",
+      "title": "Wallpaper",
+      "bundle": "com.apple.Wallpaper-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension",
+      "appex": "/System/Library/ExtensionKit/Extensions/Wallpaper.appex",
+      "legacy": "com.apple.preference.desktopscreeneffect",
+      "group": "desktop",
+      "wave": 1,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md",
+      "github": {
+        "issue": 3,
+        "milestone": 2
+      }
+    },
+    {
+      "id": "general",
+      "title": "General",
+      "bundle": "com.apple.systempreferences.GeneralSettings",
+      "url": "x-apple.systempreferences:com.apple.systempreferences.GeneralSettings",
+      "appex": "/System/Applications/System Settings.app/Contents/PlugIns/GeneralSettings.appex",
+      "group": "look",
+      "wave": 1,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md",
+      "github": {
+        "issue": 4,
+        "milestone": 2
+      }
+    },
+    {
+      "id": "wifi",
+      "title": "Wi-Fi",
+      "bundle": "com.apple.wifi-settings-extension",
+      "url": "x-apple.systempreferences:com.apple.wifi-settings-extension",
+      "group": "network",
+      "wave": 2,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 5,
+        "milestone": 3
+      }
+    },
+    {
+      "id": "bluetooth",
+      "title": "Bluetooth",
+      "bundle": "com.apple.BluetoothSettings",
+      "url": "x-apple.systempreferences:com.apple.BluetoothSettings",
+      "group": "network",
+      "wave": 2,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 6,
+        "milestone": 3
+      }
+    },
+    {
+      "id": "network",
+      "title": "Network",
+      "bundle": "com.apple.Network-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Network-Settings.extension",
+      "group": "network",
+      "wave": 2,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 7,
+        "milestone": 3
+      }
+    },
+    {
+      "id": "vpn",
+      "title": "VPN",
+      "bundle": "com.apple.NetworkExtensionSettingsUI.NESettingsUIExtension",
+      "url": "x-apple.systempreferences:com.apple.NetworkExtensionSettingsUI.NESettingsUIExtension",
+      "group": "network",
+      "wave": 2,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 8,
+        "milestone": 3
+      }
+    },
+    {
+      "id": "battery",
+      "title": "Battery",
+      "bundle": "com.apple.Battery-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
+      "legacy": [
+        "com.apple.preference.battery",
+        "com.apple.preferences.EnergySaverPrefPane"
+      ],
+      "group": "network",
+      "wave": 2,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 9,
+        "milestone": 3
+      }
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "bundle": "com.apple.Notifications-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 10,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "bundle": "com.apple.Sound-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Sound-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 11,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "focus",
+      "title": "Focus",
+      "bundle": "com.apple.Focus-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Focus-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 12,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "screen-time",
+      "title": "Screen Time",
+      "bundle": "com.apple.Screen-Time-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 13,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "desktop-dock",
+      "title": "Desktop & Dock",
+      "bundle": "com.apple.Desktop-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Desktop-Settings.extension",
+      "legacy": "com.apple.preference.dock",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 14,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "displays",
+      "title": "Displays",
+      "bundle": "com.apple.Displays-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Displays-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 15,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "menu-bar",
+      "title": "Menu Bar",
+      "bundle": "com.apple.ControlCenter-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 16,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "spotlight",
+      "title": "Spotlight",
+      "bundle": "com.apple.Spotlight-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Spotlight-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 17,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "bundle": "com.apple.Accessibility-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension",
+      "legacy": "com.apple.preference.universalaccess",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "notes": "Large pane. Multiple PRs under one issue.",
+      "github": {
+        "issue": 18,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "siri",
+      "title": "Apple Intelligence & Siri",
+      "bundle": "com.apple.Siri-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Siri-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 19,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy & Security",
+      "bundle": "com.apple.settings.PrivacySecurity.extension",
+      "url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension",
+      "legacy": "com.apple.preference.security",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 20,
+        "milestone": 5
+      }
+    },
+    {
+      "id": "lock-screen",
+      "title": "Lock Screen",
+      "bundle": "com.apple.Lock-Screen-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension",
+      "group": "lock",
+      "wave": 5,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "notes": "Clock Appearance popover lives on Wallpaper too. loginwindow ClockFontIdentifier/Weight cataloged in docs/re/wallpaper.md. Do not implement until this wave.",
+      "github": {
+        "issue": 21,
+        "milestone": 6
+      }
+    },
+    {
+      "id": "touch-id",
+      "title": "Touch ID & Password",
+      "bundle": "com.apple.Touch-ID-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Touch-ID-Settings.extension",
+      "group": "lock",
+      "wave": 5,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 22,
+        "milestone": 6
+      }
+    },
+    {
+      "id": "users-groups",
+      "title": "Users & Groups",
+      "bundle": "com.apple.Users-Groups-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Users-Groups-Settings.extension",
+      "group": "lock",
+      "wave": 5,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 23,
+        "milestone": 6
+      }
+    },
+    {
+      "id": "apple-account",
+      "title": "Apple Account",
+      "bundle": "com.apple.systempreferences.AppleIDSettings",
+      "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 24,
+        "milestone": 7
+      }
+    },
+    {
+      "id": "family",
+      "title": "Family",
+      "bundle": "com.apple.Family-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Family-Settings.extension",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 25,
+        "milestone": 7
+      }
+    },
+    {
+      "id": "passwords",
+      "title": "Passwords",
+      "bundle": "com.apple.Passwords-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Passwords-Settings.extension",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 26,
+        "milestone": 7
+      }
+    },
+    {
+      "id": "internet-accounts",
+      "title": "Internet Accounts",
+      "bundle": "com.apple.Internet-Accounts-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 27,
+        "milestone": 7
+      }
+    },
+    {
+      "id": "game-center",
+      "title": "Game Center",
+      "bundle": "com.apple.Game-Center-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Game-Center-Settings.extension",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 28,
+        "milestone": 7
+      }
+    },
+    {
+      "id": "wallet",
+      "title": "Wallet & Apple Pay",
+      "bundle": "com.apple.WalletSettingsExtension",
+      "url": "x-apple.systempreferences:com.apple.WalletSettingsExtension",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 29,
+        "milestone": 7
+      }
+    },
+    {
+      "id": "headphones",
+      "title": "Headphones",
+      "bundle": "com.apple.HeadphoneSettings",
+      "url": "x-apple.systempreferences:com.apple.HeadphoneSettings",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 30,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "keyboard",
+      "title": "Keyboard",
+      "bundle": "com.apple.Keyboard-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 31,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "mouse",
+      "title": "Mouse",
+      "bundle": "com.apple.Mouse-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Mouse-Settings.extension",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 32,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "trackpad",
+      "title": "Trackpad",
+      "bundle": "com.apple.Trackpad-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 33,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "game-controllers",
+      "title": "Game Controllers",
+      "bundle": "com.apple.Game-Controller-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Game-Controller-Settings.extension",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 34,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "cds-dvds",
+      "title": "CDs & DVDs",
+      "bundle": "com.apple.CD-DVD-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.CD-DVD-Settings.extension",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 35,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "printers",
+      "title": "Printers & Scanners",
+      "bundle": "com.apple.Print-Scan-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Print-Scan-Settings.extension",
+      "group": "input",
+      "wave": 7,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 36,
+        "milestone": 8
+      }
+    },
+    {
+      "id": "about",
+      "title": "About",
+      "bundle": "com.apple.SystemProfiler.AboutExtension",
+      "url": "x-apple.systempreferences:com.apple.SystemProfiler.AboutExtension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 37,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "software-update",
+      "title": "Software Update",
+      "bundle": "com.apple.Software-Update-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Software-Update-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 38,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "storage",
+      "title": "Storage",
+      "bundle": "com.apple.settings.Storage",
+      "url": "x-apple.systempreferences:com.apple.settings.Storage",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 39,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "airdrop-handoff",
+      "title": "AirDrop & Handoff",
+      "bundle": "com.apple.AirDrop-Handoff-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.AirDrop-Handoff-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 40,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "login-items",
+      "title": "Login Items & Extensions",
+      "bundle": "com.apple.LoginItems-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.LoginItems-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 41,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "coverage",
+      "title": "AppleCare & Warranty",
+      "bundle": "com.apple.Coverage-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Coverage-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 42,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "language-region",
+      "title": "Language & Region",
+      "bundle": "com.apple.Localization-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Localization-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 43,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "date-time",
+      "title": "Date & Time",
+      "bundle": "com.apple.Date-Time-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Date-Time-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 44,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "sharing",
+      "title": "Sharing",
+      "bundle": "com.apple.Sharing-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Sharing-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 45,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "time-machine",
+      "title": "Time Machine",
+      "bundle": "com.apple.Time-Machine-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Time-Machine-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 46,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "transfer-reset",
+      "title": "Transfer or Reset",
+      "bundle": "com.apple.Transfer-Reset-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Transfer-Reset-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 47,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "startup-disk",
+      "title": "Startup Disk",
+      "bundle": "com.apple.Startup-Disk-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Startup-Disk-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 48,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "profiles",
+      "title": "Device Management",
+      "bundle": "com.apple.Profiles-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Profiles-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 49,
+        "milestone": 9
+      }
+    },
+    {
+      "id": "follow-up",
+      "title": "Follow-up",
+      "bundle": "com.apple.FollowUpSettings.FollowUpSettingsExtension",
+      "url": "x-apple.systempreferences:com.apple.FollowUpSettings.FollowUpSettingsExtension",
+      "group": "others",
+      "wave": 9,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "notes": "Dynamic badge row (Software Update available, etc.)",
+      "github": {
+        "issue": 50,
+        "milestone": 10
+      }
+    },
+    {
+      "id": "classroom",
+      "title": "Classroom",
+      "bundle": "com.apple.Classroom-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Classroom-Settings.extension",
+      "group": "others",
+      "wave": 9,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 51,
+        "milestone": 10
+      }
+    },
+    {
+      "id": "class-progress",
+      "title": "Class Progress",
+      "bundle": "com.apple.ClassKit-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.ClassKit-Settings.extension",
+      "group": "others",
+      "wave": 9,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 52,
+        "milestone": 10
+      }
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "bundle": "com.apple.Home.PrivacySettingsExtension",
+      "url": "x-apple.systempreferences:com.apple.Home.PrivacySettingsExtension",
+      "group": "others",
+      "wave": 9,
+      "kind": "catch-all",
+      "parent": null,
+      "status": "planned",
+      "pct": 0,
+      "github": {
+        "issue": 53,
+        "milestone": 10
+      }
+    }
+  ]
+}

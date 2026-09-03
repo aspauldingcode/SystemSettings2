@@ -1,0 +1,270 @@
+//! `ss2` — terminal client for system-settings-core.
+//!
+//! ```text
+//! ss2 sip
+//! ss2 get appearance [key]
+//! ss2 get wallpaper [key]
+//! ss2 get general
+//! ss2 set appearance <key> <value>
+//! ss2 set wallpaper <key> <value>
+//! ss2 doctor
+//! ```
+
+use std::env;
+use std::process::ExitCode;
+
+use system_settings_core::appearance::{self, Appearance};
+use system_settings_core::general;
+use system_settings_core::sip;
+use system_settings_core::wallpaper::{self, WallpaperStatus};
+
+fn usage() -> ! {
+    eprintln!(
+        "\
+ss2 — System Settings 2 CLI (crate stores, not a chrome clone)
+
+Usage:
+  ss2 sip
+  ss2 doctor
+  ss2 get appearance [key]
+  ss2 get wallpaper [key]
+  ss2 get general
+  ss2 set appearance <key> <value>
+  ss2 set wallpaper <key> <value>
+  ss2 set wallpaper images <desktop> <idle> [placement]
+
+Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
+                 icon-theme sidebar wallpaper-tint scroll-bars scroll-click
+Wallpaper keys:  placement saver-delay saver-mode
+                 (all-spaces / clock-* are read-only here)"
+    );
+    std::process::exit(2);
+}
+
+fn main() -> ExitCode {
+    let mut args = env::args().skip(1);
+    let Some(cmd) = args.next() else {
+        usage();
+    };
+    let result = match cmd.as_str() {
+        "sip" => cmd_sip(),
+        "doctor" => cmd_doctor(),
+        "get" => {
+            let Some(page) = args.next() else {
+                usage();
+            };
+            cmd_get(&page, args.next().as_deref())
+        }
+        "set" => {
+            let Some(page) = args.next() else {
+                usage();
+            };
+            let Some(key) = args.next() else {
+                usage();
+            };
+            // `ss2 set wallpaper images <desktop> <idle> [placement]`
+            if page == "wallpaper" && key == "images" {
+                let Some(desktop) = args.next() else {
+                    usage();
+                };
+                let Some(idle) = args.next() else {
+                    usage();
+                };
+                let scale = args.next().unwrap_or_else(|| "crop".into());
+                match wallpaper::apply_images(&desktop, &idle, &scale) {
+                    Ok(()) => {
+                        let _ = cmd_get("wallpaper", None);
+                        Ok(())
+                    }
+                    Err(e) => Err(e.to_string()),
+                }
+            } else {
+                let Some(value) = args.next() else {
+                    usage();
+                };
+                cmd_set(&page, &key, &value)
+            }
+        }
+        "-h" | "--help" | "help" => usage(),
+        other => {
+            eprintln!("unknown command: {other}");
+            usage();
+        }
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn cmd_sip() -> Result<(), String> {
+    let s = sip::sip_status();
+    println!(
+        "sip={} config=0x{:x} disabled={}",
+        if s.disabled { "off" } else { "on" },
+        s.config,
+        s.disabled
+    );
+    Ok(())
+}
+
+fn cmd_doctor() -> Result<(), String> {
+    cmd_sip()?;
+    let a = appearance::get().map_err(|e| e.to_string())?;
+    print_appearance(&a, None);
+    let w = wallpaper::status().map_err(|e| e.to_string())?;
+    print_wallpaper(&w, None);
+    let g = general::get();
+    println!(
+        "general.name={} model={} ({}) {} {} hosted={}",
+        g.about.name,
+        g.about.model_name,
+        g.about.model_year,
+        g.about.os_name,
+        g.about.os_version,
+        general::hosted_panes().len()
+    );
+    Ok(())
+}
+
+fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
+    match page {
+        "appearance" => {
+            let a = appearance::get().map_err(|e| e.to_string())?;
+            print_appearance(&a, key);
+        }
+        "wallpaper" => {
+            let w = wallpaper::status().map_err(|e| e.to_string())?;
+            print_wallpaper(&w, key);
+        }
+        "general" => {
+            let g = general::get();
+            let a = &g.about;
+            println!("name={}", a.name);
+            println!("model={}", a.model_name);
+            if !a.model_year.is_empty() {
+                println!("config={}", a.model_year);
+            }
+            println!("model-id={}", a.model_id);
+            println!("chip={}", a.chip);
+            println!("memory={}", a.memory);
+            println!("serial={}", a.serial);
+            println!("macos={}", a.os_name);
+            println!("version={}", a.os_version);
+            println!("build={}", a.build);
+            println!("sip={}", g.sip);
+            for p in general::hosted_panes() {
+                println!("hosted.{}={}", p.id, p.title);
+            }
+        }
+        _ => return Err(format!("unknown page '{page}' (appearance|wallpaper|general)")),
+    }
+    Ok(())
+}
+
+fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
+    match page {
+        "appearance" => appearance::apply_field(key, value).map_err(|e| e.to_string())?,
+        "wallpaper" => wallpaper::apply_field(key, value).map_err(|e| e.to_string())?,
+        _ => return Err(format!("cannot set page '{page}'")),
+    }
+    // Echo committed store.
+    cmd_get(page, Some(key))?;
+    Ok(())
+}
+
+fn print_one(key: &str, want: Option<&str>, value: impl std::fmt::Display) {
+    if want.is_none() || want == Some(key) {
+        println!("{key}={value}");
+    }
+}
+
+fn print_appearance(a: &Appearance, key: Option<&str>) {
+    print_one("theme", key, a.theme.as_str());
+    print_one("liquid-glass", key, a.glass.as_str());
+    print_one("accent", key, a.accent.as_str());
+    print_one("highlight", key, appearance::highlight_label(&a.highlight));
+    print_one("icon-tint", key, &a.icon_tint);
+    print_one("icon-style", key, a.icon_style.as_str());
+    print_one("icon-theme", key, a.icon_theme.as_str());
+    print_one("sidebar", key, a.sidebar.as_str());
+    print_one(
+        "wallpaper-tint",
+        key,
+        if a.wallpaper_tint { "on" } else { "off" },
+    );
+    print_one("scroll-bars", key, a.scroll_bars.as_str());
+    print_one("scroll-click", key, a.scroll_click.as_str());
+    if key.is_some()
+        && ![
+            "theme",
+            "liquid-glass",
+            "accent",
+            "highlight",
+            "icon-tint",
+            "icon-style",
+            "icon-theme",
+            "sidebar",
+            "wallpaper-tint",
+            "scroll-bars",
+            "scroll-click",
+        ]
+        .contains(&key.unwrap())
+    {
+        eprintln!("unknown appearance key '{}'", key.unwrap());
+        std::process::exit(2);
+    }
+}
+
+fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
+    print_one(
+        "all-spaces",
+        key,
+        if w.show_on_all_spaces { "on" } else { "off" },
+    );
+    print_one("placement", key, w.placement.as_str());
+    print_one(
+        "desktop",
+        key,
+        w.desktop.as_deref().unwrap_or("—"),
+    );
+    print_one("idle", key, w.idle.as_deref().unwrap_or("—"));
+    print_one("saver-delay", key, format_delay(w.screen_saver_idle_seconds));
+    print_one("saver-mode", key, w.screen_saver_mode.as_str());
+    print_one(
+        "clock-font",
+        key,
+        format!("{}/{}", w.clock.font, w.clock.weight),
+    );
+    if key.is_some()
+        && ![
+            "all-spaces",
+            "placement",
+            "desktop",
+            "idle",
+            "saver-delay",
+            "saver-mode",
+            "clock-font",
+        ]
+        .contains(&key.unwrap())
+    {
+        eprintln!("unknown wallpaper key '{}'", key.unwrap());
+        std::process::exit(2);
+    }
+}
+
+fn format_delay(seconds: i32) -> String {
+    if seconds <= 0 {
+        return "never".into();
+    }
+    if seconds % 3600 == 0 {
+        return format!("{}h", seconds / 3600);
+    }
+    if seconds % 60 == 0 {
+        return format!("{}m", seconds / 60);
+    }
+    format!("{seconds}s")
+}

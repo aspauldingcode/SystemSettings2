@@ -1,0 +1,822 @@
+{
+  "id": "siri",
+  "bundle": "com.apple.Siri-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Siri-Settings.extension",
+  "wave": 4,
+  "title": "Apple Intelligence & Siri",
+  "appex": "/System/Library/ExtensionKit/Extensions/SiriPreferenceExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "add_item_tooltip",
+      "label": "ADD_ITEM_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_ITEM_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow_when_locked_label",
+      "label": "ALLOW_WHEN_LOCKED_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:ALLOW_WHEN_LOCKED_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_print_response",
+      "label": "ALWAYS_PRINT_RESPONSE",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_PRINT_RESPONSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_print_response_footer_text",
+      "label": "ALWAYS_PRINT_RESPONSE_FOOTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_PRINT_RESPONSE_FOOTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_print_response_undo",
+      "label": "ALWAYS_PRINT_RESPONSE_UNDO",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_PRINT_RESPONSE_UNDO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_show_recognized_speech",
+      "label": "ALWAYS_SHOW_RECOGNIZED_SPEECH",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_SHOW_RECOGNIZED_SPEECH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_show_recognized_speech_footer_text",
+      "label": "ALWAYS_SHOW_RECOGNIZED_SPEECH_FOOTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_SHOW_RECOGNIZED_SPEECH_FOOTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_show_recognized_speech_undo",
+      "label": "ALWAYS_SHOW_RECOGNIZED_SPEECH_UNDO",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_SHOW_RECOGNIZED_SPEECH_UNDO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_show_requests",
+      "label": "ALWAYS_SHOW_REQUESTS",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_SHOW_REQUESTS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_show_requests_footer_text",
+      "label": "ALWAYS_SHOW_REQUESTS_FOOTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_SHOW_REQUESTS_FOOTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always_show_requests_undo",
+      "label": "ALWAYS_SHOW_REQUESTS_UNDO",
+      "kind": "read",
+      "sources": [
+        "loctable:ALWAYS_SHOW_REQUESTS_UNDO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_title",
+      "label": "APPLE_INTELLIGENCE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_asset_downloading_footer_text_mac",
+      "label": "ASK_SIRI_ASSET_DOWNLOADING_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_ASSET_DOWNLOADING_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_asset_download_footer_text_mac",
+      "label": "ASK_SIRI_ASSET_DOWNLOAD_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_ASSET_DOWNLOAD_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_description",
+      "label": "ASK_SIRI_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_device_processing_footer_text_mac",
+      "label": "ASK_SIRI_DEVICE_PROCESSING_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_DEVICE_PROCESSING_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_device_processing_sharing_footer_text_m",
+      "label": "ASK_SIRI_DEVICE_PROCESSING_SHARING_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_DEVICE_PROCESSING_SHARING_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_label",
+      "label": "ASK_SIRI_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_ondevice_asset_downloading_footer_text",
+      "label": "ASK_SIRI_ONDEVICE_ASSET_DOWNLOADING_FOOTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_ONDEVICE_ASSET_DOWNLOADING_FOOTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_ondevice_asset_download_footer_text",
+      "label": "ASK_SIRI_ONDEVICE_ASSET_DOWNLOAD_FOOTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_ONDEVICE_ASSET_DOWNLOAD_FOOTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_ondevice_asset_out_of_space_footer_text",
+      "label": "ASK_SIRI_ONDEVICE_ASSET_OUT_OF_SPACE_FOOTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_ONDEVICE_ASSET_OUT_OF_SPACE_FOOTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask_siri_out_of_space_footer_text_mac",
+      "label": "ASK_SIRI_OUT_OF_SPACE_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:ASK_SIRI_OUT_OF_SPACE_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "choose",
+      "label": "CHOOSE",
+      "kind": "read",
+      "sources": [
+        "loctable:CHOOSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "customize_key",
+      "label": "CUSTOMIZE_KEY",
+      "kind": "read",
+      "sources": [
+        "loctable:CUSTOMIZE_KEY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_button",
+      "label": "DELETE_HISTORY_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_label",
+      "label": "DELETE_HISTORY_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_response_default_button",
+      "label": "DELETE_HISTORY_RESPONSE_DEFAULT_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_RESPONSE_DEFAULT_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_response_information_error",
+      "label": "DELETE_HISTORY_RESPONSE_INFORMATION_ERROR",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_RESPONSE_INFORMATION_ERROR"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_response_information_success",
+      "label": "DELETE_HISTORY_RESPONSE_INFORMATION_SUCCESS",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_RESPONSE_INFORMATION_SUCCESS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_response_message_error",
+      "label": "DELETE_HISTORY_RESPONSE_MESSAGE_ERROR",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_RESPONSE_MESSAGE_ERROR"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_history_response_message_success",
+      "label": "DELETE_HISTORY_RESPONSE_MESSAGE_SUCCESS",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_HISTORY_RESPONSE_MESSAGE_SUCCESS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_item_tooltip",
+      "label": "DELETE_ITEM_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_ITEM_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_key",
+      "label": "DELETE_KEY",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_KEY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "duplicate_item_message",
+      "label": "DUPLICATE_ITEM_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:DUPLICATE_ITEM_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "duplicate_item_message_multiple",
+      "label": "DUPLICATE_ITEM_MESSAGE_MULTIPLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DUPLICATE_ITEM_MESSAGE_MULTIPLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "duplicate_item_title",
+      "label": "DUPLICATE_ITEM_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DUPLICATE_ITEM_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "either_command_twice",
+      "label": "EITHER_COMMAND_TWICE",
+      "kind": "read",
+      "sources": [
+        "loctable:EITHER_COMMAND_TWICE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "enter_key",
+      "label": "ENTER_KEY",
+      "kind": "read",
+      "sources": [
+        "loctable:ENTER_KEY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "esc_key",
+      "label": "ESC_KEY",
+      "kind": "read",
+      "sources": [
+        "loctable:ESC_KEY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "external_ai_model_footer_disabled_mac",
+      "label": "EXTERNAL_AI_MODEL_FOOTER_DISABLED_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:EXTERNAL_AI_MODEL_FOOTER_DISABLED_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "external_ai_model_footer_mac",
+      "label": "EXTERNAL_AI_MODEL_FOOTER_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:EXTERNAL_AI_MODEL_FOOTER_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "external_ai_model_group",
+      "label": "EXTERNAL_AI_MODEL_GROUP",
+      "kind": "read",
+      "sources": [
+        "loctable:EXTERNAL_AI_MODEL_GROUP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "external_ai_model_name",
+      "label": "EXTERNAL_AI_MODEL_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:EXTERNAL_AI_MODEL_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "function_space",
+      "label": "FUNCTION_SPACE",
+      "kind": "read",
+      "sources": [
+        "loctable:FUNCTION_SPACE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "globe_space",
+      "label": "GLOBE_SPACE",
+      "kind": "read",
+      "sources": [
+        "loctable:GLOBE_SPACE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_ask_siri_device_processing_no_sharing_footer_",
+      "label": "GM_ASK_SIRI_DEVICE_PROCESSING_NO_SHARING_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_ASK_SIRI_DEVICE_PROCESSING_NO_SHARING_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_ask_siri_device_processing_sharing_footer_tex",
+      "label": "GM_ASK_SIRI_DEVICE_PROCESSING_SHARING_FOOTER_TEXT_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_ASK_SIRI_DEVICE_PROCESSING_SHARING_FOOTER_TEXT_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_asset_downloading_post_recovery",
+      "label": "GM_ASSET_DOWNLOADING_POST_RECOVERY",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_ASSET_DOWNLOADING_POST_RECOVERY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_asset_download_paused_post_recovery",
+      "label": "GM_ASSET_DOWNLOAD_PAUSED_POST_RECOVERY",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_ASSET_DOWNLOAD_PAUSED_POST_RECOVERY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_asset_download_percentage_complete",
+      "label": "GM_ASSET_DOWNLOAD_PERCENTAGE_COMPLETE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_ASSET_DOWNLOAD_PERCENTAGE_COMPLETE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_beta_label",
+      "label": "GM_BETA_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_BETA_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_country_region_unavailable",
+      "label": "GM_COUNTRY_REGION_UNAVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_COUNTRY_REGION_UNAVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_external_boot_drive_unavailable",
+      "label": "GM_EXTERNAL_BOOT_DRIVE_UNAVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_EXTERNAL_BOOT_DRIVE_UNAVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_language_unavailable",
+      "label": "GM_LANGUAGE_UNAVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_LANGUAGE_UNAVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_no_network_ok",
+      "label": "GM_NO_NETWORK_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_NO_NETWORK_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_no_network_warning_message",
+      "label": "GM_NO_NETWORK_WARNING_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_NO_NETWORK_WARNING_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_no_network_warning_title",
+      "label": "GM_NO_NETWORK_WARNING_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_NO_NETWORK_WARNING_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_optout_alert_cancel",
+      "label": "GM_OPTOUT_ALERT_CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_OPTOUT_ALERT_CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_optout_alert_turn_off",
+      "label": "GM_OPTOUT_ALERT_TURN_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_OPTOUT_ALERT_TURN_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_optout_warning_message",
+      "label": "GM_OPTOUT_WARNING_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_OPTOUT_WARNING_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_privacy_description",
+      "label": "GM_PRIVACY_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_PRIVACY_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_sip_disabled_unavailable",
+      "label": "GM_SIP_DISABLED_UNAVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_SIP_DISABLED_UNAVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_siri_and_device_language_mismatch",
+      "label": "GM_SIRI_AND_DEVICE_LANGUAGE_MISMATCH",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_SIRI_AND_DEVICE_LANGUAGE_MISMATCH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gm_siri_language_unavailable",
+      "label": "GM_SIRI_LANGUAGE_UNAVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GM_SIRI_LANGUAGE_UNAVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hold_command_space",
+      "label": "HOLD_COMMAND_SPACE",
+      "kind": "read",
+      "sources": [
+        "loctable:HOLD_COMMAND_SPACE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hold_microphone_symbol",
+      "label": "HOLD_MICROPHONE_SYMBOL",
+      "kind": "read",
+      "sources": [
+        "loctable:HOLD_MICROPHONE_SYMBOL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hold_option_space",
+      "label": "HOLD_OPTION_SPACE",
+      "kind": "read",
+      "sources": [
+        "loctable:HOLD_OPTION_SPACE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hot_key_in_use_message",
+      "label": "HOT_KEY_IN_USE_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:HOT_KEY_IN_USE_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hot_key_in_use_title",
+      "label": "HOT_KEY_IN_USE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:HOT_KEY_IN_USE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hot_key_unknown_error_message",
+      "label": "HOT_KEY_UNKNOWN_ERROR_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:HOT_KEY_UNKNOWN_ERROR_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hot_key_unknown_error_title",
+      "label": "HOT_KEY_UNKNOWN_ERROR_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:HOT_KEY_UNKNOWN_ERROR_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "improve_siri_about_link",
+      "label": "IMPROVE_SIRI_ABOUT_LINK",
+      "kind": "read",
+      "sources": [
+        "loctable:IMPROVE_SIRI_ABOUT_LINK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "improve_siri_about_siri_and_privacy_link",
+      "label": "IMPROVE_SIRI_ABOUT_SIRI_AND_PRIVACY_LINK",
+      "kind": "read",
+      "sources": [
+        "loctable:IMPROVE_SIRI_ABOUT_SIRI_AND_PRIVACY_LINK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "keyboard_shortcut_description",
+      "label": "KEYBOARD_SHORTCUT_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:KEYBOARD_SHORTCUT_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "keyboard_shortcut_label",
+      "label": "KEYBOARD_SHORTCUT_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:KEYBOARD_SHORTCUT_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "keyboard_shortcut_placeholder_text",
+      "label": "KEYBOARD_SHORTCUT_PLACEHOLDER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:KEYBOARD_SHORTCUT_PLACEHOLDER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "keyboard_shortcut_type_to_siri_description",
+      "label": "KEYBOARD_SHORTCUT_TYPE_TO_SIRI_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:KEYBOARD_SHORTCUT_TYPE_TO_SIRI_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "keyboard_shortcut_undo",
+      "label": "KEYBOARD_SHORTCUT_UNDO",
+      "kind": "read",
+      "sources": [
+        "loctable:KEYBOARD_SHORTCUT_UNDO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "language_label",
+      "label": "LANGUAGE_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:LANGUAGE_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

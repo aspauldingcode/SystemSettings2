@@ -1,0 +1,101 @@
+{
+  "id": "coverage",
+  "bundle": "com.apple.Coverage-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Coverage-Settings.extension",
+  "wave": 8,
+  "title": "AppleCare & Warranty",
+  "appex": "/System/Library/ExtensionKit/Extensions/CoverageSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "appleid_sign_in_subtitle",
+      "label": "APPLEID_SIGN_IN_SUBTITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLEID_SIGN_IN_SUBTITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "appleid_sign_in_title",
+      "label": "APPLEID_SIGN_IN_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLEID_SIGN_IN_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "coverage_footer",
+      "label": "COVERAGE_FOOTER",
+      "kind": "read",
+      "sources": [
+        "loctable:COVERAGE_FOOTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "go_back",
+      "label": "GO_BACK",
+      "kind": "read",
+      "sources": [
+        "loctable:GO_BACK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "more_devices",
+      "label": "MORE_DEVICES",
+      "kind": "read",
+      "sources": [
+        "loctable:MORE_DEVICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "something_went_wrong",
+      "label": "SOMETHING_WENT_WRONG",
+      "kind": "read",
+      "sources": [
+        "loctable:SOMETHING_WENT_WRONG"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "something_went_wrong_description",
+      "label": "SOMETHING_WENT_WRONG_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:SOMETHING_WENT_WRONG_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "this_device",
+      "label": "THIS_DEVICE",
+      "kind": "read",
+      "sources": [
+        "loctable:THIS_DEVICE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "try_again",
+      "label": "TRY_AGAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:TRY_AGAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

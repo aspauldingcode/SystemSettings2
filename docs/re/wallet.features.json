@@ -1,0 +1,22 @@
+{
+  "id": "wallet",
+  "bundle": "com.apple.WalletSettingsExtension",
+  "url": "x-apple.systempreferences:com.apple.WalletSettingsExtension",
+  "wave": 6,
+  "title": "Wallet & Apple Pay",
+  "appex": "/System/Library/ExtensionKit/Extensions/WalletSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Wallet & Apple Pay",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

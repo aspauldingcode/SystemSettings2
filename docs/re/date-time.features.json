@@ -1,0 +1,521 @@
+{
+  "id": "date-time",
+  "bundle": "com.apple.Date-Time-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Date-Time-Settings.extension",
+  "wave": 8,
+  "title": "Date & Time",
+  "appex": "/System/Library/ExtensionKit/Extensions/DateAndTime Extension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "24hour_time",
+      "label": "24HOUR_TIME",
+      "kind": "read",
+      "sources": [
+        "loctable:24HOUR_TIME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "asia_ntp_server_domain",
+      "label": "ASIA_NTP_SERVER_DOMAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:ASIA_NTP_SERVER_DOMAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_cancel",
+      "label": "BUTTON_CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_default",
+      "label": "BUTTON_DEFAULT",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_DEFAULT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_done",
+      "label": "BUTTON_DONE",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_DONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_ok",
+      "label": "BUTTON_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_revert",
+      "label": "BUTTON_REVERT",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_REVERT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_set",
+      "label": "BUTTON_SET",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_SET"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "button_set_ellipses",
+      "label": "BUTTON_SET_ELLIPSES",
+      "kind": "read",
+      "sources": [
+        "loctable:BUTTON_SET_ELLIPSES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "closest_city",
+      "label": "CLOSEST_CITY",
+      "kind": "read",
+      "sources": [
+        "loctable:CLOSEST_CITY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "currentlocation",
+      "label": "CurrentLocation",
+      "kind": "read",
+      "sources": [
+        "loctable:CurrentLocation"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "date",
+      "label": "DATE",
+      "kind": "read",
+      "sources": [
+        "loctable:DATE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "date_time",
+      "label": "DATE_TIME",
+      "kind": "read",
+      "sources": [
+        "loctable:DATE_TIME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "determininglocation",
+      "label": "DeterminingLocation",
+      "kind": "read",
+      "sources": [
+        "loctable:DeterminingLocation"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "determininglocationstep1",
+      "label": "DeterminingLocationStep1",
+      "kind": "read",
+      "sources": [
+        "loctable:DeterminingLocationStep1"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "determininglocationstep2",
+      "label": "DeterminingLocationStep2",
+      "kind": "read",
+      "sources": [
+        "loctable:DeterminingLocationStep2"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "determininglocationstep3",
+      "label": "DeterminingLocationStep3",
+      "kind": "read",
+      "sources": [
+        "loctable:DeterminingLocationStep3"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "determininglocationstep4",
+      "label": "DeterminingLocationStep4",
+      "kind": "read",
+      "sources": [
+        "loctable:DeterminingLocationStep4"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "euro_ntp_server_domain",
+      "label": "EURO_NTP_SERVER_DOMAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:EURO_NTP_SERVER_DOMAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "instructions_cl_supported",
+      "label": "INSTRUCTIONS_CL_SUPPORTED",
+      "kind": "read",
+      "sources": [
+        "loctable:INSTRUCTIONS_CL_SUPPORTED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "instructions_main",
+      "label": "INSTRUCTIONS_MAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:INSTRUCTIONS_MAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "label_city",
+      "label": "LABEL_CITY",
+      "kind": "read",
+      "sources": [
+        "loctable:LABEL_CITY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "label_time_server",
+      "label": "LABEL_TIME_SERVER",
+      "kind": "read",
+      "sources": [
+        "loctable:LABEL_TIME_SERVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "location_services_off_warning_description",
+      "label": "LOCATION_SERVICES_OFF_WARNING_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCATION_SERVICES_OFF_WARNING_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "location_services_off_warning_title",
+      "label": "LOCATION_SERVICES_OFF_WARNING_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCATION_SERVICES_OFF_WARNING_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "locationerror",
+      "label": "LocationError",
+      "kind": "read",
+      "sources": [
+        "loctable:LocationError"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nsprefpaneiconlabel",
+      "label": "NSPrefPaneIconLabel",
+      "kind": "read",
+      "sources": [
+        "loctable:NSPrefPaneIconLabel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "open_privacy_prefs",
+      "label": "OPEN_PRIVACY_PREFS",
+      "kind": "read",
+      "sources": [
+        "loctable:OPEN_PRIVACY_PREFS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "open_privacy_settings",
+      "label": "OPEN_PRIVACY_SETTINGS",
+      "kind": "read",
+      "sources": [
+        "loctable:OPEN_PRIVACY_SETTINGS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "open_system_services",
+      "label": "OPEN_SYSTEM_SERVICES",
+      "kind": "read",
+      "sources": [
+        "loctable:OPEN_SYSTEM_SERVICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "prompt_city",
+      "label": "PROMPT_CITY",
+      "kind": "read",
+      "sources": [
+        "loctable:PROMPT_CITY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "prompt_time_server",
+      "label": "PROMPT_TIME_SERVER",
+      "kind": "read",
+      "sources": [
+        "loctable:PROMPT_TIME_SERVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "set_timezone_automatically",
+      "label": "SET_TIMEZONE_AUTOMATICALLY",
+      "kind": "read",
+      "sources": [
+        "loctable:SET_TIMEZONE_AUTOMATICALLY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "set_time_date_automatically",
+      "label": "SET_TIME_DATE_AUTOMATICALLY",
+      "kind": "read",
+      "sources": [
+        "loctable:SET_TIME_DATE_AUTOMATICALLY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "source",
+      "label": "SOURCE",
+      "kind": "read",
+      "sources": [
+        "loctable:SOURCE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "system_services_off_warning_description",
+      "label": "SYSTEM_SERVICES_OFF_WARNING_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:SYSTEM_SERVICES_OFF_WARNING_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "system_services_off_warning_title",
+      "label": "SYSTEM_SERVICES_OFF_WARNING_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SYSTEM_SERVICES_OFF_WARNING_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "time",
+      "label": "TIME",
+      "kind": "read",
+      "sources": [
+        "loctable:TIME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "time_zone",
+      "label": "TIME_ZONE",
+      "kind": "read",
+      "sources": [
+        "loctable:TIME_ZONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tpcancel",
+      "label": "TPCANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:TPCANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tprevert",
+      "label": "TPREVERT",
+      "kind": "read",
+      "sources": [
+        "loctable:TPREVERT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tpsave",
+      "label": "TPSAVE",
+      "kind": "read",
+      "sources": [
+        "loctable:TPSAVE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tptext",
+      "label": "TPTEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:TPTEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tptitle",
+      "label": "TPTITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:TPTITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "turn_on_location_services",
+      "label": "TURN_ON_LOCATION_SERVICES",
+      "kind": "read",
+      "sources": [
+        "loctable:TURN_ON_LOCATION_SERVICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "turnonairport",
+      "label": "TurnONAirport",
+      "kind": "read",
+      "sources": [
+        "loctable:TurnONAirport"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "turnonlocationservices",
+      "label": "TurnONLocationServices",
+      "kind": "read",
+      "sources": [
+        "loctable:TurnONLocationServices"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "unknown",
+      "label": "UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "updated_timezones_available",
+      "label": "UPDATED_TIMEZONES_AVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:UPDATED_TIMEZONES_AVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "us_ntp_server_domain",
+      "label": "US_NTP_SERVER_DOMAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:US_NTP_SERVER_DOMAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

@@ -1,0 +1,822 @@
+{
+  "id": "trackpad",
+  "bundle": "com.apple.Trackpad-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Trackpad-Settings.extension",
+  "wave": 7,
+  "title": "Trackpad",
+  "appex": "/System/Library/ExtensionKit/Extensions/TrackpadExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "2fingerscrollgesture",
+      "label": "2FINGERSCROLLGESTURE",
+      "kind": "read",
+      "sources": [
+        "loctable:2FINGERSCROLLGESTURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "2ndclick_clicking",
+      "label": "2NDCLICK_CLICKING",
+      "kind": "read",
+      "sources": [
+        "loctable:2NDCLICK_CLICKING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "2ndclick_tapping",
+      "label": "2NDCLICK_TAPPING",
+      "kind": "read",
+      "sources": [
+        "loctable:2NDCLICK_TAPPING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "3fingerswipegesture",
+      "label": "3FINGERSWIPEGESTURE",
+      "kind": "read",
+      "sources": [
+        "loctable:3FINGERSWIPEGESTURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "4finger_swipe_gesture_name",
+      "label": "4FINGER_SWIPE_GESTURE_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:4FINGER_SWIPE_GESTURE_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "4finger_swipe_gesture_popup",
+      "label": "4FINGER_SWIPE_GESTURE_POPUP",
+      "kind": "read",
+      "sources": [
+        "loctable:4FINGER_SWIPE_GESTURE_POPUP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "4finger_updown_gesture_name",
+      "label": "4FINGER_UPDOWN_GESTURE_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:4FINGER_UPDOWN_GESTURE_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "4finger_updown_gesture_popup",
+      "label": "4FINGER_UPDOWN_GESTURE_POPUP",
+      "kind": "read",
+      "sources": [
+        "loctable:4FINGER_UPDOWN_GESTURE_POPUP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "5fpinchopenclose",
+      "label": "5FPINCHOPENCLOSE",
+      "kind": "read",
+      "sources": [
+        "loctable:5FPINCHOPENCLOSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add",
+      "label": "ADD",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_4f_swipe_apps",
+      "label": "AX_4F_Swipe_APPS",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_4F_Swipe_APPS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_4f_swipe_expose",
+      "label": "AX_4F_Swipe_EXPOSE",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_4F_Swipe_EXPOSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_copypaste",
+      "label": "AX_CopyPaste",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_CopyPaste"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_draglock",
+      "label": "AX_DragLock",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_DragLock"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_dragging",
+      "label": "AX_Dragging",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_Dragging"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_pinch",
+      "label": "AX_Pinch",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_Pinch"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_rotate",
+      "label": "AX_Rotate",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_Rotate"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_screenzoom",
+      "label": "AX_ScreenZoom",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_ScreenZoom"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_scroll",
+      "label": "AX_Scroll",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_Scroll"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_secondaryclick",
+      "label": "AX_SecondaryClick",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_SecondaryClick"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_swipe",
+      "label": "AX_Swipe",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_Swipe"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_taptoclick",
+      "label": "AX_TapToClick",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_TapToClick"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_level",
+      "label": "BATTERY_LEVEL",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_LEVEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bottom_left_corner",
+      "label": "BOTTOM_LEFT_CORNER",
+      "kind": "read",
+      "sources": [
+        "loctable:BOTTOM_LEFT_CORNER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bottom_right_corner",
+      "label": "BOTTOM_RIGHT_CORNER",
+      "kind": "read",
+      "sources": [
+        "loctable:BOTTOM_RIGHT_CORNER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "continue",
+      "label": "CONTINUE",
+      "kind": "read",
+      "sources": [
+        "loctable:CONTINUE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "copypastegesture",
+      "label": "COPYPASTEGESTURE",
+      "kind": "read",
+      "sources": [
+        "loctable:COPYPASTEGESTURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "click",
+      "label": "Click",
+      "kind": "read",
+      "sources": [
+        "loctable:Click"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "disabled_for_mouse",
+      "label": "DISABLED_FOR_MOUSE",
+      "kind": "read",
+      "sources": [
+        "loctable:DISABLED_FOR_MOUSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "disabled_for_mousekeys",
+      "label": "DISABLED_FOR_MOUSEKEYS",
+      "kind": "read",
+      "sources": [
+        "loctable:DISABLED_FOR_MOUSEKEYS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dragginggesture",
+      "label": "DRAGGINGGESTURE",
+      "kind": "read",
+      "sources": [
+        "loctable:DRAGGINGGESTURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dragging_no_lock",
+      "label": "DRAGGING_NO_LOCK",
+      "kind": "read",
+      "sources": [
+        "loctable:DRAGGING_NO_LOCK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dragging_with_lock",
+      "label": "DRAGGING_WITH_LOCK",
+      "kind": "read",
+      "sources": [
+        "loctable:DRAGGING_WITH_LOCK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "draglockgesture",
+      "label": "DRAGLOCKGESTURE",
+      "kind": "read",
+      "sources": [
+        "loctable:DRAGLOCKGESTURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "d_secs",
+      "label": "D_SECS",
+      "kind": "read",
+      "sources": [
+        "loctable:D_SECS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fn_flipper_note",
+      "label": "FN_FLIPPER_NOTE",
+      "kind": "read",
+      "sources": [
+        "loctable:FN_FLIPPER_NOTE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fn_flipper_title",
+      "label": "FN_FLIPPER_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:FN_FLIPPER_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fourfinger",
+      "label": "FOURFINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:FOURFINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fast",
+      "label": "Fast",
+      "kind": "read",
+      "sources": [
+        "loctable:Fast"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "firm",
+      "label": "Firm",
+      "kind": "read",
+      "sources": [
+        "loctable:Firm"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gesture_expose",
+      "label": "GESTURE_EXPOSE",
+      "kind": "read",
+      "sources": [
+        "loctable:GESTURE_EXPOSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gesture_navigate",
+      "label": "GESTURE_NAVIGATE",
+      "kind": "read",
+      "sources": [
+        "loctable:GESTURE_NAVIGATE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gesture_switch_app",
+      "label": "GESTURE_SWITCH_APP",
+      "kind": "read",
+      "sources": [
+        "loctable:GESTURE_SWITCH_APP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_appexpose",
+      "label": "GNAME_APPEXPOSE",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_APPEXPOSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_appexpose_v3finger",
+      "label": "GNAME_APPEXPOSE_V3FINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_APPEXPOSE_V3FINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_appexpose_v4finger",
+      "label": "GNAME_APPEXPOSE_V4FINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_APPEXPOSE_V4FINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_click",
+      "label": "GNAME_CLICK",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_CLICK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_click_label",
+      "label": "GNAME_CLICK_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_CLICK_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_dashboard",
+      "label": "GNAME_DASHBOARD",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DASHBOARD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_dashboard_h3finger",
+      "label": "GNAME_DASHBOARD_H3FINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DASHBOARD_H3FINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_dashboard_h4finger",
+      "label": "GNAME_DASHBOARD_H4FINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DASHBOARD_H4FINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_deep_click",
+      "label": "GNAME_DEEP_CLICK",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DEEP_CLICK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_deep_click_label",
+      "label": "GNAME_DEEP_CLICK_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DEEP_CLICK_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_drag",
+      "label": "GNAME_DRAG",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DRAG"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_drag_label",
+      "label": "GNAME_DRAG_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_DRAG_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_force_click",
+      "label": "GNAME_FORCE_CLICK",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_FORCE_CLICK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_force_click_label",
+      "label": "GNAME_FORCE_CLICK_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_FORCE_CLICK_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_launchpad",
+      "label": "GNAME_LAUNCHPAD",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_LAUNCHPAD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_launchpad_label",
+      "label": "GNAME_LAUNCHPAD_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_LAUNCHPAD_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_lookup",
+      "label": "GNAME_LOOKUP",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_LOOKUP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_lookup_forceclick",
+      "label": "GNAME_LOOKUP_FORCECLICK",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_LOOKUP_FORCECLICK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_lookup_label",
+      "label": "GNAME_LOOKUP_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_LOOKUP_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_lookup_t3fap",
+      "label": "GNAME_LOOKUP_T3FAP",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_LOOKUP_T3FAP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_missioncontrol",
+      "label": "GNAME_MISSIONCONTROL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_MISSIONCONTROL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_missioncontrol_v3finger",
+      "label": "GNAME_MISSIONCONTROL_V3FINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_MISSIONCONTROL_V3FINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_missioncontrol_v4finger",
+      "label": "GNAME_MISSIONCONTROL_V4FINGER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_MISSIONCONTROL_V4FINGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_navigation",
+      "label": "GNAME_NAVIGATION",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_NAVIGATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_navigation_both",
+      "label": "GNAME_NAVIGATION_BOTH",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_NAVIGATION_BOTH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_navigation_edge",
+      "label": "GNAME_NAVIGATION_EDGE",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_NAVIGATION_EDGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_navigation_swipe",
+      "label": "GNAME_NAVIGATION_SWIPE",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_NAVIGATION_SWIPE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_notification_center",
+      "label": "GNAME_NOTIFICATION_CENTER",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_NOTIFICATION_CENTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_notification_center_label",
+      "label": "GNAME_NOTIFICATION_CENTER_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_NOTIFICATION_CENTER_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_off",
+      "label": "GNAME_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_pinch",
+      "label": "GNAME_PINCH",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_PINCH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_pinch_label",
+      "label": "GNAME_PINCH_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_PINCH_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_rotate",
+      "label": "GNAME_ROTATE",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_ROTATE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_rotate_label",
+      "label": "GNAME_ROTATE_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_ROTATE_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_screenzoom",
+      "label": "GNAME_SCREENZOOM",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_SCREENZOOM"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "gname_screenzoom_label",
+      "label": "GNAME_SCREENZOOM_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:GNAME_SCREENZOOM_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

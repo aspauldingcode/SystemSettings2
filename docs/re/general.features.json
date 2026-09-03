@@ -1,0 +1,151 @@
+{
+  "id": "general",
+  "bundle": "com.apple.systempreferences.GeneralSettings",
+  "url": "x-apple.systempreferences:com.apple.systempreferences.GeneralSettings",
+  "home": {},
+  "features": [
+    {
+      "id": "about",
+      "label": "About (Name / model / chip / memory / serial / macOS)",
+      "kind": "read",
+      "sources": [
+        "hosted:com.apple.SystemProfiler.AboutExtension",
+        "scutil",
+        "sysctl",
+        "ioreg",
+        "com.apple.SystemProfiler.plist",
+        "SystemVersion.plist",
+        "ax"
+      ],
+      "store": "ComputerName + CPU Names + hw.* + IOPlatformSerialNumber + ProductUserVisibleVersion",
+      "state": "verified",
+      "home": null,
+      "notes": "Matches About AX: MacBook Air / M1, 2020 / Apple M1 / 16 GB / serial / macOS Tahoe / Version 26.5.1. model_id+build kept for CLI."
+    },
+    {
+      "id": "sip",
+      "label": "SIP status",
+      "kind": "read",
+      "sources": ["engine"],
+      "store": "csr_get_active_config",
+      "state": "verified",
+      "home": "off",
+      "notes": "Not an Apple General row; proto + inject gate. Host SIP disabled."
+    },
+    {
+      "id": "hosted-about",
+      "label": "About",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.SystemProfiler.AboutExtension",
+      "state": "verified",
+      "notes": "Wave 1 lists only. Child 100% is wave 8."
+    },
+    {
+      "id": "hosted-software-update",
+      "label": "Software Update",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Software-Update-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-storage",
+      "label": "Storage",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.settings.Storage",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-coverage",
+      "label": "AppleCare & Warranty",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Coverage-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-airdrop",
+      "label": "AirDrop & Continuity",
+      "kind": "nav",
+      "sources": ["ax"],
+      "store": "com.apple.AirDrop-Handoff-Settings.extension",
+      "state": "verified",
+      "notes": "Live AX title Continuity, not Handoff."
+    },
+    {
+      "id": "hosted-autofill",
+      "label": "AutoFill & Passwords",
+      "kind": "nav",
+      "sources": ["ax", "GeneralSettings.appex strings"],
+      "store": "com.apple.Passwords-Settings.extension",
+      "state": "verified",
+      "notes": "Not in Info.plist hosted_bundles (13). Live hub extra. Passwords pane is also wave 6 sidebar. Child 100% waits."
+    },
+    {
+      "id": "hosted-date-time",
+      "label": "Date & Time",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Date-Time-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-language",
+      "label": "Language & Region",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Localization-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-login-items",
+      "label": "Login Items & Extensions",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.LoginItems-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-sharing",
+      "label": "Sharing",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Sharing-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-startup-disk",
+      "label": "Startup Disk",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Startup-Disk-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-time-machine",
+      "label": "Time Machine",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Time-Machine-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-profiles",
+      "label": "Device Management",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Profiles-Settings.extension",
+      "state": "verified"
+    },
+    {
+      "id": "hosted-transfer",
+      "label": "Transfer or Reset",
+      "kind": "nav",
+      "sources": ["ax", "Info.plist hosted_bundles"],
+      "store": "com.apple.Transfer-Reset-Settings.extension",
+      "state": "verified"
+    }
+  ]
+}

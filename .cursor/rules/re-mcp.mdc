@@ -1,0 +1,42 @@
+---
+description: Full RE — inject dylib + Frida + traps; agent-device/Ghidra are not enough alone
+alwaysApply: true
+---
+
+# Reverse engineering
+
+A control is **not** implemented — and a section is **not** 100% — until it has been reversed against **live** System Settings with **in-process** observation, not only sidebar open + AX click + Ghidra skim.
+
+## Non-negotiable
+
+1. **Inject.** SIP is off on this host. Load our RE `.dylib` into real System Settings (`DYLD_INSERT_LIBRARIES`, arm64e — see `crates/system-settings-hook/native/`). Host shell **and** ExtensionKit appex surfaces when needed.
+2. **Observe everything possible** from inside the process: recursive SwiftUI / NSView / hosting dumps, sheets, popovers, nested navigation, preference writes, XPC, notifications, file/sqlite touches.
+3. **Frida (and similar)** is in-scope for RE: inspect, hook setters/getters, trace ObjC/Swift/CF/XPC calls, dump args/returns. Discovery only — never the product apply path.
+4. **agent-device** and **GhidraVibe** are required **partners**, not substitutes. Do not stop at `open` → `snapshot` → guess store → edit crate.
+5. **100%** means every control and every nested option tree is catalogued, trapped, and implemented in `system-settings-core`, with Settings ↔ crate agreement both ways.
+
+Product path remains the same persistence Settings already commits. Hooks / Frida / dumps are **discovery**.
+
+## Loop (do all of it)
+
+1. **Catalog** disk: `Info.plist`, `Localizable.loctable`, `Sidebar.plist`, binary strings, hosted bundles.
+2. **GhidraVibe** (`user-ghidra-vibe`): `vibe_health` first. Decompile appex + DSC private frameworks. If analysis HTTP is down, strings / `.tbd` / Malimite — then retry Ghidra.
+3. **Inject RE dylib** (arm64e): `libss2_swiftui_dump.dylib` and/or `libss2_hook.dylib`. Recursive view dump + CFPreferences (and other) listeners. Trigger dumps per pane / nested sheet. Artifacts under `artifacts/view-dumps/`; notes under `docs/re/`.
+4. **Frida / dynamic hooks** when static + dylib dump are not enough: attach to System Settings and/or the active `.appex`, hook model setters, `CFPreferences*`, XPC send/recv, notify posts. Record symbols → stores.
+5. **agent-device** (`macos`): drive UI for verification — `open` → `snapshot -i` → act **one** control → re-snapshot. Serial mutating commands. Not the only observation channel.
+6. **Traps:** prefs / ByHost / plist / sqlite / fs / `fs_usage` / `log stream` / XPC. Before/after. Restore probe flips.
+7. **Implement** the committed store in Rust. Verify both directions: Settings flip ↔ crate read; crate write ↔ Settings snapshot (+ dump/AX still match).
+
+## Inject facts (Tahoe)
+
+- System Settings binary is **arm64e**; an arm64-only Rust `cdylib` will be rejected by dyld.
+- Build hooks via `crates/system-settings-hook/native/build-swiftui-dump.sh` / `build.sh`.
+- Pane bodies often live behind `NSRemoteView` / ExtensionKit — dump host **and** follow into appex processes when the tree stops at remote.
+
+## Frida
+
+When dumps and prefs traps still leave the store unknown, attach Frida (or equivalent) to System Settings / the active `.appex` and hook setters, `CFPreferences*`, XPC, and notify. Same discovery-only rule as the dylib.
+
+Docs: `docs/re/views/INJECT-SWIFTUI.md`, `docs/RE-WORKFLOW.md`.
+
+Wallpaper: import `aspauldingcode/macos-wallpaper-daemon-rse` — `docs/re/wallpaper.md`. Do not re-RE that pane from zero.

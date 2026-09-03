@@ -1,16 +1,10 @@
 {
-  description = "Minimal macOS System Settings clone (Rust + Slint), built with crate2nix";
+  description = "Tiny Slint settings prototype, built with crate2nix";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     rust-overlay.url = "github:oxalica/rust-overlay";
     crate2nix.url = "github:nix-community/crate2nix";
-  };
-
-  nixConfig = {
-    extra-trusted-public-keys = "eigenvalue.cachix.org-1:ykerQDDa55PGxU25CETy9wF6uVDpadGGXYrFNJA3TUs=";
-    extra-substituters = "https://eigenvalue.cachix.org";
-    allow-import-from-derivation = true;
   };
 
   outputs =
@@ -33,11 +27,11 @@
       packages = forAllSystems (
         system:
         let
-          inherit (self.libFor.${system}) rustToolchain cargoNix;
+          inherit (self.libFor.${system}) rustToolchain systemSettings;
         in
         {
-          default = cargoNix.rootCrate.build;
-          system-settings = cargoNix.rootCrate.build;
+          default = systemSettings;
+          system-settings = systemSettings;
           rust-toolchain = rustToolchain;
         }
       );
@@ -46,11 +40,11 @@
         default = {
           type = "app";
           program = "${self.packages.${system}.default}/bin/system-settings";
+          meta.description = "Tiny Slint settings prototype";
         };
       });
 
-      # Dev shell does not evaluate crate2nix IFD, so `nix develop` works
-      # before Cargo.lock exists (`cargo generate-lockfile`).
+      # Dev shell only needs the rust overlay; it does not import Cargo.nix.
       devShells = forAllSystems (
         system:
         let
@@ -63,7 +57,6 @@
               crate2nix.packages.${system}.default
             ]
             ++ nativeInputs;
-            SLINT_STYLE = "cupertino";
           };
         }
       );
@@ -94,28 +87,29 @@
             ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.libiconv ];
 
           crateOverrides = pkgs.defaultCrateOverrides // {
-            system-settings = _: {
-              pname = "system-settings";
-              nativeBuildInputs = nativeInputs;
-              buildInputs = nativeInputs;
-              SLINT_STYLE = "cupertino";
-            };
-            # crate2nix does not export CARGO_ENCODED_RUSTFLAGS; these
-            # crates unwrap it in build.rs (same as cargo's default empty value).
+            # crate2nix does not export CARGO_ENCODED_RUSTFLAGS; some crates unwrap it.
             av-scenechange = _: {
               CARGO_ENCODED_RUSTFLAGS = "";
             };
             rav1e = _: {
               CARGO_ENCODED_RUSTFLAGS = "";
             };
+            system-settings = _: {
+              pname = "system-settings";
+              nativeBuildInputs = nativeInputs;
+              buildInputs = nativeInputs;
+            };
+            system-settings-core = _: {
+              nativeBuildInputs = nativeInputs;
+              buildInputs = nativeInputs;
+            };
+            system-settings-hook = _: {
+              nativeBuildInputs = nativeInputs;
+              buildInputs = nativeInputs;
+            };
           };
 
-          generated = crate2nix.tools.${system}.generatedCargoNix {
-            name = "system-settings";
-            src = lib.cleanSource ./.;
-          };
-
-          cargoNix = import generated {
+          cargoNix = import ./Cargo.nix {
             inherit pkgs;
             buildRustCrateForPkgs =
               p:
@@ -125,6 +119,13 @@
                 defaultCrateOverrides = crateOverrides;
               };
           };
+
+          systemSettings = cargoNix.workspaceMembers."system-settings".build.overrideAttrs (old: {
+            meta = (old.meta or { }) // {
+              description = "Slint proto for the system-settings-core engine";
+              mainProgram = "system-settings";
+            };
+          });
         in
         {
           inherit
@@ -132,6 +133,7 @@
             rustToolchain
             nativeInputs
             cargoNix
+            systemSettings
             ;
         }
       );

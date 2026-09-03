@@ -1,0 +1,691 @@
+{
+  "id": "wifi",
+  "bundle": "com.apple.wifi-settings-extension",
+  "url": "x-apple.systempreferences:com.apple.wifi-settings-extension",
+  "wave": 2,
+  "title": "Wi-Fi",
+  "appex": "/System/Library/ExtensionKit/Extensions/Wi-Fi.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "account_name",
+      "label": "ACCOUNT_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCOUNT_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically_join_network",
+      "label": "AUTOMATICALLY_JOIN_NETWORK",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATICALLY_JOIN_NETWORK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "auto_join",
+      "label": "AUTO_JOIN",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTO_JOIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "connected",
+      "label": "CONNECTED",
+      "kind": "read",
+      "sources": [
+        "loctable:CONNECTED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "connecting",
+      "label": "CONNECTING",
+      "kind": "read",
+      "sources": [
+        "loctable:CONNECTING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "forget",
+      "label": "FORGET",
+      "kind": "read",
+      "sources": [
+        "loctable:FORGET"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "forget-%lld-wi\u2011fi-networks?",
+      "label": "Forget %lld Wi\u2011Fi networks?",
+      "kind": "read",
+      "sources": [
+        "loctable:Forget %lld Wi\u2011Fi networks?"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "invalid",
+      "label": "INVALID",
+      "kind": "read",
+      "sources": [
+        "loctable:INVALID"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ip_address",
+      "label": "IP_ADDRESS",
+      "kind": "read",
+      "sources": [
+        "loctable:IP_ADDRESS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "join",
+      "label": "JOIN",
+      "kind": "read",
+      "sources": [
+        "loctable:JOIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "limit_ip_tracking_description",
+      "label": "LIMIT_IP_TRACKING_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:LIMIT_IP_TRACKING_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "limit_ip_tracking_title",
+      "label": "LIMIT_IP_TRACKING_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:LIMIT_IP_TRACKING_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_captive_network_message",
+      "label": "LOCKDOWN_JOIN_CAPTIVE_NETWORK_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_CAPTIVE_NETWORK_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_captive_network_title",
+      "label": "LOCKDOWN_JOIN_CAPTIVE_NETWORK_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_CAPTIVE_NETWORK_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_open_network_message",
+      "label": "LOCKDOWN_JOIN_OPEN_NETWORK_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_OPEN_NETWORK_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_open_network_title",
+      "label": "LOCKDOWN_JOIN_OPEN_NETWORK_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_OPEN_NETWORK_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_other_network_message",
+      "label": "LOCKDOWN_JOIN_OTHER_NETWORK_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_OTHER_NETWORK_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_other_network_title",
+      "label": "LOCKDOWN_JOIN_OTHER_NETWORK_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_OTHER_NETWORK_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_tkip_network_message",
+      "label": "LOCKDOWN_JOIN_TKIP_NETWORK_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_TKIP_NETWORK_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_weak_network_title",
+      "label": "LOCKDOWN_JOIN_WEAK_NETWORK_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_WEAK_NETWORK_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_wep_network_message",
+      "label": "LOCKDOWN_JOIN_WEP_NETWORK_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_WEP_NETWORK_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "lockdown_join_wpa_network_message",
+      "label": "LOCKDOWN_JOIN_WPA_NETWORK_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCKDOWN_JOIN_WPA_NETWORK_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "managed_profile",
+      "label": "MANAGED_PROFILE",
+      "kind": "read",
+      "sources": [
+        "loctable:MANAGED_PROFILE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "more-actions",
+      "label": "More Actions",
+      "kind": "read",
+      "sources": [
+        "loctable:More Actions"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "network_name",
+      "label": "NETWORK_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:NETWORK_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "none",
+      "label": "NONE",
+      "kind": "read",
+      "sources": [
+        "loctable:NONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "not_connected",
+      "label": "NOT_CONNECTED",
+      "kind": "read",
+      "sources": [
+        "loctable:NOT_CONNECTED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "no_networks",
+      "label": "NO_NETWORKS",
+      "kind": "read",
+      "sources": [
+        "loctable:NO_NETWORKS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "networks",
+      "label": "Networks",
+      "kind": "read",
+      "sources": [
+        "loctable:Networks"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ok",
+      "label": "OK",
+      "kind": "read",
+      "sources": [
+        "loctable:OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "owe",
+      "label": "OWE",
+      "kind": "read",
+      "sources": [
+        "loctable:OWE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "password",
+      "label": "PASSWORD",
+      "kind": "read",
+      "sources": [
+        "loctable:PASSWORD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "password_alert_title",
+      "label": "PASSWORD_ALERT_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:PASSWORD_ALERT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "password_alert_title_ch",
+      "label": "PASSWORD_ALERT_TITLE_CH",
+      "kind": "read",
+      "sources": [
+        "loctable:PASSWORD_ALERT_TITLE_CH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "personal-hotspot",
+      "label": "Personal Hotspot",
+      "kind": "read",
+      "sources": [
+        "loctable:Personal Hotspot"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "personal-hotspot-ask-to-join",
+      "label": "Personal Hotspot Ask To Join",
+      "kind": "read",
+      "sources": [
+        "loctable:Personal Hotspot Ask To Join"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "personal-hotspot-automatic",
+      "label": "Personal Hotspot Automatic",
+      "kind": "read",
+      "sources": [
+        "loctable:Personal Hotspot Automatic"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "personal-hotspot-never",
+      "label": "Personal Hotspot Never",
+      "kind": "read",
+      "sources": [
+        "loctable:Personal Hotspot Never"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remember_this_network",
+      "label": "REMEMBER_THIS_NETWORK",
+      "kind": "read",
+      "sources": [
+        "loctable:REMEMBER_THIS_NETWORK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove_networks",
+      "label": "REMOVE_NETWORKS",
+      "kind": "read",
+      "sources": [
+        "loctable:REMOVE_NETWORKS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove_networks_icloud",
+      "label": "REMOVE_NETWORKS_ICLOUD",
+      "kind": "read",
+      "sources": [
+        "loctable:REMOVE_NETWORKS_ICLOUD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove_one_network",
+      "label": "REMOVE_ONE_NETWORK",
+      "kind": "read",
+      "sources": [
+        "loctable:REMOVE_ONE_NETWORK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove_one_network_icloud",
+      "label": "REMOVE_ONE_NETWORK_ICLOUD",
+      "kind": "read",
+      "sources": [
+        "loctable:REMOVE_ONE_NETWORK_ICLOUD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove_one_network_title",
+      "label": "REMOVE_ONE_NETWORK_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:REMOVE_ONE_NETWORK_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "router",
+      "label": "ROUTER",
+      "kind": "read",
+      "sources": [
+        "loctable:ROUTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "run_diagnostics",
+      "label": "RUN_DIAGNOSTICS",
+      "kind": "read",
+      "sources": [
+        "loctable:RUN_DIAGNOSTICS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "searching",
+      "label": "SEARCHING",
+      "kind": "read",
+      "sources": [
+        "loctable:SEARCHING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "security_type",
+      "label": "SECURITY_TYPE",
+      "kind": "read",
+      "sources": [
+        "loctable:SECURITY_TYPE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "show_password",
+      "label": "SHOW_PASSWORD",
+      "kind": "read",
+      "sources": [
+        "loctable:SHOW_PASSWORD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "secure-network",
+      "label": "Secure Network",
+      "kind": "read",
+      "sources": [
+        "loctable:Secure Network"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "signal-strength:-%lld-of-3-bars",
+      "label": "Signal Strength: %lld of 3 bars",
+      "kind": "read",
+      "sources": [
+        "loctable:Signal Strength: %lld of 3 bars"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "turn_off",
+      "label": "TURN_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:TURN_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "username",
+      "label": "USERNAME",
+      "kind": "read",
+      "sources": [
+        "loctable:USERNAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wapi",
+      "label": "WAPI",
+      "kind": "read",
+      "sources": [
+        "loctable:WAPI"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wep",
+      "label": "WEP",
+      "kind": "read",
+      "sources": [
+        "loctable:WEP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wifi_6e_mode",
+      "label": "WIFI_6E_MODE",
+      "kind": "read",
+      "sources": [
+        "loctable:WIFI_6E_MODE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wifi_compatibility_description",
+      "label": "WIFI_COMPATIBILITY_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:WIFI_COMPATIBILITY_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wifi_off",
+      "label": "WIFI_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:WIFI_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wifi_off_ch",
+      "label": "WIFI_OFF_CH",
+      "kind": "read",
+      "sources": [
+        "loctable:WIFI_OFF_CH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa2_enterprise",
+      "label": "WPA2_ENTERPRISE",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA2_ENTERPRISE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa2_personal",
+      "label": "WPA2_PERSONAL",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA2_PERSONAL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa2_personal_mixed",
+      "label": "WPA2_PERSONAL_MIXED",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA2_PERSONAL_MIXED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa3_enterprise",
+      "label": "WPA3_ENTERPRISE",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA3_ENTERPRISE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa3_personal",
+      "label": "WPA3_PERSONAL",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA3_PERSONAL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa3_personal_transitional",
+      "label": "WPA3_PERSONAL_TRANSITIONAL",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA3_PERSONAL_TRANSITIONAL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa_enterprise",
+      "label": "WPA_ENTERPRISE",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA_ENTERPRISE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wpa_personal",
+      "label": "WPA_PERSONAL",
+      "kind": "read",
+      "sources": [
+        "loctable:WPA_PERSONAL"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

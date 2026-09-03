@@ -1,0 +1,822 @@
+{
+  "id": "accessibility",
+  "bundle": "com.apple.Accessibility-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension",
+  "wave": 4,
+  "title": "Accessibility",
+  "appex": "/System/Library/ExtensionKit/Extensions/AccessibilitySettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "automaticmicrophoneselectionformat",
+      "label": "AutomaticMicrophoneSelectionFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AutomaticMicrophoneSelectionFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automaticmicrophoneselectiontitle",
+      "label": "AutomaticMicrophoneSelectionTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AutomaticMicrophoneSelectionTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.cancelbuttontitle",
+      "label": "CommandImportExport.cancelButtonTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.cancelButtonTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.cannotreadfile",
+      "label": "CommandImportExport.cannotReadFile",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.cannotReadFile"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.deleteallconfirmationalertde",
+      "label": "CommandImportExport.deleteAllConfirmationAlertDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.deleteAllConfirmationAlertDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.deleteallconfirmationalertti",
+      "label": "CommandImportExport.deleteAllConfirmationAlertTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.deleteAllConfirmationAlertTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.deletebuttontitle",
+      "label": "CommandImportExport.deleteButtonTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.deleteButtonTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.exportbuttonstring",
+      "label": "CommandImportExport.exportButtonString",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.exportButtonString"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.exportnoentriesalerttitle",
+      "label": "CommandImportExport.exportNoEntriesAlertTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.exportNoEntriesAlertTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.failedtocreateurl",
+      "label": "CommandImportExport.failedToCreateURL",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.failedToCreateURL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importbuttonstring",
+      "label": "CommandImportExport.importButtonString",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importButtonString"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importcompletealertdescripti",
+      "label": "CommandImportExport.importCompleteAlertDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importCompleteAlertDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importcompletealertdescripti",
+      "label": "CommandImportExport.importCompleteAlertDescriptionNoEntries",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importCompleteAlertDescriptionNoEntries"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importcompletealerttitle",
+      "label": "CommandImportExport.importCompleteAlertTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importCompleteAlertTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importoverflowfailalertdescr",
+      "label": "CommandImportExport.importOverflowFailAlertDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importOverflowFailAlertDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importoverflowfailalerttitle",
+      "label": "CommandImportExport.importOverflowFailAlertTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importOverflowFailAlertTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importoverflowfailnonewalert",
+      "label": "CommandImportExport.importOverflowFailNoNewAlertDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importOverflowFailNoNewAlertDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandimportexport.importoverflowwilloccuralert",
+      "label": "CommandImportExport.importOverflowWillOccurAlertTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandImportExport.importOverflowWillOccurAlertTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.openfile",
+      "label": "CommandManager.action.openFile",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.openFile"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.openshortcutsapp",
+      "label": "CommandManager.action.openShortcutsApp",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.openShortcutsApp"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.openurl",
+      "label": "CommandManager.action.openURL",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.openURL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.pastedata",
+      "label": "CommandManager.action.pasteData",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.pasteData"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.pastetext",
+      "label": "CommandManager.action.pasteText",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.pasteText"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.presskeyboardcommand",
+      "label": "CommandManager.action.pressKeyboardCommand",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.pressKeyboardCommand"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.runautomatorworkflow",
+      "label": "CommandManager.action.runAutomatorWorkflow",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.runAutomatorWorkflow"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.runshortcut",
+      "label": "CommandManager.action.runShortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.runShortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.action.selectmenu",
+      "label": "CommandManager.action.selectMenu",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.action.selectMenu"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.active",
+      "label": "CommandManager.active",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.active"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.anyapp",
+      "label": "CommandManager.anyApp",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.anyApp"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.appnamewithpath",
+      "label": "CommandManager.appNameWithPath",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.appNameWithPath"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.appnamewithpath.%@.%@",
+      "label": "CommandManager.appNameWithPath.%@.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.appNameWithPath.%@.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.apppathellipsesfortruncation",
+      "label": "CommandManager.appPathEllipsesForTruncation",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.appPathEllipsesForTruncation"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.cancelbutton",
+      "label": "CommandManager.cancelButton",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.cancelButton"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.choose",
+      "label": "CommandManager.choose",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.choose"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.choosebuttontitle",
+      "label": "CommandManager.chooseButtonTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.chooseButtonTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.commanddisplayformatter",
+      "label": "CommandManager.commandDisplayFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.commandDisplayFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.commanddisplaywithbulletandnewlin",
+      "label": "CommandManager.commandDisplayWithBulletAndNewLineFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.commandDisplayWithBulletAndNewLineFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.configure",
+      "label": "CommandManager.configure",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.configure"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.conflictwarning",
+      "label": "CommandManager.conflictWarning",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.conflictWarning"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.deletebutton",
+      "label": "CommandManager.deleteButton",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.deleteButton"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.deletewarningformatter",
+      "label": "CommandManager.deleteWarningFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.deleteWarningFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.deletewarninggeneric",
+      "label": "CommandManager.deleteWarningGeneric",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.deleteWarningGeneric"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.discardbutton",
+      "label": "CommandManager.discardButton",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.discardButton"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.discardwarning",
+      "label": "CommandManager.discardWarning",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.discardWarning"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.done",
+      "label": "CommandManager.done",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.done"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.emptycommand.displayname",
+      "label": "CommandManager.emptyCommand.DisplayName",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.emptyCommand.DisplayName"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.filenotfound",
+      "label": "CommandManager.fileNotFound",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.fileNotFound"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.files",
+      "label": "CommandManager.files",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.files"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.importfromclipboard",
+      "label": "CommandManager.importFromClipboard",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.importFromClipboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.languageprompt",
+      "label": "CommandManager.languagePrompt",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.languagePrompt"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.menuactiontitleformatter",
+      "label": "CommandManager.menuActionTitleFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.menuActionTitleFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.menuactiontitleformatter.%@",
+      "label": "CommandManager.menuActionTitleFormatter.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.menuActionTitleFormatter.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.menutitle",
+      "label": "CommandManager.menuTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.menuTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.nocommandselectedbasic",
+      "label": "CommandManager.noCommandSelectedBasic",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.noCommandSelectedBasic"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.nocommandselectedfull",
+      "label": "CommandManager.noCommandSelectedFull",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.noCommandSelectedFull"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.nophrase",
+      "label": "CommandManager.noPhrase",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.noPhrase"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.noshortcutsavailable.menuitemtitl",
+      "label": "CommandManager.noShortcutsAvailable.menuItemTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.noShortcutsAvailable.menuItemTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.openactiontitleformatter",
+      "label": "CommandManager.openActionTitleFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.openActionTitleFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.openactiontitleformatter.%@",
+      "label": "CommandManager.openActionTitleFormatter.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.openActionTitleFormatter.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.openfilesactiontitle",
+      "label": "CommandManager.openFilesActionTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.openFilesActionTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.other",
+      "label": "CommandManager.other",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.other"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.perform",
+      "label": "CommandManager.perform",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.perform"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.runactiontitleformatter",
+      "label": "CommandManager.runActionTitleFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.runActionTitleFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.runactiontitleformatter.%@",
+      "label": "CommandManager.runActionTitleFormatter.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.runActionTitleFormatter.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.runshortcutsworkflowactiontitlefo",
+      "label": "CommandManager.runShortcutsWorkflowActionTitleFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.runShortcutsWorkflowActionTitleFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.runshortcutsworkflowactiontitlefo",
+      "label": "CommandManager.runShortcutsWorkflowActionTitleFormatter.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.runShortcutsWorkflowActionTitleFormatter.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.shortcutactiontitleformatter",
+      "label": "CommandManager.shortcutActionTitleFormatter",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.shortcutActionTitleFormatter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.shortcutactiontitleformatter.%@",
+      "label": "CommandManager.shortcutActionTitleFormatter.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.shortcutActionTitleFormatter.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.untitledgroupname",
+      "label": "CommandManager.untitledGroupName",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.untitledGroupName"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.untranslateddisplayname",
+      "label": "CommandManager.untranslatedDisplayName",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.untranslatedDisplayName"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.untranslateddisplayname.%@.%@",
+      "label": "CommandManager.untranslatedDisplayName.%@.%@",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.untranslatedDisplayName.%@.%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.url",
+      "label": "CommandManager.url",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.url"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.whatsnew",
+      "label": "CommandManager.whatsNew",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.whatsNew"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.whenisay",
+      "label": "CommandManager.whenISay",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.whenISay"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "commandmanager.whenusingapplication",
+      "label": "CommandManager.whenUsingApplication",
+      "kind": "read",
+      "sources": [
+        "loctable:CommandManager.whenUsingApplication"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nsbluetoothalwaysusagedescription",
+      "label": "NSBluetoothAlwaysUsageDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:NSBluetoothAlwaysUsageDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nsprefpaneiconlabel",
+      "label": "NSPrefPaneIconLabel",
+      "kind": "read",
+      "sources": [
+        "loctable:NSPrefPaneIconLabel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "new-audio-recording",
+      "label": "New Audio Recording",
+      "kind": "read",
+      "sources": [
+        "loctable:New Audio Recording"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "new-screen-recording",
+      "label": "New Screen Recording",
+      "kind": "read",
+      "sources": [
+        "loctable:New Screen Recording"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "new-video-recording",
+      "label": "New Video Recording",
+      "kind": "read",
+      "sources": [
+        "loctable:New Video Recording"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

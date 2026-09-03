@@ -1,0 +1,22 @@
+{
+  "id": "internet-accounts",
+  "bundle": "com.apple.Internet-Accounts-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension",
+  "wave": 6,
+  "title": "Internet Accounts",
+  "appex": "/System/Library/ExtensionKit/Extensions/InternetAccountsSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Internet Accounts",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

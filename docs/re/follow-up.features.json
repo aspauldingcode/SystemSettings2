@@ -1,0 +1,81 @@
+{
+  "id": "follow-up",
+  "bundle": "com.apple.FollowUpSettings.FollowUpSettingsExtension",
+  "url": "x-apple.systempreferences:com.apple.FollowUpSettings.FollowUpSettingsExtension",
+  "wave": 9,
+  "title": "Follow-up",
+  "appex": "/System/Library/ExtensionKit/Extensions/FollowUpSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "accounts-and-device-requirements",
+      "label": "Accounts and Device Requirements",
+      "kind": "read",
+      "sources": [
+        "loctable:Accounts and Device Requirements"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "offers",
+      "label": "Offers",
+      "kind": "read",
+      "sources": [
+        "loctable:Offers"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "required_sidebar_label",
+      "label": "REQUIRED_SIDEBAR_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:REQUIRED_SIDEBAR_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sidebar_title_notices",
+      "label": "SIDEBAR_TITLE_NOTICES",
+      "kind": "read",
+      "sources": [
+        "loctable:SIDEBAR_TITLE_NOTICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "suggestions_offers_sidebar_label",
+      "label": "SUGGESTIONS_OFFERS_SIDEBAR_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:SUGGESTIONS_OFFERS_SIDEBAR_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "suggestions_sidebar_label",
+      "label": "SUGGESTIONS_SIDEBAR_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:SUGGESTIONS_SIDEBAR_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "suggestions",
+      "label": "Suggestions",
+      "kind": "read",
+      "sources": [
+        "loctable:Suggestions"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

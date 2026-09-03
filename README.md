@@ -1,98 +1,55 @@
-# System Settings
+# System Settings 2
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](./rust-toolchain.toml)
 [![Nix](https://img.shields.io/badge/built%20with-nix-5277C3.svg)](./flake.nix)
 [![Slint](https://img.shields.io/badge/ui-slint-2373ad.svg)](https://slint.dev)
 
-A minimal **macOS System Settings** design clone, written in [Rust](https://www.rust-lang.org/) with [Slint](https://slint.dev/) and built hermetically with [Nix](https://nixos.org/) + [crate2nix](https://github.com/nix-community/crate2nix).
+A **Rust settings engine** for macOS, plus a tiny Slint lab UI.
 
-> Visual shell only. Sidebar navigation and static pages are mocked. Nothing writes system preferences.
+The product is `system-settings-core`: the same stores System Settings writes (plist, sqlite, XPC, agents). The Slint window is a prototype that only maps sections the crate already implements. Other languages and UIs consume the C ABI.
 
-![System Settings preview](./preview.png)
+Not an Apple chrome clone. Every System Settings pane is in the [section map](./docs/SECTIONS.md) and will be reversed to 100%.
 
 **Author:** [Alex Spaulding](https://github.com/aspauldingcode) ([@aspauldingcode](https://github.com/aspauldingcode))
 
 ---
 
-## Features
+## Read first
 
-- Two-pane Settings chrome: search, Apple Account row, category sidebar
-- Cupertino-styled grouped cards, chevrons, and visual toggles
-- Static pages for Wi-Fi, Bluetooth, Appearance, Privacy, and the rest of the common list
-- Extra layouts for Apple Account (sign-in card) and Appearance (Light / Dark / Auto)
-- Reproducible Nix build (crate-by-crate via crate2nix) plus a fast `cargo` loop
-
-## Status
-
-| Area | State |
+| Doc | What |
 | --- | --- |
-| Window chrome and navigation | Done |
-| Static page catalog | Done |
-| System APIs / real settings | Not started |
+| [docs/ROLE.md](./docs/ROLE.md) | What this project is |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Crate vs proto vs C ABI |
+| [AGENTS.md](./AGENTS.md) | How agents + MCP work |
+| [docs/RE-WORKFLOW.md](./docs/RE-WORKFLOW.md) | GhidraVibe + agent-device + traps |
+| [docs/ROADMAP.md](./docs/ROADMAP.md) | Waves to 100% |
+| [docs/sections.json](./docs/sections.json) | Machine catalog (GitHub issues track this) |
 
-## Requirements
+Wave 1: **General** (hub), **Appearance**, **Wallpaper**. Wallpaper ports [macos-wallpaper-daemon-rse](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse).
 
-- [Nix](https://nixos.org/download/) with flakes (Determinate Nix or nixpkgs)
-- macOS (primary target) — Linux is declared in the flake but untested
-- Optional: rust-overlay toolchain from `nix develop` if you want `cargo` without a system Rust
-
-## Build
-
-Nix is the supported way to compile the whole project:
-
-```bash
-nix build --accept-flake-config
-./result/bin/system-settings
-```
-
-`--accept-flake-config` enables crate2nix import-from-derivation and the eigenvalue cache.
-
-Run the nix-built binary:
-
-```bash
-nix run --accept-flake-config
-```
-
-Fast local loop (same toolchain as the flake):
+## Iterate
 
 ```bash
 nix develop --command cargo run
+nix run
 ```
 
-`crate2nix` is on the `nix develop` PATH. After dependency changes you can optionally emit a checked-in `Cargo.nix`:
+After `Cargo.lock` changes:
 
 ```bash
 nix develop --command crate2nix generate
 ```
 
-## Usage
+Keep `Cargo.nix` tracked.
 
-Launch the app, pick a sidebar row, and browse static pages. Search is visual only. Toggles flip in the UI and do not persist or call into macOS.
+## Proto controls
 
-## Layout
-
-```
-.
-├── flake.nix              # rust-overlay + crate2nix
-├── rust-toolchain.toml
-├── Cargo.toml
-├── build.rs               # Slint cupertino compile
-├── src/
-│   ├── main.rs            # window + selection wiring
-│   └── catalog.rs         # static sidebar and page copy
-└── ui/
-    ├── app.slint
-    ├── sidebar.slint
-    ├── detail.slint
-    ├── icons.slint
-    ├── theme.slint
-    └── types.slint
-```
-
-## Contributing
-
-Issues and pull requests are welcome. Keep the UI a design clone unless a change is explicitly about real settings behavior.
+- Wide: two panes. Narrow: sidebar is the whole view; open a row to drill in, **BACK** / Esc to return
+- `j`/`k` or ↑↓ — list or field
+- `h`/`l` or ←→ / space — change value (crate write once the field is reversed)
+- `1`–`3` — jump to a wave-1 page
+- wheel on nav — page; wheel on fields — row; wheel on a value — change it
 
 ## License
 
@@ -102,6 +59,4 @@ Copyright © 2026 [Alex Spaulding](https://github.com/aspauldingcode).
 
 ## Support
 
-If this is useful, consider supporting ongoing work:
-
-- Ko-fi: https://ko-fi.com/aspauldingcode
+Ko-fi: https://ko-fi.com/aspauldingcode

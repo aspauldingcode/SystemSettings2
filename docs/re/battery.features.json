@@ -1,0 +1,822 @@
+{
+  "id": "battery",
+  "bundle": "com.apple.Battery-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Battery-Settings.extension",
+  "wave": 2,
+  "title": "Battery",
+  "appex": "/System/Library/ExtensionKit/Extensions/PowerPreferences.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "automatic_restart_aapc",
+      "label": "AUTOMATIC_RESTART_AAPC",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATIC_RESTART_AAPC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic_restart_aapc_description",
+      "label": "AUTOMATIC_RESTART_AAPC_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATIC_RESTART_AAPC_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic_restart_aapf",
+      "label": "AUTOMATIC_RESTART_AAPF",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATIC_RESTART_AAPF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic_restart_aapf_description",
+      "label": "AUTOMATIC_RESTART_AAPF_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATIC_RESTART_AAPF_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic_restart_never",
+      "label": "AUTOMATIC_RESTART_NEVER",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATIC_RESTART_NEVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic_restart_never_description",
+      "label": "AUTOMATIC_RESTART_NEVER_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATIC_RESTART_NEVER_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "auto_graphics",
+      "label": "AUTO_GRAPHICS",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTO_GRAPHICS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "auto_graphics_description",
+      "label": "AUTO_GRAPHICS_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTO_GRAPHICS_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_battery_level_graph_description",
+      "label": "AX_BATTERY_LEVEL_GRAPH_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BATTERY_LEVEL_GRAPH_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_battery_level",
+      "label": "AX_BUIGRAPH_BATTERY_LEVEL",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_BATTERY_LEVEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_battery_level_varied_between",
+      "label": "AX_BUIGRAPH_BATTERY_LEVEL_VARIED_BETWEEN",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_BATTERY_LEVEL_VARIED_BETWEEN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_charging",
+      "label": "AX_BUIGRAPH_CHARGING",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_CHARGING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_charging_from_to_minutes",
+      "label": "AX_BUIGRAPH_CHARGING_FROM_TO_MINUTES",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_CHARGING_FROM_TO_MINUTES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_less_than_a_minute",
+      "label": "AX_BUIGRAPH_LESS_THAN_A_MINUTE",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_LESS_THAN_A_MINUTE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_no_data",
+      "label": "AX_BUIGRAPH_NO_DATA",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_NO_DATA"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_no_usage",
+      "label": "AX_BUIGRAPH_NO_USAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_NO_USAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_to",
+      "label": "AX_BUIGRAPH_TO",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_TO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_usage_percent",
+      "label": "AX_BUIGRAPH_USAGE_PERCENT",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_USAGE_PERCENT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_buigraph_usage_time",
+      "label": "AX_BUIGRAPH_USAGE_TIME",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_BUIGRAPH_USAGE_TIME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_energy_usage_graph_description",
+      "label": "AX_ENERGY_USAGE_GRAPH_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_ENERGY_USAGE_GRAPH_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_screen_on_usage_graph_description",
+      "label": "AX_SCREEN_ON_USAGE_GRAPH_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_SCREEN_ON_USAGE_GRAPH_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_health_button_title",
+      "label": "BATTERY_HEALTH_BUTTON_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_HEALTH_BUTTON_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_level",
+      "label": "BATTERY_LEVEL",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_LEVEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_level_graph_title",
+      "label": "BATTERY_LEVEL_GRAPH_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_LEVEL_GRAPH_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_pref_title",
+      "label": "BATTERY_PREF_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_PREF_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_title",
+      "label": "BATTERY_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "battery_usage",
+      "label": "BATTERY_USAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATTERY_USAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_condition",
+      "label": "BATT_HEALTH_CONDITION",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_CONDITION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_condition_normal",
+      "label": "BATT_HEALTH_CONDITION_NORMAL",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_CONDITION_NORMAL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_condition_sr",
+      "label": "BATT_HEALTH_CONDITION_SR",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_CONDITION_SR"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_header",
+      "label": "BATT_HEALTH_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_learn_more_link",
+      "label": "BATT_HEALTH_LEARN_MORE_LINK",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_LEARN_MORE_LINK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_max_cap",
+      "label": "BATT_HEALTH_MAX_CAP",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MAX_CAP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_max_cap_footer",
+      "label": "BATT_HEALTH_MAX_CAP_FOOTER",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MAX_CAP_FOOTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_mgmt_alert_text",
+      "label": "BATT_HEALTH_MGMT_ALERT_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MGMT_ALERT_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_mgmt_alert_title",
+      "label": "BATT_HEALTH_MGMT_ALERT_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MGMT_ALERT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_mgmt_cancel",
+      "label": "BATT_HEALTH_MGMT_CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MGMT_CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_mgmt_text",
+      "label": "BATT_HEALTH_MGMT_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MGMT_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_mgmt_title",
+      "label": "BATT_HEALTH_MGMT_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MGMT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_mgmt_turn_off",
+      "label": "BATT_HEALTH_MGMT_TURN_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_MGMT_TURN_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_ok_button",
+      "label": "BATT_HEALTH_OK_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_OK_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_svc_footer",
+      "label": "BATT_HEALTH_SVC_FOOTER",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_SVC_FOOTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_svc_footer2",
+      "label": "BATT_HEALTH_SVC_FOOTER2",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_SVC_FOOTER2"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_svc_header",
+      "label": "BATT_HEALTH_SVC_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_SVC_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_svc_options_link",
+      "label": "BATT_HEALTH_SVC_OPTIONS_LINK",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_SVC_OPTIONS_LINK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_svc_options_title",
+      "label": "BATT_HEALTH_SVC_OPTIONS_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_SVC_OPTIONS_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_health_title",
+      "label": "BATT_HEALTH_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_HEALTH_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "batt_settings_title",
+      "label": "BATT_SETTINGS_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:BATT_SETTINGS_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "charged_to_mcl",
+      "label": "CHARGED_TO_MCL",
+      "kind": "read",
+      "sources": [
+        "loctable:CHARGED_TO_MCL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "charge_text_colon_separated",
+      "label": "CHARGE_TEXT_COLON_SEPARATED",
+      "kind": "read",
+      "sources": [
+        "loctable:CHARGE_TEXT_COLON_SEPARATED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "charging",
+      "label": "CHARGING",
+      "kind": "read",
+      "sources": [
+        "loctable:CHARGING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "charging_learn_more_url",
+      "label": "CHARGING_LEARN_MORE_URL",
+      "kind": "read",
+      "sources": [
+        "loctable:CHARGING_LEARN_MORE_URL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "charging_on_hold",
+      "label": "CHARGING_ON_HOLD",
+      "kind": "read",
+      "sources": [
+        "loctable:CHARGING_ON_HOLD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "charging_to_mcl",
+      "label": "CHARGING_TO_MCL",
+      "kind": "read",
+      "sources": [
+        "loctable:CHARGING_TO_MCL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "current_level",
+      "label": "CURRENT_LEVEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CURRENT_LEVEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "daily_graph_title_fmt",
+      "label": "DAILY_GRAPH_TITLE_FMT",
+      "kind": "read",
+      "sources": [
+        "loctable:DAILY_GRAPH_TITLE_FMT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dark_wake_battery",
+      "label": "DARK_WAKE_BATTERY",
+      "kind": "read",
+      "sources": [
+        "loctable:DARK_WAKE_BATTERY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dark_wake_es",
+      "label": "DARK_WAKE_ES",
+      "kind": "read",
+      "sources": [
+        "loctable:DARK_WAKE_ES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dark_wake_power",
+      "label": "DARK_WAKE_POWER",
+      "kind": "read",
+      "sources": [
+        "loctable:DARK_WAKE_POWER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dark_wake_text_battery",
+      "label": "DARK_WAKE_TEXT_BATTERY",
+      "kind": "read",
+      "sources": [
+        "loctable:DARK_WAKE_TEXT_BATTERY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dark_wake_text_power",
+      "label": "DARK_WAKE_TEXT_POWER",
+      "kind": "read",
+      "sources": [
+        "loctable:DARK_WAKE_TEXT_POWER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "desktop_mode",
+      "label": "DESKTOP_MODE",
+      "kind": "read",
+      "sources": [
+        "loctable:DESKTOP_MODE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "desktop_mode_text",
+      "label": "DESKTOP_MODE_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:DESKTOP_MODE_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "disk_sleep",
+      "label": "DISK_SLEEP",
+      "kind": "read",
+      "sources": [
+        "loctable:DISK_SLEEP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "display_sleep_text",
+      "label": "DISPLAY_SLEEP_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:DISPLAY_SLEEP_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "em_dash",
+      "label": "EM_DASH",
+      "kind": "read",
+      "sources": [
+        "loctable:EM_DASH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode",
+      "label": "ENERGY_MODE",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_auto",
+      "label": "ENERGY_MODE_AUTO",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_AUTO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_auto_text",
+      "label": "ENERGY_MODE_AUTO_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_AUTO_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_eco",
+      "label": "ENERGY_MODE_ECO",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_ECO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_eco_adapter_nofans_text",
+      "label": "ENERGY_MODE_ECO_ADAPTER_NOFANS_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_ECO_ADAPTER_NOFANS_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_eco_adapter_text",
+      "label": "ENERGY_MODE_ECO_ADAPTER_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_ECO_ADAPTER_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_eco_button",
+      "label": "ENERGY_MODE_ECO_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_ECO_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_eco_nofans_text",
+      "label": "ENERGY_MODE_ECO_NOFANS_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_ECO_NOFANS_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_eco_text",
+      "label": "ENERGY_MODE_ECO_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_ECO_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_pro",
+      "label": "ENERGY_MODE_PRO",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_PRO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_mode_pro_text",
+      "label": "ENERGY_MODE_PRO_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_MODE_PRO_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_saver_pref_title",
+      "label": "ENERGY_SAVER_PREF_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_SAVER_PREF_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "energy_usage_graph_title",
+      "label": "ENERGY_USAGE_GRAPH_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ENERGY_USAGE_GRAPH_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fifteen_min",
+      "label": "FIFTEEN_MIN",
+      "kind": "read",
+      "sources": [
+        "loctable:FIFTEEN_MIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

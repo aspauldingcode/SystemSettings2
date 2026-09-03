@@ -1,0 +1,122 @@
+{
+  "id": "appearance",
+  "bundle": "com.apple.Appearance-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Appearance-Settings.extension",
+  "home": {
+    "theme": "light",
+    "glass": "clear",
+    "accent": "blue",
+    "aqua": 1,
+    "highlight": "0.2039 0.3294 0.5411 1.00",
+    "icon_style": "tinted",
+    "icon_theme": "auto",
+    "icon_tint": "Other",
+    "sidebar": "medium",
+    "wallpaper_tint": true,
+    "scroll_bars": "automatic",
+    "scroll_click": "next-page"
+  },
+  "features": [
+    {
+      "id": "theme",
+      "label": "Appearance Light / Dark / Auto",
+      "kind": "enum",
+      "sources": ["loctable:Theme", "searchTerms:Appearance", "ax"],
+      "store": "NSGlobalDomain AppleInterfaceStyle + AppleInterfaceStyleSwitchesAutomatically; SkyLight SLSSetAppearanceThemeLegacy / SwitchesAutomatically; notify AppleInterfaceThemeChangedNotification",
+      "state": "verified",
+      "home": "light"
+    },
+    {
+      "id": "liquid-glass",
+      "label": "Liquid Glass Clear / Tinted",
+      "kind": "enum",
+      "sources": ["loctable:Liquid Glass", "searchTerms:Liquid Glass", "ax"],
+      "store": "NSGlobalDomain NSGlassDiffusionSetting 0/1",
+      "state": "verified",
+      "home": "clear"
+    },
+    {
+      "id": "accent",
+      "label": "Accent color",
+      "kind": "enum",
+      "sources": ["loctable:Color", "searchTerms:Accent color", "ax"],
+      "store": "AppleAccentColor + AppleAquaColorVariant; notify AppleColorPreferencesChangedNotification",
+      "state": "verified",
+      "home": "blue",
+      "notes": "Pink=6 Red=0 Orange/Yellow/Green crate-roundtrip. Graphite -1+Aqua=6. Multicolor deletes Accent."
+    },
+    {
+      "id": "highlight",
+      "label": "Text highlight color",
+      "kind": "enum",
+      "sources": ["loctable:Text highlight color", "searchTerms:Highlight color", "ax"],
+      "store": "NSGlobalDomain AppleHighlightColor (named suffix e.g. Green); custom AppleOtherHighlightColor",
+      "state": "verified",
+      "home": "0.2039 0.3294 0.5411 1.00",
+      "notes": "Preset trap wrote 0.752941 0.964706 0.678431 Green."
+    },
+    {
+      "id": "icon-style",
+      "label": "Icon & widget style",
+      "kind": "enum",
+      "sources": ["loctable:Icon & widget style", "ax"],
+      "store": "AppleIconAppearanceTheme",
+      "state": "verified",
+      "home": "tinted"
+    },
+    {
+      "id": "icon-theme",
+      "label": "Icon theme Light / Dark / Auto",
+      "kind": "enum",
+      "sources": ["loctable:Always-IconTint", "ax"],
+      "store": "AppleIconAppearanceTheme suffix. Dark style radios Always=RegularDark Auto=RegularAutomatic",
+      "state": "verified",
+      "home": "auto"
+    },
+    {
+      "id": "icon-tint",
+      "label": "Icon, widget & folder color",
+      "kind": "enum",
+      "sources": ["loctable:Icon, widget & folder color", "ax"],
+      "store": "AppleIconAppearanceTintColor (Other home; Red trapped)",
+      "state": "verified",
+      "home": "Other"
+    },
+    {
+      "id": "sidebar",
+      "label": "Sidebar icon size",
+      "kind": "enum",
+      "sources": ["loctable:Sidebar icon size", "ax"],
+      "store": "NSTableViewDefaultSizeMode 1 Small / 2 Medium / 3 Large; notify AppleSideBarDefaultIconSizeChanged",
+      "state": "verified",
+      "home": "medium"
+    },
+    {
+      "id": "wallpaper-tint",
+      "label": "Tint window background with wallpaper color",
+      "kind": "toggle",
+      "sources": ["loctable:Tint window background with wallpaper color", "ax"],
+      "store": "AppleReduceDesktopTinting inverted (UI off → 1); notify AppleReduceDesktopTintingChanged",
+      "state": "verified",
+      "home": "on"
+    },
+    {
+      "id": "scroll-bars",
+      "label": "Show scroll bars",
+      "kind": "enum",
+      "sources": ["loctable:Show scroll bars", "ax"],
+      "store": "AppleShowScrollBars Automatic|WhenScrolling|Always",
+      "state": "verified",
+      "home": "automatic"
+    },
+    {
+      "id": "scroll-click",
+      "label": "Click in the scroll bar to",
+      "kind": "enum",
+      "sources": ["loctable:Click in the scroll bar to", "ax"],
+      "store": "AppleScrollerPagingBehavior 0 next page / 1 jump",
+      "state": "verified",
+      "home": "next-page"
+    }
+  ]
+}

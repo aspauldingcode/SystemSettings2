@@ -1,0 +1,15 @@
+---
+description: Slint prototype only maps crate-backed sections
+globs: ui/**/*.slint
+alwaysApply: false
+---
+
+# Slint prototype
+
+`ui/app.slint` is a lab surface for the Rust crate. It is not the product.
+
+- Sidebar = sections with crate API only. First wave: General, Appearance, Wallpaper.
+- Every row is crate get/set. No mock values after a field is reversed.
+- Keep proto chrome (acid yellow / black / cream, monospace). No Cupertino.
+- One window, `backend-winit` + `renderer-software`.
+- Narrow master/detail + Back stays. Do not split Slint files unless the crate surface requires it.

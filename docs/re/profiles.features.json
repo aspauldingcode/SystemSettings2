@@ -1,0 +1,22 @@
+{
+  "id": "profiles",
+  "bundle": "com.apple.Profiles-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Profiles-Settings.extension",
+  "wave": 8,
+  "title": "Device Management",
+  "appex": "/System/Library/ExtensionKit/Extensions/ProfilesSettingsExt.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Device Management",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

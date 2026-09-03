@@ -1,0 +1,14 @@
+[package]
+name = "system-settings-hook"
+version = "0.1.0"
+edition = "2021"
+description = "Preference-write listener + recursive view dump dylib for System Settings RE (SIP off)"
+license = "MIT"
+publish = false
+
+[lib]
+name = "system_settings_hook"
+crate-type = ["cdylib"]
+
+[build-dependencies]
+cc = "1.2"

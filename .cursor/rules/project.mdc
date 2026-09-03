@@ -1,0 +1,17 @@
+---
+description: System Settings 2 role and non-negotiable project shape
+alwaysApply: true
+---
+
+# System Settings 2
+
+Working **settings engine** for macOS. Not an Apple chrome clone.
+
+- **Product:** `system-settings-core` — Rust library. Same stores System Settings commits.
+- **Proto UI:** Slint binds crate-backed sections only (General → Appearance → Wallpaper first).
+- **Other clients:** C ABI / `dlopen`. Behavior never lives in Slint, SwiftUI, or AppKit.
+- **Host:** macOS Tahoe 26.5.x. SIP off required for inject; crate must detect SIP.
+- **Catalog:** `docs/sections.json` is the section list. Every sidebar pane goes to 100%.
+- **Done:** every control trapped (incl. nested), every backend implemented, **inject/dylib (+ Frida as needed) observed**, agent-device agrees 1:1. Open→snapshot alone is not 100%.
+
+Do not guess a control. Reverse it first (`re-mcp`: inject + dump + traps + Ghidra + agent-device). Import wallpaper notes from `macos-wallpaper-daemon-rse` — do not redo that pane from zero.

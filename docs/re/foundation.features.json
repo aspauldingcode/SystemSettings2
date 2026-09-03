@@ -1,0 +1,78 @@
+{
+  "id": "foundation",
+  "bundle": null,
+  "url": null,
+  "home": {},
+  "features": [
+    {
+      "id": "sip",
+      "label": "SIP detect",
+      "kind": "engine",
+      "sources": ["csr_get_active_config"],
+      "store": "libSystem csr_get_active_config",
+      "state": "verified",
+      "home": "off",
+      "notes": "ss2_sip_is_disabled. Host SIP disabled. can_inject() true."
+    },
+    {
+      "id": "prefs-global",
+      "label": "CFPreferences NSGlobalDomain",
+      "kind": "engine",
+      "sources": ["prefs.rs"],
+      "store": "CFPreferencesCopy/SetAppValue kCFPreferencesAnyApplication",
+      "state": "verified",
+      "home": null,
+      "notes": "Appearance roundtrip uses this."
+    },
+    {
+      "id": "prefs-current-host",
+      "label": "CFPreferences current-user current-host",
+      "kind": "engine",
+      "sources": ["prefs.rs", "ByHost com.apple.screensaver"],
+      "store": "CFPreferencesCopy/SetValue CurrentUser CurrentHost",
+      "state": "verified",
+      "home": null,
+      "notes": "Screen Saver idleTime including Never=0."
+    },
+    {
+      "id": "notify",
+      "label": "Darwin CFNotificationCenter",
+      "kind": "engine",
+      "sources": ["notify.rs"],
+      "store": "CFNotificationCenterGetDarwinNotifyCenter",
+      "state": "verified",
+      "home": null,
+      "notes": "Appearance theme/color/scroll + com.apple.wallpaper."
+    },
+    {
+      "id": "cabi",
+      "label": "C ABI dlopen",
+      "kind": "engine",
+      "sources": ["cabi.rs", "wallpaperkit.h"],
+      "store": "ss2_* + wallpaperkit_apply_all_spaces / wallpaperkit_last_error",
+      "state": "verified",
+      "home": null,
+      "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases."
+    },
+    {
+      "id": "hook",
+      "label": "Listener dylib",
+      "kind": "engine",
+      "sources": ["system-settings-hook"],
+      "store": "constructor log; CFPreferencesSetAppValue_hooked unused interpose stub",
+      "state": "verified",
+      "home": null,
+      "notes": "Discover-only. Not the apply path. Exports CFPreferencesSetAppValue_hooked."
+    },
+    {
+      "id": "proto-nav",
+      "label": "Slint proto crate-backed nav only",
+      "kind": "engine",
+      "sources": ["ui/app.slint", "src/main.rs"],
+      "store": "pages general / appearance / wallpaper",
+      "state": "verified",
+      "home": null,
+      "notes": "Three crate pages. No mock panes. Wave 2+ wait."
+    }
+  ]
+}

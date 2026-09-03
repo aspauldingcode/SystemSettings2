@@ -1,0 +1,14 @@
+[package]
+name = "ss2"
+version = "0.1.0"
+edition = "2021"
+description = "CLI for system-settings-core — same stores System Settings commits"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "ss2"
+path = "src/main.rs"
+
+[dependencies]
+system-settings-core = { path = "../system-settings-core" }

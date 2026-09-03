@@ -1,0 +1,41 @@
+{
+  "id": "storage",
+  "bundle": "com.apple.settings.Storage",
+  "url": "x-apple.systempreferences:com.apple.settings.Storage",
+  "wave": 8,
+  "title": "Storage",
+  "appex": "/System/Library/ExtensionKit/Extensions/Storage.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "%d-items-will-be-deleted-immediately,-freeing-%@",
+      "label": "%d items will be deleted immediately, freeing %@ of storage. You can\u2019t undo this action.",
+      "kind": "read",
+      "sources": [
+        "loctable:%d items will be deleted immediately, freeing %@ of storage. You can\u2019t undo this action."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%d-items-will-be-deleted-immediately.-you-can\u2019t-",
+      "label": "%d items will be deleted immediately. You can\u2019t undo this action.",
+      "kind": "read",
+      "sources": [
+        "loctable:%d items will be deleted immediately. You can\u2019t undo this action."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "are-you-sure-you-want-to-delete-the-%d-selected-",
+      "label": "Are you sure you want to delete the %d selected items?",
+      "kind": "read",
+      "sources": [
+        "loctable:Are you sure you want to delete the %d selected items?"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

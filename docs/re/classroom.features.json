@@ -1,0 +1,22 @@
+{
+  "id": "classroom",
+  "bundle": "com.apple.Classroom-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Classroom-Settings.extension",
+  "wave": 9,
+  "title": "Classroom",
+  "appex": "/System/Library/ExtensionKit/Extensions/ClassroomSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Classroom",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

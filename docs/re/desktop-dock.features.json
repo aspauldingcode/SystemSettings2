@@ -1,0 +1,822 @@
+{
+  "id": "desktop-dock",
+  "bundle": "com.apple.Desktop-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Desktop-Settings.extension",
+  "wave": 4,
+  "title": "Desktop & Dock",
+  "appex": "/System/Library/ExtensionKit/Extensions/DesktopSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "%@-(%@)",
+      "label": "%@ (%@)",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ (%@)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-hot-key-setting-conflicts-with-the-setti",
+      "label": "%@ This hot key setting conflicts with the settings for another hot key. [Keyboard Settings\u2026](x-apple.systempreferences:com.apple.Keyboard-Settings.extension)",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This hot key setting conflicts with the settings for another hot key. [Keyboard Settings\u2026](x-apple.systempreferences:com.apple.Keyboard-Settings.extension)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-mouse-button-setting-conflicts-with-the-",
+      "label": "%@ This mouse button setting conflicts with the settings for another mouse button.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This mouse button setting conflicts with the settings for another mouse button."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all-at-once",
+      "label": "All at Once",
+      "kind": "read",
+      "sources": [
+        "loctable:All at Once"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always",
+      "label": "Always",
+      "kind": "read",
+      "sources": [
+        "loctable:Always"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "animate-opening-applications",
+      "label": "Animate opening applications",
+      "kind": "read",
+      "sources": [
+        "loctable:Animate opening applications"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application-windows",
+      "label": "Application Windows",
+      "kind": "read",
+      "sources": [
+        "loctable:Application Windows"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application-windows",
+      "label": "Application windows",
+      "kind": "read",
+      "sources": [
+        "loctable:Application windows"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applications",
+      "label": "Applications",
+      "kind": "read",
+      "sources": [
+        "loctable:Applications"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apps",
+      "label": "Apps",
+      "kind": "read",
+      "sources": [
+        "loctable:Apps"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask-to-keep-changes-when-closing-documents",
+      "label": "Ask to keep changes when closing documents",
+      "kind": "read",
+      "sources": [
+        "loctable:Ask to keep changes when closing documents"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically",
+      "label": "Automatically",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatically"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically-hide-and-show-the-dock",
+      "label": "Automatically hide and show the Dock",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatically hide and show the Dock"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically-hide-and-show-the-menu-bar",
+      "label": "Automatically hide and show the menu bar",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatically hide and show the menu bar"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically-rearrange-spaces-based-on-most-rec",
+      "label": "Automatically rearrange Spaces based on most recent use",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatically rearrange Spaces based on most recent use"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bottom",
+      "label": "Bottom",
+      "kind": "read",
+      "sources": [
+        "loctable:Bottom"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bottom-left-hot-corner",
+      "label": "Bottom Left Hot Corner",
+      "kind": "read",
+      "sources": [
+        "loctable:Bottom Left Hot Corner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bottom-right-hot-corner",
+      "label": "Bottom Right Hot Corner",
+      "kind": "read",
+      "sources": [
+        "loctable:Bottom Right Hot Corner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-dock-size",
+      "label": "Change Dock Size",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Dock Size"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-dock-magnification",
+      "label": "Change Dock magnification",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Dock magnification"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-dock-minimize-effect",
+      "label": "Change Dock minimize effect",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Dock minimize effect"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-dock-position",
+      "label": "Change Dock position",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Dock position"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-mission-control-keyboard-shortcut",
+      "label": "Change Mission Control keyboard shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Mission Control keyboard shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-mission-control-mouse-button-shortcut",
+      "label": "Change Mission Control mouse button shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Mission Control mouse button shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-desktop",
+      "label": "Change Show Desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Show Desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-stage-manager-enabled",
+      "label": "Change Stage Manager enabled",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Stage Manager enabled"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-animate-opening-applications",
+      "label": "Change animate opening applications",
+      "kind": "read",
+      "sources": [
+        "loctable:Change animate opening applications"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-application-windows-keyboard-shortcut",
+      "label": "Change application windows keyboard shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Change application windows keyboard shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-application-windows-mouse-button-shortcut",
+      "label": "Change application windows mouse button shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Change application windows mouse button shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-ask-to-keep-changes-when-closing-document",
+      "label": "Change ask to keep changes when closing documents",
+      "kind": "read",
+      "sources": [
+        "loctable:Change ask to keep changes when closing documents"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-automatically-hide-and-show-the-dock",
+      "label": "Change automatically hide and show the Dock",
+      "kind": "read",
+      "sources": [
+        "loctable:Change automatically hide and show the Dock"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-automatically-rearrange-spaces",
+      "label": "Change automatically rearrange Spaces",
+      "kind": "read",
+      "sources": [
+        "loctable:Change automatically rearrange Spaces"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-automatically-switch-spaces",
+      "label": "Change automatically switch Spaces",
+      "kind": "read",
+      "sources": [
+        "loctable:Change automatically switch Spaces"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-bottom-left-hot-corner",
+      "label": "Change bottom left Hot Corner",
+      "kind": "read",
+      "sources": [
+        "loctable:Change bottom left Hot Corner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-bottom-right-hot-corner",
+      "label": "Change bottom right Hot Corner",
+      "kind": "read",
+      "sources": [
+        "loctable:Change bottom right Hot Corner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-close-windows-when-quitting-an-applicatio",
+      "label": "Change close windows when quitting an application",
+      "kind": "read",
+      "sources": [
+        "loctable:Change close windows when quitting an application"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-default-web-browser",
+      "label": "Change default web browser",
+      "kind": "read",
+      "sources": [
+        "loctable:Change default web browser"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-dim-widgets-on-desktop",
+      "label": "Change dim widgets on desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Change dim widgets on desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-displays-have-separate-spaces",
+      "label": "Change displays have separate Spaces",
+      "kind": "read",
+      "sources": [
+        "loctable:Change displays have separate Spaces"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-drag-windows-to-left-or-right-edge-of-scr",
+      "label": "Change drag windows to left or right edge of screen to tile",
+      "kind": "read",
+      "sources": [
+        "loctable:Change drag windows to left or right edge of screen to tile"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-drag-windows-to-menu-bar-to-fill-screen",
+      "label": "Change drag windows to menu bar to fill screen",
+      "kind": "read",
+      "sources": [
+        "loctable:Change drag windows to menu bar to fill screen"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-drag-windows-to-top-of-screen-to-enter-mi",
+      "label": "Change drag windows to top of screen to enter Mission Control",
+      "kind": "read",
+      "sources": [
+        "loctable:Change drag windows to top of screen to enter Mission Control"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-group-windows-by-application",
+      "label": "Change group windows by application",
+      "kind": "read",
+      "sources": [
+        "loctable:Change group windows by application"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-hold-\u2325-key-while-dragging-windows-to-tile",
+      "label": "Change hold \u2325 key while dragging windows to tile",
+      "kind": "read",
+      "sources": [
+        "loctable:Change hold \u2325 key while dragging windows to tile"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-iphone-widgets",
+      "label": "Change iPhone Widgets",
+      "kind": "read",
+      "sources": [
+        "loctable:Change iPhone Widgets"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-minimize-windows-into-application-icon",
+      "label": "Change minimize windows into application icon",
+      "kind": "read",
+      "sources": [
+        "loctable:Change minimize windows into application icon"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-preferred-window-tab-preference",
+      "label": "Change preferred window tab preference",
+      "kind": "read",
+      "sources": [
+        "loctable:Change preferred window tab preference"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-selected-iphone",
+      "label": "Change selected iPhone",
+      "kind": "read",
+      "sources": [
+        "loctable:Change selected iPhone"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-desktop-keyboard-shortcut",
+      "label": "Change show Desktop keyboard shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show Desktop keyboard shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-desktop-mouse-button-shortcut",
+      "label": "Change show Desktop mouse button shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show Desktop mouse button shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-widgets-on-desktop",
+      "label": "Change show Widgets on Desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show Widgets on Desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-in-stage-manager",
+      "label": "Change show in Stage Manager",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show in Stage Manager"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-indicators-for-open-applications",
+      "label": "Change show indicators for open applications",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show indicators for open applications"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-recent-apps-in-stage-manager",
+      "label": "Change show recent apps in Stage Manager",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show recent apps in Stage Manager"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-suggested-and-recent-apps-in-dock",
+      "label": "Change show suggested and recent apps in Dock",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show suggested and recent apps in Dock"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-show-windows-from-application-in-stage-ma",
+      "label": "Change show windows from application in Stage Manager",
+      "kind": "read",
+      "sources": [
+        "loctable:Change show windows from application in Stage Manager"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-tiled-windows-have-margins",
+      "label": "Change tiled windows have margins",
+      "kind": "read",
+      "sources": [
+        "loctable:Change tiled windows have margins"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-top-left-hot-corner",
+      "label": "Change top left Hot Corner",
+      "kind": "read",
+      "sources": [
+        "loctable:Change top left Hot Corner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-top-right-hot-corner",
+      "label": "Change top right Hot Corner",
+      "kind": "read",
+      "sources": [
+        "loctable:Change top right Hot Corner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-visible-items-in-stage-manager",
+      "label": "Change visible items in Stage Manager",
+      "kind": "read",
+      "sources": [
+        "loctable:Change visible items in Stage Manager"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-visible-items-on-desktop",
+      "label": "Change visible items on Desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Change visible items on Desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-window-title-bar-double-click-action",
+      "label": "Change window title bar double-click action",
+      "kind": "read",
+      "sources": [
+        "loctable:Change window title bar double-click action"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "click-wallpaper-to-move-windows-out-of-the-way,-",
+      "label": "Click wallpaper to move windows out of the way, revealing your desktop items and widgets.",
+      "kind": "read",
+      "sources": [
+        "loctable:Click wallpaper to move windows out of the way, revealing your desktop items and widgets."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "click-wallpaper-to-show-desktop",
+      "label": "Click wallpaper to show desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Click wallpaper to show desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "close-windows-when-quitting-an-application",
+      "label": "Close windows when quitting an application",
+      "kind": "read",
+      "sources": [
+        "loctable:Close windows when quitting an application"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "customize\u2026",
+      "label": "Customize\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Customize\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock_magnification_large",
+      "label": "DOCK_MAGNIFICATION_LARGE",
+      "kind": "read",
+      "sources": [
+        "loctable:DOCK_MAGNIFICATION_LARGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock_magnification_off",
+      "label": "DOCK_MAGNIFICATION_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:DOCK_MAGNIFICATION_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock_magnification_small",
+      "label": "DOCK_MAGNIFICATION_SMALL",
+      "kind": "read",
+      "sources": [
+        "loctable:DOCK_MAGNIFICATION_SMALL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock_size_large",
+      "label": "DOCK_SIZE_LARGE",
+      "kind": "read",
+      "sources": [
+        "loctable:DOCK_SIZE_LARGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock_size_small",
+      "label": "DOCK_SIZE_SMALL",
+      "kind": "read",
+      "sources": [
+        "loctable:DOCK_SIZE_SMALL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "default-web-browser",
+      "label": "Default web browser",
+      "kind": "read",
+      "sources": [
+        "loctable:Default web browser"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "desktop",
+      "label": "Desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "desktop-&-stage-manager",
+      "label": "Desktop & Stage Manager",
+      "kind": "read",
+      "sources": [
+        "loctable:Desktop & Stage Manager"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dim-widgets-on-desktop",
+      "label": "Dim widgets on desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Dim widgets on desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "disable-screen-saver",
+      "label": "Disable Screen Saver",
+      "kind": "read",
+      "sources": [
+        "loctable:Disable Screen Saver"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "displays-have-separate-spaces",
+      "label": "Displays have separate Spaces",
+      "kind": "read",
+      "sources": [
+        "loctable:Displays have separate Spaces"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock",
+      "label": "Dock",
+      "kind": "read",
+      "sources": [
+        "loctable:Dock"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock-effect-options",
+      "label": "Dock Effect Options",
+      "kind": "read",
+      "sources": [
+        "loctable:Dock Effect Options"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock-magnification-size",
+      "label": "Dock Magnification Size",
+      "kind": "read",
+      "sources": [
+        "loctable:Dock Magnification Size"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

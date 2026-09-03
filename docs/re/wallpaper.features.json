@@ -1,0 +1,118 @@
+{
+  "id": "wallpaper",
+  "bundle": "com.apple.Wallpaper-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension",
+  "home": {
+    "show_on_all_spaces": true,
+    "placement": "crop",
+    "desktop": "file:///Users/8amps/Library/Containers/com.apple.wallpaper.extension.image/Data/Library/Caches/6278B119-5A9F-4346-AA0D-6AC01C8BEA08.png",
+    "idle": "file:///Users/8amps/.cache/dendritic/lutgen/lake/tokyo-night-moon/light.png",
+    "idleTime": 1200,
+    "saver_mode": "custom",
+    "clock_font": "soft",
+    "clock_weight": 361,
+    "clock_large": "on-lock-screen"
+  },
+  "features": [
+    {
+      "id": "all-spaces",
+      "label": "Show on all Spaces",
+      "kind": "toggle",
+      "sources": ["loctable:SHOW_ON_ALL_SPACES"],
+      "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
+      "state": "verified",
+      "home": "on",
+      "notes": "ON trapped (Index collapsed). AX hidden while already allDisplays. OFF = snapshotAllSpaces → crate Unsupported."
+    },
+    {
+      "id": "placement",
+      "label": "Style / Fill Screen",
+      "kind": "enum",
+      "sources": ["loctable:STYLE", "ax"],
+      "store": "Index.plist EncodedOptionValues values.placement.picker._0.id Crop|Fit|Stretch|Center",
+      "state": "verified",
+      "home": "crop",
+      "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02."
+    },
+    {
+      "id": "desktop-image",
+      "label": "Desktop image (current / gallery apply)",
+      "kind": "gallery",
+      "sources": ["loctable:WALLPAPERS", "ax:Dynamic Wallpapers"],
+      "store": "Index.plist Desktop Choice imageFile url; provider com.apple.wallpaper.choice.image",
+      "state": "verified",
+      "home": "current cache png",
+      "notes": "apply_all_spaces / apply_desktop_and_idle write the store. Did not leave a probe gallery tile applied."
+    },
+    {
+      "id": "idle-image",
+      "label": "Idle / lock image",
+      "kind": "read",
+      "sources": ["Index.plist Idle"],
+      "store": "Index.plist Idle Choice imageFile",
+      "state": "verified",
+      "home": "dendritic lutgen png",
+      "notes": "Automatic linked drops Idle. Custom restore writes Desktop+Idle."
+    },
+    {
+      "id": "import-photo",
+      "label": "Add Photo… / Choose File…",
+      "kind": "gallery",
+      "sources": ["loctable:ADD_PHOTO", "loctable:CHOOSE_FILE", "loctable:CHOOSE_FROM_PHOTOS", "loctable:CHOOSE_FOLDER"],
+      "store": "com.apple.wallpaper.extension.image ChoiceRequests.ImageFiles + Caches/<UUID>.ext",
+      "state": "verified",
+      "home": null,
+      "notes": "Port macos-wallpaper-daemon-rse Import.swift. Idempotent on originalURL. Folder import still RSE-unported."
+    },
+    {
+      "id": "saver-delay",
+      "label": "Start Screen Saver… delay",
+      "kind": "enum",
+      "sources": ["loctable:START_SCREEN_SAVER", "loctable:START_SCREEN_SAVER_NEVER", "ax"],
+      "store": "ByHost com.apple.screensaver idleTime seconds; ScreenSaverDefaults.setDelay:",
+      "state": "verified",
+      "home": 1200,
+      "notes": "10 min=600; Never=0; 2.5h=9000. Restored After 20 minutes=1200."
+    },
+    {
+      "id": "use-screen-saver",
+      "label": "Use Screen Saver",
+      "kind": "enum",
+      "sources": ["loctable:USE_SCREEN_SAVER", "loctable:SHOW_AS_WALLPAPER", "ax"],
+      "store": "Index.plist AllSpacesAndDisplays.Type linked|individual; WallpaperAgent useAsDesktopWallpaperAndScreenSaverWallpaper",
+      "state": "verified",
+      "home": "custom",
+      "notes": "Tahoe AX: section header over Automatic/Custom radios. Same store as saver-mode."
+    },
+    {
+      "id": "saver-mode",
+      "label": "Automatic / Custom screen saver",
+      "kind": "enum",
+      "sources": ["loctable:AUTOMATIC", "loctable:CUSTOM", "ax"],
+      "store": "Index Type=linked + Linked=<desktop node> (Automatic); Type=individual Desktop+Idle (Custom)",
+      "state": "verified",
+      "home": "custom",
+      "notes": "Trapped 2026-09-02. Automatic collapsed Idle. Restored via apply_desktop_and_idle."
+    },
+    {
+      "id": "clock-large",
+      "label": "Show large clock",
+      "kind": "enum",
+      "sources": ["loctable:SHOW_LARGE_CLOCK", "ax"],
+      "store": null,
+      "state": "verified",
+      "home": "on-lock-screen",
+      "notes": "AX home On Lock Screen. _showLargeClock not in user defaults. Crate write Unsupported."
+    },
+    {
+      "id": "clock-font",
+      "label": "Clock font + weight",
+      "kind": "slider",
+      "sources": ["loctable:WEIGHT", "ax"],
+      "store": "/Library/Preferences/com.apple.loginwindow ClockFontIdentifier + ClockFontWeight",
+      "state": "verified",
+      "home": "soft/361",
+      "notes": "Crate read-only. Writes authenticate."
+    }
+  ]
+}

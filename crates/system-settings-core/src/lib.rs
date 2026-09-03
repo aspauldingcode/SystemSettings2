@@ -1,0 +1,265 @@
+//! macOS settings engine. Clients (Slint, CLI, C ABI) call this crate.
+//! Behavior never lives in a GUI.
+
+pub mod appearance;
+mod cabi;
+mod error;
+pub mod general;
+pub mod inject;
+mod notify;
+mod prefs;
+mod skylight;
+pub mod sip;
+pub mod wallpaper;
+
+pub use appearance::{
+    AccentColor, Appearance, GlassStyle, IconStyle, IconTheme, ScrollBarClick, ScrollBars,
+    SidebarIconSize, Theme,
+};
+pub use error::{Error, Result};
+pub use general::{About, HostedPane, General};
+pub use inject::{can_inject, launch_settings_with_hook};
+pub use sip::{SipStatus, sip_status};
+pub use wallpaper::{ClockAppearance, Placement, ScreenSaverMode, WallpaperStatus};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static APPEARANCE_LOCK: Mutex<()> = Mutex::new(());
+    static WALLPAPER_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn stores_match_settings_keys() {
+        assert_eq!(wallpaper::parse_idle_seconds("20m"), 1200);
+        assert_eq!(wallpaper::parse_idle_seconds("never"), 0);
+        assert_eq!(wallpaper::parse_idle_seconds("1h"), 3600);
+        assert_eq!(
+            appearance::highlight_label("0.752941 0.964706 0.678431 Green"),
+            "green"
+        );
+        assert_eq!(
+            appearance::highlight_label("0.2039 0.3294 0.5411 1.00"),
+            "blue"
+        );
+    }
+
+    #[test]
+    fn sip_readable() {
+        let s = sip_status();
+        assert!(s.config != 0 || !s.disabled);
+    }
+
+    #[test]
+    fn skylight_matches_prefs_theme() {
+            let _g = APPEARANCE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let a = appearance::get().expect("appearance get");
+        match a.theme {
+            Theme::Dark => assert_eq!(crate::skylight::appearance_is_dark(), Some(true)),
+            Theme::Light => assert_eq!(crate::skylight::appearance_is_dark(), Some(false)),
+            Theme::Auto => {}
+        }
+    }
+
+    #[test]
+    fn appearance_matches_trapped_defaults() {
+            let _g = APPEARANCE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let a = appearance::get().expect("appearance get");
+        // Restored after Purple probe: Blue + Light + Clear glass.
+        assert_eq!(a.accent, AccentColor::Blue);
+        assert_eq!(a.theme, Theme::Light);
+        assert_eq!(a.glass, GlassStyle::Clear);
+        assert_eq!(a.icon_style, IconStyle::Tinted);
+        assert_eq!(a.icon_theme, IconTheme::Auto);
+        assert_eq!(a.icon_tint, "Other");
+        assert_eq!(a.sidebar, SidebarIconSize::Medium);
+        assert!(a.wallpaper_tint);
+        assert_eq!(a.scroll_bars, ScrollBars::Automatic);
+        assert_eq!(a.scroll_click, ScrollBarClick::NextPage);
+    }
+
+    #[test]
+    fn appearance_roundtrip_restores_home() {
+            let _g = APPEARANCE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        use appearance::*;
+        set_accent(AccentColor::Orange).expect("orange");
+        assert_eq!(get().unwrap().accent, AccentColor::Orange);
+        set_accent(AccentColor::Yellow).expect("yellow");
+        assert_eq!(get().unwrap().accent, AccentColor::Yellow);
+        set_accent(AccentColor::Green).expect("green");
+        assert_eq!(get().unwrap().accent, AccentColor::Green);
+        set_accent(AccentColor::Blue).expect("blue");
+        assert_eq!(get().unwrap().accent, AccentColor::Blue);
+
+        set_sidebar(SidebarIconSize::Small).expect("small");
+        assert_eq!(get().unwrap().sidebar, SidebarIconSize::Small);
+        set_sidebar(SidebarIconSize::Large).expect("large");
+        assert_eq!(get().unwrap().sidebar, SidebarIconSize::Large);
+        set_sidebar(SidebarIconSize::Medium).expect("medium");
+        assert_eq!(get().unwrap().sidebar, SidebarIconSize::Medium);
+
+        set_wallpaper_tint(false).expect("tint off");
+        assert!(!get().unwrap().wallpaper_tint);
+        set_wallpaper_tint(true).expect("tint on");
+        assert!(get().unwrap().wallpaper_tint);
+
+        set_scroll_bars(ScrollBars::WhenScrolling).expect("when");
+        assert_eq!(get().unwrap().scroll_bars, ScrollBars::WhenScrolling);
+        set_scroll_bars(ScrollBars::Always).expect("always");
+        assert_eq!(get().unwrap().scroll_bars, ScrollBars::Always);
+        set_scroll_bars(ScrollBars::Automatic).expect("auto");
+        assert_eq!(get().unwrap().scroll_bars, ScrollBars::Automatic);
+
+        set_scroll_click(ScrollBarClick::JumpToSpot).expect("jump");
+        assert_eq!(get().unwrap().scroll_click, ScrollBarClick::JumpToSpot);
+        set_scroll_click(ScrollBarClick::NextPage).expect("page");
+        assert_eq!(get().unwrap().scroll_click, ScrollBarClick::NextPage);
+
+        set_icon_tint("Red").expect("tint red");
+        assert_eq!(get().unwrap().icon_tint, "Red");
+        set_icon_tint("Other").expect("tint other");
+        assert_eq!(get().unwrap().icon_tint, "Other");
+
+        let green = "0.752941 0.964706 0.678431 Green";
+        set_highlight(green).expect("hl");
+        assert!(get().unwrap().highlight.contains("Green") || get().unwrap().highlight.contains("0.752"));
+        set_highlight("0.2039 0.3294 0.5411 1.00").expect("hl home");
+
+        set_theme(Theme::Dark).expect("dark");
+        assert_eq!(get().unwrap().theme, Theme::Dark);
+        if let Some(dark) = crate::skylight::appearance_is_dark() {
+            assert!(dark, "SkyLight still light after set_theme Dark");
+        }
+        set_theme(Theme::Light).expect("light");
+        assert_eq!(get().unwrap().theme, Theme::Light);
+        if let Some(dark) = crate::skylight::appearance_is_dark() {
+            assert!(!dark, "SkyLight still dark after set_theme Light");
+        }
+    }
+
+    #[test]
+    fn wallpaper_all_spaces_on_this_host() {
+            let _g = WALLPAPER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let w = wallpaper::status().expect("wallpaper index");
+        assert!(w.show_on_all_spaces, "host Index.plist is allDisplays");
+        assert!(w.desktop.is_some());
+        assert_eq!(w.placement, Placement::Crop);
+        assert_eq!(w.screen_saver_idle_seconds, 1200, "After 20 minutes");
+        assert_eq!(w.screen_saver_mode, wallpaper::ScreenSaverMode::Custom);
+        assert!(
+            w.idle
+                .as_deref()
+                .is_some_and(|u| u.contains("dendritic")),
+            "home idle is dendritic lutgen PNG"
+        );
+        assert_eq!(w.clock.font, "soft");
+        assert_eq!(w.clock.weight, 361);
+    }
+
+    #[test]
+    fn wallpaper_roundtrip_restores_home() {
+            let _g = WALLPAPER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        use std::path::Path;
+        use wallpaper::*;
+        let home = status().expect("home");
+        let desktop = home
+            .desktop
+            .as_deref()
+            .and_then(|u| u.strip_prefix("file://"))
+            .map(Path::new)
+            .expect("desktop path");
+        let idle = home
+            .idle
+            .as_deref()
+            .and_then(|u| u.strip_prefix("file://"))
+            .map(Path::new)
+            .expect("idle path");
+
+        set_screen_saver_idle_seconds(0).expect("never");
+        assert_eq!(screen_saver_idle_seconds().unwrap(), 0);
+        set_screen_saver_idle_seconds(1200).expect("20m");
+        assert_eq!(screen_saver_idle_seconds().unwrap(), 1200);
+
+        set_screen_saver_mode(ScreenSaverMode::Automatic).expect("auto");
+        let auto = status().unwrap();
+        assert_eq!(auto.screen_saver_mode, ScreenSaverMode::Automatic);
+        assert!(auto.idle.is_none());
+        set_screen_saver_mode(ScreenSaverMode::Custom).expect("custom");
+        apply_desktop_and_idle(desktop, idle, "crop").expect("restore images");
+        let back = status().unwrap();
+        assert_eq!(back.screen_saver_mode, ScreenSaverMode::Custom);
+        let idle_name = idle
+            .file_name()
+            .and_then(|n| n.to_str())
+            .expect("idle file name");
+        assert!(
+            back.idle
+                .as_deref()
+                .is_some_and(|u| u.contains(idle_name)),
+            "idle should restore to {}",
+            idle.display()
+        );
+
+        set_placement(Placement::Fit).expect("fit");
+        assert_eq!(status().unwrap().placement, Placement::Fit);
+        set_placement(Placement::Crop).expect("crop");
+        assert_eq!(status().unwrap().placement, Placement::Crop);
+
+        let imported = import_photo(desktop).expect("import");
+        assert!(imported.is_file());
+
+        assert!(matches!(
+            set_show_on_all_spaces(false),
+            Err(Error::Unsupported(_))
+        ));
+        assert!(matches!(set_large_clock("never"), Err(Error::Unsupported(_))));
+        assert!(matches!(
+            set_clock_appearance("soft", 361),
+            Err(Error::Unsupported(_))
+        ));
+
+        apply_desktop_and_idle(desktop, idle, "crop").expect("home images");
+        set_screen_saver_idle_seconds(1200).expect("home delay");
+        let done = status().unwrap();
+        assert_eq!(done.screen_saver_idle_seconds, 1200);
+        assert_eq!(done.placement, Placement::Crop);
+        assert_eq!(done.screen_saver_mode, ScreenSaverMode::Custom);
+    }
+
+    #[test]
+    fn general_hub_lists_live_ax_children() {
+        let titles: Vec<&str> = general::hosted_panes().iter().map(|p| p.title).collect();
+        assert_eq!(
+            titles,
+            [
+                "About",
+                "Software Update",
+                "Storage",
+                "AppleCare & Warranty",
+                "AirDrop & Continuity",
+                "AutoFill & Passwords",
+                "Date & Time",
+                "Language & Region",
+                "Login Items & Extensions",
+                "Sharing",
+                "Startup Disk",
+                "Time Machine",
+                "Device Management",
+                "Transfer or Reset",
+            ]
+        );
+        let g = general::get();
+        assert!(!g.about.model_id.is_empty());
+        assert!(!g.about.model_name.is_empty());
+        assert_eq!(g.sip, "off");
+        assert!(g.about.os_version.starts_with("26."));
+        assert_eq!(g.about.os_name, "macOS Tahoe");
+        assert_eq!(g.about.model_name, "MacBook Air");
+        assert_eq!(g.about.model_year, "M1, 2020");
+        assert_eq!(g.about.chip, "Apple M1");
+        assert_eq!(g.about.memory, "16 GB");
+        assert!(!g.about.name.is_empty());
+        assert!(!g.about.serial.is_empty() && g.about.serial != "?");
+    }
+}

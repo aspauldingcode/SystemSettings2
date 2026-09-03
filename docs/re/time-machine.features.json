@@ -1,0 +1,22 @@
+{
+  "id": "time-machine",
+  "bundle": "com.apple.Time-Machine-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Time-Machine-Settings.extension",
+  "wave": 8,
+  "title": "Time Machine",
+  "appex": "/System/Library/ExtensionKit/Extensions/TimeMachineSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Time Machine",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

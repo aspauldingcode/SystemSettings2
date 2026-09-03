@@ -1,0 +1,822 @@
+{
+  "id": "network",
+  "bundle": "com.apple.Network-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Network-Settings.extension",
+  "wave": 2,
+  "title": "Network",
+  "appex": "/System/Library/ExtensionKit/Extensions/Network.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "%@_mdm_managed",
+      "label": "%@_MDM_MANAGED",
+      "kind": "read",
+      "sources": [
+        "loctable:%@_MDM_MANAGED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "0.0.0.0",
+      "label": "0.0.0.0",
+      "kind": "read",
+      "sources": [
+        "loctable:0.0.0.0"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "6to4",
+      "label": "6to4",
+      "kind": "read",
+      "sources": [
+        "loctable:6to4"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x",
+      "label": "8021X",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_auth_status_connect_button",
+      "label": "8021X_AUTH_STATUS_CONNECT_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_AUTH_STATUS_CONNECT_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_auth_status_disconnect_button",
+      "label": "8021X_AUTH_STATUS_DISCONNECT_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_AUTH_STATUS_DISCONNECT_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_auth_status_label",
+      "label": "8021X_AUTH_STATUS_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_AUTH_STATUS_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_auth_status_profile_name_default",
+      "label": "8021X_AUTH_STATUS_PROFILE_NAME_DEFAULT",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_AUTH_STATUS_PROFILE_NAME_DEFAULT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_auth_status_profile_name_unknown",
+      "label": "8021X_AUTH_STATUS_PROFILE_NAME_UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_AUTH_STATUS_PROFILE_NAME_UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_enable_automatic_connection",
+      "label": "8021X_ENABLE_AUTOMATIC_CONNECTION",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_ENABLE_AUTOMATIC_CONNECTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_explanation",
+      "label": "8021X_EXPLANATION",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_EXPLANATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_authentication_type_label",
+      "label": "8021X_PROFILE_AUTHENTICATION_TYPE_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_AUTHENTICATION_TYPE_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_delete_profile_button",
+      "label": "8021X_PROFILE_DELETE_PROFILE_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_DELETE_PROFILE_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_eap_type_unknown",
+      "label": "8021X_PROFILE_EAP_TYPE_UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_EAP_TYPE_UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_information_header",
+      "label": "8021X_PROFILE_INFORMATION_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_INFORMATION_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_migrated_profile_footer",
+      "label": "8021X_PROFILE_MIGRATED_PROFILE_FOOTER",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_MIGRATED_PROFILE_FOOTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_name_label",
+      "label": "8021X_PROFILE_NAME_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_NAME_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_security_type_label",
+      "label": "8021X_PROFILE_SECURITY_TYPE_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_SECURITY_TYPE_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_ssid_label",
+      "label": "8021X_PROFILE_SSID_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_SSID_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_trusted_certificates_label",
+      "label": "8021X_PROFILE_TRUSTED_CERTIFICATES_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_TRUSTED_CERTIFICATES_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_profile_trusted_server_label",
+      "label": "8021X_PROFILE_TRUSTED_SERVER_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:8021X_PROFILE_TRUSTED_SERVER_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "8021x_keychain",
+      "label": "8021x_KEYCHAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:8021x_KEYCHAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "account_name",
+      "label": "ACCOUNT_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCOUNT_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "action_menu_tooltip",
+      "label": "ACTION_MENU_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ACTION_MENU_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_8021x_config_tooltip",
+      "label": "ADD_8021X_CONFIG_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_8021X_CONFIG_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_dns_server_tooltip",
+      "label": "ADD_DNS_SERVER_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_DNS_SERVER_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_ipv6_address_tooltip",
+      "label": "ADD_IPV6_ADDRESS_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_IPV6_ADDRESS_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_location_tooltip",
+      "label": "ADD_LOCATION_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_LOCATION_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_network_tooltip",
+      "label": "ADD_NETWORK_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_NETWORK_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_search_domain_tooltip",
+      "label": "ADD_SEARCH_DOMAIN_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_SEARCH_DOMAIN_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_service",
+      "label": "ADD_SERVICE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_SERVICE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_service_interface",
+      "label": "ADD_SERVICE_INTERFACE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_SERVICE_INTERFACE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_service_service_name",
+      "label": "ADD_SERVICE_SERVICE_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_SERVICE_SERVICE_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_service_tooltip",
+      "label": "ADD_SERVICE_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_SERVICE_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_wins_server_tooltip",
+      "label": "ADD_WINS_SERVER_TOOLTIP",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_WINS_SERVER_TOOLTIP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced",
+      "label": "ADVANCED",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVANCED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced_configuration_button",
+      "label": "ADVANCED_CONFIGURATION_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVANCED_CONFIGURATION_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced_dns_domain",
+      "label": "ADVANCED_DNS_DOMAIN",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVANCED_DNS_DOMAIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced_dns_server",
+      "label": "ADVANCED_DNS_SERVER",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVANCED_DNS_SERVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced_service_name",
+      "label": "ADVANCED_SERVICE_NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVANCED_SERVICE_NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_auto_hotspot_ask_to_join",
+      "label": "AIRPORT_AUTO_HOTSPOT_ASK_TO_JOIN",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_AUTO_HOTSPOT_ASK_TO_JOIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_auto_hotspot_automatic",
+      "label": "AIRPORT_AUTO_HOTSPOT_AUTOMATIC",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_AUTO_HOTSPOT_AUTOMATIC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_auto_hotspot_never",
+      "label": "AIRPORT_AUTO_HOTSPOT_NEVER",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_AUTO_HOTSPOT_NEVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_connected",
+      "label": "AIRPORT_CONNECTED",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_CONNECTED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_connected_to",
+      "label": "AIRPORT_CONNECTED_TO",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_CONNECTED_TO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_connected_to_ibss",
+      "label": "AIRPORT_CONNECTED_TO_IBSS",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_CONNECTED_TO_IBSS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_connected_with_ip",
+      "label": "AIRPORT_CONNECTED_WITH_IP",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_CONNECTED_WITH_IP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_id",
+      "label": "AIRPORT_ID",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_ID"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_internet_sharing",
+      "label": "AIRPORT_INTERNET_SHARING",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_INTERNET_SHARING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_join_automatically_off",
+      "label": "AIRPORT_JOIN_AUTOMATICALLY_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_JOIN_AUTOMATICALLY_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_join_automatically_on",
+      "label": "AIRPORT_JOIN_AUTOMATICALLY_ON",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_JOIN_AUTOMATICALLY_ON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_link_local",
+      "label": "AIRPORT_LINK_LOCAL",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_LINK_LOCAL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_not_connected_to_network",
+      "label": "AIRPORT_NOT_CONNECTED_TO_NETWORK",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NOT_CONNECTED_TO_NETWORK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_no_dns",
+      "label": "AIRPORT_NO_DNS",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NO_DNS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_no_ip",
+      "label": "AIRPORT_NO_IP",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NO_IP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_no_ip_configmethod",
+      "label": "AIRPORT_NO_IP_CONFIGMETHOD",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NO_IP_CONFIGMETHOD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_no_network",
+      "label": "AIRPORT_NO_NETWORK",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NO_NETWORK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_no_reach_ip",
+      "label": "AIRPORT_NO_REACH_IP",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NO_REACH_IP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_no_router",
+      "label": "AIRPORT_NO_ROUTER",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_NO_ROUTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_off",
+      "label": "AIRPORT_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_on",
+      "label": "AIRPORT_ON",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_ON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_power_off",
+      "label": "AIRPORT_POWER_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_POWER_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_power_on",
+      "label": "AIRPORT_POWER_ON",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_POWER_ON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "airport_unknown",
+      "label": "AIRPORT_UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:AIRPORT_UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_import_failed_message",
+      "label": "ALERT_IMPORT_FAILED_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_IMPORT_FAILED_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_import_failed_no_services",
+      "label": "ALERT_IMPORT_FAILED_NO_SERVICES",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_IMPORT_FAILED_NO_SERVICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_import_failed_title",
+      "label": "ALERT_IMPORT_FAILED_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_IMPORT_FAILED_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes",
+      "label": "ALERT_UNSAVED_CHANGES",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_connecting",
+      "label": "ALERT_UNSAVED_CHANGES_CONNECTING",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_CONNECTING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_exit",
+      "label": "ALERT_UNSAVED_CHANGES_EXIT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_EXIT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_format",
+      "label": "ALERT_UNSAVED_CHANGES_FORMAT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_FORMAT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_import",
+      "label": "ALERT_UNSAVED_CHANGES_IMPORT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_IMPORT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_location_edit",
+      "label": "ALERT_UNSAVED_CHANGES_LOCATION_EDIT",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_LOCATION_EDIT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_location_switch",
+      "label": "ALERT_UNSAVED_CHANGES_LOCATION_SWITCH",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_LOCATION_SWITCH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_switch",
+      "label": "ALERT_UNSAVED_CHANGES_SWITCH",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_SWITCH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_toggle_airport_power",
+      "label": "ALERT_UNSAVED_CHANGES_TOGGLE_AIRPORT_POWER",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_TOGGLE_AIRPORT_POWER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alert_unsaved_changes_toggle_dhcp_lease",
+      "label": "ALERT_UNSAVED_CHANGES_TOGGLE_DHCP_LEASE",
+      "kind": "read",
+      "sources": [
+        "loctable:ALERT_UNSAVED_CHANGES_TOGGLE_DHCP_LEASE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "appletalk_alrt",
+      "label": "APPLETALK_ALRT",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLETALK_ALRT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "appletalk_alrt_dup_service",
+      "label": "APPLETALK_ALRT_DUP_SERVICE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLETALK_ALRT_DUP_SERVICE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "appletalk_alrt_explanation",
+      "label": "APPLETALK_ALRT_EXPLANATION",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLETALK_ALRT_EXPLANATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

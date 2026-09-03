@@ -1,0 +1,22 @@
+{
+  "id": "game-center",
+  "bundle": "com.apple.Game-Center-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Game-Center-Settings.extension",
+  "wave": 6,
+  "title": "Game Center",
+  "appex": "/System/Library/ExtensionKit/Extensions/GameCenterMacOSSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Game Center",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

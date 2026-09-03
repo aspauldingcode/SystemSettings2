@@ -1,59 +1,390 @@
-import { Theme } from "theme.slint";
-import { SidebarItem, SettingGroup } from "types.slint";
-import { Sidebar } from "sidebar.slint";
-import { DetailPane } from "detail.slint";
+export struct NavItem {
+    id: string,
+    label: string,
+}
 
-export { SidebarItem, SettingGroup, SettingRow } from "types.slint";
+export struct Field {
+    key: string,
+    value: string,
+}
 
 export component AppWindow inherits Window {
-    title: "System Settings";
-    min-width: 720px;
-    min-height: 540px;
-    preferred-width: 800px;
-    preferred-height: 640px;
-    background: Theme.window-bg;
-    default-font-size: 13px;
+    title: "settings";
+    min-width: 1px;
+    min-height: 1px;
+    preferred-width: 640px;
+    preferred-height: 420px;
+    background: #0e0e0e;
+    default-font-size: root.unit;
+    default-font-family: "monospace";
 
-    in-out property <[SidebarItem]> items;
-    in-out property <[SettingGroup]> groups;
-    in-out property <string> selected-id: "wifi";
-    in-out property <string> page-title: "Wi-Fi";
-    in-out property <string> page-icon-kind: "wifi";
-    in-out property <color> page-icon-bg: #007aff;
-    in-out property <string> page-kind: "standard";
-    in-out property <string> search-text;
+    in-out property <[NavItem]> nav;
+    in-out property <[Field]> fields;
+    in-out property <string> selected-id: "network";
+    in-out property <string> page-title: "network";
+    in-out property <int> nav-index: 0;
+    in-out property <int> field-index: 0;
+    in-out property <bool> drill: false;
 
-    callback select-item(string);
-    callback search-edited(string);
+    callback move-nav(int);
+    callback move-field(int);
+    callback nudge-value(int);
+    callback pick-nav(int);
+    callback pick-field(int);
 
-    HorizontalLayout {
-        Sidebar {
-            width: Theme.sidebar-width;
-            items: root.items;
-            selected-id <=> root.selected-id;
-            search-text <=> root.search-text;
-            select-item(id) => {
-                root.select-item(id);
+    property <color> ink: #0e0e0e;
+    property <color> paper: #e8e4d4;
+    property <color> mark: #c8ff2d;
+    property <color> mute: #6a675c;
+
+    property <length> unit: max(7px, min(22px, min(keys.width, keys.height) / 36));
+    property <bool> narrow: keys.width < 420px;
+    property <bool> list-view: narrow && !drill;
+    property <bool> page-view: narrow && drill;
+    property <length> head: max(18px, unit * 2.2);
+    property <length> row-h: max(16px, unit * 1.9);
+    property <length> gap: max(1px, unit / 7);
+
+    function open-page(index: int) {
+        root.pick-nav(index);
+        root.drill = true;
+        keys.focus();
+    }
+
+    function go-back() {
+        root.drill = false;
+        keys.focus();
+    }
+
+    keys := FocusScope {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+
+        key-pressed(event) => {
+            if root.page-view && (event.text == Key.Escape || event.text == Key.Backspace) {
+                root.go-back();
+                accept
+            } else if root.list-view && (event.text == Key.DownArrow || event.text == "j" || event.text == "J") {
+                root.move-nav(1);
+                accept
+            } else if root.list-view && (event.text == Key.UpArrow || event.text == "k" || event.text == "K") {
+                root.move-nav(-1);
+                accept
+            } else if root.list-view && (event.text == Key.RightArrow || event.text == "l" || event.text == "L" || event.text == Key.Space || event.text == Key.Return) {
+                root.open-page(root.nav-index);
+                accept
+            } else if !root.list-view && (event.text == Key.DownArrow || event.text == "j" || event.text == "J") {
+                root.move-field(1);
+                accept
+            } else if !root.list-view && (event.text == Key.UpArrow || event.text == "k" || event.text == "K") {
+                root.move-field(-1);
+                accept
+            } else if !root.list-view && (event.text == Key.RightArrow || event.text == "l" || event.text == "L" || event.text == Key.Space || event.text == Key.Return) {
+                root.nudge-value(1);
+                accept
+            } else if !root.list-view && (event.text == Key.LeftArrow || event.text == "h" || event.text == "H") {
+                root.nudge-value(-1);
+                accept
+            } else if !root.narrow && (event.text == Key.PageDown || event.text == "]" || event.text == Key.Tab) {
+                root.move-nav(1);
+                accept
+            } else if !root.narrow && (event.text == Key.PageUp || event.text == "[") {
+                root.move-nav(-1);
+                accept
+            } else if event.text == "1" {
+                root.open-page(0);
+                accept
+            } else if event.text == "2" {
+                root.open-page(1);
+                accept
+            } else if event.text == "3" {
+                root.open-page(2);
+                accept
+            } else {
+                reject
             }
-            search-edited(value) => {
-                root.search-edited(value);
+        }
+
+        VerticalLayout {
+            spacing: 0;
+
+            Rectangle {
+                height: head;
+                background: mark;
+                vertical-stretch: 0;
+
+                if page-view: TouchArea {
+                    clicked => {
+                        root.go-back();
+                    }
+                    HorizontalLayout {
+                        padding-left: unit * 0.7;
+                        padding-right: unit * 0.7;
+                        spacing: unit * 0.6;
+                        Text {
+                            text: "< BACK";
+                            color: ink;
+                            font-weight: 700;
+                            font-size: unit;
+                            vertical-alignment: center;
+                            horizontal-stretch: 0;
+                        }
+                        Text {
+                            text: root.page-title;
+                            color: ink;
+                            font-size: unit;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                if !page-view: HorizontalLayout {
+                    padding-left: unit * 0.7;
+                    padding-right: unit * 0.7;
+                    spacing: unit * 0.6;
+                    Text {
+                        text: "SETTINGS";
+                        color: ink;
+                        font-weight: 700;
+                        font-size: unit;
+                        vertical-alignment: center;
+                        letter-spacing: 1px;
+                        overflow: elide;
+                    }
+                    if !narrow: Text {
+                        text: "click applies   jk field   hl value";
+                        color: ink;
+                        font-size: unit * 0.78;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    if list-view: Text {
+                        text: "jk  enter";
+                        color: ink;
+                        font-size: unit * 0.78;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+
+            if list-view: Rectangle {
+                background: ink;
+                TouchArea {
+                    scroll-event(event) => {
+                        if event.delta-y != 0 || event.delta-x != 0 {
+                            root.move-nav((event.delta-x + event.delta-y) > 0 ? 1 : -1);
+                            accept
+                        } else {
+                            reject
+                        }
+                    }
+                    clicked => {
+                        keys.focus();
+                    }
+
+                    Flickable {
+                        viewport-width: self.width;
+                        viewport-height: nav.length * (row-h + gap);
+
+                        VerticalLayout {
+                            padding: gap * 2;
+                            spacing: gap;
+                            alignment: start;
+
+                            for item[i] in nav: TouchArea {
+                                height: row-h;
+                                clicked => {
+                                    root.open-page(i);
+                                }
+
+                                Rectangle {
+                                    background: i == root.nav-index ? mark : transparent;
+                                    HorizontalLayout {
+                                        padding-left: unit * 0.6;
+                                        padding-right: unit * 0.6;
+                                        Text {
+                                            text: item.label;
+                                            color: i == root.nav-index ? ink : paper;
+                                            font-size: unit;
+                                            vertical-alignment: center;
+                                            horizontal-stretch: 1;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: ">";
+                                            color: i == root.nav-index ? ink : mute;
+                                            font-size: unit;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if !list-view: HorizontalLayout {
+                spacing: 0;
+
+                if !narrow: Rectangle {
+                    width: 28%;
+                    background: ink;
+                    horizontal-stretch: 0;
+
+                    TouchArea {
+                        scroll-event(event) => {
+                            if event.delta-y != 0 {
+                                root.move-nav(event.delta-y > 0 ? 1 : -1);
+                                accept
+                            } else if event.delta-x != 0 {
+                                root.move-nav(event.delta-x > 0 ? 1 : -1);
+                                accept
+                            } else {
+                                reject
+                            }
+                        }
+                        clicked => {
+                            keys.focus();
+                        }
+
+                        Flickable {
+                            viewport-width: self.width;
+                            viewport-height: nav.length * (row-h + gap);
+
+                            VerticalLayout {
+                                padding: gap * 2;
+                                spacing: gap;
+                                alignment: start;
+
+                                for item[i] in nav: TouchArea {
+                                    height: row-h;
+                                    clicked => {
+                                        root.open-page(i);
+                                    }
+
+                                    Rectangle {
+                                        background: i == root.nav-index ? mark : transparent;
+                                        Text {
+                                            x: unit * 0.45;
+                                            width: parent.width - unit * 0.7;
+                                            height: 100%;
+                                            text: item.label;
+                                            color: i == root.nav-index ? ink : paper;
+                                            font-size: unit * 0.92;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !narrow: Rectangle {
+                    width: gap * 2;
+                    background: mark;
+                    horizontal-stretch: 0;
+                }
+
+                Rectangle {
+                    background: paper;
+                    horizontal-stretch: 1;
+
+                    TouchArea {
+                        scroll-event(event) => {
+                            if event.delta-x != 0 {
+                                root.nudge-value(event.delta-x > 0 ? 1 : -1);
+                                accept
+                            } else if event.delta-y != 0 {
+                                root.move-field(event.delta-y > 0 ? 1 : -1);
+                                accept
+                            } else {
+                                reject
+                            }
+                        }
+                        clicked => {
+                            keys.focus();
+                        }
+
+                        Flickable {
+                            viewport-width: self.width;
+
+                            VerticalLayout {
+                                padding: unit;
+                                spacing: unit * 0.45;
+                                alignment: start;
+
+                                if !page-view: Text {
+                                    text: root.page-title;
+                                    color: ink;
+                                    font-size: unit * 1.55;
+                                    font-weight: 700;
+                                    letter-spacing: 1px;
+                                    overflow: elide;
+                                }
+
+                                for field[i] in fields: TouchArea {
+                                    height: row-h;
+                                    clicked => {
+                                        root.pick-field(i);
+                                        root.nudge-value(1);
+                                        keys.focus();
+                                    }
+                                    scroll-event(event) => {
+                                        root.pick-field(i);
+                                        if event.delta-x != 0 || event.delta-y != 0 {
+                                            root.nudge-value((event.delta-x + event.delta-y) > 0 ? 1 : -1);
+                                            accept
+                                        } else {
+                                            reject
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        background: i == root.field-index ? mark : transparent;
+                                        HorizontalLayout {
+                                            padding-left: unit * 0.5;
+                                            padding-right: unit * 0.5;
+                                            spacing: unit * 0.6;
+
+                                            Text {
+                                                text: field.key;
+                                                color: i == root.field-index ? ink : mute;
+                                                font-size: unit * 0.95;
+                                                vertical-alignment: center;
+                                                horizontal-stretch: 1;
+                                                overflow: elide;
+                                            }
+
+                                            Text {
+                                                text: field.value;
+                                                color: ink;
+                                                font-size: unit * 0.95;
+                                                font-weight: 700;
+                                                vertical-alignment: center;
+                                                horizontal-stretch: 0;
+                                                overflow: elide;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
 
-        Rectangle {
-            width: 1px;
-            background: Theme.divider;
-            horizontal-stretch: 0;
-        }
-
-        DetailPane {
-            horizontal-stretch: 1;
-            page-id: root.selected-id;
-            page-title: root.page-title;
-            page-icon-kind: root.page-icon-kind;
-            page-icon-bg: root.page-icon-bg;
-            page-kind: root.page-kind;
-            groups: root.groups;
-        }
+    init => {
+        keys.focus();
     }
 }

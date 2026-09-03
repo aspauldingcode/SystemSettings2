@@ -1,0 +1,741 @@
+{
+  "id": "apple-account",
+  "bundle": "com.apple.systempreferences.AppleIDSettings",
+  "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
+  "wave": 6,
+  "title": "Apple Account",
+  "appex": "/System/Library/ExtensionKit/Extensions/AppleIDSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "age_range_sharing_option_always",
+      "label": "AGE_RANGE_SHARING_OPTION_ALWAYS",
+      "kind": "read",
+      "sources": [
+        "loctable:AGE_RANGE_SHARING_OPTION_ALWAYS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "age_range_sharing_option_ask_first",
+      "label": "AGE_RANGE_SHARING_OPTION_ASK_FIRST",
+      "kind": "read",
+      "sources": [
+        "loctable:AGE_RANGE_SHARING_OPTION_ASK_FIRST"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "age_range_sharing_option_never",
+      "label": "AGE_RANGE_SHARING_OPTION_NEVER",
+      "kind": "read",
+      "sources": [
+        "loctable:AGE_RANGE_SHARING_OPTION_NEVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "age_range_sharing_option_not_available",
+      "label": "AGE_RANGE_SHARING_OPTION_NOT_AVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:AGE_RANGE_SHARING_OPTION_NOT_AVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "age_range_sharing_option_unknown",
+      "label": "AGE_RANGE_SHARING_OPTION_UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:AGE_RANGE_SHARING_OPTION_UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "age_range_sharing_title",
+      "label": "AGE_RANGE_SHARING_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:AGE_RANGE_SHARING_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow_account_modification_label",
+      "label": "ALLOW_ACCOUNT_MODIFICATION_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:ALLOW_ACCOUNT_MODIFICATION_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow_account_modification_label_managed",
+      "label": "ALLOW_ACCOUNT_MODIFICATION_LABEL_MANAGED",
+      "kind": "read",
+      "sources": [
+        "loctable:ALLOW_ACCOUNT_MODIFICATION_LABEL_MANAGED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow_account_modification_label_plural",
+      "label": "ALLOW_ACCOUNT_MODIFICATION_LABEL_PLURAL",
+      "kind": "read",
+      "sources": [
+        "loctable:ALLOW_ACCOUNT_MODIFICATION_LABEL_PLURAL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow_account_modification_label_plural_managed",
+      "label": "ALLOW_ACCOUNT_MODIFICATION_LABEL_PLURAL_MANAGED",
+      "kind": "read",
+      "sources": [
+        "loctable:ALLOW_ACCOUNT_MODIFICATION_LABEL_PLURAL_MANAGED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_care",
+      "label": "APPLE_CARE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_CARE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_care_alert_message",
+      "label": "APPLE_CARE_ALERT_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_CARE_ALERT_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_care_alert_title",
+      "label": "APPLE_CARE_ALERT_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_CARE_ALERT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_imacpro",
+      "label": "DEVICE_LOCATOR_IMACPRO",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_IMACPRO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_ipad",
+      "label": "DEVICE_LOCATOR_IPAD",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_IPAD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_iphone",
+      "label": "DEVICE_LOCATOR_IPHONE",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_IPHONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_ipod",
+      "label": "DEVICE_LOCATOR_IPOD",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_IPOD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_mac",
+      "label": "DEVICE_LOCATOR_MAC",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_MAC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_realitydevice",
+      "label": "DEVICE_LOCATOR_REALITYDEVICE",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_REALITYDEVICE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_unknown",
+      "label": "DEVICE_LOCATOR_UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "device_locator_watch",
+      "label": "DEVICE_LOCATOR_WATCH",
+      "kind": "read",
+      "sources": [
+        "loctable:DEVICE_LOCATOR_WATCH"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "done",
+      "label": "DONE",
+      "kind": "read",
+      "sources": [
+        "loctable:DONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "edit",
+      "label": "EDIT",
+      "kind": "read",
+      "sources": [
+        "loctable:EDIT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "generic_back_button",
+      "label": "GENERIC_BACK_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:GENERIC_BACK_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "icloud_scene_label",
+      "label": "ICLOUD_SCENE_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:ICLOUD_SCENE_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "icloud_unavailable_body",
+      "label": "ICLOUD_UNAVAILABLE_BODY",
+      "kind": "read",
+      "sources": [
+        "loctable:ICLOUD_UNAVAILABLE_BODY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "icloud_unavailable_title",
+      "label": "ICLOUD_UNAVAILABLE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ICLOUD_UNAVAILABLE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_appleid",
+      "label": "NAVIGATION_APPLEID",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_APPLEID"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_appleid_rebrand",
+      "label": "NAVIGATION_APPLEID_REBRAND",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_APPLEID_REBRAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_contact_key_verification",
+      "label": "NAVIGATION_CONTACT_KEY_VERIFICATION",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_CONTACT_KEY_VERIFICATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_devicelistfailed",
+      "label": "NAVIGATION_DEVICELISTFAILED",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_DEVICELISTFAILED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_devices",
+      "label": "NAVIGATION_DEVICES",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_DEVICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_family_sharing",
+      "label": "NAVIGATION_FAMILY_SHARING",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_FAMILY_SHARING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_family_sharing_setup",
+      "label": "NAVIGATION_FAMILY_SHARING_SETUP",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_FAMILY_SHARING_SETUP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_icloud",
+      "label": "NAVIGATION_ICLOUD",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_ICLOUD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_loading",
+      "label": "NAVIGATION_LOADING",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_LOADING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_overview",
+      "label": "NAVIGATION_OVERVIEW",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_OVERVIEW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_passwordsecurity",
+      "label": "NAVIGATION_PASSWORDSECURITY",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_PASSWORDSECURITY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_paymentshipping",
+      "label": "NAVIGATION_PAYMENTSHIPPING",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_PAYMENTSHIPPING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_personalinfo",
+      "label": "NAVIGATION_PERSONALINFO",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_PERSONALINFO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_sign_in_with_apple",
+      "label": "NAVIGATION_SIGN_IN_WITH_APPLE",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_SIGN_IN_WITH_APPLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_store",
+      "label": "NAVIGATION_STORE",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_STORE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "navigation_store_no_account",
+      "label": "NAVIGATION_STORE_NO_ACCOUNT",
+      "kind": "read",
+      "sources": [
+        "loctable:NAVIGATION_STORE_NO_ACCOUNT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "off",
+      "label": "OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ok",
+      "label": "OK",
+      "kind": "read",
+      "sources": [
+        "loctable:OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "on",
+      "label": "ON",
+      "kind": "read",
+      "sources": [
+        "loctable:ON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_add_rc_action",
+      "label": "RECOVERY_KEY_REPAIR_ADD_RC_ACTION",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_ADD_RC_ACTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_adp_sheet_informative",
+      "label": "RECOVERY_KEY_REPAIR_ADP_SHEET_INFORMATIVE",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_ADP_SHEET_INFORMATIVE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_adp_sheet_title",
+      "label": "RECOVERY_KEY_REPAIR_ADP_SHEET_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_ADP_SHEET_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_replace_with_rc_action",
+      "label": "RECOVERY_KEY_REPAIR_REPLACE_WITH_RC_ACTION",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_REPLACE_WITH_RC_ACTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_sheet_create_rk_action",
+      "label": "RECOVERY_KEY_REPAIR_SHEET_CREATE_RK_ACTION",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_SHEET_CREATE_RK_ACTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_sheet_informative_has_rc",
+      "label": "RECOVERY_KEY_REPAIR_SHEET_INFORMATIVE_HAS_RC",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_SHEET_INFORMATIVE_HAS_RC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_sheet_informative_no_rc",
+      "label": "RECOVERY_KEY_REPAIR_SHEET_INFORMATIVE_NO_RC",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_SHEET_INFORMATIVE_NO_RC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_sheet_title",
+      "label": "RECOVERY_KEY_REPAIR_SHEET_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_SHEET_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "recovery_key_repair_sheet_turn_off_rk_action",
+      "label": "RECOVERY_KEY_REPAIR_SHEET_TURN_OFF_RK_ACTION",
+      "kind": "read",
+      "sources": [
+        "loctable:RECOVERY_KEY_REPAIR_SHEET_TURN_OFF_RK_ACTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server_view_generic_error_action_title",
+      "label": "SERVER_VIEW_GENERIC_ERROR_ACTION_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SERVER_VIEW_GENERIC_ERROR_ACTION_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server_view_generic_error_message",
+      "label": "SERVER_VIEW_GENERIC_ERROR_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:SERVER_VIEW_GENERIC_ERROR_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server_view_network_error_action_title",
+      "label": "SERVER_VIEW_NETWORK_ERROR_ACTION_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SERVER_VIEW_NETWORK_ERROR_ACTION_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server_view_network_error_message",
+      "label": "SERVER_VIEW_NETWORK_ERROR_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:SERVER_VIEW_NETWORK_ERROR_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sign_in",
+      "label": "SIGN_IN",
+      "kind": "read",
+      "sources": [
+        "loctable:SIGN_IN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "spyglass_description_rebrand",
+      "label": "SPYGLASS_DESCRIPTION_REBRAND",
+      "kind": "read",
+      "sources": [
+        "loctable:SPYGLASS_DESCRIPTION_REBRAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "spyglass_description_sign_in_rebrand",
+      "label": "SPYGLASS_DESCRIPTION_SIGN_IN_REBRAND",
+      "kind": "read",
+      "sources": [
+        "loctable:SPYGLASS_DESCRIPTION_SIGN_IN_REBRAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "spyglass_title_sign_in",
+      "label": "SPYGLASS_TITLE_SIGN_IN",
+      "kind": "read",
+      "sources": [
+        "loctable:SPYGLASS_TITLE_SIGN_IN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "spyglass_title_sign_in_order",
+      "label": "SPYGLASS_TITLE_SIGN_IN_ORDER",
+      "kind": "read",
+      "sources": [
+        "loctable:SPYGLASS_TITLE_SIGN_IN_ORDER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "verification_code_description_rebrand",
+      "label": "VERIFICATION_CODE_DESCRIPTION_REBRAND",
+      "kind": "read",
+      "sources": [
+        "loctable:VERIFICATION_CODE_DESCRIPTION_REBRAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "verification_code_failed",
+      "label": "VERIFICATION_CODE_FAILED",
+      "kind": "read",
+      "sources": [
+        "loctable:VERIFICATION_CODE_FAILED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "verification_code_failed_footer",
+      "label": "VERIFICATION_CODE_FAILED_FOOTER",
+      "kind": "read",
+      "sources": [
+        "loctable:VERIFICATION_CODE_FAILED_FOOTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "verification_code_failed_rebrand",
+      "label": "VERIFICATION_CODE_FAILED_REBRAND",
+      "kind": "read",
+      "sources": [
+        "loctable:VERIFICATION_CODE_FAILED_REBRAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "verification_code_title_rebrand",
+      "label": "VERIFICATION_CODE_TITLE_REBRAND",
+      "kind": "read",
+      "sources": [
+        "loctable:VERIFICATION_CODE_TITLE_REBRAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vm_restriction_label",
+      "label": "VM_RESTRICTION_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:VM_RESTRICTION_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vm_restriction_learn_more",
+      "label": "VM_RESTRICTION_LEARN_MORE",
+      "kind": "read",
+      "sources": [
+        "loctable:VM_RESTRICTION_LEARN_MORE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vm_restriction_title",
+      "label": "VM_RESTRICTION_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:VM_RESTRICTION_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

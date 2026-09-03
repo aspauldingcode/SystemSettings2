@@ -1,0 +1,22 @@
+{
+  "id": "transfer-reset",
+  "bundle": "com.apple.Transfer-Reset-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Transfer-Reset-Settings.extension",
+  "wave": 8,
+  "title": "Transfer or Reset",
+  "appex": "/System/Library/ExtensionKit/Extensions/TransferResetExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Transfer or Reset",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "touch-id",
+  "bundle": "com.apple.Touch-ID-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Touch-ID-Settings.extension",
+  "wave": 5,
+  "title": "Touch ID & Password",
+  "appex": "/System/Library/ExtensionKit/Extensions/Touch ID & Password.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Touch ID & Password",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

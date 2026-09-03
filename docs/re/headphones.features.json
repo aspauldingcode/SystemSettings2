@@ -1,0 +1,21 @@
+{
+  "id": "headphones",
+  "bundle": "com.apple.HeadphoneSettings",
+  "url": "x-apple.systempreferences:com.apple.HeadphoneSettings",
+  "wave": 7,
+  "title": "Headphones",
+  "appex": "/System/Library/ExtensionKit/Extensions/HeadphoneSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "off_listening_mode",
+      "label": "OFF_LISTENING_MODE",
+      "kind": "read",
+      "sources": [
+        "loctable:OFF_LISTENING_MODE"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

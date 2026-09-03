@@ -1,0 +1,32 @@
+# Appearance — trapped keys
+
+Host: macOS 26.5.1 (25F80). Pane: `com.apple.Appearance-Settings.extension`.
+
+Ghidra analysis HTTP was down (`127.0.0.1:8089` refused). Catalog + strings + live AX + `defaults` trap.
+
+## UI (agent-device snapshot)
+
+Appearance · Liquid Glass · Theme / Color · Text highlight · Icon & widget style · Icon theme Light/Dark/Auto · Icon, widget & folder color · Windows · Sidebar icon size · Tint window background with wallpaper color · Show scroll bars · Click in the scroll bar to.
+
+## Stores (`NSGlobalDomain` via CFPreferences / cfprefsd — not a side sqlite)
+
+Writes go through `CFPreferencesSetAppValue` so cfprefsd’s in-memory cache matches Settings. Do not write `.GlobalPreferences.plist` as a raw file.
+
+| UI | Key | Values |
+| --- | --- | --- |
+| Appearance Light / Dark / Auto | `AppleInterfaceStyle` + `AppleInterfaceStyleSwitchesAutomatically` | absent = Light; `Dark`; Auto = switches=1 |
+| Liquid Glass Clear / Tinted | `NSGlassDiffusionSetting` | `0` Clear, `1` Tinted (trapped 2026-09-02: Tinted write flipped False→True) |
+| Accent color | `AppleAccentColor` / `AppleAccentColorVariant` / `AppleAquaColorVariant` | Red=0 Orange=1 Yellow=2 Green=3 Blue=4 Purple=5 Pink=6. **Trapped:** Purple `4→5`. **Graphite:** `AppleAccentColor=-1` + `AppleAquaColorVariant=6`. **Multicolor:** *deletes* `AppleAccentColor` (absent); Aqua stays 1. |
+| Text highlight | `AppleHighlightColor` | RGB string; custom also in `com.apple.Appearance-Settings.extension` `AppleOtherHighlightColor` |
+| Icon & widget style | `AppleIconAppearanceTheme` (Style is stale) | **Default** deletes Theme. **Dark+Auto** → `RegularAutomatic`. **Clear+Auto** → `ClearAutomatic`. **Tinted+Auto** → `TintedAutomatic`. **Tinted+Light** → `TintedLight`. `AppleIconAppearanceStyle` stayed `Tinted`. Default hides Light/Dark/Auto; label becomes “Folder color”. |
+| Icon tint | `AppleIconAppearanceTintColor` / `CustomTintColor` | e.g. Other + RGB |
+| Sidebar icon size | `NSTableViewDefaultSizeMode` | 1 Small, 2 Medium, 3 Large |
+| Tint window with wallpaper | `AppleReduceDesktopTinting` | inverted vs UI switch |
+| Show scroll bars | `AppleShowScrollBars` | Automatic / WhenScrolling / Always |
+| Click in scroll bar | `AppleScrollerPagingBehavior` | 0 next page, 1 jump to spot |
+
+Live traps 2026-09-02 (restored home after): Pink `Accent=6`; Red `0`; Dark style → `RegularAutomatic` then Always → `RegularDark`; sidebar Small=1 Large=3 Medium writes 2; tint off → `AppleReduceDesktopTinting=1`; WhenScrolling / Always; jump `AppleScrollerPagingBehavior=1`; highlight preset `… Green`; icon tint `Red`. Crate roundtrip restored Blue / TintedAutomatic / Other / Medium. Open Appearance pane caches until you leave and re-enter.
+
+Notifications (strings in Appearance.appex): `AppleInterfaceThemeChangedNotification`, `AppleColorPreferencesChangedNotification`, `AppleShowScrollBarsSettingChanged`, `AppleSideBarDefaultIconSizeChanged`, `AppleReduceDesktopTintingChanged`. Posted on the distributed center **and** Darwin/`notify_post`. Live Light/Dark/Auto also calls SkyLight `SLSSetAppearanceThemeLegacy` / `SLSSetAppearanceThemeSwitchesAutomatically` (prefs alone do not switch chrome).
+
+Swift models in the binary: `AppearanceModel`, `GlassStyleModel`, `AccentColorModel`, `HighlightColorModel`, `IconAppearanceModel`, `SidebarIconModel`, `WallpaperTintingModel`.

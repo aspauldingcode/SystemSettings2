@@ -1,8 +1,16 @@
+[workspace]
+members = [
+  "crates/system-settings-core",
+  "crates/system-settings-hook",
+  "crates/ss2",
+]
+resolver = "2"
+
 [package]
 name = "system-settings"
 version = "0.1.0"
 edition = "2021"
-description = "Minimal macOS System Settings design clone"
+description = "Slint proto for system-settings-core"
 license = "MIT"
 authors = ["Alex Spaulding"]
 repository = "https://github.com/aspauldingcode/SystemSettings2"
@@ -11,7 +19,13 @@ publish = false
 include = ["src/**/*", "ui/**/*", "build.rs"]
 
 [dependencies]
-slint = "1.17"
+system-settings-core = { path = "crates/system-settings-core" }
+slint = { version = "1.17", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-software",
+] }
 
 [build-dependencies]
 slint-build = "1.17"

@@ -1,0 +1,14 @@
+---
+description: Section work tracks GitHub milestones and issues
+alwaysApply: true
+---
+
+# GitHub tracking
+
+`docs/sections.json` is the source of truth. Milestones and issues are generated from it.
+
+- One **milestone** per wave (`docs/ROADMAP.md`).
+- One **issue** per section (and per General hosted child). Title: `[Title] 100% reverse + implement`.
+- When a section hits 100%, close its issue, set `status: done` / `pct: 100` in `sections.json`, update `ROADMAP.md`.
+- Do not open drive-by issues for style nits or proto chrome.
+- Wallpaper issue must cite `macos-wallpaper-daemon-rse` — port, do not re-RE from zero.

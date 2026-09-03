@@ -1,0 +1,822 @@
+{
+  "id": "screen-time",
+  "bundle": "com.apple.Screen-Time-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
+  "wave": 3,
+  "title": "Screen Time",
+  "appex": "/System/Library/ExtensionKit/Extensions/ScreenTimePreferencesExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "aadc_apprestrictionstitle",
+      "label": "AADC_AppRestrictionsTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AADC_AppRestrictionsTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "aadc_contentrestrictionstitle",
+      "label": "AADC_ContentRestrictionsTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AADC_ContentRestrictionsTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "account_conversion_message_convert",
+      "label": "ACCOUNT_CONVERSION_MESSAGE_CONVERT",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCOUNT_CONVERSION_MESSAGE_CONVERT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "account_conversion_message_convert_and_create",
+      "label": "ACCOUNT_CONVERSION_MESSAGE_CONVERT_AND_CREATE",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCOUNT_CONVERSION_MESSAGE_CONVERT_AND_CREATE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "account_conversion_title_format",
+      "label": "ACCOUNT_CONVERSION_TITLE_FORMAT",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCOUNT_CONVERSION_TITLE_FORMAT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axapplimitsbuttonturnofftitle",
+      "label": "AXAppLimitsButtonTurnOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXAppLimitsButtonTurnOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axapplimitsbuttonturnontitle",
+      "label": "AXAppLimitsButtonTurnOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXAppLimitsButtonTurnOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axapplimitsstatusofftitle",
+      "label": "AXAppLimitsStatusOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXAppLimitsStatusOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axapplimitsstatusontitle",
+      "label": "AXAppLimitsStatusOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXAppLimitsStatusOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axcontentandprivacybuttonturnofftitle",
+      "label": "AXContentAndPrivacyButtonTurnOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXContentAndPrivacyButtonTurnOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axcontentandprivacybuttonturnontitle",
+      "label": "AXContentAndPrivacyButtonTurnOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXContentAndPrivacyButtonTurnOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axcontentandprivacystatusofftitle",
+      "label": "AXContentAndPrivacyStatusOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXContentAndPrivacyStatusOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axcontentandprivacystatusontitle",
+      "label": "AXContentAndPrivacyStatusOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXContentAndPrivacyStatusOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axdowntimebuttonturnofftitle",
+      "label": "AXDowntimeButtonTurnOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXDowntimeButtonTurnOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axdowntimebuttonturnontitle",
+      "label": "AXDowntimeButtonTurnOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXDowntimeButtonTurnOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axdowntimestatusofftitle",
+      "label": "AXDowntimeStatusOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXDowntimeStatusOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axdowntimestatusontitle",
+      "label": "AXDowntimeStatusOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXDowntimeStatusOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axoptionsbuttonturnofftitle",
+      "label": "AXOptionsButtonTurnOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXOptionsButtonTurnOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axoptionsbuttonturnontitle",
+      "label": "AXOptionsButtonTurnOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXOptionsButtonTurnOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axoptionsstatusofftitle",
+      "label": "AXOptionsStatusOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXOptionsStatusOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axoptionsstatusontitle",
+      "label": "AXOptionsStatusOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXOptionsStatusOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axscheduleddowntimebuttonturnofftitle",
+      "label": "AXScheduledDowntimeButtonTurnOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXScheduledDowntimeButtonTurnOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axscheduleddowntimebuttonturnontitle",
+      "label": "AXScheduledDowntimeButtonTurnOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXScheduledDowntimeButtonTurnOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axscheduleddowntimestatusofftitle",
+      "label": "AXScheduledDowntimeStatusOffTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXScheduledDowntimeStatusOffTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "axscheduleddowntimestatusontitle",
+      "label": "AXScheduledDowntimeStatusOnTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AXScheduledDowntimeStatusOnTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "abbrhourformat",
+      "label": "AbbrHourFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AbbrHourFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "abbrminutesformat",
+      "label": "AbbrMinutesFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AbbrMinutesFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "abbrsecondsformat",
+      "label": "AbbrSecondsFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AbbrSecondsFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add-website",
+      "label": "Add Website",
+      "kind": "read",
+      "sources": [
+        "loctable:Add Website"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allowmusicandtvsharedlibrarieslabel",
+      "label": "AllowMusicAndTVSharedLibrariesLabel",
+      "kind": "read",
+      "sources": [
+        "loctable:AllowMusicAndTVSharedLibrariesLabel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allowmusicandvideossharedlibrarieslabel",
+      "label": "AllowMusicAndVideosSharedLibrariesLabel",
+      "kind": "read",
+      "sources": [
+        "loctable:AllowMusicAndVideosSharedLibrariesLabel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "always-allowed",
+      "label": "Always Allowed",
+      "kind": "read",
+      "sources": [
+        "loctable:Always Allowed"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alwaysallowcancel",
+      "label": "AlwaysAllowCancel",
+      "kind": "read",
+      "sources": [
+        "loctable:AlwaysAllowCancel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alwaysallowremove",
+      "label": "AlwaysAllowRemove",
+      "kind": "read",
+      "sources": [
+        "loctable:AlwaysAllowRemove"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alwaysallowremovemessagesconfirmpromptcloud",
+      "label": "AlwaysAllowRemoveMessagesConfirmPromptCloud",
+      "kind": "read",
+      "sources": [
+        "loctable:AlwaysAllowRemoveMessagesConfirmPromptCloud"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alwaysallowremovemessagesconfirmpromptlocal",
+      "label": "AlwaysAllowRemoveMessagesConfirmPromptLocal",
+      "kind": "read",
+      "sources": [
+        "loctable:AlwaysAllowRemoveMessagesConfirmPromptLocal"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alwaysallowremovemessagesconfirmpromptremote",
+      "label": "AlwaysAllowRemoveMessagesConfirmPromptRemote",
+      "kind": "read",
+      "sources": [
+        "loctable:AlwaysAllowRemoveMessagesConfirmPromptRemote"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "alwaysallowremovemessagesconfirmtitle",
+      "label": "AlwaysAllowRemoveMessagesConfirmTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AlwaysAllowRemoveMessagesConfirmTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "app-limits",
+      "label": "App Limits",
+      "kind": "read",
+      "sources": [
+        "loctable:App Limits"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "app-usage",
+      "label": "App Usage",
+      "kind": "read",
+      "sources": [
+        "loctable:App Usage"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applimitchildcompatibilityalertmessage",
+      "label": "AppLimitChildCompatibilityAlertMessage",
+      "kind": "read",
+      "sources": [
+        "loctable:AppLimitChildCompatibilityAlertMessage"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applimitchildcompatibilityalertmessageformat",
+      "label": "AppLimitChildCompatibilityAlertMessageFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AppLimitChildCompatibilityAlertMessageFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applimitcompatibilityalertmessage",
+      "label": "AppLimitCompatibilityAlertMessage",
+      "kind": "read",
+      "sources": [
+        "loctable:AppLimitCompatibilityAlertMessage"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applimitdescription",
+      "label": "AppLimitDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:AppLimitDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applimitdescriptionformat",
+      "label": "AppLimitDescriptionFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AppLimitDescriptionFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "applimitgenericdescription",
+      "label": "AppLimitGenericDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:AppLimitGenericDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apprestrictionstitle",
+      "label": "AppRestrictionsTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:AppRestrictionsTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "averageintervalformat",
+      "label": "AverageIntervalFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:AverageIntervalFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "averageintervalnodata",
+      "label": "AverageIntervalNoData",
+      "kind": "read",
+      "sources": [
+        "loctable:AverageIntervalNoData"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "averagelabeltext",
+      "label": "AverageLabelText",
+      "kind": "read",
+      "sources": [
+        "loctable:AverageLabelText"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "blockingdescriptionformat",
+      "label": "BlockingDescriptionFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:BlockingDescriptionFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "blockingdescriptionlocal",
+      "label": "BlockingDescriptionLocal",
+      "kind": "read",
+      "sources": [
+        "loctable:BlockingDescriptionLocal"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "convert_button",
+      "label": "CONVERT_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:CONVERT_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "create_pin_button",
+      "label": "CREATE_PIN_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:CREATE_PIN_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancelbutton",
+      "label": "CancelButton",
+      "kind": "read",
+      "sources": [
+        "loctable:CancelButton"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "categorylimitdescriptionformat",
+      "label": "CategoryLimitDescriptionFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:CategoryLimitDescriptionFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "communication-limits",
+      "label": "Communication Limits",
+      "kind": "read",
+      "sources": [
+        "loctable:Communication Limits"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "communication-safety",
+      "label": "Communication Safety",
+      "kind": "read",
+      "sources": [
+        "loctable:Communication Safety"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "communicationlocaldescription",
+      "label": "CommunicationLocalDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:CommunicationLocalDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "communicationremotedescriptionformat",
+      "label": "CommunicationRemoteDescriptionFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:CommunicationRemoteDescriptionFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "communicationremotegenericdescription",
+      "label": "CommunicationRemoteGenericDescription",
+      "kind": "read",
+      "sources": [
+        "loctable:CommunicationRemoteGenericDescription"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contactmanagementapprove",
+      "label": "ContactManagementApprove",
+      "kind": "read",
+      "sources": [
+        "loctable:ContactManagementApprove"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contactmanagementdisapprove",
+      "label": "ContactManagementDisapprove",
+      "kind": "read",
+      "sources": [
+        "loctable:ContactManagementDisapprove"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contactmanagementinformativetext",
+      "label": "ContactManagementInformativeText",
+      "kind": "read",
+      "sources": [
+        "loctable:ContactManagementInformativeText"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contactmanagementmessage",
+      "label": "ContactManagementMessage",
+      "kind": "read",
+      "sources": [
+        "loctable:ContactManagementMessage"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "content-&-privacy",
+      "label": "Content & Privacy",
+      "kind": "read",
+      "sources": [
+        "loctable:Content & Privacy"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contentprivacytitle",
+      "label": "ContentPrivacyTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:ContentPrivacyTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contentrestrictionstitle",
+      "label": "ContentRestrictionsTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:ContentRestrictionsTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contentrestrictionstitle_greymatteralternate",
+      "label": "ContentRestrictionsTitle_GreyMatterAlternate",
+      "kind": "read",
+      "sources": [
+        "loctable:ContentRestrictionsTitle_GreyMatterAlternate"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailynotificationsformat",
+      "label": "DailyNotificationsFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyNotificationsFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailynotificationstitle",
+      "label": "DailyNotificationsTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyNotificationsTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailynotificationstitleformat",
+      "label": "DailyNotificationsTitleFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyNotificationsTitleFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailypickupsformat",
+      "label": "DailyPickupsFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyPickupsFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailypickupstitle",
+      "label": "DailyPickupsTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyPickupsTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailypickupstitleformat",
+      "label": "DailyPickupsTitleFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyPickupsTitleFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailyusageformat",
+      "label": "DailyUsageFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyUsageFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailyusagetitle",
+      "label": "DailyUsageTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyUsageTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dailyusagetitleformat",
+      "label": "DailyUsageTitleFormat",
+      "kind": "read",
+      "sources": [
+        "loctable:DailyUsageTitleFormat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "deleteapplimitconfirmtitleplural",
+      "label": "DeleteAppLimitConfirmTitlePlural",
+      "kind": "read",
+      "sources": [
+        "loctable:DeleteAppLimitConfirmTitlePlural"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "deleteapplimitconfirmtitlesingular",
+      "label": "DeleteAppLimitConfirmTitleSingular",
+      "kind": "read",
+      "sources": [
+        "loctable:DeleteAppLimitConfirmTitleSingular"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

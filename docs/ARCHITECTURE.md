@@ -1,0 +1,57 @@
+# Architecture
+
+```
+┌─────────────────────────────────────────────┐
+│  any client                                 │
+│  Slint proto · CLI · dendritic · other lang │
+└─────────────────┬───────────────────────────┘
+                  │ Rust API / C ABI
+┌─────────────────▼───────────────────────────┐
+│  system-settings-core                       │
+│  sip · prefs · appearance · wallpaper · …   │
+│  inject (optional listener dylib)           │
+└─────────────────┬───────────────────────────┘
+                  │ CFPreferences / plist / sqlite / XPC
+┌─────────────────▼───────────────────────────┐
+│  macOS stores                               │
+│  .GlobalPreferences · Index.plist · agents  │
+└─────────────────────────────────────────────┘
+```
+
+## Crate surface (target)
+
+```text
+system_settings_core::sip::status() -> SipStatus
+system_settings_core::appearance::{get, set_theme, set_glass, …}
+system_settings_core::wallpaper::{status, apply_all_spaces, …}
+system_settings_core::general::{about, hosted_panes}
+system_settings_core::inject::{can_inject, launch_settings_with_hook}
+```
+
+C ABI (names grow per section):
+
+```c
+int ss2_sip_is_disabled(void);
+int ss2_appearance_set_theme(const char *light_dark_auto);
+int ss2_wallpaper_apply_all_spaces(const char *path, const char *scale, int also_idle);
+const char *ss2_last_error(void);
+```
+
+Wallpaper C ABI matches [WallpaperKit](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse/blob/main/include/wallpaperkit.h) so dendritic can switch from the Swift dylib to this crate without a new caller.
+
+## Preferred I/O (Rust)
+
+1. `CFPreferences` + `CFNotificationCenter` (appearance, scroll bars, sidebar size).
+2. Documented store files (Wallpaper `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist`).
+3. Mach XPC / `launchctl kickstart` to Apple agents when the file write alone is not enough (`com.apple.wallpaper.agent`).
+4. Listener dylib (`DYLD_INSERT_LIBRARIES`) only to **discover** writes during RE.
+
+No Swift package dependency. Port proven store contracts into Rust.
+
+## Slint proto
+
+`ui/app.slint` + `src/main.rs` call the crate. Sidebar = crate-backed sections only. First wave: General, Appearance, Wallpaper.
+
+## Nix
+
+`nix develop --command cargo …` is the toolchain. After `Cargo.lock` changes: `crate2nix generate` and keep `Cargo.nix` tracked.

@@ -1,0 +1,822 @@
+{
+  "id": "software-update",
+  "bundle": "com.apple.Software-Update-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Software-Update-Settings.extension",
+  "wave": 8,
+  "title": "Software Update",
+  "appex": "/System/Library/ExtensionKit/Extensions/SoftwareUpdateSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "",
+      "label": "",
+      "kind": "read",
+      "sources": [
+        "loctable:"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "-\u2022-%@",
+      "label": " \u2022 %@",
+      "kind": "read",
+      "sources": [
+        "loctable: \u2022 %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@",
+      "label": "%@",
+      "kind": "read",
+      "sources": [
+        "loctable:%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-%@",
+      "label": "%@ %@",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-[more-info\u2026](https://support.apple.com/ht2015",
+      "label": "%@ [More Info\u2026](https://support.apple.com/HT201541)",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ [More Info\u2026](https://support.apple.com/HT201541)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-[retry\u2026](https://support.apple.com/ht206996)",
+      "label": "%@ [Retry\u2026](https://support.apple.com/HT206996)",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ [Retry\u2026](https://support.apple.com/HT206996)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-and-%@",
+      "label": "%@ and %@",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ and %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-and-%lld-more\u2026",
+      "label": "%@ and %lld more\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ and %lld more\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@,-%@,-and-%lld-more\u2026",
+      "label": "%@, %@, and %lld more\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:%@, %@, and %lld more\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-security-response-is-available",
+      "label": "A Security Response is available",
+      "kind": "read",
+      "sources": [
+        "loctable:A Security Response is available"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-security-response-is-scheduled",
+      "label": "A Security Response is scheduled",
+      "kind": "read",
+      "sources": [
+        "loctable:A Security Response is scheduled"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced-options-sheet",
+      "label": "Advanced Options Sheet",
+      "kind": "read",
+      "sources": [
+        "loctable:Advanced Options Sheet"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "agree",
+      "label": "Agree",
+      "kind": "read",
+      "sources": [
+        "loctable:Agree"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "also-available",
+      "label": "Also Available",
+      "kind": "read",
+      "sources": [
+        "loctable:Also Available"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "an-error-occurred-installing-the-following-updat",
+      "label": "An error occurred installing the following updates",
+      "kind": "read",
+      "sources": [
+        "loctable:An error occurred installing the following updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "an-internal-error-occurred.",
+      "label": "An internal error occurred.",
+      "kind": "read",
+      "sources": [
+        "loctable:An internal error occurred."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "an-update-to-%@-is-past-due.-you-can-install-it-",
+      "label": "An update to %@ is past due. You can install it now or it will be installed automatically %@.",
+      "kind": "read",
+      "sources": [
+        "loctable:An update to %@ is past due. You can install it now or it will be installed automatically %@."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "an-update-to-macos-%@-is-past-due.-you-can-insta",
+      "label": "An update to macOS %@ is past due. You can install it now or it will be installed automatically %@.",
+      "kind": "read",
+      "sources": [
+        "loctable:An update to macOS %@ is past due. You can install it now or it will be installed automatically %@."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "any-previous-updates-will-not-be-removed.",
+      "label": "Any previous updates will not be removed.",
+      "kind": "read",
+      "sources": [
+        "loctable:Any previous updates will not be removed."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple-account-for-beta-updates",
+      "label": "Apple Account for Beta Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Apple Account for Beta Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple-account:-%@",
+      "label": "Apple Account: %@",
+      "kind": "read",
+      "sources": [
+        "loctable:Apple Account: %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apply-now",
+      "label": "Apply Now",
+      "kind": "read",
+      "sources": [
+        "loctable:Apply Now"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apply-tonight",
+      "label": "Apply Tonight",
+      "kind": "read",
+      "sources": [
+        "loctable:Apply Tonight"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "attach-alert",
+      "label": "Attach Alert",
+      "kind": "read",
+      "sources": [
+        "loctable:Attach Alert"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic-updates",
+      "label": "Automatic Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatic Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically",
+      "label": "Automatically",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatically"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "available-updates",
+      "label": "Available Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Available Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "beta-updates",
+      "label": "Beta Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Beta Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "beta-updates-are-currently-enabled.-disable-beta",
+      "label": "Beta updates are currently enabled. Disable beta updates to select an internal livability audience.",
+      "kind": "read",
+      "sources": [
+        "loctable:Beta updates are currently enabled. Disable beta updates to select an internal livability audience."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "Cancel",
+      "kind": "read",
+      "sources": [
+        "loctable:Cancel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel-scheduled-updates",
+      "label": "Cancel Scheduled Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Cancel Scheduled Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "changes-to-beta-updates-are-blocked-while-your-m",
+      "label": "Changes to Beta Updates are blocked while your Mac is in Lockdown Mode.",
+      "kind": "read",
+      "sources": [
+        "loctable:Changes to Beta Updates are blocked while your Mac is in Lockdown Mode."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "check-for-updates",
+      "label": "Check for Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Check for Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "checking-for-updates\u2026",
+      "label": "Checking for updates\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Checking for updates\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contact-your-administrator-for-more-information.",
+      "label": "Contact your administrator for more information.",
+      "kind": "read",
+      "sources": [
+        "loctable:Contact your administrator for more information."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "disagree",
+      "label": "Disagree",
+      "kind": "read",
+      "sources": [
+        "loctable:Disagree"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dismiss-all",
+      "label": "Dismiss All",
+      "kind": "read",
+      "sources": [
+        "loctable:Dismiss All"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dismiss-updatesavailable-and-featuresheet",
+      "label": "Dismiss UpdatesAvailable and FeatureSheet",
+      "kind": "read",
+      "sources": [
+        "loctable:Dismiss UpdatesAvailable and FeatureSheet"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "kind": "read",
+      "sources": [
+        "loctable:Done"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "download-new-updates-when-available",
+      "label": "Download new updates when available",
+      "kind": "read",
+      "sources": [
+        "loctable:Download new updates when available"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "failed-to-check-for-beta-updates.",
+      "label": "Failed to check for beta updates.",
+      "kind": "read",
+      "sources": [
+        "loctable:Failed to check for beta updates."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "feature-sheet",
+      "label": "Feature Sheet",
+      "kind": "read",
+      "sources": [
+        "loctable:Feature Sheet"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "install-error",
+      "label": "Install Error",
+      "kind": "read",
+      "sources": [
+        "loctable:Install Error"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "install-security-responses-and-system-files",
+      "label": "Install Security Responses and system files",
+      "kind": "read",
+      "sources": [
+        "loctable:Install Security Responses and system files"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "install-macos-updates",
+      "label": "Install macOS updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Install macOS updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "install-system-data-files-and-security-updates",
+      "label": "Install system data files and security updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Install system data files and security updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "install-these-updates-as-soon-as-possible.",
+      "label": "Install these updates as soon as possible.",
+      "kind": "read",
+      "sources": [
+        "loctable:Install these updates as soon as possible."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "install-this-update-as-soon-as-possible.",
+      "label": "Install this update as soon as possible.",
+      "kind": "read",
+      "sources": [
+        "loctable:Install this update as soon as possible."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "installed",
+      "label": "Installed",
+      "kind": "read",
+      "sources": [
+        "loctable:Installed"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "license-agreement-sheet",
+      "label": "License Agreement Sheet",
+      "kind": "read",
+      "sources": [
+        "loctable:License Agreement Sheet"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "low-disk-error",
+      "label": "Low Disk Error",
+      "kind": "read",
+      "sources": [
+        "loctable:Low Disk Error"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "manage-storage",
+      "label": "Manage Storage",
+      "kind": "read",
+      "sources": [
+        "loctable:Manage Storage"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "more-storage-required",
+      "label": "More Storage Required",
+      "kind": "read",
+      "sources": [
+        "loctable:More Storage Required"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ok",
+      "label": "OK",
+      "kind": "read",
+      "sources": [
+        "loctable:OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "off",
+      "label": "Off",
+      "kind": "read",
+      "sources": [
+        "loctable:Off"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "on",
+      "label": "On",
+      "kind": "read",
+      "sources": [
+        "loctable:On"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "once-downloaded,-this-update-will-take-about-20-",
+      "label": "Once downloaded, this update will take about 20 minutes to install.",
+      "kind": "read",
+      "sources": [
+        "loctable:Once downloaded, this update will take about 20 minutes to install."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "once-downloaded,-your-mac-will-try-to-update-lat",
+      "label": "Once downloaded, your Mac will try to update later tonight and will automatically restart.",
+      "kind": "read",
+      "sources": [
+        "loctable:Once downloaded, your Mac will try to update later tonight and will automatically restart."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "only-download",
+      "label": "Only download",
+      "kind": "read",
+      "sources": [
+        "loctable:Only download"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "other-updates",
+      "label": "Other Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Other Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "please-attempt-to-self-triage-your-failure-using",
+      "label": "Please attempt to self-triage your failure using the documentation found [here](https://at.apple.com/ozlx3N) before filing a radar.",
+      "kind": "read",
+      "sources": [
+        "loctable:Please attempt to self-triage your failure using the documentation found [here](https://at.apple.com/ozlx3N) before filing a radar."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "please-check-your-internet-connection-and-try-ag",
+      "label": "Please check your internet connection and try again.",
+      "kind": "read",
+      "sources": [
+        "loctable:Please check your internet connection and try again."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "prerelease-audience",
+      "label": "Prerelease audience",
+      "kind": "read",
+      "sources": [
+        "loctable:Prerelease audience"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "receive-beta-updates-on-this-mac-and-provide-fee",
+      "label": "Receive beta updates on this Mac and provide feedback to help make Apple software even better. [Learn more\u2026](https://beta.apple.com)",
+      "kind": "read",
+      "sources": [
+        "loctable:Receive beta updates on this Mac and provide feedback to help make Apple software even better. [Learn more\u2026](https://beta.apple.com)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "restart-now",
+      "label": "Restart Now",
+      "kind": "read",
+      "sources": [
+        "loctable:Restart Now"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "restore-defaults",
+      "label": "Restore Defaults",
+      "kind": "read",
+      "sources": [
+        "loctable:Restore Defaults"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "scheduled-updates",
+      "label": "Scheduled Updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Scheduled Updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "security-responses",
+      "label": "Security Responses",
+      "kind": "read",
+      "sources": [
+        "loctable:Security Responses"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "security-updates",
+      "label": "Security updates",
+      "kind": "read",
+      "sources": [
+        "loctable:Security updates"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sign-out",
+      "label": "Sign Out",
+      "kind": "read",
+      "sources": [
+        "loctable:Sign Out"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sign-in-with-apple-account",
+      "label": "Sign in with Apple Account",
+      "kind": "read",
+      "sources": [
+        "loctable:Sign in with Apple Account"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sign-in-with-the-apple-account-you-use-with-the-",
+      "label": "Sign in with the Apple Account you use with the Apple Beta Software Program or Apple Developer Program to continue receiving future beta updates.",
+      "kind": "read",
+      "sources": [
+        "loctable:Sign in with the Apple Account you use with the Apple Beta Software Program or Apple Developer Program to continue receiving future beta updates."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "signed-in-as-%@.\n\nyou-can-sign-in-with-a-differe",
+      "label": "Signed in as %@.\n\nYou can sign in with a different Apple Account that is enrolled in the Apple Beta Software Program or Apple Developer Program.",
+      "kind": "read",
+      "sources": [
+        "loctable:Signed in as %@.\n\nYou can sign in with a different Apple Account that is enrolled in the Apple Beta Software Program or Apple Developer Program."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "size",
+      "label": "Size",
+      "kind": "read",
+      "sources": [
+        "loctable:Size"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "the-latest-available-background-security-improve",
+      "label": "The latest available Background Security Improvement will also be installed.",
+      "kind": "read",
+      "sources": [
+        "loctable:The latest available Background Security Improvement will also be installed."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "these-settings-have-been-configured-by-a-profile",
+      "label": "These settings have been configured by a profile.",
+      "kind": "read",
+      "sources": [
+        "loctable:These settings have been configured by a profile."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "these-updates-will-be-automatically-installed-in",
+      "label": "These updates will be automatically installed in %lld days.",
+      "kind": "read",
+      "sources": [
+        "loctable:These updates will be automatically installed in %lld days."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "these-updates-will-be-automatically-installed-in",
+      "label": "These updates will be automatically installed in under 1 day.",
+      "kind": "read",
+      "sources": [
+        "loctable:These updates will be automatically installed in under 1 day."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "this-setting-has-been-configured-by-a-profile.",
+      "label": "This setting has been configured by a profile.",
+      "kind": "read",
+      "sources": [
+        "loctable:This setting has been configured by a profile."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "this-setting-is-currently-managed-by-your-organi",
+      "label": "This setting is currently managed by your organization. Contact your administrator for more information.",
+      "kind": "read",
+      "sources": [
+        "loctable:This setting is currently managed by your organization. Contact your administrator for more information."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

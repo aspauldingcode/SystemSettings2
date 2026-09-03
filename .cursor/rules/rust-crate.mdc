@@ -1,0 +1,23 @@
+---
+description: Rust-only core crate; C ABI for other languages
+globs: "**/*.rs"
+alwaysApply: false
+---
+
+# Rust crate
+
+All Settings behavior lives in `system-settings-core`. Slint / CLI / dendritic only call it.
+
+```text
+// BAD — write prefs from the GUI
+ui.on_nudge_value(|_| defaults_write("AppleInterfaceStyle", "Dark"));
+
+// GOOD
+ui.on_nudge_value(|_| appearance::set_theme(Theme::Dark));
+```
+
+- Rust only for logic: `plist`, sqlite, mach/XPC, sysctl, `CFPreferences` via `core-foundation` FFI.
+- No Swift, SwiftUI, ObjC, `.m`, or `objc`/`objc2` for Settings behavior.
+- Private frameworks: Rust `extern "C"` only after GhidraVibe names the symbol.
+- Export C ABI (`#[no_mangle]` + `cbindgen`) so other languages can `dlopen`.
+- Wallpaper C ABI must match [wallpaperkit.h](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse/blob/main/include/wallpaperkit.h). Port the store contract into Rust; do not add that Swift package as a dependency.

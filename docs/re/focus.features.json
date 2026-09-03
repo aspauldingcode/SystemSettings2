@@ -1,0 +1,231 @@
+{
+  "id": "focus",
+  "bundle": "com.apple.Focus-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Focus-Settings.extension",
+  "wave": 3,
+  "title": "Focus",
+  "appex": "/System/Library/ExtensionKit/Extensions/FocusSettingsExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "add_focus",
+      "label": "ADD_FOCUS",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_FOCUS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "choose_focus_description",
+      "label": "CHOOSE_FOCUS_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:CHOOSE_FOCUS_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "choose_focus_title",
+      "label": "CHOOSE_FOCUS_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:CHOOSE_FOCUS_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "custom",
+      "label": "CUSTOM",
+      "kind": "read",
+      "sources": [
+        "loctable:CUSTOM"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_focus",
+      "label": "DELETE_FOCUS",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_FOCUS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_focus_button",
+      "label": "DELETE_FOCUS_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_FOCUS_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_focus_confirmation",
+      "label": "DELETE_FOCUS_CONFIRMATION",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_FOCUS_CONFIRMATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "done",
+      "label": "DONE",
+      "kind": "read",
+      "sources": [
+        "loctable:DONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "focus",
+      "label": "FOCUS",
+      "kind": "read",
+      "sources": [
+        "loctable:FOCUS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "focus_status",
+      "label": "FOCUS_STATUS",
+      "kind": "read",
+      "sources": [
+        "loctable:FOCUS_STATUS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "focus_status_item_header",
+      "label": "FOCUS_STATUS_ITEM_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:FOCUS_STATUS_ITEM_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "focus_status_item_subhead",
+      "label": "FOCUS_STATUS_ITEM_SUBHEAD",
+      "kind": "read",
+      "sources": [
+        "loctable:FOCUS_STATUS_ITEM_SUBHEAD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "off",
+      "label": "OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ok",
+      "label": "OK",
+      "kind": "read",
+      "sources": [
+        "loctable:OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "on",
+      "label": "ON",
+      "kind": "read",
+      "sources": [
+        "loctable:ON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "share_across_devices",
+      "label": "SHARE_ACROSS_DEVICES",
+      "kind": "read",
+      "sources": [
+        "loctable:SHARE_ACROSS_DEVICES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "share_across_devices_message",
+      "label": "SHARE_ACROSS_DEVICES_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:SHARE_ACROSS_DEVICES_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "share_across_devices_popover_message",
+      "label": "SHARE_ACROSS_DEVICES_POPOVER_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:SHARE_ACROSS_DEVICES_POPOVER_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "share_across_devices_subhead_message",
+      "label": "SHARE_ACROSS_DEVICES_SUBHEAD_MESSAGE",
+      "kind": "read",
+      "sources": [
+        "loctable:SHARE_ACROSS_DEVICES_SUBHEAD_MESSAGE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sharing",
+      "label": "SHARING",
+      "kind": "read",
+      "sources": [
+        "loctable:SHARING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sharing_unavailable",
+      "label": "SHARING_UNAVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SHARING_UNAVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}

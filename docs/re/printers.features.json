@@ -1,0 +1,822 @@
+{
+  "id": "printers",
+  "bundle": "com.apple.Print-Scan-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Print-Scan-Settings.extension",
+  "wave": 7,
+  "title": "Printers & Scanners",
+  "appex": "/System/Library/ExtensionKit/Extensions/PrinterScannerSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "add_device",
+      "label": "ADD_DEVICE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_DEVICE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_other",
+      "label": "ADD_OTHER",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_OTHER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_printer_etc",
+      "label": "ADD_PRINTER_ETC",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_PRINTER_ETC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_fax",
+      "label": "AX_FAX",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_FAX"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_printer",
+      "label": "AX_PRINTER",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_PRINTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ax_scanner",
+      "label": "AX_SCANNER",
+      "kind": "read",
+      "sources": [
+        "loctable:AX_SCANNER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a_comma_b",
+      "label": "A_COMMA_B",
+      "kind": "read",
+      "sources": [
+        "loctable:A_COMMA_B"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "create",
+      "label": "CREATE",
+      "kind": "read",
+      "sources": [
+        "loctable:CREATE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "create_pool",
+      "label": "CREATE_POOL",
+      "kind": "read",
+      "sources": [
+        "loctable:CREATE_POOL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "create_pool_ok",
+      "label": "CREATE_POOL_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:CREATE_POOL_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "custom_paper_sizes",
+      "label": "CUSTOM_PAPER_SIZES",
+      "kind": "read",
+      "sources": [
+        "loctable:CUSTOM_PAPER_SIZES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "default",
+      "label": "DEFAULT",
+      "kind": "read",
+      "sources": [
+        "loctable:DEFAULT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "default_paper_size",
+      "label": "DEFAULT_PAPER_SIZE",
+      "kind": "read",
+      "sources": [
+        "loctable:DEFAULT_PAPER_SIZE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "default_printer",
+      "label": "DEFAULT_PRINTER",
+      "kind": "read",
+      "sources": [
+        "loctable:DEFAULT_PRINTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_fax",
+      "label": "DELETE_FAX",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_FAX"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_fax_ok",
+      "label": "DELETE_FAX_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_FAX_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_fax_title",
+      "label": "DELETE_FAX_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_FAX_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_jobs",
+      "label": "DELETE_JOBS",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_JOBS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_jobs_multi",
+      "label": "DELETE_JOBS_MULTI",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_JOBS_MULTI"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_multi",
+      "label": "DELETE_MULTI",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_MULTI"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_multi_ok",
+      "label": "DELETE_MULTI_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_MULTI_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_multi_title",
+      "label": "DELETE_MULTI_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_MULTI_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_pool",
+      "label": "DELETE_POOL",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_POOL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_pool_ok",
+      "label": "DELETE_POOL_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_POOL_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_pool_title",
+      "label": "DELETE_POOL_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_POOL_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_printer",
+      "label": "DELETE_PRINTER",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_PRINTER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_printer_ok",
+      "label": "DELETE_PRINTER_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_PRINTER_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_printer_title",
+      "label": "DELETE_PRINTER_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_PRINTER_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_scanner",
+      "label": "DELETE_SCANNER",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_SCANNER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_scanner_ok",
+      "label": "DELETE_SCANNER_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_SCANNER_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delete_scanner_title",
+      "label": "DELETE_SCANNER_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:DELETE_SCANNER_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "done",
+      "label": "DONE",
+      "kind": "read",
+      "sources": [
+        "loctable:DONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "driver_version",
+      "label": "DRIVER_VERSION",
+      "kind": "read",
+      "sources": [
+        "loctable:DRIVER_VERSION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "empty_pool",
+      "label": "EMPTY_POOL",
+      "kind": "read",
+      "sources": [
+        "loctable:EMPTY_POOL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "empty_pool_multi",
+      "label": "EMPTY_POOL_MULTI",
+      "kind": "read",
+      "sources": [
+        "loctable:EMPTY_POOL_MULTI"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "faxes",
+      "label": "FAXES",
+      "kind": "read",
+      "sources": [
+        "loctable:FAXES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_error",
+      "label": "FAX_ERROR",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_ERROR"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_idle",
+      "label": "FAX_IDLE",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_IDLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_info_menu",
+      "label": "FAX_INFO_MENU",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_INFO_MENU"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_ink_empty",
+      "label": "FAX_INK_EMPTY",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_INK_EMPTY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_ink_low",
+      "label": "FAX_INK_LOW",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_INK_LOW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_inuse",
+      "label": "FAX_INUSE",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_INUSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_number",
+      "label": "FAX_NUMBER",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_NUMBER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_off",
+      "label": "FAX_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_offline",
+      "label": "FAX_OFFLINE",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_OFFLINE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_paper_empty",
+      "label": "FAX_PAPER_EMPTY",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_PAPER_EMPTY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_paper_jam",
+      "label": "FAX_PAPER_JAM",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_PAPER_JAM"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_paper_low",
+      "label": "FAX_PAPER_LOW",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_PAPER_LOW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_stopped",
+      "label": "FAX_STOPPED",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_STOPPED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_toner_empty",
+      "label": "FAX_TONER_EMPTY",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_TONER_EMPTY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax_toner_low",
+      "label": "FAX_TONER_LOW",
+      "kind": "read",
+      "sources": [
+        "loctable:FAX_TONER_LOW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "fax-printer",
+      "label": "Fax Printer",
+      "kind": "read",
+      "sources": [
+        "loctable:Fax Printer"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_error",
+      "label": "GRP_ERROR",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_ERROR"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_idle",
+      "label": "GRP_IDLE",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_IDLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_ink_empty",
+      "label": "GRP_INK_EMPTY",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_INK_EMPTY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_ink_low",
+      "label": "GRP_INK_LOW",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_INK_LOW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_inuse",
+      "label": "GRP_INUSE",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_INUSE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_off",
+      "label": "GRP_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_offline",
+      "label": "GRP_OFFLINE",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_OFFLINE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_paper_empty",
+      "label": "GRP_PAPER_EMPTY",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_PAPER_EMPTY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_paper_jam",
+      "label": "GRP_PAPER_JAM",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_PAPER_JAM"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_paper_low",
+      "label": "GRP_PAPER_LOW",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_PAPER_LOW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_stopped",
+      "label": "GRP_STOPPED",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_STOPPED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_toner_empty",
+      "label": "GRP_TONER_EMPTY",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_TONER_EMPTY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "grp_toner_low",
+      "label": "GRP_TONER_LOW",
+      "kind": "read",
+      "sources": [
+        "loctable:GRP_TONER_LOW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "generic-postscript-printer",
+      "label": "Generic PostScript Printer",
+      "kind": "read",
+      "sources": [
+        "loctable:Generic PostScript Printer"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "kind",
+      "label": "KIND",
+      "kind": "read",
+      "sources": [
+        "loctable:KIND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "last_used",
+      "label": "LAST_USED",
+      "kind": "read",
+      "sources": [
+        "loctable:LAST_USED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "location",
+      "label": "LOCATION",
+      "kind": "read",
+      "sources": [
+        "loctable:LOCATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "multi_dev_select",
+      "label": "MULTI_DEV_SELECT",
+      "kind": "read",
+      "sources": [
+        "loctable:MULTI_DEV_SELECT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "multi_printer_select",
+      "label": "MULTI_PRINTER_SELECT",
+      "kind": "read",
+      "sources": [
+        "loctable:MULTI_PRINTER_SELECT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "name",
+      "label": "NAME",
+      "kind": "read",
+      "sources": [
+        "loctable:NAME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "name_exists",
+      "label": "NAME_EXISTS",
+      "kind": "read",
+      "sources": [
+        "loctable:NAME_EXISTS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nearby_faxes",
+      "label": "NEARBY_FAXES",
+      "kind": "read",
+      "sources": [
+        "loctable:NEARBY_FAXES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nearby_printers",
+      "label": "NEARBY_PRINTERS",
+      "kind": "read",
+      "sources": [
+        "loctable:NEARBY_PRINTERS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nearby_scanners",
+      "label": "NEARBY_SCANNERS",
+      "kind": "read",
+      "sources": [
+        "loctable:NEARBY_SCANNERS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "no_printers_available",
+      "label": "NO_PRINTERS_AVAILABLE",
+      "kind": "read",
+      "sources": [
+        "loctable:NO_PRINTERS_AVAILABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ok",
+      "label": "OK",
+      "kind": "read",
+      "sources": [
+        "loctable:OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "open_app",
+      "label": "OPEN_APP",
+      "kind": "read",
+      "sources": [
+        "loctable:OPEN_APP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

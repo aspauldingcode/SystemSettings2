@@ -1,0 +1,16 @@
+[package]
+name = "system-settings-core"
+version = "0.1.0"
+edition = "2021"
+description = "Rust settings engine: same stores System Settings commits"
+license = "MIT"
+authors = ["Alex Spaulding"]
+publish = false
+
+[lib]
+name = "system_settings_core"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+plist = "1"
+libc = "0.2"

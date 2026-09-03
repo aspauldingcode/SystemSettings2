@@ -1,0 +1,822 @@
+{
+  "id": "privacy",
+  "bundle": "com.apple.settings.PrivacySecurity.extension",
+  "url": "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension",
+  "wave": 4,
+  "title": "Privacy & Security",
+  "appex": "/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "",
+      "label": "",
+      "kind": "read",
+      "sources": [
+        "loctable:"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@",
+      "label": "%@",
+      "kind": "read",
+      "sources": [
+        "loctable:%@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@---updated",
+      "label": "%@ - Updated",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ - Updated"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-calendars_options_view",
+      "label": "%@ CALENDARS_OPTIONS_VIEW",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ CALENDARS_OPTIONS_VIEW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-photos_options_view",
+      "label": "%@ PHOTOS_OPTIONS_VIEW",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ PHOTOS_OPTIONS_VIEW"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-setting-cannot-be-changed-because-of-an-",
+      "label": "%@ This setting cannot be changed because of an installed profile.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This setting cannot be changed because of an installed profile."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-setting-has-been-configured-by-a-profile",
+      "label": "%@ This setting has been configured by a profile.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This setting has been configured by a profile."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-setting-is-disabled-because-no-password-",
+      "label": "%@ This setting is disabled because no password is set.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This setting is disabled because no password is set."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-setting-is-disabled-because-of-your-acce",
+      "label": "%@ This setting is disabled because of your accessibility settings.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This setting is disabled because of your accessibility settings."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-this-setting-is-disabled-by-a-boot-arg.",
+      "label": "%@ This setting is disabled by a boot-arg.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ This setting is disabled by a boot-arg."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-when-using-your-camera-with-an-unsupported-pl",
+      "label": "%@ When using your camera with an unsupported plugin, the camera privacy indicator will not be displayed in the menu bar.",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ When using your camera with an unsupported plugin, the camera privacy indicator will not be displayed in the menu bar."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld",
+      "label": "%lld",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-add-only",
+      "label": "%lld add only",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld add only"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-app",
+      "label": "%lld app",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld app"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-apps",
+      "label": "%lld apps",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld apps"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-full-access",
+      "label": "%lld full access",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld full access"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-full-access,-%lld-add-only",
+      "label": "%lld full access, %lld add only",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld full access, %lld add only"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-full-access,-%lld-limited",
+      "label": "%lld full access, %lld limited",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld full access, %lld limited"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-full-access,-%lld-limited,-%lld-add-only",
+      "label": "%lld full access, %lld limited, %lld add only",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld full access, %lld limited, %lld add only"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-limited",
+      "label": "%lld limited",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld limited"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld-limited,-%lld-add-only",
+      "label": "%lld limited, %lld add only",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld limited, %lld add only"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld_email",
+      "label": "%lld_EMAIL",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld_EMAIL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld_phone",
+      "label": "%lld_PHONE",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld_PHONE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld_phone_%lld_email",
+      "label": "%lld_PHONE_%lld_EMAIL",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld_PHONE_%lld_EMAIL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%lld_unknown",
+      "label": "%lld_UNKNOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:%lld_UNKNOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "6-months",
+      "label": "6 Months",
+      "kind": "read",
+      "sources": [
+        "loctable:6 Months"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "7-days",
+      "label": "7 Days",
+      "kind": "read",
+      "sources": [
+        "loctable:7 Days"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-configuration-error-occurred.",
+      "label": "A configuration error occurred.",
+      "kind": "read",
+      "sources": [
+        "loctable:A configuration error occurred."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-profile-has-been-installed-that-allows-additio",
+      "label": "A profile has been installed that allows additional applications.",
+      "kind": "read",
+      "sources": [
+        "loctable:A profile has been installed that allows additional applications."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-recovery-key-has-been-set-by-your-company,-sch",
+      "label": "A recovery key has been set by your company, school, or institution.",
+      "kind": "read",
+      "sources": [
+        "loctable:A recovery key has been set by your company, school, or institution."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-recovery-key-has-been-set.",
+      "label": "A recovery key has been set.",
+      "kind": "read",
+      "sources": [
+        "loctable:A recovery key has been set."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-restart-is-required-before-new-system-extensio",
+      "label": "A restart is required before new system extensions can be used.",
+      "kind": "read",
+      "sources": [
+        "loctable:A restart is required before new system extensions can be used."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "a-script-executed-by-\u201c%@\u201d-matched-a-known-malwar",
+      "label": "A script executed by \u201c%@\u201d matched a known malware signature. Allowing this script to run will harm your Mac or compromise your privacy.",
+      "kind": "read",
+      "sources": [
+        "loctable:A script executed by \u201c%@\u201d matched a known malware signature. Allowing this script to run will harm your Mac or compromise your privacy."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "accessibility",
+      "label": "ACCESSIBILITY",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCESSIBILITY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "accessibility_empty_app_list",
+      "label": "ACCESSIBILITY_EMPTY_APP_LIST",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCESSIBILITY_EMPTY_APP_LIST"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "accessibility_summary",
+      "label": "ACCESSIBILITY_SUMMARY",
+      "kind": "read",
+      "sources": [
+        "loctable:ACCESSIBILITY_SUMMARY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add",
+      "label": "ADD",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add-only-access",
+      "label": "ADD ONLY ACCESS",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD ONLY ACCESS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add_blocked_person_subtitle",
+      "label": "ADD_BLOCKED_PERSON_SUBTITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADD_BLOCKED_PERSON_SUBTITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advertising",
+      "label": "ADVERTISING",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVERTISING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advertising_ad_footnote",
+      "label": "ADVERTISING_AD_FOOTNOTE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVERTISING_AD_FOOTNOTE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advertising_button_view_ad",
+      "label": "ADVERTISING_BUTTON_VIEW_AD",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVERTISING_BUTTON_VIEW_AD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advertising_footnote",
+      "label": "ADVERTISING_FOOTNOTE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVERTISING_FOOTNOTE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advertising_title",
+      "label": "ADVERTISING_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ADVERTISING_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all_files",
+      "label": "ALL_FILES",
+      "kind": "read",
+      "sources": [
+        "loctable:ALL_FILES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all_files_empty_app_list",
+      "label": "ALL_FILES_EMPTY_APP_LIST",
+      "kind": "read",
+      "sources": [
+        "loctable:ALL_FILES_EMPTY_APP_LIST"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all_files_quit_allow_title",
+      "label": "ALL_FILES_QUIT_ALLOW_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ALL_FILES_QUIT_ALLOW_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all_files_quit_revoke_title",
+      "label": "ALL_FILES_QUIT_REVOKE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:ALL_FILES_QUIT_REVOKE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all_files_summary",
+      "label": "ALL_FILES_SUMMARY",
+      "kind": "read",
+      "sources": [
+        "loctable:ALL_FILES_SUMMARY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "analytics",
+      "label": "ANALYTICS",
+      "kind": "read",
+      "sources": [
+        "loctable:ANALYTICS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "analytics_about_button",
+      "label": "ANALYTICS_ABOUT_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:ANALYTICS_ABOUT_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "analytics_header",
+      "label": "ANALYTICS_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:ANALYTICS_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report",
+      "label": "APPLE_INTELLIGENCE_REPORT",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_auth_prompt",
+      "label": "APPLE_INTELLIGENCE_REPORT_AUTH_PROMPT",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_AUTH_PROMPT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_auth_reason",
+      "label": "APPLE_INTELLIGENCE_REPORT_AUTH_REASON",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_AUTH_REASON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_description",
+      "label": "APPLE_INTELLIGENCE_REPORT_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_disable_prompt_details",
+      "label": "APPLE_INTELLIGENCE_REPORT_DISABLE_PROMPT_DETAILS %@",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_DISABLE_PROMPT_DETAILS %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_disable_prompt_title",
+      "label": "APPLE_INTELLIGENCE_REPORT_DISABLE_PROMPT_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_DISABLE_PROMPT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_duration_label",
+      "label": "APPLE_INTELLIGENCE_REPORT_DURATION_LABEL",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_DURATION_LABEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple_intelligence_report_export_button",
+      "label": "APPLE_INTELLIGENCE_REPORT_EXPORT_BUTTON",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLE_INTELLIGENCE_REPORT_EXPORT_BUTTON"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application_bundles",
+      "label": "APPLICATION_BUNDLES",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLICATION_BUNDLES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application_bundles_empty_app_list",
+      "label": "APPLICATION_BUNDLES_EMPTY_APP_LIST",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLICATION_BUNDLES_EMPTY_APP_LIST"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application_bundles_quit_allow_title",
+      "label": "APPLICATION_BUNDLES_QUIT_ALLOW_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLICATION_BUNDLES_QUIT_ALLOW_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application_bundles_quit_revoke_title",
+      "label": "APPLICATION_BUNDLES_QUIT_REVOKE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLICATION_BUNDLES_QUIT_REVOKE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application_bundles_summary",
+      "label": "APPLICATION_BUNDLES_SUMMARY",
+      "kind": "read",
+      "sources": [
+        "loctable:APPLICATION_BUNDLES_SUMMARY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "audio_capture",
+      "label": "AUDIO_CAPTURE",
+      "kind": "read",
+      "sources": [
+        "loctable:AUDIO_CAPTURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "audio_capture_empty_app_list",
+      "label": "AUDIO_CAPTURE_EMPTY_APP_LIST",
+      "kind": "read",
+      "sources": [
+        "loctable:AUDIO_CAPTURE_EMPTY_APP_LIST"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "audio_capture_header",
+      "label": "AUDIO_CAPTURE_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:AUDIO_CAPTURE_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "audio_capture_quit_allow_title",
+      "label": "AUDIO_CAPTURE_QUIT_ALLOW_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:AUDIO_CAPTURE_QUIT_ALLOW_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "audio_capture_quit_revoke_title",
+      "label": "AUDIO_CAPTURE_QUIT_REVOKE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:AUDIO_CAPTURE_QUIT_REVOKE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "audio_capture_summary",
+      "label": "AUDIO_CAPTURE_SUMMARY",
+      "kind": "read",
+      "sources": [
+        "loctable:AUDIO_CAPTURE_SUMMARY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automation",
+      "label": "AUTOMATION",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automation_empty_app_list",
+      "label": "AUTOMATION_EMPTY_APP_LIST",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATION_EMPTY_APP_LIST"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automation_summary",
+      "label": "AUTOMATION_SUMMARY",
+      "kind": "read",
+      "sources": [
+        "loctable:AUTOMATION_SUMMARY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "access-to-your-photos-will-give-applications-acc",
+      "label": "Access to your photos will give applications access to all associated metadata, such as location, depth information, and captions.",
+      "kind": "read",
+      "sources": [
+        "loctable:Access to your photos will give applications access to all associated metadata, such as location, depth information, and captions."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "accessories",
+      "label": "Accessories",
+      "kind": "read",
+      "sources": [
+        "loctable:Accessories"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add",
+      "label": "Add",
+      "kind": "read",
+      "sources": [
+        "loctable:Add"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add-only-access",
+      "label": "Add Only Access",
+      "kind": "read",
+      "sources": [
+        "loctable:Add Only Access"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "admin",
+      "label": "Admin",
+      "kind": "read",
+      "sources": [
+        "loctable:Admin"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "advanced\u2026",
+      "label": "Advanced\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Advanced\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

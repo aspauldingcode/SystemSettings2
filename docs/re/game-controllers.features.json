@@ -1,0 +1,22 @@
+{
+  "id": "game-controllers",
+  "bundle": "com.apple.Game-Controller-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Game-Controller-Settings.extension",
+  "wave": 7,
+  "title": "Game Controllers",
+  "appex": "/System/Library/ExtensionKit/Extensions/GameControllerMacSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "identify",
+      "label": "Game Controllers",
+      "kind": "nav",
+      "sources": [
+        "sections.json"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+    }
+  ]
+}

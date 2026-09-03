@@ -1,0 +1,822 @@
+{
+  "id": "keyboard",
+  "bundle": "com.apple.Keyboard-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
+  "wave": 7,
+  "title": "Keyboard",
+  "appex": "/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "",
+      "label": "",
+      "kind": "read",
+      "sources": [
+        "loctable:"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-%@",
+      "label": "%@ %@",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@-and-%d-other(s)",
+      "label": "%@ and %d other(s)",
+      "kind": "read",
+      "sources": [
+        "loctable:%@ and %d other(s)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "%@,-%@,-and-%d-other(s)",
+      "label": "%@, %@, and %d other(s)",
+      "kind": "read",
+      "sources": [
+        "loctable:%@, %@, and %d other(s)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add",
+      "label": "Add",
+      "kind": "read",
+      "sources": [
+        "loctable:Add"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add-app-to-show-function-keys-in-touch-bar-inste",
+      "label": "Add app to show function keys in Touch Bar instead of app controls.",
+      "kind": "read",
+      "sources": [
+        "loctable:Add app to show function keys in Touch Bar instead of app controls."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "add-period-with-double-space",
+      "label": "Add period with double-space",
+      "kind": "read",
+      "sources": [
+        "loctable:Add period with double-space"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "adjust-keyboard-brightness-in-low-light",
+      "label": "Adjust keyboard brightness in low light",
+      "kind": "read",
+      "sources": [
+        "loctable:Adjust keyboard brightness in low light"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "after-%lld-minute",
+      "label": "After %lld Minute",
+      "kind": "read",
+      "sources": [
+        "loctable:After %lld Minute"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "after-%lld-minutes",
+      "label": "After %lld Minutes",
+      "kind": "read",
+      "sources": [
+        "loctable:After %lld Minutes"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "after-%lld-seconds",
+      "label": "After %lld Seconds",
+      "kind": "read",
+      "sources": [
+        "loctable:After %lld Seconds"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all-applications",
+      "label": "All Applications",
+      "kind": "read",
+      "sources": [
+        "loctable:All Applications"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all-input-sources",
+      "label": "All Input Sources",
+      "kind": "read",
+      "sources": [
+        "loctable:All Input Sources"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "all-windows",
+      "label": "All windows",
+      "kind": "read",
+      "sources": [
+        "loctable:All windows"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow",
+      "label": "Allow",
+      "kind": "read",
+      "sources": [
+        "loctable:Allow"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "allow-\u201c%@\u201d-to-enable-\u201c%@\u201d?",
+      "label": "Allow \u201c%@\u201d to enable \u201c%@\u201d?",
+      "kind": "read",
+      "sources": [
+        "loctable:Allow \u201c%@\u201d to enable \u201c%@\u201d?"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "app-controls",
+      "label": "App Controls",
+      "kind": "read",
+      "sources": [
+        "loctable:App Controls"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple-extended-usb-keyboard",
+      "label": "Apple Extended USB Keyboard",
+      "kind": "read",
+      "sources": [
+        "loctable:Apple Extended USB Keyboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple-internal-keyboard-/-trackpad",
+      "label": "Apple Internal Keyboard / Trackpad",
+      "kind": "read",
+      "sources": [
+        "loctable:Apple Internal Keyboard / Trackpad"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple-keyboard",
+      "label": "Apple Keyboard",
+      "kind": "read",
+      "sources": [
+        "loctable:Apple Keyboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "apple-usb-keyboard",
+      "label": "Apple USB Keyboard",
+      "kind": "read",
+      "sources": [
+        "loctable:Apple USB Keyboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application",
+      "label": "Application",
+      "kind": "read",
+      "sources": [
+        "loctable:Application"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application-shortcuts",
+      "label": "Application Shortcuts",
+      "kind": "read",
+      "sources": [
+        "loctable:Application Shortcuts"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application-shortcuts-(ax_description)",
+      "label": "Application shortcuts (AX_DESCRIPTION)",
+      "kind": "read",
+      "sources": [
+        "loctable:Application shortcuts (AX_DESCRIPTION)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "application-windows",
+      "label": "Application windows",
+      "kind": "read",
+      "sources": [
+        "loctable:Application windows"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "arrange",
+      "label": "Arrange",
+      "kind": "read",
+      "sources": [
+        "loctable:Arrange"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "arrange-bottom-and-top",
+      "label": "Arrange Bottom and Top",
+      "kind": "read",
+      "sources": [
+        "loctable:Arrange Bottom and Top"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "arrange-left-and-right",
+      "label": "Arrange Left and Right",
+      "kind": "read",
+      "sources": [
+        "loctable:Arrange Left and Right"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "arrange-right-and-left",
+      "label": "Arrange Right and Left",
+      "kind": "read",
+      "sources": [
+        "loctable:Arrange Right and Left"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "arrange-top-and-bottom",
+      "label": "Arrange Top and Bottom",
+      "kind": "read",
+      "sources": [
+        "loctable:Arrange Top and Bottom"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "arrange-in-quarters",
+      "label": "Arrange in Quarters",
+      "kind": "read",
+      "sources": [
+        "loctable:Arrange in Quarters"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "auto-punctuation-is-available-in-%@",
+      "label": "Auto-punctuation is available in %@",
+      "kind": "read",
+      "sources": [
+        "loctable:Auto-punctuation is available in %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatic-by-language",
+      "label": "Automatic by Language",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatic by Language"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "automatically-switch-to-a-document\u2019s-input-sourc",
+      "label": "Automatically switch to a document\u2019s input source",
+      "kind": "read",
+      "sources": [
+        "loctable:Automatically switch to a document\u2019s input source"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bidirectional-text",
+      "label": "Bidirectional Text",
+      "kind": "read",
+      "sources": [
+        "loctable:Bidirectional Text"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "bluetooth-usb-host-controller",
+      "label": "Bluetooth USB Host Controller",
+      "kind": "read",
+      "sources": [
+        "loctable:Bluetooth USB Host Controller"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel",
+      "label": "Cancel",
+      "kind": "read",
+      "sources": [
+        "loctable:Cancel"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "cancel-speech",
+      "label": "Cancel speech",
+      "kind": "read",
+      "sources": [
+        "loctable:Cancel speech"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "capitalize-words-automatically",
+      "label": "Capitalize words automatically",
+      "kind": "read",
+      "sources": [
+        "loctable:Capitalize words automatically"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "caps-lock-(\u21ea)-key",
+      "label": "Caps Lock (\u21ea) key",
+      "kind": "read",
+      "sources": [
+        "loctable:Caps Lock (\u21ea) key"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "center",
+      "label": "Center",
+      "kind": "read",
+      "sources": [
+        "loctable:Center"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-input-source",
+      "label": "Change Input Source",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Input Source"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-keyboard-type\u2026",
+      "label": "Change Keyboard Type\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Change Keyboard Type\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "change-the-way-tab-moves-focus",
+      "label": "Change the way Tab moves focus",
+      "kind": "read",
+      "sources": [
+        "loctable:Change the way Tab moves focus"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "command-(\u2318)-key",
+      "label": "Command (\u2318) key",
+      "kind": "read",
+      "sources": [
+        "loctable:Command (\u2318) key"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "contrast",
+      "label": "Contrast",
+      "kind": "read",
+      "sources": [
+        "loctable:Contrast"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "control-(\u2303)-key",
+      "label": "Control (\u2303) key",
+      "kind": "read",
+      "sources": [
+        "loctable:Control (\u2303) key"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "copy-picture-of-screen-to-the-clipboard",
+      "label": "Copy picture of screen to the clipboard",
+      "kind": "read",
+      "sources": [
+        "loctable:Copy picture of screen to the clipboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "copy-picture-of-selected-area-to-the-clipboard",
+      "label": "Copy picture of selected area to the clipboard",
+      "kind": "read",
+      "sources": [
+        "loctable:Copy picture of selected area to the clipboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "copy-picture-of-the-touch-bar-to-the-clipboard",
+      "label": "Copy picture of the Touch Bar to the clipboard",
+      "kind": "read",
+      "sources": [
+        "loctable:Copy picture of the Touch Bar to the clipboard"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "correct-spelling-automatically",
+      "label": "Correct spelling automatically",
+      "kind": "read",
+      "sources": [
+        "loctable:Correct spelling automatically"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "customize-control-strip\u2026",
+      "label": "Customize Control Strip\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Customize Control Strip\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "customizekey",
+      "label": "CustomizeKey",
+      "kind": "read",
+      "sources": [
+        "loctable:CustomizeKey"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "date",
+      "label": "Date",
+      "kind": "read",
+      "sources": [
+        "loctable:Date"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "decrease-contrast",
+      "label": "Decrease contrast",
+      "kind": "read",
+      "sources": [
+        "loctable:Decrease contrast"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "decrease-display-brightness",
+      "label": "Decrease display brightness",
+      "kind": "read",
+      "sources": [
+        "loctable:Decrease display brightness"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "default",
+      "label": "Default",
+      "kind": "read",
+      "sources": [
+        "loctable:Default"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "delay-until-repeat",
+      "label": "Delay until repeat",
+      "kind": "read",
+      "sources": [
+        "loctable:Delay until repeat"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "desktop",
+      "label": "Desktop",
+      "kind": "read",
+      "sources": [
+        "loctable:Desktop"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.aboutdictationprivacy",
+      "label": "Dictation.AboutDictationPrivacy",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.AboutDictationPrivacy"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.autopunctuation",
+      "label": "Dictation.AutoPunctuation",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.AutoPunctuation"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.description",
+      "label": "Dictation.Description",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.Description"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.disabledbyscreentime",
+      "label": "Dictation.DisabledByScreenTime",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.DisabledByScreenTime"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.disabledbyvoicecontrol",
+      "label": "Dictation.DisabledByVoiceControl",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.DisabledByVoiceControl"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.languages",
+      "label": "Dictation.Languages",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.Languages"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.microphonesource",
+      "label": "Dictation.MicrophoneSource",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.MicrophoneSource"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.sectiontitle",
+      "label": "Dictation.SectionTitle",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.SectionTitle"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dictation.shortcut",
+      "label": "Dictation.Shortcut",
+      "kind": "read",
+      "sources": [
+        "loctable:Dictation.Shortcut"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "display",
+      "label": "Display",
+      "kind": "read",
+      "sources": [
+        "loctable:Display"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "display-shortcuts-(ax_description)",
+      "label": "Display shortcuts (AX_DESCRIPTION)",
+      "kind": "read",
+      "sources": [
+        "loctable:Display shortcuts (AX_DESCRIPTION)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "do-not-disturb",
+      "label": "Do Not Disturb",
+      "kind": "read",
+      "sources": [
+        "loctable:Do Not Disturb"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "do-nothing",
+      "label": "Do Nothing",
+      "kind": "read",
+      "sources": [
+        "loctable:Do Nothing"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock",
+      "label": "Dock",
+      "kind": "read",
+      "sources": [
+        "loctable:Dock"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "dock-shortcuts-(ax_description)",
+      "label": "Dock shortcuts (AX_DESCRIPTION)",
+      "kind": "read",
+      "sources": [
+        "loctable:Dock shortcuts (AX_DESCRIPTION)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "kind": "read",
+      "sources": [
+        "loctable:Done"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "don\u2019t-allow",
+      "label": "Don\u2019t Allow",
+      "kind": "read",
+      "sources": [
+        "loctable:Don\u2019t Allow"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "doubletapcommand",
+      "label": "DoubleTapCommand",
+      "kind": "read",
+      "sources": [
+        "loctable:DoubleTapCommand"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "doubletapcommandleft",
+      "label": "DoubleTapCommandLeft",
+      "kind": "read",
+      "sources": [
+        "loctable:DoubleTapCommandLeft"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "doubletapcommandright",
+      "label": "DoubleTapCommandRight",
+      "kind": "read",
+      "sources": [
+        "loctable:DoubleTapCommandRight"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "doubletapcontrol",
+      "label": "DoubleTapControl",
+      "kind": "read",
+      "sources": [
+        "loctable:DoubleTapControl"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "_truncated",
+      "label": "(loctable truncated at 80 keys)",
+      "kind": "read",
+      "sources": [
+        "loctable"
+      ],
+      "store": null,
+      "state": "identified",
+      "notes": "Full loctable larger; identify pass will expand."
+    }
+  ]
+}

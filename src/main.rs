@@ -1,28 +1,434 @@
-mod catalog;
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::Duration;
+
+use slint::{ModelRc, SharedString, VecModel};
+use system_settings_core::appearance::{self, Appearance};
+use system_settings_core::general;
+use system_settings_core::wallpaper;
 
 slint::include_modules!();
 
-fn apply_page(ui: &AppWindow, id: &str) {
-    let page = catalog::page_for(id);
-    ui.set_selected_id(id.into());
-    ui.set_page_title(page.title);
-    ui.set_page_icon_kind(page.icon_kind);
-    ui.set_page_icon_bg(page.icon_bg);
-    ui.set_page_kind(page.kind);
-    ui.set_groups(page.groups);
+#[derive(Clone)]
+enum Kind {
+    Toggle,
+    Cycle(&'static [&'static str]),
+    Fixed,
+}
+
+#[derive(Clone)]
+struct LiveField {
+    key: &'static str,
+    value: String,
+    kind: Kind,
+}
+
+#[derive(Clone)]
+struct Page {
+    id: &'static str,
+    label: &'static str,
+    fields: Vec<LiveField>,
+}
+
+struct State {
+    pages: Vec<Page>,
+    nav: usize,
+    field: usize,
+}
+
+fn s(text: &str) -> SharedString {
+    SharedString::from(text)
+}
+
+fn seed() -> Vec<Page> {
+    let g = general::get();
+    let a_info = &g.about;
+    let mut general_fields = vec![
+        live("name", &a_info.name, Kind::Fixed),
+        live("model", &a_info.model_name, Kind::Fixed),
+    ];
+    if !a_info.model_year.is_empty() {
+        general_fields.push(live("config", &a_info.model_year, Kind::Fixed));
+    }
+    general_fields.extend([
+        live("chip", &a_info.chip, Kind::Fixed),
+        live("memory", &a_info.memory, Kind::Fixed),
+        live("serial", &a_info.serial, Kind::Fixed),
+        live("macos", &a_info.os_name, Kind::Fixed),
+        live("version", &format!("Version {}", a_info.os_version), Kind::Fixed),
+    ]);
+    for pane in general::hosted_panes() {
+        // Hub rows: Apple title as key (matches Settings buttons).
+        general_fields.push(LiveField {
+            key: pane.title,
+            value: "›".into(),
+            kind: Kind::Fixed,
+        });
+    }
+    // Inject gate — not an Apple General row.
+    general_fields.push(live("sip", &g.sip, Kind::Fixed));
+
+    let a = appearance::get().unwrap_or(Appearance {
+        theme: appearance::Theme::Light,
+        glass: appearance::GlassStyle::Clear,
+        accent: appearance::AccentColor::Blue,
+        highlight: String::new(),
+        icon_style: appearance::IconStyle::Tinted,
+        icon_theme: appearance::IconTheme::Auto,
+        icon_tint: "Other".into(),
+        sidebar: appearance::SidebarIconSize::Medium,
+        wallpaper_tint: true,
+        scroll_bars: appearance::ScrollBars::Automatic,
+        scroll_click: appearance::ScrollBarClick::NextPage,
+    });
+
+    let w = wallpaper::status().ok();
+    let wall_fields = vec![
+        live(
+            "all-spaces",
+            if w.as_ref().map(|s| s.show_on_all_spaces).unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Fixed,
+        ),
+        live(
+            "placement",
+            w.as_ref().map(|s| s.placement.as_str()).unwrap_or("?"),
+            Kind::Cycle(&["crop", "fit", "stretch", "center"]),
+        ),
+        live(
+            "desktop",
+            &short_url(w.as_ref().and_then(|s| s.desktop.as_deref())),
+            Kind::Fixed,
+        ),
+        live(
+            "idle",
+            &short_url(w.as_ref().and_then(|s| s.idle.as_deref())),
+            Kind::Fixed,
+        ),
+        live(
+            "saver-delay",
+            &format_saver_delay(w.as_ref().map(|s| s.screen_saver_idle_seconds).unwrap_or(0)),
+            Kind::Cycle(&["1m", "2m", "5m", "10m", "20m", "30m", "1h", "2h", "never"]),
+        ),
+        live(
+            "saver-mode",
+            w.as_ref()
+                .map(|s| s.screen_saver_mode.as_str())
+                .unwrap_or("custom"),
+            Kind::Cycle(&["custom", "automatic"]),
+        ),
+        live(
+            "clock-font",
+            &w.as_ref()
+                .map(|s| format!("{}/{}", s.clock.font, s.clock.weight))
+                .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+        ),
+        live("clock-large", "on-lock-screen", Kind::Fixed),
+    ];
+
+    vec![
+        page("general", "01  general", general_fields),
+        page(
+            "appearance",
+            "02  appearance",
+            vec![
+                live("theme", a.theme.as_str(), Kind::Cycle(&["light", "dark", "auto"])),
+                live(
+                    "liquid-glass",
+                    a.glass.as_str(),
+                    Kind::Cycle(&["clear", "tinted"]),
+                ),
+                live(
+                    "accent",
+                    a.accent.as_str(),
+                    Kind::Cycle(&[
+                        "multicolor",
+                        "blue",
+                        "purple",
+                        "pink",
+                        "red",
+                        "orange",
+                        "yellow",
+                        "green",
+                        "graphite",
+                    ]),
+                ),
+                live(
+                    "highlight",
+                    appearance::highlight_label(&a.highlight),
+                    Kind::Cycle(&["blue", "green"]),
+                ),
+                live(
+                    "icon-tint",
+                    &a.icon_tint,
+                    Kind::Cycle(&["Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite"]),
+                ),
+                live(
+                    "icon-style",
+                    a.icon_style.as_str(),
+                    Kind::Cycle(&["default", "dark", "clear", "tinted"]),
+                ),
+                live(
+                    "icon-theme",
+                    a.icon_theme.as_str(),
+                    Kind::Cycle(&["light", "dark", "auto"]),
+                ),
+                live(
+                    "sidebar",
+                    a.sidebar.as_str(),
+                    Kind::Cycle(&["small", "medium", "large"]),
+                ),
+                live(
+                    "wallpaper-tint",
+                    if a.wallpaper_tint { "on" } else { "off" },
+                    Kind::Toggle,
+                ),
+                live(
+                    "scroll-bars",
+                    a.scroll_bars.as_str(),
+                    Kind::Cycle(&["automatic", "when-scrolling", "always"]),
+                ),
+                live(
+                    "scroll-click",
+                    a.scroll_click.as_str(),
+                    Kind::Cycle(&["next-page", "jump"]),
+                ),
+            ],
+        ),
+        page("wallpaper", "03  wallpaper", wall_fields),
+    ]
+}
+
+fn format_saver_delay(seconds: i32) -> String {
+    if seconds <= 0 {
+        return "never".into();
+    }
+    if seconds % 3600 == 0 {
+        return format!("{}h", seconds / 3600);
+    }
+    if seconds % 60 == 0 {
+        return format!("{}m", seconds / 60);
+    }
+    format!("{seconds}s")
+}
+
+fn short_url(url: Option<&str>) -> String {
+    match url {
+        None => "—".into(),
+        Some(u) => {
+            let p = u.strip_prefix("file://").unwrap_or(u);
+            PathTail(p).to_string()
+        }
+    }
+}
+
+struct PathTail<'a>(&'a str);
+
+impl std::fmt::Display for PathTail<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let name = self.0.rsplit('/').next().unwrap_or(self.0);
+        if name.len() > 28 {
+            write!(f, "…{}", &name[name.len() - 24..])
+        } else {
+            write!(f, "{name}")
+        }
+    }
+}
+
+fn page(id: &'static str, label: &'static str, fields: Vec<LiveField>) -> Page {
+    Page { id, label, fields }
+}
+
+fn live(key: &'static str, value: &str, kind: Kind) -> LiveField {
+    LiveField {
+        key,
+        value: value.into(),
+        kind,
+    }
+}
+
+fn wrap(index: usize, len: usize, delta: i32) -> usize {
+    if len == 0 {
+        return 0;
+    }
+    let n = len as i32;
+    (((index as i32 + delta) % n) + n) as usize % len
+}
+
+fn nudge(field: &mut LiveField, delta: i32) {
+    match field.kind {
+        Kind::Fixed => {}
+        Kind::Toggle => {
+            field.value = if field.value == "on" { "off" } else { "on" }.into();
+        }
+        Kind::Cycle(opts) => {
+            let i = opts.iter().position(|o| *o == field.value).unwrap_or(0);
+            field.value = opts[wrap(i, opts.len(), delta)].into();
+        }
+    }
+}
+
+fn apply(page_id: &str, field: &LiveField) {
+    if matches!(field.kind, Kind::Fixed) {
+        return;
+    }
+    let result = if page_id == "appearance" {
+        appearance::apply_field(field.key, &field.value)
+    } else if page_id == "wallpaper" {
+        wallpaper::apply_field(field.key, &field.value)
+    } else {
+        Ok(())
+    };
+    if let Err(e) = result {
+        eprintln!("{} {} -> {}: {e}", page_id, field.key, field.value);
+    }
+}
+
+fn fingerprint(st: &State) -> String {
+    st.pages
+        .iter()
+        .flat_map(|p| p.fields.iter().map(|f| format!("{}:{}={}", p.id, f.key, f.value)))
+        .collect()
+}
+
+fn refresh(st: &mut State) {
+    let nav = st.nav;
+    let field = st.field;
+    st.pages = seed();
+    st.nav = nav.min(st.pages.len().saturating_sub(1));
+    st.field = field.min(st.pages[st.nav].fields.len().saturating_sub(1));
+}
+
+fn paint(ui: &AppWindow, state: &State) {
+    let nav = state
+        .pages
+        .iter()
+        .map(|p| NavItem {
+            id: s(p.id),
+            label: s(p.label),
+        })
+        .collect::<Vec<_>>();
+    let page = &state.pages[state.nav];
+    let fields = page
+        .fields
+        .iter()
+        .map(|f| Field {
+            key: s(f.key),
+            value: s(&f.value),
+        })
+        .collect::<Vec<_>>();
+
+    ui.set_nav(ModelRc::new(VecModel::from(nav)));
+    ui.set_fields(ModelRc::new(VecModel::from(fields)));
+    ui.set_selected_id(s(page.id));
+    ui.set_page_title(s(page.id));
+    ui.set_nav_index(state.nav as i32);
+    ui.set_field_index(state.field as i32);
 }
 
 fn main() -> Result<(), slint::PlatformError> {
     let ui = AppWindow::new()?;
-    ui.set_items(catalog::sidebar_items());
-    apply_page(&ui, "wifi");
+    let state = Rc::new(RefCell::new(State {
+        pages: seed(),
+        nav: 0,
+        field: 0,
+    }));
+    paint(&ui, &state.borrow());
 
-    let ui_handle = ui.as_weak();
-    ui.on_select_item(move |id| {
-        if let Some(ui) = ui_handle.upgrade() {
-            apply_page(&ui, id.as_str());
+    let bind = |ui: &AppWindow, state: &Rc<RefCell<State>>| {
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_move_nav(move |delta| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                st.nav = wrap(st.nav, st.pages.len(), delta);
+                st.field = 0;
+                paint(&ui, &st);
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_move_field(move |delta| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                let n = st.pages[st.nav].fields.len();
+                st.field = wrap(st.field, n, delta);
+                ui.set_field_index(st.field as i32);
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_nudge_value(move |delta| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                let n = st.pages[st.nav].fields.len();
+                let idx = ui.get_field_index().max(0) as usize;
+                if idx < n {
+                    st.field = idx;
+                }
+                let nav = st.nav;
+                let i = st.field;
+                let page_id = st.pages[nav].id.to_string();
+                if let Some(f) = st.pages[nav].fields.get_mut(i) {
+                    nudge(f, delta);
+                    let snapshot = f.clone();
+                    apply(&page_id, &snapshot);
+                }
+                refresh(&mut st);
+                paint(&ui, &st);
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_pick_field(move |index| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                let n = st.pages[st.nav].fields.len();
+                if (index as usize) < n {
+                    st.field = index as usize;
+                    ui.set_field_index(st.field as i32);
+                }
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_pick_nav(move |index| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                if (index as usize) < st.pages.len() {
+                    st.nav = index as usize;
+                    st.field = 0;
+                    paint(&ui, &st);
+                }
+            }
+        });
+    };
+
+    bind(&ui, &state);
+
+    let poll_ui = ui.as_weak();
+    let poll_state = state.clone();
+    let timer = slint::Timer::default();
+    timer.start(slint::TimerMode::Repeated, Duration::from_millis(800), move || {
+        let Some(ui) = poll_ui.upgrade() else {
+            return;
+        };
+        let mut st = poll_state.borrow_mut();
+        let before = fingerprint(&st);
+        refresh(&mut st);
+        if fingerprint(&st) != before {
+            paint(&ui, &st);
         }
     });
+    std::mem::forget(timer);
 
     ui.run()
 }

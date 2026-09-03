@@ -1,0 +1,161 @@
+{
+  "id": "cds-dvds",
+  "bundle": "com.apple.CD-DVD-Settings.extension",
+  "url": "x-apple.systempreferences:com.apple.CD-DVD-Settings.extension",
+  "wave": 7,
+  "title": "CDs & DVDs",
+  "appex": "/System/Library/ExtensionKit/Extensions/CDs & DVDs Settings Extension.appex",
+  "home": {},
+  "features": [
+    {
+      "id": "ask-what-to-do",
+      "label": "Ask What to Do",
+      "kind": "read",
+      "sources": [
+        "loctable:Ask What to Do"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ignore",
+      "label": "Ignore",
+      "kind": "read",
+      "sources": [
+        "loctable:Ignore"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "open-%@",
+      "label": "Open %@",
+      "kind": "read",
+      "sources": [
+        "loctable:Open %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "open-other-applications\u2026",
+      "label": "Open Other Applications\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Open Other Applications\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "options\u2026",
+      "label": "Options\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Options\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "run-%@",
+      "label": "Run %@",
+      "kind": "read",
+      "sources": [
+        "loctable:Run %@"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "run-script\u2026",
+      "label": "Run Script\u2026",
+      "kind": "read",
+      "sources": [
+        "loctable:Run Script\u2026"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "show-eject-in-menu-bar",
+      "label": "Show eject in menu bar",
+      "kind": "read",
+      "sources": [
+        "loctable:Show eject in menu bar"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-blank-blu-ray-disc",
+      "label": "When you insert a blank Blu-ray Disc",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a blank Blu-ray Disc"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-blank-cd",
+      "label": "When you insert a blank CD",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a blank CD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-blank-dvd",
+      "label": "When you insert a blank DVD",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a blank DVD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-music-cd",
+      "label": "When you insert a music CD",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a music CD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-picture-cd",
+      "label": "When you insert a picture CD",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a picture CD"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-video-blu-ray-disc",
+      "label": "When you insert a video Blu-ray Disc",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a video Blu-ray Disc"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "when-you-insert-a-video-dvd",
+      "label": "When you insert a video DVD",
+      "kind": "read",
+      "sources": [
+        "loctable:When you insert a video DVD"
+      ],
+      "store": null,
+      "state": "identified"
+    }
+  ]
+}
