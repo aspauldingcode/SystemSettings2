@@ -146,6 +146,19 @@ on this host). Injected popup selection Fixed → Rotating plus OK wrote
 the override; `rust-private-address-restored-final-1788428109-swiftui.txt`
 showed Fixed and the connection remained active.
 
+Top-level “Ask to join networks” uses
+`JoinModeFallback` in `com.apple.airport.preferences.plist`:
+
+- absent → Notify;
+- `["Prompt"]` → Ask;
+- `["DoNothing"]` → Off.
+
+The injected popup exposed all three options and live selections proved Ask
+and Off. `ask_join_networks_mode/set` plus the `ask-to-join-networks` CLI/C ABI
+key implement the same values. Rust removed the override to restore Notify;
+the CLI matched immediately and fresh-process dump
+`rust-join-networks-restored-fresh-1788428484-swiftui.txt` showed Notify.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved

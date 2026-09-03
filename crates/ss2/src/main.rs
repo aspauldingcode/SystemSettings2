@@ -58,7 +58,8 @@ Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
 Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
-                 limit-ip-tracking:<SSID>, private-address:<SSID> (root);
+                 limit-ip-tracking:<SSID>, private-address:<SSID>,
+                 ask-to-join-networks (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -505,6 +506,11 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
     );
     print_one("known-networks", key, w.known_network_count);
     print_one(
+        "ask-to-join-networks",
+        key,
+        wifi::ask_join_networks_mode().unwrap_or_else(|_| "notify".into()),
+    );
+    print_one(
         "auto-hotspot",
         key,
         wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
@@ -519,6 +525,7 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "wifi-address",
             "hardware-address",
             "known-networks",
+            "ask-to-join-networks",
             "auto-hotspot",
         ]
         .contains(&key.unwrap())

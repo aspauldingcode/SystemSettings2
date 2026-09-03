@@ -247,10 +247,14 @@ fn set_profile_bool(
 }
 
 fn write_known_networks(networks: plist::Dictionary) -> Result<()> {
-    let path = Path::new(KNOWN_NETWORKS_PLIST);
+    write_plist_dictionary(KNOWN_NETWORKS_PLIST, networks)
+}
+
+fn write_plist_dictionary(path: &str, dictionary: plist::Dictionary) -> Result<()> {
+    let path = Path::new(path);
     let metadata = fs::metadata(path)?;
     let temp = path.with_extension(format!("ss2-{}.tmp", std::process::id()));
-    let value = plist::Value::Dictionary(networks);
+    let value = plist::Value::Dictionary(dictionary);
     let result = (|| {
         value
             .to_file_binary(&temp)
@@ -343,6 +347,40 @@ pub fn private_address_mode_set(ssid: &str, mode: &str) -> Result<()> {
     reload_airportd()
 }
 
+pub fn ask_join_networks_mode() -> Result<String> {
+    let dict = airport_dict()?;
+    let mode = dict
+        .get("JoinModeFallback")
+        .and_then(plist::Value::as_array)
+        .and_then(|values| values.first())
+        .and_then(plist::Value::as_string);
+    Ok(match mode {
+        Some("Prompt") => "ask",
+        Some("DoNothing") => "off",
+        _ => "notify",
+    }
+    .into())
+}
+
+pub fn ask_join_networks_set(mode: &str) -> Result<()> {
+    let mut dict = airport_dict()?;
+    match mode {
+        "notify" => {
+            dict.remove("JoinModeFallback");
+        }
+        "ask" | "off" => {
+            let stored = if mode == "ask" { "Prompt" } else { "DoNothing" };
+            dict.insert(
+                "JoinModeFallback".into(),
+                plist::Value::Array(vec![plist::Value::String(stored.into())]),
+            );
+        }
+        _ => return Err(Error::Unsupported("ask-to-join-networks mode")),
+    }
+    write_plist_dictionary(AIRPORT_PLIST, dict)?;
+    reload_airportd()
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -374,6 +412,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         key if key.starts_with("private-address:") => {
             private_address_mode_set(&key["private-address:".len()..], next)
         }
+        "ask-to-join-networks" => ask_join_networks_set(next),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }

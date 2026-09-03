@@ -71,8 +71,10 @@
       "label": "Ask to join networks",
       "kind": "enum",
       "sources": ["searchTerms:General_Join"],
-      "store": null,
-      "state": "identified"
+      "store": "com.apple.airport.preferences.plist JoinModeFallback: absent=Notify, [Prompt]=Ask, [DoNothing]=Off",
+      "state": "crate",
+      "home": "notify",
+      "notes": "Injected popup traps proved all menu options and the Ask/Off encodings. Privileged Rust removed the override to restore Notify; CLI read matched and a fresh Settings process showed Notify."
     },
     {
       "id": "ask-to-join-hotspots",
