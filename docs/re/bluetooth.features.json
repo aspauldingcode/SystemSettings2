@@ -88,9 +88,9 @@
       "label": "Nearby Devices",
       "kind": "read",
       "sources": ["ax:Nearby", "loctable:nearby_devices", "binary:_nearbyDevices", "header:IOBluetoothDeviceInquiry"],
-      "store": "IOBluetoothDeviceInquiry foundDevices; Settings uses controller.inquiryStateChangedHandler",
+      "store": "CoreBluetooth CBCentralManager scan; Settings uses controller.inquiryStateChangedHandler / _nearbyDevices (CBInquiry)",
       "state": "crate",
-      "notes": "Crate now allocates SS2BtInquiryDelegate (deviceInquiryStarted:/DeviceFound:/Complete:) and calls inquiryWithDelegate: with that object. initWithDelegate: logs a live pointer, but start still fails unentitled/TCC. OpenRun connect/forget stay unexecuted. Nearby remains crate."
+      "notes": "Ghidra named _nearbyDevices and controller.inquiryStateChangedHandler (CBInquiry), not IOBluetoothDeviceInquiry. Crate now inits CBCentralManager with SS2CbScanDelegate. Live state=3 unauthorized (TCC Bluetooth). Nearby remains crate until ss2 has a Bluetooth TCC grant."
     },
     {
       "id": "serial-ports",

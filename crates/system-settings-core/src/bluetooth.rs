@@ -7,7 +7,7 @@
 
 use std::io::Cursor;
 use std::process::Command;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use crate::{Error, Result};
 
@@ -333,22 +333,101 @@ pub fn forget(address: &str) -> Result<()> {
     Ok(())
 }
 
-unsafe extern "C" fn ss2_bt_inquiry_started(
+static NEARBY: Mutex<Vec<BluetoothDevice>> = Mutex::new(Vec::new());
+
+fn objc_nsstring(obj: *mut libc::c_void) -> String {
+    if obj.is_null() {
+        return String::new();
+    }
+    unsafe {
+        let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+        type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type MsgCString =
+            unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> *const std::ffi::c_char;
+        let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+        let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+        let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+        let msg_c_string: MsgCString = std::mem::transmute_copy(&msg_send);
+        let bytes = msg_c_string(obj, register_sel(c"UTF8String".as_ptr()));
+        if bytes.is_null() {
+            String::new()
+        } else {
+            std::ffi::CStr::from_ptr(bytes)
+                .to_string_lossy()
+                .into_owned()
+        }
+    }
+}
+
+unsafe extern "C" fn ss2_cb_state(
     _: *mut libc::c_void,
+    _: *mut libc::c_void,
+    central: *mut libc::c_void,
+) {
+    let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+    type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+    type MsgI64 = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> i64;
+    type MsgVoidIds = unsafe extern "C" fn(
+        *mut libc::c_void,
+        *mut libc::c_void,
+        *mut libc::c_void,
+        *mut libc::c_void,
+    );
+    let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+    let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+    let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+    let msg_i64: MsgI64 = std::mem::transmute_copy(&msg_send);
+    let msg_void_ids: MsgVoidIds = std::mem::transmute_copy(&msg_send);
+    // CBManagerStatePoweredOn = 5
+    if msg_i64(central, register_sel(c"state".as_ptr())) == 5 {
+        msg_void_ids(
+            central,
+            register_sel(c"scanForPeripheralsWithServices:options:".as_ptr()),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        );
+    }
+}
+
+unsafe extern "C" fn ss2_cb_discover(
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+    peripheral: *mut libc::c_void,
     _: *mut libc::c_void,
     _: *mut libc::c_void,
 ) {
+    let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+    type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+    type MsgId = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> *mut libc::c_void;
+    let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+    let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+    let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+    let msg_id: MsgId = std::mem::transmute_copy(&msg_send);
+    let name = objc_nsstring(msg_id(peripheral, register_sel(c"name".as_ptr())));
+    let identifier = msg_id(peripheral, register_sel(c"identifier".as_ptr()));
+    let address = objc_nsstring(msg_id(identifier, register_sel(c"UUIDString".as_ptr())));
+    if address.is_empty() {
+        return;
+    }
+    if let Ok(mut devices) = NEARBY.lock() {
+        if devices.iter().any(|device| device.address == address) {
+            return;
+        }
+        devices.push(BluetoothDevice {
+            name: if name.is_empty() {
+                address.clone()
+            } else {
+                name
+            },
+            address,
+            connected: false,
+            kind: "nearby".into(),
+        });
+    }
 }
 
-unsafe extern "C" fn ss2_bt_inquiry_two(
-    _: *mut libc::c_void,
-    _: *mut libc::c_void,
-    _: *mut libc::c_void,
-    _: *mut libc::c_void,
-) {
-}
-
-fn inquiry_delegate() -> Result<*mut libc::c_void> {
+fn cb_scan_delegate() -> Result<*mut libc::c_void> {
     unsafe {
         let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
         let foundation = libc::dlopen(
@@ -396,68 +475,64 @@ fn inquiry_delegate() -> Result<*mut libc::c_void> {
         let msg_id: MsgId = std::mem::transmute_copy(&msg_send);
         static READY: OnceLock<()> = OnceLock::new();
         READY.get_or_init(|| {
-            if !get_class(c"SS2BtInquiryDelegate".as_ptr()).is_null() {
+            if !get_class(c"SS2CbScanDelegate".as_ptr()).is_null() {
                 return;
             }
             let nso = get_class(c"NSObject".as_ptr());
             if nso.is_null() {
                 return;
             }
-            let cls = alloc_pair(nso, c"SS2BtInquiryDelegate".as_ptr(), 0);
+            let cls = alloc_pair(nso, c"SS2CbScanDelegate".as_ptr(), 0);
             if cls.is_null() {
                 return;
             }
             let _ = add_method(
                 cls,
-                register_sel(c"deviceInquiryStarted:".as_ptr()),
-                ss2_bt_inquiry_started as *mut libc::c_void,
+                register_sel(c"centralManagerDidUpdateState:".as_ptr()),
+                ss2_cb_state as *mut libc::c_void,
                 c"v@:@".as_ptr(),
             );
             let _ = add_method(
                 cls,
-                register_sel(c"deviceInquiryDeviceFound:device:".as_ptr()),
-                ss2_bt_inquiry_two as *mut libc::c_void,
-                c"v@:@@".as_ptr(),
-            );
-            let _ = add_method(
-                cls,
-                register_sel(c"deviceInquiryComplete:error:".as_ptr()),
-                ss2_bt_inquiry_two as *mut libc::c_void,
-                c"v@:@@".as_ptr(),
+                register_sel(c"centralManager:didDiscoverPeripheral:advertisementData:RSSI:".as_ptr()),
+                ss2_cb_discover as *mut libc::c_void,
+                c"v@:@@@@".as_ptr(),
             );
             register_class(cls);
         });
-        let cls = get_class(c"SS2BtInquiryDelegate".as_ptr());
+        let cls = get_class(c"SS2CbScanDelegate".as_ptr());
         if cls.is_null() {
-            return Err(Error::Unsupported("SS2BtInquiryDelegate unavailable"));
+            return Err(Error::Unsupported("SS2CbScanDelegate unavailable"));
         }
         let alloc = msg_id(cls, register_sel(c"alloc".as_ptr()));
         let delegate = msg_id(alloc, register_sel(c"init".as_ptr()));
         if delegate.is_null() {
-            return Err(Error::Unsupported("Bluetooth inquiry delegate init failed"));
+            return Err(Error::Unsupported("CoreBluetooth scan delegate init failed"));
         }
         Ok(delegate)
     }
 }
 
-/// Nearby unpaired devices from `IOBluetoothDeviceInquiry`.
+/// Nearby devices from CoreBluetooth `CBCentralManager` scan.
 ///
-/// Settings' Nearby list is driven by `controller.inquiryStateChangedHandler`
-/// and `_nearbyDevices` inside Bluetooth.appex; the public inquiry object is
-/// the same discovery front end. This blocks for a few seconds.
+/// Bluetooth.appex drives Nearby via `controller.inquiryStateChangedHandler`
+/// and `_nearbyDevices` (CBInquiry), not `IOBluetoothDeviceInquiry`.
 pub fn nearby_devices() -> Result<Vec<BluetoothDevice>> {
+    if let Ok(mut devices) = NEARBY.lock() {
+        devices.clear();
+    }
     unsafe {
         let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
         let foundation = libc::dlopen(
             c"/System/Library/Frameworks/Foundation.framework/Foundation".as_ptr(),
             libc::RTLD_LAZY,
         );
-        let iobluetooth = libc::dlopen(
-            c"/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth".as_ptr(),
+        let corebluetooth = libc::dlopen(
+            c"/System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth".as_ptr(),
             libc::RTLD_LAZY,
         );
-        if objc.is_null() || foundation.is_null() || iobluetooth.is_null() {
-            return Err(Error::Unsupported("IOBluetooth inquiry runtime unavailable"));
+        if objc.is_null() || foundation.is_null() || corebluetooth.is_null() {
+            return Err(Error::Unsupported("CoreBluetooth runtime unavailable"));
         }
         type GetClass = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
         type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
@@ -465,12 +540,16 @@ pub fn nearby_devices() -> Result<Vec<BluetoothDevice>> {
         type MsgIdId =
             unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, *mut libc::c_void)
                 -> *mut libc::c_void;
-        type MsgI32 = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> i32;
-        type MsgVoidU8 = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, u8);
+        type MsgIdIdId = unsafe extern "C" fn(
+            *mut libc::c_void,
+            *mut libc::c_void,
+            *mut libc::c_void,
+            *mut libc::c_void,
+        ) -> *mut libc::c_void;
+        type MsgI64 = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> i64;
         type MsgIdF64 =
             unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, f64) -> *mut libc::c_void;
-        type MsgCString =
-            unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> *const std::ffi::c_char;
+        type MsgVoid = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void);
         let get_class = libc::dlsym(objc, c"objc_getClass".as_ptr());
         let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
         let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
@@ -481,98 +560,48 @@ pub fn nearby_devices() -> Result<Vec<BluetoothDevice>> {
         let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
         let msg_id: MsgId = std::mem::transmute_copy(&msg_send);
         let msg_id_id: MsgIdId = std::mem::transmute_copy(&msg_send);
-        let msg_i32: MsgI32 = std::mem::transmute_copy(&msg_send);
-        let msg_void_u8: MsgVoidU8 = std::mem::transmute_copy(&msg_send);
+        let msg_id_id_id: MsgIdIdId = std::mem::transmute_copy(&msg_send);
+        let msg_i64: MsgI64 = std::mem::transmute_copy(&msg_send);
         let msg_id_f64: MsgIdF64 = std::mem::transmute_copy(&msg_send);
-        let msg_c_string: MsgCString = std::mem::transmute_copy(&msg_send);
-        let inquiry_class = get_class(c"IOBluetoothDeviceInquiry".as_ptr());
-        if inquiry_class.is_null() {
-            return Err(Error::Unsupported("IOBluetoothDeviceInquiry unavailable"));
+        let msg_void: MsgVoid = std::mem::transmute_copy(&msg_send);
+        let manager_class = get_class(c"CBCentralManager".as_ptr());
+        if manager_class.is_null() {
+            return Err(Error::Unsupported("CBCentralManager unavailable"));
         }
-        let delegate = inquiry_delegate()?;
-        let inquiry = msg_id_id(
-            inquiry_class,
-            register_sel(c"inquiryWithDelegate:".as_ptr()),
+        let delegate = cb_scan_delegate()?;
+        let alloc = msg_id(manager_class, register_sel(c"alloc".as_ptr()));
+        let manager = msg_id_id_id(
+            alloc,
+            register_sel(c"initWithDelegate:queue:".as_ptr()),
             delegate,
+            std::ptr::null_mut(),
         );
-        if inquiry.is_null() {
-            return Err(Error::Unsupported("Bluetooth inquiry object unavailable"));
-        }
-        msg_void_u8(inquiry, register_sel(c"setInquiryLength:".as_ptr()), 8);
-        msg_void_u8(
-            inquiry,
-            register_sel(c"setUpdateNewDeviceNames:".as_ptr()),
-            1,
-        );
-        let status = msg_i32(inquiry, register_sel(c"start".as_ptr()));
-        if status != 0 {
-            return Err(Error::Unsupported("Bluetooth inquiry failed to start (unentitled or TCC)"));
+        if manager.is_null() {
+            return Err(Error::Unsupported("CBCentralManager init failed"));
         }
         let nsdate = get_class(c"NSDate".as_ptr());
         let nsrunloop = get_class(c"NSRunLoop".as_ptr());
         let until = msg_id_f64(
             nsdate,
             register_sel(c"dateWithTimeIntervalSinceNow:".as_ptr()),
-            8.0,
+            6.0,
         );
         let loop_obj = msg_id(nsrunloop, register_sel(c"currentRunLoop".as_ptr()));
         let _ = msg_id_id(loop_obj, register_sel(c"runUntilDate:".as_ptr()), until);
-        let _ = msg_i32(inquiry, register_sel(c"stop".as_ptr()));
-        let found = msg_id(inquiry, register_sel(c"foundDevices".as_ptr()));
-        if found.is_null() {
-            return Ok(Vec::new());
+        let state = msg_i64(manager, register_sel(c"state".as_ptr()));
+        msg_void(manager, register_sel(c"stopScan".as_ptr()));
+        if state == 3 {
+            return Err(Error::Unsupported(
+                "CoreBluetooth unauthorized (TCC Bluetooth)",
+            ));
         }
-        let count = msg_i32(found, register_sel(c"count".as_ptr()));
-        let mut devices = Vec::new();
-        for index in 0..count.max(0) {
-            type MsgIdI64 =
-                unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, i64) -> *mut libc::c_void;
-            let msg_id_i64: MsgIdI64 = std::mem::transmute_copy(&msg_send);
-            let device = msg_id_i64(found, register_sel(c"objectAtIndex:".as_ptr()), i64::from(index));
-            if device.is_null() {
-                continue;
-            }
-            let name_obj = msg_id(device, register_sel(c"name".as_ptr()));
-            let address_obj = msg_id(device, register_sel(c"addressString".as_ptr()));
-            let name = if name_obj.is_null() {
-                String::new()
-            } else {
-                let bytes = msg_c_string(name_obj, register_sel(c"UTF8String".as_ptr()));
-                if bytes.is_null() {
-                    String::new()
-                } else {
-                    std::ffi::CStr::from_ptr(bytes)
-                        .to_string_lossy()
-                        .into_owned()
-                }
-            };
-            let address = if address_obj.is_null() {
-                String::new()
-            } else {
-                let bytes = msg_c_string(address_obj, register_sel(c"UTF8String".as_ptr()));
-                if bytes.is_null() {
-                    String::new()
-                } else {
-                    std::ffi::CStr::from_ptr(bytes)
-                        .to_string_lossy()
-                        .into_owned()
-                }
-            };
-            if address.is_empty() {
-                continue;
-            }
-            devices.push(BluetoothDevice {
-                name: if name.is_empty() {
-                    address.clone()
-                } else {
-                    name
-                },
-                address,
-                connected: false,
-                kind: "nearby".into(),
-            });
+        if state == 4 {
+            return Err(Error::Unsupported("CoreBluetooth powered off"));
         }
-        Ok(devices)
+        if state != 5 {
+            return Err(Error::Unsupported("CoreBluetooth not powered on"));
+        }
+        Ok(NEARBY.lock().map(|devices| devices.clone()).unwrap_or_default())
     }
 }
 

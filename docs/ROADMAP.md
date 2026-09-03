@@ -18,7 +18,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 | --- | --- | --- | --- |
 | 0 | [Foundation](https://github.com/aspauldingcode/SystemSettings2/milestone/1) | `system-settings-core`, C ABI, SIP, listener dylib, Slint proto calls the crate | [#1](https://github.com/aspauldingcode/SystemSettings2/issues/1) **done** |
 | 1 | [First panes](https://github.com/aspauldingcode/SystemSettings2/milestone/2) | Appearance, Wallpaper, General hub | [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) **done** [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) **done** [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) **done** |
-| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress (85/69/100/100/100); Network #7, VPN #8, Battery #9 done |
+| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress (91/69/100/100/100); Network #7, VPN #8, Battery #9 done |
 | 3 | [Attention](https://github.com/aspauldingcode/SystemSettings2/milestone/4) | Notifications, Sound, Focus, Screen Time | in progress (50/76/33/50) |
 | 4 | [Workspace](https://github.com/aspauldingcode/SystemSettings2/milestone/5) | Desktop & Dock, Displays, Menu Bar, Spotlight, Accessibility, Siri, Privacy | in progress |
 | 5 | [Lock & users](https://github.com/aspauldingcode/SystemSettings2/milestone/6) | Lock Screen, Touch ID, Users & Groups | in progress |

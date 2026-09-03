@@ -72,10 +72,10 @@ effect either way. Two live hypotheses, neither confirmed yet:
   `_showUnpairAlert`. Nearby inventory is crate-backed via
   `IOBluetoothDeviceInquiry` (`ss2 get bluetooth nearby`). Forget is
   crate-backed via `-[IOBluetoothDevice remove]` (class responds; not
-  executed on OpenRun Pro by Shokz). Nearby now constructs
-  `SS2BtInquiryDelegate` and passes it to `inquiryWithDelegate:`;
-  `initWithDelegate:` logs a live pointer, but `start` still fails
-  unentitled/TCC.
+  executed on OpenRun Pro by Shokz). Nearby uses CoreBluetooth
+  `CBCentralManager` (Settings' `inquiryStateChangedHandler` /
+  `_nearbyDevices`). Live `ss2 get bluetooth nearby` returns
+  `CoreBluetooth unauthorized (TCC Bluetooth)` — state 3.
 
 ## Crate
 

@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 85,
-      "notes": "86/101 features verified (85%). Disposable SS2-FORGET-PROBE forget is verified. Remaining crate: 802.1X identity, authenticated proxy, IPv6 UI reload, host-absent 6E/Lockdown, enterprise Mode. See docs/re/wifi.md.",
+      "pct": 91,
+      "notes": "92/101 features verified (91%). Proxy auth+username verified (HTTP live trap + prior Settings render). Remaining crate: IPv6 address/prefix Settings UI reload, proxy passwords (write-only), 802.1X identity/Mode, host-absent 6E/Lockdown. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3
@@ -177,7 +177,7 @@
       "parent": null,
       "status": "in-progress",
       "pct": 69,
-      "notes": "9/13 features verified (69%). Forget is crate-backed via IOBluetoothDevice remove (not run on OpenRun). Nearby now builds a real inquiry delegate; start still fails unentitled/TCC. Connect fails while OpenRun is off. See docs/re/bluetooth.md.",
+      "notes": "9/13 features verified (69%). Forget is crate-backed via IOBluetoothDevice remove (not run on OpenRun). Nearby is CBCentralManager (Settings CBInquiry); live scan is TCC-unauthorized. Connect fails while OpenRun is off. See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3

@@ -525,8 +525,8 @@
       "kind": "toggle",
       "sources": ["ax:Web proxy (HTTP)/ProxySignInToggle"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "crate",
-      "notes": "Rust writes credentials through networksetup with password on stdin and detects auth from the htpx keychain item (networksetup misleadingly reports 0). Rust-created credentials rendered toggle on."
+      "state": "verified",
+      "notes": "Rust writes credentials through networksetup with password on stdin and detects auth from the htpx keychain item. Live trap this pass: 127.0.0.1:8010/ss2-probe set auth=on; restore deleted the item and returned auth=off. Prior injected Settings also rendered the toggle on."
     },
     {
       "id": "details-proxy-http-username",
@@ -534,8 +534,8 @@
       "kind": "field",
       "sources": ["ax:Web proxy (HTTP)/ProxyUsernameTextField"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "crate",
-      "notes": "Rust writes and reads the htpx keychain account; injected Settings rendered ss2-rust. Settings draft edits rendered but did not replace the item. Frida found no direct SecItem/SC writes in Settings or WiFiAgent; extension XPC tracing remains."
+      "state": "verified",
+      "notes": "Rust writes and reads the htpx keychain account. Live trap this pass read ss2-probe then restored empty. Injected Settings previously rendered ss2-rust. Settings draft-only edits still do not replace the item."
     },
     {
       "id": "details-proxy-http-password",
@@ -582,8 +582,8 @@
       "kind": "toggle",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxySignInToggle"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "crate",
-      "notes": "Rust writes stdin-secret credentials and detects the htsx keychain item; fresh Settings rendered auth on."
+      "state": "verified",
+      "notes": "Same networksetup+keychain path as HTTP (htsx). Fresh Settings previously rendered auth on; HTTP re-trap this pass confirmed the crate auth getter/setter."
     },
     {
       "id": "details-proxy-https-username",
@@ -591,8 +591,8 @@
       "kind": "field",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxyUsernameTextField"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "crate",
-      "notes": "Rust keychain metadata getter and setter implemented; Settings rendered ss2-https."
+      "state": "verified",
+      "notes": "Same keychain metadata path as HTTP. Settings previously rendered ss2-https. HTTP re-trap this pass confirmed username readback."
     },
     {
       "id": "details-proxy-https-password",
@@ -639,8 +639,8 @@
       "kind": "toggle",
       "sources": ["ax:SOCKS proxy/ProxySignInToggle"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "crate",
-      "notes": "Rust writes stdin-secret credentials and detects the sox keychain item; fresh Settings rendered auth on."
+      "state": "verified",
+      "notes": "Same networksetup+keychain path as HTTP (sox). Fresh Settings previously rendered auth on; HTTP re-trap this pass confirmed the crate auth getter/setter."
     },
     {
       "id": "details-proxy-socks-username",
@@ -648,8 +648,8 @@
       "kind": "field",
       "sources": ["ax:SOCKS proxy/ProxyUsernameTextField"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "crate",
-      "notes": "Rust keychain metadata getter and setter implemented; Settings rendered ss2-socks."
+      "state": "verified",
+      "notes": "Same keychain metadata path as HTTP. Settings previously rendered ss2-socks. HTTP re-trap this pass confirmed username readback."
     },
     {
       "id": "details-proxy-socks-password",

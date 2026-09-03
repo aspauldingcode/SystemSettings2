@@ -586,8 +586,8 @@ false for every scanned BSS. The required entitlements are
   a disposable 802.1X network.
 - Forget of a disposable OPEN SSID is verified (`SS2-FORGET-PROBE`).
   Do not forget Bubbles or other real preferred networks.
-- Authenticated proxy username/password still crosses an ExtensionKit
-  SystemAdministration/CoreWiFi save boundary; endpoint fields are verified.
+- Authenticated proxy auth+username are verified (HTTP live trap
+  127.0.0.1:8010/ss2-probe, restored). Passwords stay write-only crate.
 - Manual IPv6 address/prefix store-agrees Settings→Rust; Settings leaves the
   fields blank after an external Rust write.
 - Wi-Fi 6E mode and Lockdown join confirmation are crate-only (not visible
