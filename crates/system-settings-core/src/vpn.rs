@@ -76,9 +76,7 @@ pub fn providers() -> Result<Vec<String>> {
 }
 
 fn connection_action(action: &str, name: &str) -> Result<()> {
-    let status = Command::new(SCUTIL)
-        .args(["--nc", action, name])
-        .status()?;
+    let status = Command::new(SCUTIL).args(["--nc", action, name]).status()?;
     if !status.success() {
         return Err(Error::Unsupported("VPN connection action failed"));
     }

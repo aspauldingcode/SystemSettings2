@@ -1,7 +1,7 @@
 //! Notifications pane — global preferences and per-app inventory.
 
-use std::path::PathBuf;
 use std::io::Cursor;
+use std::path::PathBuf;
 
 use crate::{Error, Result};
 

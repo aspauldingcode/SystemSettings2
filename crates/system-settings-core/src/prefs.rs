@@ -45,8 +45,11 @@ extern "C" {
         buffer_size: isize,
         encoding: u32,
     ) -> Boolean;
-    fn CFNumberCreate(allocator: CFAllocatorRef, the_type: i32, value_ptr: *const c_void)
-        -> CFTypeRef;
+    fn CFNumberCreate(
+        allocator: CFAllocatorRef,
+        the_type: i32,
+        value_ptr: *const c_void,
+    ) -> CFTypeRef;
     fn CFPreferencesCopyValue(
         key: CFStringRef,
         application_id: CFStringRef,
@@ -134,8 +137,12 @@ pub fn get_string(key: &str) -> Result<Option<String>> {
         }
         let out = if CFGetTypeID(v) == CFStringGetTypeID() {
             let mut buf = [0i8; 512];
-            if CFStringGetCString(v, buf.as_mut_ptr(), buf.len() as isize, K_CF_STRING_ENCODING_UTF8)
-                != 0
+            if CFStringGetCString(
+                v,
+                buf.as_mut_ptr(),
+                buf.len() as isize,
+                K_CF_STRING_ENCODING_UTF8,
+            ) != 0
             {
                 Ok(Some(
                     CStr::from_ptr(buf.as_ptr()).to_string_lossy().into_owned(),
@@ -162,7 +169,11 @@ pub fn get_bool(key: &str) -> Result<Option<bool>> {
             Ok(Some(CFBooleanGetValue(v) != 0))
         } else if CFGetTypeID(v) == CFNumberGetTypeID() {
             let mut n: i32 = 0;
-            if CFNumberGetValue(v, K_CF_NUMBER_SINT32_TYPE, &mut n as *mut i32 as *mut c_void) != 0
+            if CFNumberGetValue(
+                v,
+                K_CF_NUMBER_SINT32_TYPE,
+                &mut n as *mut i32 as *mut c_void,
+            ) != 0
             {
                 Ok(Some(n != 0))
             } else {
@@ -185,7 +196,11 @@ pub fn get_i32(key: &str) -> Result<Option<i32>> {
         }
         let out = if CFGetTypeID(v) == CFNumberGetTypeID() {
             let mut n: i64 = 0;
-            if CFNumberGetValue(v, K_CF_NUMBER_SINT64_TYPE, &mut n as *mut i64 as *mut c_void) != 0
+            if CFNumberGetValue(
+                v,
+                K_CF_NUMBER_SINT64_TYPE,
+                &mut n as *mut i64 as *mut c_void,
+            ) != 0
             {
                 Ok(Some(n as i32))
             } else {
@@ -209,7 +224,11 @@ pub fn set_string(key: &str, value: &str) -> Result<()> {
 pub fn set_bool(key: &str, value: bool) -> Result<()> {
     let key = CfString::new(key)?;
     unsafe {
-        let v = if value { kCFBooleanTrue } else { kCFBooleanFalse };
+        let v = if value {
+            kCFBooleanTrue
+        } else {
+            kCFBooleanFalse
+        };
         set_global(key.0, v);
     }
     sync_global()
@@ -239,7 +258,12 @@ fn number_as_i32(v: CFTypeRef) -> Option<i32> {
             return None;
         }
         let mut n: i64 = 0;
-        if CFNumberGetValue(v, K_CF_NUMBER_SINT64_TYPE, &mut n as *mut i64 as *mut c_void) != 0 {
+        if CFNumberGetValue(
+            v,
+            K_CF_NUMBER_SINT64_TYPE,
+            &mut n as *mut i64 as *mut c_void,
+        ) != 0
+        {
             Some(n as i32)
         } else {
             None
@@ -288,7 +312,8 @@ pub fn set_i32_app_current_host(app: &str, key: &str, value: i32) -> Result<()> 
             kCFPreferencesCurrentHost,
         );
         CFRelease(num);
-        if CFPreferencesSynchronize(app.0, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost) == 0
+        if CFPreferencesSynchronize(app.0, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
+            == 0
         {
             return Err(Error::Prefs("CFPreferencesSynchronize current-host failed"));
         }

@@ -35,30 +35,34 @@ pub fn launch_settings_with_hook(dylib: &Path) -> Result<()> {
         ));
     }
     if !dylib.exists() {
-        return Err(Error::Inject(format!("hook dylib missing: {}", dylib.display())));
+        return Err(Error::Inject(format!(
+            "hook dylib missing: {}",
+            dylib.display()
+        )));
     }
     // `open` does not forward DYLD_* into the signed app.
     // Spawn the binary directly so the listener can load when AMFI allows it.
-    let child = Command::new("/System/Applications/System Settings.app/Contents/MacOS/System Settings")
-        .env("DYLD_INSERT_LIBRARIES", dylib)
-        .env(
-            "SS2_HOOK_LOG",
-            std::env::var("SS2_HOOK_LOG").unwrap_or_else(|_| "/tmp/ss2-hook.log".into()),
-        )
-        .env(
-            "SS2_VIEW_DUMP_DIR",
-            std::env::var("SS2_VIEW_DUMP_DIR").unwrap_or_else(|_| "/tmp/ss2-view-dumps".into()),
-        )
-        .env(
-            "SS2_VIEW_DUMP_REQUEST",
-            std::env::var("SS2_VIEW_DUMP_REQUEST")
-                .unwrap_or_else(|_| "/tmp/ss2-dump.request".into()),
-        )
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|e| Error::Inject(e.to_string()))?;
+    let child =
+        Command::new("/System/Applications/System Settings.app/Contents/MacOS/System Settings")
+            .env("DYLD_INSERT_LIBRARIES", dylib)
+            .env(
+                "SS2_HOOK_LOG",
+                std::env::var("SS2_HOOK_LOG").unwrap_or_else(|_| "/tmp/ss2-hook.log".into()),
+            )
+            .env(
+                "SS2_VIEW_DUMP_DIR",
+                std::env::var("SS2_VIEW_DUMP_DIR").unwrap_or_else(|_| "/tmp/ss2-view-dumps".into()),
+            )
+            .env(
+                "SS2_VIEW_DUMP_REQUEST",
+                std::env::var("SS2_VIEW_DUMP_REQUEST")
+                    .unwrap_or_else(|_| "/tmp/ss2-dump.request".into()),
+            )
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| Error::Inject(e.to_string()))?;
     let _ = child.id();
     Ok(())
 }

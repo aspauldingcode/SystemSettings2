@@ -19,8 +19,13 @@ const SQLITE_ROW: c_int = 100;
 const SQLITE_NULL: c_int = 5;
 
 type OpenV2 = unsafe extern "C" fn(*const c_char, *mut *mut c_void, c_int, *const c_char) -> c_int;
-type PrepareV2 =
-    unsafe extern "C" fn(*mut c_void, *const c_char, c_int, *mut *mut c_void, *mut *const c_char) -> c_int;
+type PrepareV2 = unsafe extern "C" fn(
+    *mut c_void,
+    *const c_char,
+    c_int,
+    *mut *mut c_void,
+    *mut *const c_char,
+) -> c_int;
 type Step = unsafe extern "C" fn(*mut c_void) -> c_int;
 type ColumnType = unsafe extern "C" fn(*mut c_void, c_int) -> c_int;
 type ColumnInt64 = unsafe extern "C" fn(*mut c_void, c_int) -> i64;
@@ -113,13 +118,7 @@ impl Database {
                       ORDER BY Z_PK LIMIT 1), 0)";
         let mut statement = ptr::null_mut();
         let result = unsafe {
-            (self.api.prepare_v2)(
-                self.raw,
-                sql.as_ptr(),
-                -1,
-                &mut statement,
-                ptr::null_mut(),
-            )
+            (self.api.prepare_v2)(self.raw, sql.as_ptr(), -1, &mut statement, ptr::null_mut())
         };
         if result != 0 {
             return Err(Error::Database(sqlite_error(self.api, self.raw, result)));
@@ -216,7 +215,9 @@ fn dlerror() -> String {
     if error.is_null() {
         "unknown dynamic loader error".into()
     } else {
-        unsafe { CStr::from_ptr(error) }.to_string_lossy().into_owned()
+        unsafe { CStr::from_ptr(error) }
+            .to_string_lossy()
+            .into_owned()
     }
 }
 

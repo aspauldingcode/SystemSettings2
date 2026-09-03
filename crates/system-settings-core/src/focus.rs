@@ -49,9 +49,7 @@ fn active_identifier() -> Result<Option<String>> {
         .pointer("/data/0/storeAssertionRecords")
         .and_then(Value::as_array)
         .and_then(|records| records.last())
-        .and_then(|record| {
-            record.pointer("/assertionDetails/assertionDetailsModeIdentifier")
-        })
+        .and_then(|record| record.pointer("/assertionDetails/assertionDetailsModeIdentifier"))
         .and_then(Value::as_str)
         .map(str::to_string))
 }

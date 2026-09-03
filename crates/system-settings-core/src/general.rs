@@ -135,7 +135,10 @@ fn sysctl(name: &str) -> String {
     if rc != 0 || len == 0 {
         return "?".into();
     }
-    let end = buf.iter().position(|&b| b == 0).unwrap_or(len.min(buf.len()));
+    let end = buf
+        .iter()
+        .position(|&b| b == 0)
+        .unwrap_or(len.min(buf.len()));
     String::from_utf8_lossy(&buf[..end]).into_owned()
 }
 
@@ -192,7 +195,10 @@ fn system_version() -> (String, String) {
     };
     let dict = v.as_dictionary();
     let ver = dict
-        .and_then(|d| d.get("ProductUserVisibleVersion").or_else(|| d.get("ProductVersion")))
+        .and_then(|d| {
+            d.get("ProductUserVisibleVersion")
+                .or_else(|| d.get("ProductVersion"))
+        })
         .and_then(|x| x.as_string())
         .unwrap_or("")
         .to_string();
@@ -265,10 +271,7 @@ fn profiler_cpu_marketing(serial: &str) -> Option<String> {
     let path = home.join("Library/Preferences/com.apple.SystemProfiler.plist");
     let bytes = std::fs::read(path).ok()?;
     let v = plist::Value::from_reader(std::io::Cursor::new(bytes)).ok()?;
-    let names = v
-        .as_dictionary()?
-        .get("CPU Names")?
-        .as_dictionary()?;
+    let names = v.as_dictionary()?.get("CPU Names")?.as_dictionary()?;
     if let Some(last4) = serial_suffix(serial) {
         for (k, val) in names {
             if k.starts_with(&last4) {

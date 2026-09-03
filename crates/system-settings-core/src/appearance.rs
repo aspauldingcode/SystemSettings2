@@ -290,12 +290,12 @@ pub fn get() -> Result<Appearance> {
         _ => match prefs::get_string("AppleIconAppearanceMode")?.as_deref() {
             Some("Light") => IconTheme::Light,
             Some("Dark") => IconTheme::Dark,
-                _ => IconTheme::Auto,
+            _ => IconTheme::Auto,
         },
     };
 
-    let icon_tint = prefs::get_string("AppleIconAppearanceTintColor")?
-        .unwrap_or_else(|| "Other".into());
+    let icon_tint =
+        prefs::get_string("AppleIconAppearanceTintColor")?.unwrap_or_else(|| "Other".into());
 
     let sidebar = match prefs::get_i32("NSTableViewDefaultSizeMode")? {
         Some(1) => SidebarIconSize::Small,
@@ -355,7 +355,10 @@ pub fn set_theme(theme: Theme) -> Result<()> {
 
 pub fn set_glass(style: GlassStyle) -> Result<()> {
     // Trapped: Tinted writes NSGlassDiffusionSetting = 1; Clear = 0.
-    prefs::set_bool("NSGlassDiffusionSetting", matches!(style, GlassStyle::Tinted))?;
+    prefs::set_bool(
+        "NSGlassDiffusionSetting",
+        matches!(style, GlassStyle::Tinted),
+    )?;
     notify::post(notify::APPLE_INTERFACE_THEME)
 }
 

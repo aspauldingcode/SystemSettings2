@@ -99,8 +99,7 @@ pub struct WallpaperStatus {
 }
 
 fn index_path() -> PathBuf {
-    dirs_home()
-        .join("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
+    dirs_home().join("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
 }
 
 fn dirs_home() -> PathBuf {
@@ -157,10 +156,7 @@ fn placement_from_desktop(desktop: &Dictionary) -> Placement {
     let Some(content) = desktop.get("Content").and_then(Value::as_dictionary) else {
         return Placement::Crop;
     };
-    let Some(data) = content
-        .get("EncodedOptionValues")
-        .and_then(Value::as_data)
-    else {
+    let Some(data) = content.get("EncodedOptionValues").and_then(Value::as_data) else {
         return Placement::Crop;
     };
     let Ok(eov) = decode_nested(data) else {
@@ -182,7 +178,8 @@ fn placement_from_desktop(desktop: &Dictionary) -> Placement {
 }
 
 fn all_spaces(root: &Dictionary) -> Option<&Dictionary> {
-    root.get("AllSpacesAndDisplays").and_then(Value::as_dictionary)
+    root.get("AllSpacesAndDisplays")
+        .and_then(Value::as_dictionary)
 }
 
 fn content_node(all: &Dictionary) -> Option<&Dictionary> {
@@ -196,7 +193,8 @@ pub fn status() -> Result<WallpaperStatus> {
     let all = all_spaces(&root);
     let spaces = root.get("Spaces").and_then(Value::as_dictionary);
     let empty_spaces = spaces.map(|s| s.is_empty()).unwrap_or(true);
-    let linked = all.map(|a| a.get("Type").and_then(Value::as_string) == Some("linked"))
+    let linked = all
+        .map(|a| a.get("Type").and_then(Value::as_string) == Some("linked"))
         .unwrap_or(false);
     let has_content = all
         .map(|a| a.contains_key("Desktop") || a.contains_key("Linked"))
@@ -330,7 +328,10 @@ fn image_node(file_url: &str, placement: Placement) -> Result<Dictionary> {
     choice.insert("Configuration".into(), encode_configuration(file_url)?);
 
     let mut content = Dictionary::new();
-    content.insert("Choices".into(), Value::Array(vec![Value::Dictionary(choice)]));
+    content.insert(
+        "Choices".into(),
+        Value::Array(vec![Value::Dictionary(choice)]),
+    );
     content.insert("Shuffle".into(), Value::String("$null".into()));
     content.insert("EncodedOptionValues".into(), encode_options(placement)?);
 
@@ -389,10 +390,16 @@ fn notify_agent() -> Result<()> {
     notify::post(notify::WALLPAPER)?;
     let uid = unsafe { libc::getuid() };
     let status = Command::new("/bin/launchctl")
-        .args(["kickstart", "-k", &format!("gui/{uid}/com.apple.wallpaper.agent")])
+        .args([
+            "kickstart",
+            "-k",
+            &format!("gui/{uid}/com.apple.wallpaper.agent"),
+        ])
         .status()?;
     if !status.success() {
-        let _ = Command::new("/usr/bin/killall").arg("WallpaperAgent").status();
+        let _ = Command::new("/usr/bin/killall")
+            .arg("WallpaperAgent")
+            .status();
     }
     Ok(())
 }
@@ -400,7 +407,10 @@ fn notify_agent() -> Result<()> {
 /// Persistence half of Settings → Show on all Spaces ON + set desktop image.
 pub fn apply_all_spaces(path: &Path, scale: &str, also_idle: bool) -> Result<()> {
     if !path.is_file() {
-        return Err(Error::Wallpaper(format!("image not found: {}", path.display())));
+        return Err(Error::Wallpaper(format!(
+            "image not found: {}",
+            path.display()
+        )));
     }
     let file_url = format!("file://{}", path.canonicalize()?.display());
     let placement = Placement::parse(scale);
@@ -468,10 +478,16 @@ pub fn set_screen_saver_mode(mode: ScreenSaverMode) -> Result<()> {
 /// Restore Desktop + Idle imageFiles (home after Automatic probe).
 pub fn apply_desktop_and_idle(desktop: &Path, idle: &Path, scale: &str) -> Result<()> {
     if !desktop.is_file() {
-        return Err(Error::Wallpaper(format!("image not found: {}", desktop.display())));
+        return Err(Error::Wallpaper(format!(
+            "image not found: {}",
+            desktop.display()
+        )));
     }
     if !idle.is_file() {
-        return Err(Error::Wallpaper(format!("image not found: {}", idle.display())));
+        return Err(Error::Wallpaper(format!(
+            "image not found: {}",
+            idle.display()
+        )));
     }
     let d_url = format!("file://{}", desktop.canonicalize()?.display());
     let i_url = format!("file://{}", idle.canonicalize()?.display());
@@ -491,15 +507,16 @@ fn image_prefs_path() -> PathBuf {
 }
 
 fn image_cache_dir() -> PathBuf {
-    dirs_home().join(
-        "Library/Containers/com.apple.wallpaper.extension.image/Data/Library/Caches",
-    )
+    dirs_home().join("Library/Containers/com.apple.wallpaper.extension.image/Data/Library/Caches")
 }
 
 /// Settings → Add Photo… → Choose File… catalog write (RSE Import.swift).
 pub fn import_photo(src: &Path) -> Result<PathBuf> {
     if !src.is_file() {
-        return Err(Error::Wallpaper(format!("image not found: {}", src.display())));
+        return Err(Error::Wallpaper(format!(
+            "image not found: {}",
+            src.display()
+        )));
     }
     let src = src.canonicalize()?;
     let file_url = format!("file://{}", src.display());
@@ -508,7 +525,10 @@ pub fn import_photo(src: &Path) -> Result<PathBuf> {
         if let Ok(Value::Dictionary(root)) =
             Value::from_file(&prefs_path).map_err(|e| Error::Plist(e.to_string()))
         {
-            if let Some(arr) = root.get("ChoiceRequests.ImageFiles").and_then(Value::as_array) {
+            if let Some(arr) = root
+                .get("ChoiceRequests.ImageFiles")
+                .and_then(Value::as_array)
+            {
                 for item in arr {
                     if let Some(data) = item.as_data() {
                         if let Ok(rec) = decode_nested(data) {
@@ -626,9 +646,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
         "all-spaces" => set_show_on_all_spaces(next == "on"),
         "placement" => set_placement(Placement::parse(next)),
-        "saver-delay" => {
-            set_screen_saver_idle_seconds(parse_idle_seconds(next))
-        }
+        "saver-delay" => set_screen_saver_idle_seconds(parse_idle_seconds(next)),
         "saver-mode" | "use-screen-saver" => set_screen_saver_mode(ScreenSaverMode::parse(next)),
         "clock-large" | "clock-font" => set_large_clock(next),
         _ => Err(Error::Unsupported("wallpaper field")),

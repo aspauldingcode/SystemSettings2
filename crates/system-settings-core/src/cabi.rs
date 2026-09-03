@@ -11,8 +11,8 @@ use crate::appearance::{self, Theme};
 use crate::battery;
 use crate::network;
 use crate::sip;
-use crate::wallpaper;
 use crate::vpn;
+use crate::wallpaper;
 use crate::wifi;
 
 static LAST_ERROR: Mutex<Option<CString>> = Mutex::new(None);
@@ -75,7 +75,11 @@ pub extern "C" fn ss2_appearance_set_theme(theme: *const c_char) -> c_int {
 
 /// Same store System Settings commits. `page` is `appearance` or `wallpaper`.
 #[no_mangle]
-pub extern "C" fn ss2_apply(page: *const c_char, key: *const c_char, value: *const c_char) -> c_int {
+pub extern "C" fn ss2_apply(
+    page: *const c_char,
+    key: *const c_char,
+    value: *const c_char,
+) -> c_int {
     if page.is_null() || key.is_null() || value.is_null() {
         set_err("null ss2_apply arg");
         return 1;
@@ -115,11 +119,15 @@ pub extern "C" fn wallpaperkit_apply_all_spaces(
         set_err("null path");
         return 1;
     }
-    let path = unsafe { CStr::from_ptr(path) }.to_string_lossy().into_owned();
+    let path = unsafe { CStr::from_ptr(path) }
+        .to_string_lossy()
+        .into_owned();
     let scale = if scale.is_null() {
         "crop".to_string()
     } else {
-        unsafe { CStr::from_ptr(scale) }.to_string_lossy().into_owned()
+        unsafe { CStr::from_ptr(scale) }
+            .to_string_lossy()
+            .into_owned()
     };
     match wallpaper::apply_all_spaces(Path::new(&path), &scale, also_idle != 0) {
         Ok(()) => ok(),
