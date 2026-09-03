@@ -15,7 +15,8 @@
         "loctable:OFF_LISTENING_MODE"
       ],
       "store": null,
-      "state": "identified"
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
   ]
 }

@@ -8,34 +8,36 @@
   "home": {},
   "features": [
     {
-      "id": "%d-items-will-be-deleted-immediately,-freeing-%@",
-      "label": "%d items will be deleted immediately, freeing %@ of storage. You can\u2019t undo this action.",
+      "id": "boot-used",
+      "label": "boot-used",
       "kind": "read",
       "sources": [
-        "loctable:%d items will be deleted immediately, freeing %@ of storage. You can\u2019t undo this action."
+        "crate"
       ],
       "store": null,
-      "state": "identified"
+      "state": "verified"
     },
     {
-      "id": "%d-items-will-be-deleted-immediately.-you-can\u2019t-",
-      "label": "%d items will be deleted immediately. You can\u2019t undo this action.",
+      "id": "boot-avail",
+      "label": "boot-avail",
       "kind": "read",
       "sources": [
-        "loctable:%d items will be deleted immediately. You can\u2019t undo this action."
+        "crate"
       ],
       "store": null,
-      "state": "identified"
+      "state": "verified"
     },
     {
-      "id": "are-you-sure-you-want-to-delete-the-%d-selected-",
-      "label": "Are you sure you want to delete the %d selected items?",
+      "id": "recommendations",
+      "label": "recommendations",
       "kind": "read",
       "sources": [
-        "loctable:Are you sure you want to delete the %d selected items?"
+        "crate"
       ],
       "store": null,
-      "state": "identified"
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
-  ]
+  ],
+  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
 }

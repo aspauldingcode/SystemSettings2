@@ -8,234 +8,27 @@
   "home": {},
   "features": [
     {
-      "id": "%lld%lld",
-      "label": "%lld%lld",
+      "id": "inventory",
+      "label": "inventory",
       "kind": "read",
       "sources": [
-        "loctable:%lld%lld"
+        "crate"
       ],
       "store": null,
-      "state": "identified"
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "add",
-      "label": "Add",
+      "id": "add-item",
+      "label": "add-item",
       "kind": "read",
       "sources": [
-        "loctable:Add"
+        "crate"
       ],
       "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "allow-command-line-tools-to-be-used-for-automati",
-      "label": "Allow command line tools to be used for automating scheduled background tasks.",
-      "kind": "read",
-      "sources": [
-        "loctable:Allow command line tools to be used for automating scheduled background tasks."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "app-background-activity",
-      "label": "App Background Activity",
-      "kind": "read",
-      "sources": [
-        "loctable:App Background Activity"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "application",
-      "label": "Application",
-      "kind": "read",
-      "sources": [
-        "loctable:Application"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "apps-run-in-the-background-after-you-close-them-",
-      "label": "Apps run in the background after you close them to perform tasks such as checking for updates. Personal data and device sensors can be accessed by apps while they run in the background, if you grant permission.",
-      "kind": "read",
-      "sources": [
-        "loctable:Apps run in the background after you close them to perform tasks such as checking for updates. Personal data and device sensors can be accessed by apps while they run in the background, if you grant permission."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "extensions",
-      "label": "Extensions",
-      "kind": "read",
-      "sources": [
-        "loctable:Extensions"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "extensions-add-extra-functionality-to-your-mac-a",
-      "label": "Extensions add extra functionality to your Mac and apps, and some may run in the background.",
-      "kind": "read",
-      "sources": [
-        "loctable:Extensions add extra functionality to your Mac and apps, and some may run in the background."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "item",
-      "label": "Item",
-      "kind": "read",
-      "sources": [
-        "loctable:Item"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "item-from-unidentified-developer.",
-      "label": "Item from unidentified developer.",
-      "kind": "read",
-      "sources": [
-        "loctable:Item from unidentified developer."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "kind",
-      "label": "Kind",
-      "kind": "read",
-      "sources": [
-        "loctable:Kind"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "legacy-background-tasks",
-      "label": "Legacy Background Tasks",
-      "kind": "read",
-      "sources": [
-        "loctable:Legacy Background Tasks"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "login-items-&-extensions",
-      "label": "Login Items & Extensions",
-      "kind": "read",
-      "sources": [
-        "loctable:Login Items & Extensions"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "open-at-login",
-      "label": "Open at Login",
-      "kind": "read",
-      "sources": [
-        "loctable:Open at Login"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "remove",
-      "label": "Remove",
-      "kind": "read",
-      "sources": [
-        "loctable:Remove"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "show-in-finder",
-      "label": "Show in Finder",
-      "kind": "read",
-      "sources": [
-        "loctable:Show in Finder"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "these-items-will-open-automatically-when-you-log",
-      "label": "These items will open automatically when you log in.",
-      "kind": "read",
-      "sources": [
-        "loctable:These items will open automatically when you log in."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "unknown",
-      "label": "Unknown",
-      "kind": "read",
-      "sources": [
-        "loctable:Unknown"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "you-cannot-remove-items-managed-by-profile.",
-      "label": "You cannot remove items managed by profile.",
-      "kind": "read",
-      "sources": [
-        "loctable:You cannot remove items managed by profile."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "adding-items",
-      "label": "adding items",
-      "kind": "read",
-      "sources": [
-        "loctable:adding items"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "removing-items",
-      "label": "removing items",
-      "kind": "read",
-      "sources": [
-        "loctable:removing items"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "turning-off-%@",
-      "label": "turning off %@",
-      "kind": "read",
-      "sources": [
-        "loctable:turning off %@"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "turning-on-%@",
-      "label": "turning on %@",
-      "kind": "read",
-      "sources": [
-        "loctable:turning on %@"
-      ],
-      "store": null,
-      "state": "identified"
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
-  ]
+  ],
+  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
 }

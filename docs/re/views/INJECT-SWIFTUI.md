@@ -37,7 +37,9 @@ paired with an adjacent label, then dump the resulting state:
 
 ```bash
 printf 'press:Advanced…\n' > /tmp/ss2-dump.request
+printf 'press-button:DNSServersList:Add\n' > /tmp/ss2-dump.request
 printf 'toggle:Low data mode\n' > /tmp/ss2-dump.request
+printf 'toggle-id:ProxySignInToggle:1\n' > /tmp/ss2-dump.request
 printf 'popup:Notify\n' > /tmp/ss2-dump.request
 printf 'activate:Known Network Name\n' > /tmp/ss2-dump.request
 printf 'select:TCP/IP\n' > /tmp/ss2-dump.request
@@ -51,6 +53,10 @@ Use toggle requests only inside the normal backup → one control → snapshot �
 restore loop. Button matching is exact and restricted to `AXButton`; toggle
 matching is exact and selects the first `AXSwitch` after that label in the
 same group, which matters when multiple switch/label pairs share one group.
+Use `press-button:<AXIdentifier>:<AXDescription>` when repeated Add/Remove
+buttons need both attributes to disambiguate them.
+Use `toggle-id:<AXIdentifier>:<zero-based occurrence>` for repeated switches
+that share both labels and identifiers, such as proxy credential toggles.
 `popup:` opens only an `AXPopUpButton` whose current value matches exactly;
 follow it with `menu:<menu item>` to select an exact `AXMenuItem`. This avoids
 `activate:` reopening a different popup that already has the same value.

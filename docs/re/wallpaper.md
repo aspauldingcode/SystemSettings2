@@ -67,6 +67,17 @@ Top chrome: **Screen Saver…** (`SCREEN_SAVER_BUTTON_TITLE`), **Clock Appearanc
 
 Gallery groups (scroll): Dynamic Wallpapers (Sequoia, Macintosh, Sonoma), Your Photos (`light` ×2), Landscape (Sequoia Sunrise, Sonoma Horizon, Goa Beaches), Cityscape (Los Angeles Overpass, London Evening, New York Night), Underwater, Earth, Mac (Mac Blue / Pink / Yellow). Each group has **Show All**.
 
+## Choose File / proto picker (live 2026-09-03)
+
+Slint proto `desktop` / `idle` / `import-photo` open the system `choose file` panel, then call `wallpaper::apply_field` (same as `ss2 set wallpaper desktop <png>`).
+
+Probe `/tmp/SS2-FILEPICKER-PROBE.png` (lime 64×64):
+
+1. `import_photo` appended `ChoiceRequests.ImageFiles` (catalog 55→56) with `originalURL=file:///private/tmp/SS2-FILEPICKER-PROBE.png` and cache copy `…/Caches/18d1ee95a38206d8-37859.png`. Record keys match RSE `ImageFile` (`dateAdded`, `originalURL`, `originalURLBookmarkData`, `copyURL`). Bookmark bytes are empty (Settings writes a security-scoped bookmark); Settings still listed the tile.
+2. First apply failed because Index still pointed at deleted cache `6278B119-…png`. Crate now treats a missing idle/desktop file as absent and applies the pick to both.
+3. After apply: Index `AllSpacesAndDisplays.Type=individual`, Spaces/Displays empty, Desktop+Idle `imageFile` → the cache copy. Live desktop painted lime. Settings → Wallpaper → Your Photos gained button **SS2-FILEPICKER-PROBE**. Clicking it: AX `SelectedDesktop: SS2-FILEPICKER-PROBE`, tile `[selected]`, **Fill Screen**, **Show on all Spaces** switch `1`.
+4. Restored `ss2 set wallpaper images` to `~/.cache/dendritic/lutgen/tokyo/tokyo-night-moon/light.png` (originalURL of the missing 6278B119 cache). Artifacts: `artifacts/proof/desktop-after-probe.png`, `settings-wallpaper-probe.png`, `settings-wallpaper-probe-selected.png`.
+
 ### Screen Saver sheet (`ScreenSaverSheet`)
 
 | UI | Store (trapped) |

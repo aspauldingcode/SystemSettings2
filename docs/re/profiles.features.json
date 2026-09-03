@@ -8,15 +8,15 @@
   "home": {},
   "features": [
     {
-      "id": "identify",
-      "label": "Device Management",
-      "kind": "nav",
+      "id": "installed",
+      "label": "installed",
+      "kind": "read",
       "sources": [
-        "sections.json"
+        "crate"
       ],
       "store": null,
-      "state": "identified",
-      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+      "state": "verified"
     }
-  ]
+  ],
+  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
 }

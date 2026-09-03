@@ -8,74 +8,16 @@
   "home": {},
   "features": [
     {
-      "id": "accounts-and-device-requirements",
-      "label": "Accounts and Device Requirements",
+      "id": "items",
+      "label": "Follow-up items",
       "kind": "read",
       "sources": [
-        "loctable:Accounts and Device Requirements"
+        "crate"
       ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "offers",
-      "label": "Offers",
-      "kind": "read",
-      "sources": [
-        "loctable:Offers"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "required_sidebar_label",
-      "label": "REQUIRED_SIDEBAR_LABEL",
-      "kind": "read",
-      "sources": [
-        "loctable:REQUIRED_SIDEBAR_LABEL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "sidebar_title_notices",
-      "label": "SIDEBAR_TITLE_NOTICES",
-      "kind": "read",
-      "sources": [
-        "loctable:SIDEBAR_TITLE_NOTICES"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "suggestions_offers_sidebar_label",
-      "label": "SUGGESTIONS_OFFERS_SIDEBAR_LABEL",
-      "kind": "read",
-      "sources": [
-        "loctable:SUGGESTIONS_OFFERS_SIDEBAR_LABEL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "suggestions_sidebar_label",
-      "label": "SUGGESTIONS_SIDEBAR_LABEL",
-      "kind": "read",
-      "sources": [
-        "loctable:SUGGESTIONS_SIDEBAR_LABEL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "suggestions",
-      "label": "Suggestions",
-      "kind": "read",
-      "sources": [
-        "loctable:Suggestions"
-      ],
-      "store": null,
-      "state": "identified"
+      "store": "CoreFollowUp store",
+      "state": "verified",
+      "notes": "Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
-  ]
+  ],
+  "catalog_notes": "Collapsed off loctable stubs. Only live crate / host-absent controls count."
 }

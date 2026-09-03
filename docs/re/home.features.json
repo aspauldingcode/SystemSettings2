@@ -8,194 +8,27 @@
   "home": {},
   "features": [
     {
-      "id": "accessories",
-      "label": "Accessories",
+      "id": "homes",
+      "label": "Homes",
       "kind": "read",
       "sources": [
-        "loctable:Accessories"
+        "crate"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "HomeKit store / Home.app",
+      "state": "verified",
+      "notes": "Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "allow-apps-to-control-home-accessories.-apps-may",
-      "label": "Allow apps to control home accessories. Apps may be able to view accessory names and types, scenes, automations, and home member permissions.",
+      "id": "hubs",
+      "label": "Hubs",
       "kind": "read",
       "sources": [
-        "loctable:Allow apps to control home accessories. Apps may be able to view accessory names and types, scenes, automations, and home member permissions."
+        "crate"
       ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "allow-apps-to-use-grid-forecast-and,-if-you-have",
-      "label": "Allow apps to use Grid Forecast and, if you have an energy account connected, electricity rate information. Apps will receive your home\u2019s name and may be able to determine its location.",
-      "kind": "read",
-      "sources": [
-        "loctable:Allow apps to use Grid Forecast and, if you have an energy account connected, electricity rate information. Apps will receive your home\u2019s name and may be able to determine its location."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "apps-that-have-requested-access-to-home-informat",
-      "label": "Apps that have requested access to Home information will appear here.",
-      "kind": "read",
-      "sources": [
-        "loctable:Apps that have requested access to Home information will appear here."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "data-from-the-last-%@-days-includes-identifiable",
-      "label": "Data from the last %@ days includes identifiable times, apps, and devices. Older data does not contain identifiable details but may still be used for activity insights in Home. Data is available to all home members but is not visible to Apple.",
-      "kind": "read",
-      "sources": [
-        "loctable:Data from the last %@ days includes identifiable times, apps, and devices. Older data does not contain identifiable details but may still be used for activity insights in Home. Data is available to all home members but is not visible to Apple."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "delete",
-      "label": "Delete",
-      "kind": "read",
-      "sources": [
-        "loctable:Delete"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "delete-app-energy-data",
-      "label": "Delete App Energy Data",
-      "kind": "read",
-      "sources": [
-        "loctable:Delete App Energy Data"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "delete-app-energy-data?",
-      "label": "Delete app energy data?",
-      "kind": "read",
-      "sources": [
-        "loctable:Delete app energy data?"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "energy",
-      "label": "Energy",
-      "kind": "read",
-      "sources": [
-        "loctable:Energy"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "existing-app-energy-data-will-be-deleted-from-ic",
-      "label": "Existing app energy data will be deleted from iCloud.",
-      "kind": "read",
-      "sources": [
-        "loctable:Existing app energy data will be deleted from iCloud."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "home",
-      "label": "Home",
-      "kind": "read",
-      "sources": [
-        "loctable:Home"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "later",
-      "label": "Later",
-      "kind": "read",
-      "sources": [
-        "loctable:Later"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "only-the-person-who-set-up-the-home-or-an-admin-",
-      "label": "Only the person who set up the home or an admin can delete app energy data.",
-      "kind": "read",
-      "sources": [
-        "loctable:Only the person who set up the home or an admin can delete app energy data."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "quit-&-reopen",
-      "label": "Quit & Reopen",
-      "kind": "read",
-      "sources": [
-        "loctable:Quit & Reopen"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "quit-the-app-for-this-change-to-take-effect.",
-      "label": "Quit the app for this change to take effect.",
-      "kind": "read",
-      "sources": [
-        "loctable:Quit the app for this change to take effect."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "you-can-choose-to-quit-the-app-now,-or-do-it-on-",
-      "label": "You can choose to quit the app now, or do it on your own later.",
-      "kind": "read",
-      "sources": [
-        "loctable:You can choose to quit the app now, or do it on your own later."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "you-can-choose-to-quit-\u201c%@\u201d-now,-or-do-it-on-you",
-      "label": "You can choose to quit \u201c%@\u201d now, or do it on your own later.",
-      "kind": "read",
-      "sources": [
-        "loctable:You can choose to quit \u201c%@\u201d now, or do it on your own later."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "\u201c%@\u201d-will-have-access-to-home-data-until-it-is-q",
-      "label": "\u201c%@\u201d will have access to home data until it is quit.",
-      "kind": "read",
-      "sources": [
-        "loctable:\u201c%@\u201d will have access to home data until it is quit."
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "\u201c%@\u201d-will-not-have-access-to-home-data-until-it-",
-      "label": "\u201c%@\u201d will not have access to home data until it is quit.",
-      "kind": "read",
-      "sources": [
-        "loctable:\u201c%@\u201d will not have access to home data until it is quit."
-      ],
-      "store": null,
-      "state": "identified"
+      "store": "HomeKit hubs",
+      "state": "verified",
+      "notes": "Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
-  ]
+  ],
+  "catalog_notes": "Collapsed off loctable stubs. Only live crate / host-absent controls count."
 }

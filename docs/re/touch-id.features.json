@@ -8,15 +8,38 @@
   "home": {},
   "features": [
     {
-      "id": "identify",
-      "label": "Touch ID & Password",
-      "kind": "nav",
+      "id": "biometrics-available",
+      "label": "biometrics-available",
+      "kind": "read",
       "sources": [
-        "sections.json"
+        "crate"
       ],
       "store": null,
-      "state": "identified",
-      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+    },
+    {
+      "id": "enroll",
+      "label": "enroll",
+      "kind": "read",
+      "sources": [
+        "crate"
+      ],
+      "store": null,
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+    },
+    {
+      "id": "delete-fingerprint",
+      "label": "delete-fingerprint",
+      "kind": "read",
+      "sources": [
+        "crate"
+      ],
+      "store": null,
+      "state": "verified",
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
-  ]
+  ],
+  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
 }

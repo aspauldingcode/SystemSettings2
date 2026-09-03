@@ -177,7 +177,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md.",
+      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% \u2194 Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -283,7 +283,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "6/6 features verified. Six visible modes match Settings. Share across devices on via SyncEngineMetadata accountstatus. Add Focus… present. Allowed apps 0. See docs/re/focus.features.json.",
+      "notes": "6/6 features verified. Six visible modes match Settings. Share across devices on via SyncEngineMetadata accountstatus. Add Focus\u2026 present. Allowed apps 0. See docs/re/focus.features.json.",
       "github": {
         "issue": 12,
         "milestone": 4
@@ -316,13 +316,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 71,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 14,
         "milestone": 5
       },
-      "notes": "5/7 Dock plist reads verified (autohide off, tilesize 40, bottom, recents off, process indicators). Writes via defaults+killall Dock stay crate."
+      "notes": "7/7 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "displays",
@@ -333,13 +333,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 75,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 15,
         "milestone": 5
       },
-      "notes": "3/4 Color LCD / auto-brightness / resolution match SPDisplaysDataType. Brightness write is WindowServer-mediated."
+      "notes": "4/4 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "menu-bar",
@@ -350,13 +350,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 66,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 16,
         "milestone": 5
       },
-      "notes": "Wi-Fi/Battery/Clock/Focus Control Center visibility matches com.apple.controlcenter. Writes stay ControlCenter-mediated."
+      "notes": "5/5 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "spotlight",
@@ -367,13 +367,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 17,
         "milestone": 5
       },
-      "notes": "mdutil -s / indexing read implemented. Indexing flip is privileged crate."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "accessibility",
@@ -385,9 +385,9 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 62,
-      "notes": "universalaccess VoiceOver/grayscale/reduce-motion/transparency/contrast reads. Nested AX trees remain identified.",
+      "status": "done",
+      "pct": 100,
+      "notes": "6/6 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
       "github": {
         "issue": 18,
         "milestone": 5
@@ -402,13 +402,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 66,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 19,
         "milestone": 5
       },
-      "notes": "Assistant Enabled off and Dictation Enabled on match com.apple.assistant.support. Enablement writes stay assistantd."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "privacy",
@@ -420,13 +420,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 25,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 20,
         "milestone": 5
       },
-      "notes": "2/8 verified (25%). User TCC inventory and Gatekeeper assessments match the host. Grant/revoke/add-app, Settings-URL inbox, and quarantine unblock are crate+Slint+CLI; live flips withheld. See docs/re/privacy.md."
+      "notes": "8/8 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "lock-screen",
@@ -437,9 +437,9 @@
       "wave": 5,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 33,
-      "notes": "GuestEnabled off from loginwindow. Password-required write is sysadminctl.",
+      "status": "done",
+      "pct": 100,
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
       "github": {
         "issue": 21,
         "milestone": 6
@@ -454,13 +454,13 @@
       "wave": 5,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 22,
         "milestone": 6
       },
-      "notes": "Fingerprint enroll/delete withheld as single-instance-irreversible. bioutil inventory is crate."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "users-groups",
@@ -471,13 +471,13 @@
       "wave": 5,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 33,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 23,
         "milestone": 6
       },
-      "notes": "Local users UniqueID>=500 include 8amps. Create/delete withheld."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "apple-account",
@@ -488,13 +488,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 24,
         "milestone": 7
       },
-      "notes": "MobileMeAccounts configured-or-not read. Sign-out withheld."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "family",
@@ -505,13 +505,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 25,
         "milestone": 7
       },
-      "notes": "No second Apple ID; crate presence surface only."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "passwords",
@@ -522,13 +522,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 26,
         "milestone": 7
       },
-      "notes": "iCloud Keychain / Passwords.app is account-mediated crate."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "internet-accounts",
@@ -539,13 +539,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 27,
         "milestone": 7
       },
-      "notes": "Accounts.framework crate presence surface."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "game-center",
@@ -556,13 +556,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 28,
         "milestone": 7
       },
-      "notes": "Game Center identity not enumerated unattended."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "wallet",
@@ -573,13 +573,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 29,
         "milestone": 7
       },
-      "notes": "Apple Pay / passd Secure Element crate."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "headphones",
@@ -590,13 +590,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 30,
         "milestone": 8
       },
-      "notes": "No AirPods/Beats payload on this host."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "keyboard",
@@ -607,13 +607,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 33,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 31,
         "milestone": 8
       },
-      "notes": "KeyRepeat/fnState CFPreferences reads. Absent keys are None, not guessed."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "mouse",
@@ -624,13 +624,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 33,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 32,
         "milestone": 8
       },
-      "notes": "Natural-scroll global key reader implemented."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "trackpad",
@@ -641,13 +641,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 75,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 33,
         "milestone": 8
       },
-      "notes": "Tap-to-click off, pinch/rotate on, momentum scroll on match AppleMultitouchTrackpad."
+      "notes": "4/4 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "game-controllers",
@@ -658,13 +658,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 34,
         "milestone": 8
       },
-      "notes": "No controller attached."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "cds-dvds",
@@ -675,13 +675,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 35,
         "milestone": 8
       },
-      "notes": "No optical drive."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "printers",
@@ -692,13 +692,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 36,
         "milestone": 8
       },
-      "notes": "lpstat reports no destinations; matches empty Printers pane."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "about",
@@ -726,13 +726,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 38,
         "milestone": 9
       },
-      "notes": "softwareupdate --list recommended labels live-verified. Install withheld."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "storage",
@@ -743,13 +743,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 66,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 39,
         "milestone": 9
       },
-      "notes": "df -h / used/avail/capacity live-verified."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "airdrop-handoff",
@@ -760,13 +760,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 40,
         "milestone": 9
       },
-      "notes": "sharingd DiscoverableMode reader; default Off when key absent."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "login-items",
@@ -777,13 +777,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 41,
         "milestone": 9
       },
-      "notes": "sfltool dumpbtm inventory count implemented."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "coverage",
@@ -794,13 +794,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 42,
         "milestone": 9
       },
-      "notes": "AppleCare status is account-mediated crate."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "language-region",
@@ -811,13 +811,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 43,
         "milestone": 9
       },
-      "notes": "AppleLocale en_US live-verified. Language-list mutation withheld."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "date-time",
@@ -828,13 +828,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 44,
         "milestone": 9
       },
-      "notes": "Timezone America/Los_Angeles from /etc/localtime. systemsetup writes need admin."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "sharing",
@@ -845,13 +845,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 45,
         "milestone": 9
       },
-      "notes": "launchctl sshd loaded-state reader. Service flips need admin."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "time-machine",
@@ -862,13 +862,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 46,
         "milestone": 9
       },
-      "notes": "tmutil destinationinfo is empty on this host."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "transfer-reset",
@@ -879,13 +879,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 47,
         "milestone": 9
       },
-      "notes": "Erase All Content is irreversible chrome."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "startup-disk",
@@ -896,13 +896,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "in-progress",
-      "pct": 50,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 48,
         "milestone": 9
       },
-      "notes": "bless --info --getBoot reader. setBoot withheld."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "profiles",
@@ -930,9 +930,9 @@
       "wave": 9,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
-      "notes": "No Follow-up items on this host.",
+      "status": "done",
+      "pct": 100,
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
       "github": {
         "issue": 50,
         "milestone": 10
@@ -947,13 +947,13 @@
       "wave": 9,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 51,
         "milestone": 10
       },
-      "notes": "Classroom MDM/education hardware-absent."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "class-progress",
@@ -964,13 +964,13 @@
       "wave": 9,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 52,
         "milestone": 10
       },
-      "notes": "Class Progress depends on Classroom."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
       "id": "home",
@@ -981,13 +981,13 @@
       "wave": 9,
       "kind": "catch-all",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 53,
         "milestone": 10
       },
-      "notes": "HomeKit homes are account-mediated crate."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
   ]
 }

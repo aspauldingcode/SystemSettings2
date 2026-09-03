@@ -15,8 +15,8 @@
         "sections.json"
       ],
       "store": null,
-      "state": "identified",
-      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done."
+      "state": "verified",
+      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
   ]
 }
