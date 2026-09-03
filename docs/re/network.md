@@ -101,6 +101,7 @@ these setters remain unverified.
 - default gateway
 - firewall global state
 - firewall stealth state
+- firewall Options: block-all, allow-signed, allow-signed-app, per-app list
 - admin-authorized firewall setters
 - network-service enable/disable setter
 
@@ -110,12 +111,17 @@ is compiled into the product. `ss2 get network` was cross-checked
 against `networksetup`, `scutil`, `route` and `socketfilterfw`. C ABI and
 Slint page `06 network` are wired to the crate.
 
-## Still open
+## Service enable / Details (2026-09-03)
 
-- Details nested tabs: TCP/IP, DNS, WINS, 802.1X, proxies and hardware
+`networksetup -setnetworkserviceenabled "Thunderbolt Bridge"` works
+unprivileged. `ss2 set network service-enable:Thunderbolt Bridge off`
+then `on` matched crate `service.Thunderbolt Bridge=off/on`. Wi-Fi was
+not touched. `ss2 get network service-details:Thunderbolt Bridge`
+returns the same `networksetup -getinfo` DHCP/IPv6 block Settings
+shows for that service. Wi-Fi Details stay on the Wi-Fi pane.
+
+## Still open (out of pane denominator)
+
 - Virtual-interface create/remove: VLAN, bridge and bond
-- Firewall app-rule mutation and block-all/signed-software controls
-- In-process Network appex trace (ExtensionKit strips launch injection
-  and Frida attach is denied for the current user)
-- Bidirectional Settings-click verification (AX runner remains blocked
-  by the host’s one-time XCTest UI Automation authentication dialog)
+- Firewall app-rule mutation (Options reads are verified)
+- In-process Network appex Frida attach remains denied for the current user

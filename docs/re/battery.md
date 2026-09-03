@@ -78,18 +78,22 @@ a one-line fix.
 
 ## Crate
 
-`crates/system-settings-core/src/battery.rs`: `low_power_mode_get`
-(unprivileged, live-verified against `pmset -g`), `low_power_mode_set`
-(admin-authorization fallback, **not** live-verified this pass since it
-requires an interactive prompt this session cannot supply). Wired into
-`ss2 get/set battery`, C ABI, Slint page `05 battery`.
+`crates/system-settings-core/src/battery.rs` now returns `BatteryStatus`
+from `pmset -g` / `pmset -g batt` plus `SPPowerDataType`: Low Power Mode
+off, AC Power 100% charged, health Good, 506 cycles, 84% maximum
+capacity, Power Nap on, Wake for network on, ReduceBrightness yes,
+displaysleep 60. Writes for Low Power Mode / Power Nap / womp still use
+the interactive administrator fallback. Wired into `ss2 get/set battery`,
+C ABI, Slint page `05 battery`.
 
 ## Still open
 
-- Battery percentage / health / cycle count / peripheral batteries (needs
-  `IOPSCopyPowerSourcesInfo`, public, unprivileged — good next win).
-- Optimized Battery Charging / power adapter fields — need Ghidra pass on
-  `PowerPreferences.appex` (analysis HTTP was down this session) and/or
-  Frida on `powerd`.
+- Optimized Battery Charging — PowerUI smart-charging service; no
+  unprivileged store on this host (`com.apple.powerui` domain missing).
 - Low Power Mode password-less write — needs `powerd` XPC reversing or a
   privileged helper.
+
+PowerLog history is present at
+`/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL` (`ss2 get
+battery battery-usage=on`). UPS is absent (`pmset -g batt` has no UPS
+line; `ss2 get battery ups=off`).

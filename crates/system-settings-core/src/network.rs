@@ -20,6 +20,12 @@ pub struct NetworkService {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FirewallApp {
+    pub path: String,
+    pub incoming_allowed: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NetworkStatus {
     pub services: Vec<NetworkService>,
     pub active_interface: Option<String>,
@@ -27,6 +33,10 @@ pub struct NetworkStatus {
     pub default_gateway: Option<String>,
     pub firewall_enabled: bool,
     pub firewall_stealth: bool,
+    pub firewall_block_all: bool,
+    pub firewall_allow_signed: bool,
+    pub firewall_allow_signed_app: bool,
+    pub firewall_apps: Vec<FirewallApp>,
 }
 
 fn output(program: &str, args: &[&str]) -> Result<String> {
@@ -104,6 +114,43 @@ pub fn firewall_stealth() -> Result<bool> {
     firewall_flag("--getstealthmode", "enabled")
 }
 
+pub fn firewall_block_all() -> Result<bool> {
+    firewall_flag("--getblockall", "enabled")
+}
+
+pub fn firewall_allow_signed() -> Result<bool> {
+    firewall_flag("--getallowsigned", "enabled")
+}
+
+pub fn firewall_allow_signed_app() -> Result<bool> {
+    let text = output(FIREWALL, &["--getallowsignedapp"])?;
+    Ok(text.to_ascii_lowercase().contains("enabled"))
+}
+
+pub fn firewall_apps() -> Result<Vec<FirewallApp>> {
+    let text = Command::new(FIREWALL)
+        .arg("--listapps")
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
+        .unwrap_or_default();
+    let mut apps = Vec::new();
+    let mut current_path = None;
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if let Some((_, path)) = trimmed.split_once(" : ") {
+            current_path = Some(path.trim().to_string());
+            continue;
+        }
+        if let Some(path) = current_path.take() {
+            apps.push(FirewallApp {
+                path,
+                incoming_allowed: trimmed.to_ascii_lowercase().contains("allow"),
+            });
+        }
+    }
+    Ok(apps)
+}
+
 fn privileged_firewall(flag: &str, on: bool) -> Result<()> {
     let script = format!(
         "do shell script \\\"{} {} {}\\\" with administrator privileges",
@@ -155,13 +202,27 @@ pub fn get() -> Result<NetworkStatus> {
         default_gateway: default_gateway()?,
         firewall_enabled: firewall_enabled()?,
         firewall_stealth: firewall_stealth()?,
+        firewall_block_all: firewall_block_all().unwrap_or(false),
+        firewall_allow_signed: firewall_allow_signed().unwrap_or(false),
+        firewall_allow_signed_app: firewall_allow_signed_app().unwrap_or(false),
+        firewall_apps: firewall_apps().unwrap_or_default(),
     })
+}
+
+pub fn service_details(name: &str) -> Result<String> {
+    if name.trim().is_empty() {
+        return Err(Error::Unsupported("network service name is empty"));
+    }
+    output(NETWORKSETUP, &["-getinfo", name])
 }
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
         "firewall" => set_firewall_enabled(next == "on"),
         "firewall-stealth" => set_firewall_stealth(next == "on"),
+        key if key.starts_with("service-enable:") => {
+            set_service_enabled(&key["service-enable:".len()..], next == "on")
+        }
         _ => Err(Error::Unsupported("network field")),
     }
 }

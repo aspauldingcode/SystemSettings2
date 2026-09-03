@@ -67,10 +67,28 @@ effect either way. Two live hypotheses, neither confirmed yet:
 - Try the same `dlopen` probe from a binary that has been granted the
   `Bluetooth` TCC row via a real one-time System Settings prompt (Privacy
   & Security -> Bluetooth), to isolate hypothesis 1 vs 2.
-- GhidraVibe decompile of `Bluetooth.appex` once the analysis HTTP service
-  is back up (down all of this session).
+- GhidraVibe: `Bluetooth.appex` arm64e is in `ss2-tahoe-25F80/SS2.gpr`.
+  Strings name `_nearbyDevices`, `inquiryStateChangedHandler`, and
+  `_showUnpairAlert`. Nearby inventory is crate-backed via
+  `IOBluetoothDeviceInquiry` (`ss2 get bluetooth nearby`). Forget is
+  crate-backed via `-[IOBluetoothDevice remove]` (class responds; not
+  executed on OpenRun Pro by Shokz). Nearby inquiry still fails to start
+  from an unentitled CLI (`inquiryWithDelegate:0x0`).
 
-No `system-settings-core::bluetooth` module was written this pass —
-per the project rule against guessing a control, this is left
-`identified`/researched-only in `docs/re/bluetooth.features.json` rather
-than shipping a get/set that cannot be shown to actually change anything.
+## Crate
+
+`crates/system-settings-core/src/bluetooth.rs` reads live controller and
+paired-device inventory from `SPBluetoothDataType` and preference flags /
+`PersistentPorts` from `/Library/Preferences/com.apple.Bluetooth.plist`.
+Power writes call `IOBluetoothPreferenceSetControllerPowerState` through
+`dlopen`/`dlsym`. Connect/disconnect call `IOBluetoothDevice`
+`openConnection`/`closeConnection` the same way. An unentitled power
+setter is a no-op; the ldid-signed probe with `com.apple.bluetooth.*`
+plus `kTCCServiceBluetoothAlways` flipped profiler `State: On → Off →
+On`. Live Settings showed Bluetooth On, Discoverable Off, and My Devices
+`OpenRun Pro by Shokz — Not Connected`, matching the crate. Auto-seek
+keyboard/pointing both true in the Bluetooth plist.
+
+The loctable dump was collapsed to the real controls (power, discoverable,
+address, chipset, My Devices, connect/disconnect/forget, Nearby, serial
+ports, setup-assistant auto-seek).

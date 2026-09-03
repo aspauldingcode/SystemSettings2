@@ -50,6 +50,19 @@ pub struct KnownNetwork {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AvailableNetwork {
+    /// macOS redacts this unless the caller has Location authorization.
+    pub ssid: String,
+    pub channel: String,
+    pub phy_mode: String,
+    pub security: String,
+    pub signal_strength_dbm: Option<i64>,
+    pub noise_dbm: Option<i64>,
+    /// Apple Personal Hotspot / tethering BSS, from CoreWLAN or the Apple IE.
+    pub personal_hotspot: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProxyEndpoint {
     pub enabled: bool,
     pub server: String,
@@ -70,8 +83,19 @@ fn networksetup_output(args: &[&str]) -> Result<String> {
 }
 
 fn networksetup_status(args: &[&str]) -> Result<()> {
-    let status = Command::new(networksetup()).args(args).status()?;
-    if !status.success() {
+    let output = Command::new(networksetup()).args(args).output()?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    if !output.status.success()
+        || stdout.lines().any(|line| {
+            let line = line.trim_start();
+            line.starts_with("Error:") || line.starts_with("Failed ")
+        })
+        || stderr.lines().any(|line| {
+            let line = line.trim_start();
+            line.starts_with("Error:") || line.starts_with("Failed ")
+        })
+    {
         return Err(Error::Unsupported(
             "networksetup write failed; administrator authorization may be required",
         ));
@@ -344,17 +368,33 @@ pub fn remember_joined_networks() -> Result<bool> {
         .unwrap_or(true))
 }
 
-/// 0600 root-owned store; unreadable without privilege escalation this
-/// process does not request. Returns 0 rather than failing `get()`.
+fn known_network_value() -> Result<plist::Value> {
+    if let Ok(value) = plist::Value::from_file(KNOWN_NETWORKS_PLIST) {
+        return Ok(value);
+    }
+    let output = Command::new("/usr/bin/sudo")
+        .args(["-n", "/bin/cat", KNOWN_NETWORKS_PLIST])
+        .output()?;
+    if !output.status.success() {
+        return Err(Error::Unsupported(
+            "known Wi-Fi profiles require root read access",
+        ));
+    }
+    plist::Value::from_reader(Cursor::new(output.stdout))
+        .map_err(|error| Error::Plist(error.to_string()))
+}
+
+/// Counts profiles in the root-owned CoreWiFi store. A passwordless,
+/// non-interactive sudo read is used when the caller itself is unprivileged.
 pub fn known_network_count() -> Result<usize> {
-    let v =
-        plist::Value::from_file(KNOWN_NETWORKS_PLIST).map_err(|e| Error::Plist(e.to_string()))?;
-    Ok(v.into_dictionary().map(|d| d.len()).unwrap_or(0))
+    Ok(known_network_value()?
+        .into_dictionary()
+        .map(|dictionary| dictionary.len())
+        .unwrap_or(0))
 }
 
 fn known_network_dictionary() -> Result<plist::Dictionary> {
-    plist::Value::from_file(KNOWN_NETWORKS_PLIST)
-        .map_err(|e| Error::Plist(e.to_string()))?
+    known_network_value()?
         .into_dictionary()
         .ok_or_else(|| Error::Plist("known-network preferences root not a dict".into()))
 }
@@ -450,6 +490,171 @@ pub fn known_networks() -> Result<Vec<KnownNetwork>> {
         })
         .collect::<Vec<_>>();
     networks.sort_by(|left, right| left.ssid.cmp(&right.ssid));
+    Ok(networks)
+}
+
+fn profiler_dbm_pair(value: &str) -> (Option<i64>, Option<i64>) {
+    let mut values = value.split('/').filter_map(|part| {
+        part.trim()
+            .strip_suffix(" dBm")
+            .unwrap_or(part.trim())
+            .parse::<i64>()
+            .ok()
+    });
+    (values.next(), values.next())
+}
+
+fn profiler_security(value: &str) -> String {
+    match value {
+        "spairport_security_mode_none" => "None",
+        "spairport_security_mode_wpa2_personal" => "WPA2 Personal",
+        "pairport_security_mode_wpa3_transition" => "WPA2/WPA3 Personal",
+        "spairport_security_mode_wpa3_personal" => "WPA3 Personal",
+        "spairport_security_mode_wpa2_enterprise" => "WPA2 Enterprise",
+        "spairport_security_mode_wpa2_enterprise_mixed" => "WPA/WPA2 Enterprise",
+        other => other,
+    }
+    .to_owned()
+}
+
+fn normalize_available_networks(networks: Vec<AvailableNetwork>) -> Vec<AvailableNetwork> {
+    let mut normalized: Vec<AvailableNetwork> = Vec::new();
+    for network in networks {
+        if network.ssid != "<redacted>" {
+            if let Some(existing) = normalized
+                .iter_mut()
+                .find(|existing| existing.ssid == network.ssid)
+            {
+                let personal_hotspot = existing.personal_hotspot || network.personal_hotspot;
+                if network.signal_strength_dbm > existing.signal_strength_dbm {
+                    *existing = network;
+                }
+                existing.personal_hotspot = personal_hotspot;
+                continue;
+            }
+        }
+        normalized.push(network);
+    }
+    normalized.sort_by_key(|network| network.ssid.to_lowercase());
+    normalized
+}
+
+/// Apple vendor IE (`00:17:f2`) type 6 marks a Personal Hotspot BSS.
+///
+/// Confirmed against CoreWLAN `informationElementData` on live iPhone
+/// tethering rows that Settings places under the Personal Hotspots heading.
+pub fn apple_personal_hotspot_ie(data: &[u8]) -> bool {
+    let mut offset = 0;
+    while offset + 2 <= data.len() {
+        let element_id = data[offset];
+        let length = usize::from(data[offset + 1]);
+        offset += 2;
+        if offset + length > data.len() {
+            break;
+        }
+        let body = &data[offset..offset + length];
+        offset += length;
+        if element_id == 221 && body.len() >= 4 && body[..3] == [0x00, 0x17, 0xf2] && body[3] == 6 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Live scan inventory from Apple's System Profiler front end.
+///
+/// Channel, PHY, security, signal and noise remain available to an ordinary
+/// process. Tahoe redacts SSIDs to `<redacted>` unless the caller has Location
+/// authorization; that marker is preserved instead of pretending the name is
+/// available.
+fn scanned_networks() -> Result<Vec<AvailableNetwork>> {
+    if let Some(networks) = crate::corewlan::scan().filter(|networks| !networks.is_empty()) {
+        return Ok(normalize_available_networks(networks));
+    }
+    let output = Command::new("/usr/sbin/system_profiler")
+        .args(["SPAirPortDataType", "-xml", "-detailLevel", "full"])
+        .output()?;
+    if !output.status.success() {
+        return Err(Error::Unsupported("system_profiler Wi-Fi scan failed"));
+    }
+    let root = plist::Value::from_reader(Cursor::new(output.stdout))
+        .map_err(|_| Error::Unsupported("invalid system_profiler Wi-Fi plist"))?;
+    let interfaces = root
+        .as_array()
+        .and_then(|values| values.first())
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|value| value.get("_items"))
+        .and_then(plist::Value::as_array)
+        .and_then(|values| values.first())
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|value| value.get("spairport_airport_interfaces"))
+        .and_then(plist::Value::as_array)
+        .ok_or(Error::Unsupported(
+            "system_profiler returned no Wi-Fi interfaces",
+        ))?;
+
+    let mut networks = Vec::new();
+    for interface in interfaces {
+        let Some(interface) = interface.as_dictionary() else {
+            continue;
+        };
+        let Some(found) = interface
+            .get("spairport_airport_other_local_wireless_networks")
+            .and_then(plist::Value::as_array)
+        else {
+            continue;
+        };
+        for network in found {
+            let Some(network) = network.as_dictionary() else {
+                continue;
+            };
+            let text = |key: &str| {
+                network
+                    .get(key)
+                    .and_then(plist::Value::as_string)
+                    .unwrap_or_default()
+            };
+            let (signal_strength_dbm, noise_dbm) =
+                profiler_dbm_pair(text("spairport_signal_noise"));
+            if text("_name").is_empty() {
+                continue;
+            }
+            networks.push(AvailableNetwork {
+                ssid: text("_name").to_owned(),
+                channel: text("spairport_network_channel").to_owned(),
+                phy_mode: text("spairport_network_phymode").to_owned(),
+                security: profiler_security(text("spairport_security_mode")),
+                signal_strength_dbm,
+                noise_dbm,
+                personal_hotspot: false,
+            });
+        }
+    }
+    Ok(normalize_available_networks(networks))
+}
+
+/// Nearby infrastructure networks, excluding Personal Hotspot rows.
+pub fn available_networks() -> Result<Vec<AvailableNetwork>> {
+    Ok(scanned_networks()?
+        .into_iter()
+        .filter(|network| !network.personal_hotspot)
+        .collect())
+}
+
+/// Nearby Apple Personal Hotspot / Instant Hotspot rows.
+pub fn personal_hotspots() -> Result<Vec<AvailableNetwork>> {
+    let mut networks = scanned_networks()?
+        .into_iter()
+        .filter(|network| network.personal_hotspot)
+        .collect::<Vec<_>>();
+    if let Some(instant) = crate::sharing::instant_hotspots() {
+        for network in instant {
+            if !networks.iter().any(|existing| existing.ssid == network.ssid) {
+                networks.push(network);
+            }
+        }
+    }
+    networks.sort_by_key(|network| network.ssid.to_lowercase());
     Ok(networks)
 }
 
@@ -606,6 +811,32 @@ pub fn ask_join_networks_set(mode: &str) -> Result<()> {
     reload_airportd()
 }
 
+/// `CWFAskToJoinMode` integers from Wi-Fi.appex (Ghidra `FUN_100026cdc` /
+/// `FUN_100082cb4`). The toggle maps off→1 and on→3. The Other Network
+/// Mode popup (Never / Ask To Join / Automatic) is 1 / 2 / 3. Settings
+/// applies them through `CWFUserSettings.setAskToJoinMode:` plus
+/// `applyUserSettings:properties:error:` (property `NSNumber(1)`).
+/// The CoreWiFi store key is `AskToJoinMode` on
+/// `com.apple.wifi.user-settings`; the airport plist fields Settings
+/// actually persists are `JoinModeFallback` and `AutoHotspotMode`.
+pub fn cwf_ask_to_join_mode_code(label: &str) -> Result<i32> {
+    match label {
+        "never" | "Never" | "off" => Ok(1),
+        "ask" | "AskToJoin" => Ok(2),
+        "automatic" | "Automatic" | "notify" => Ok(3),
+        _ => Err(Error::Unsupported("CWFAskToJoinMode")),
+    }
+}
+
+pub fn cwf_ask_to_join_mode_label(code: i32) -> Result<&'static str> {
+    match code {
+        1 => Ok("never"),
+        2 => Ok("ask"),
+        3 => Ok("automatic"),
+        _ => Err(Error::Unsupported("CWFAskToJoinMode")),
+    }
+}
+
 fn airport_bool(key: &str, default: bool) -> Result<bool> {
     Ok(airport_dict()?
         .get(key)
@@ -721,14 +952,89 @@ fn proxy_endpoint(command: &str) -> Result<ProxyEndpoint> {
             .find_map(|line| line.trim().strip_prefix(prefix))
             .map(str::trim)
     };
-    Ok(ProxyEndpoint {
+    let mut endpoint = ProxyEndpoint {
         enabled: value("Enabled: ") == Some("Yes"),
         server: value("Server: ").unwrap_or_default().to_owned(),
         port: value("Port: ")
             .and_then(|value| value.parse().ok())
             .unwrap_or(0),
         authenticated: value("Authenticated Proxy Enabled: ") == Some("1"),
-    })
+    };
+    if !endpoint.server.is_empty() {
+        let protocol = match command {
+            "-getwebproxy" => "htpx",
+            "-getsecurewebproxy" => "htsx",
+            "-getsocksfirewallproxy" => "sox ",
+            _ => "",
+        };
+        endpoint.authenticated =
+            proxy_credential_account(&endpoint.server, endpoint.port, protocol).is_some();
+    }
+    Ok(endpoint)
+}
+
+fn proxy_credential_account(server: &str, port: u16, protocol: &str) -> Option<String> {
+    let output = Command::new("/usr/bin/security")
+        .args([
+            "find-internet-password",
+            "-s",
+            server,
+            "-P",
+            &port.to_string(),
+            "-r",
+            protocol,
+        ])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())?;
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .find_map(|line| {
+            line.trim()
+                .strip_prefix("\"acct\"<blob>=\"")
+                .and_then(|value| value.strip_suffix('"'))
+                .map(str::to_owned)
+        })
+}
+
+fn authenticated_proxy_set(command: &str, value: &str) -> Result<()> {
+    let mut parts = value.splitn(4, ',');
+    let server = parts.next().unwrap_or_default().trim();
+    let port = parts.next().unwrap_or_default().trim();
+    let username = parts.next().unwrap_or_default().trim();
+    let password = parts.next().unwrap_or_default();
+    if server.is_empty() || port.is_empty() || username.is_empty() || password.is_empty() {
+        return Err(Error::Unsupported(
+            "authenticated proxy must be server,port,username,password",
+        ));
+    }
+    let port: u16 = port
+        .parse()
+        .map_err(|_| Error::Unsupported("invalid proxy port"))?;
+    let service = wifi_service()?;
+    let mut child = Command::new(networksetup())
+        .args([
+            command,
+            &service,
+            server,
+            &port.to_string(),
+            "on",
+            username,
+            "-",
+        ])
+        .stdin(Stdio::piped())
+        .spawn()?;
+    child
+        .stdin
+        .as_mut()
+        .ok_or(Error::Unsupported("networksetup stdin"))?
+        .write_all(format!("{password}\n").as_bytes())?;
+    if !child.wait()?.success() {
+        return Err(Error::Unsupported(
+            "authenticated proxy write failed; credential may already exist",
+        ));
+    }
+    Ok(())
 }
 
 fn proxy_endpoint_set(command: &str, server: &str, port: u16) -> Result<()> {
@@ -746,6 +1052,19 @@ pub fn web_proxy_set(enabled: bool) -> Result<()> {
 
 pub fn web_proxy_endpoint_get() -> Result<ProxyEndpoint> {
     proxy_endpoint("-getwebproxy")
+}
+
+pub fn web_proxy_username_get() -> Result<Option<String>> {
+    let endpoint = web_proxy_endpoint_get()?;
+    Ok(proxy_credential_account(
+        &endpoint.server,
+        endpoint.port,
+        "htpx",
+    ))
+}
+
+pub fn web_proxy_credentials_set(value: &str) -> Result<()> {
+    authenticated_proxy_set("-setwebproxy", value)
 }
 
 pub fn web_proxy_server_set(server: &str) -> Result<()> {
@@ -791,6 +1110,19 @@ pub fn secure_web_proxy_endpoint_get() -> Result<ProxyEndpoint> {
     proxy_endpoint("-getsecurewebproxy")
 }
 
+pub fn secure_web_proxy_username_get() -> Result<Option<String>> {
+    let endpoint = secure_web_proxy_endpoint_get()?;
+    Ok(proxy_credential_account(
+        &endpoint.server,
+        endpoint.port,
+        "htsx",
+    ))
+}
+
+pub fn secure_web_proxy_credentials_set(value: &str) -> Result<()> {
+    authenticated_proxy_set("-setsecurewebproxy", value)
+}
+
 pub fn secure_web_proxy_server_set(server: &str) -> Result<()> {
     let current = secure_web_proxy_endpoint_get()?;
     if current.authenticated {
@@ -832,6 +1164,19 @@ pub fn socks_proxy_set(enabled: bool) -> Result<()> {
 
 pub fn socks_proxy_endpoint_get() -> Result<ProxyEndpoint> {
     proxy_endpoint("-getsocksfirewallproxy")
+}
+
+pub fn socks_proxy_username_get() -> Result<Option<String>> {
+    let endpoint = socks_proxy_endpoint_get()?;
+    Ok(proxy_credential_account(
+        &endpoint.server,
+        endpoint.port,
+        "sox ",
+    ))
+}
+
+pub fn socks_proxy_credentials_set(value: &str) -> Result<()> {
+    authenticated_proxy_set("-setsocksfirewallproxy", value)
 }
 
 pub fn socks_proxy_server_set(server: &str) -> Result<()> {
@@ -887,6 +1232,42 @@ pub fn proxy_bypass_domains_get() -> Result<Vec<String>> {
 
 pub fn proxy_bypass_domains_set(domains: &[String]) -> Result<()> {
     networksetup_list_set("-setproxybypassdomains", domains)
+}
+
+pub fn proxy_exclude_simple_get() -> Result<bool> {
+    Ok(wifi_protocol("Proxies")?
+        .get("ExcludeSimpleHostnames")
+        .and_then(|value| {
+            value
+                .as_boolean()
+                .or_else(|| value.as_signed_integer().map(|number| number != 0))
+        })
+        .unwrap_or(false))
+}
+
+pub fn proxy_exclude_simple_set(enabled: bool) -> Result<()> {
+    let service_id = wifi_service_id()?;
+    let path = format!("/NetworkServices/{service_id}/Proxies");
+    let mut script = format!("get {path}\nd.remove ExcludeSimpleHostnames\n");
+    if enabled {
+        script.push_str("d.add ExcludeSimpleHostnames # 1\n");
+    }
+    script.push_str(&format!("set {path}\ncommit\napply\nquit\n"));
+    let mut child = Command::new("/usr/sbin/scutil")
+        .arg("--prefs")
+        .stdin(Stdio::piped())
+        .spawn()?;
+    child
+        .stdin
+        .as_mut()
+        .ok_or(Error::Unsupported("scutil stdin"))?
+        .write_all(script.as_bytes())?;
+    if !child.wait()?.success() {
+        return Err(Error::Unsupported(
+            "scutil proxy update failed; root is required",
+        ));
+    }
+    Ok(())
 }
 
 pub fn hardware_manual_get() -> Result<bool> {
@@ -1187,6 +1568,26 @@ pub fn ipv4_router_get() -> Result<Option<String>> {
     protocol_string("IPv4", "Router")
 }
 
+pub fn ipv4_manual_set(address: &str, subnet: &str, router: &str) -> Result<()> {
+    if address.is_empty() || subnet.is_empty() || router.is_empty() {
+        return Err(Error::Unsupported(
+            "IPv4 manual value must be address,subnet,router",
+        ));
+    }
+    let service = wifi_service()?;
+    networksetup_status(&["-setmanual", &service, address, subnet, router])
+}
+
+pub fn ipv4_manual_value_set(value: &str) -> Result<()> {
+    let parts = value.split(',').map(str::trim).collect::<Vec<_>>();
+    if parts.len() != 3 {
+        return Err(Error::Unsupported(
+            "IPv4 manual value must be address,subnet,router",
+        ));
+    }
+    ipv4_manual_set(parts[0], parts[1], parts[2])
+}
+
 pub fn dhcp_client_id_get() -> Result<Option<String>> {
     protocol_string("IPv4", "DHCPClientID")
 }
@@ -1241,6 +1642,139 @@ pub fn renew_dhcp_lease() -> Result<()> {
         return Err(Error::Unsupported("DHCP lease renewal failed"));
     }
     Ok(())
+}
+
+pub fn run_diagnostics() -> Result<()> {
+    let status = Command::new("/usr/bin/open")
+        .args(["-a", "Wireless Diagnostics"])
+        .status()?;
+    if !status.success() {
+        return Err(Error::Unsupported("unable to launch Wireless Diagnostics"));
+    }
+    Ok(())
+}
+
+pub fn join_known_network(ssid: &str) -> Result<()> {
+    let password = crate::corewlan::wifi_password(ssid);
+    join_network(ssid, password.as_deref())
+}
+
+/// Joins an 802.1X network through CoreWLAN
+/// `associateToEnterpriseNetwork:identity:username:password:error:`.
+pub fn join_enterprise_network(ssid: &str, username: &str, password: &str) -> Result<()> {
+    if ssid.trim().is_empty() {
+        return Err(Error::Unsupported("Wi-Fi network name is empty"));
+    }
+    if username.trim().is_empty() {
+        return Err(Error::Unsupported("enterprise username is empty"));
+    }
+    if crate::corewlan::associate_enterprise(ssid, username, password) {
+        return Ok(());
+    }
+    Err(Error::Unsupported(
+        "CoreWLAN enterprise association failed; an 802.1X network and authorization are required",
+    ))
+}
+
+/// Joins a visible or hidden personal network. CoreWLAN infers the advertised
+/// security mode; `password` is omitted for open or already-keychained
+/// networks.
+pub fn join_network(ssid: &str, password: Option<&str>) -> Result<()> {
+    if ssid.trim().is_empty() {
+        return Err(Error::Unsupported("Wi-Fi network name is empty"));
+    }
+    let interface = wifi_interface()?;
+    match password.filter(|value| !value.is_empty()) {
+        Some(password) => networksetup_status(&["-setairportnetwork", &interface, ssid, password]),
+        None => networksetup_status(&["-setairportnetwork", &interface, ssid]),
+    }
+}
+
+pub fn network_password(ssid: &str) -> Result<String> {
+    if ssid.trim().is_empty() {
+        return Err(Error::Unsupported("Wi-Fi network name is empty"));
+    }
+    crate::corewlan::wifi_password(ssid).ok_or(Error::Unsupported(
+        "CoreWLAN could not read the Wi-Fi password; authorization is required",
+    ))
+}
+
+pub fn copy_network_password(ssid: &str) -> Result<()> {
+    let password = network_password(ssid)?;
+    let mut child = Command::new("/usr/bin/pbcopy")
+        .stdin(Stdio::piped())
+        .spawn()?;
+    child
+        .stdin
+        .take()
+        .ok_or(Error::Unsupported("pbcopy stdin unavailable"))?
+        .write_all(password.as_bytes())?;
+    if !child.wait()?.success() {
+        return Err(Error::Unsupported("pbcopy failed"));
+    }
+    Ok(())
+}
+
+pub fn forget_network(ssid: &str) -> Result<()> {
+    if ssid.trim().is_empty() {
+        return Err(Error::Unsupported("Wi-Fi network name is empty"));
+    }
+    let interface = wifi_interface()?;
+    networksetup_status(&["-removepreferredwirelessnetwork", &interface, ssid])
+}
+
+fn collect_managed_wifi_profiles(value: &plist::Value, names: &mut Vec<String>, require_eap: bool) {
+    match value {
+        plist::Value::Dictionary(dictionary) => {
+            let is_wifi = dictionary
+                .get("PayloadType")
+                .and_then(plist::Value::as_string)
+                .is_some_and(|kind| kind == "com.apple.wifi.managed");
+            let has_eap = dictionary.contains_key("EAPClientConfiguration");
+            if is_wifi && (!require_eap || has_eap) {
+                let name = dictionary
+                    .get("SSID_STR")
+                    .or_else(|| dictionary.get("PayloadDisplayName"))
+                    .and_then(plist::Value::as_string);
+                if let Some(name) = name {
+                    names.push(name.to_owned());
+                }
+            }
+            for child in dictionary.values() {
+                collect_managed_wifi_profiles(child, names, require_eap);
+            }
+        }
+        plist::Value::Array(array) => {
+            for child in array {
+                collect_managed_wifi_profiles(child, names, require_eap);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn managed_wifi_profiles(require_eap: bool) -> Result<Vec<String>> {
+    let output = Command::new("/usr/bin/profiles")
+        .args(["show", "-type", "configuration", "-output", "stdout-xml"])
+        .output()?;
+    if !output.status.success() {
+        return Err(Error::Unsupported("unable to list configuration profiles"));
+    }
+    let value = plist::Value::from_reader(Cursor::new(output.stdout))
+        .map_err(|_| Error::Unsupported("invalid configuration profile export"))?;
+    let mut names = Vec::new();
+    collect_managed_wifi_profiles(&value, &mut names, require_eap);
+    names.sort();
+    names.dedup();
+    Ok(names)
+}
+
+pub fn profiles_8021x_get() -> Result<Vec<String>> {
+    managed_wifi_profiles(true)
+}
+
+pub fn managed_wifi_profiles_get() -> Result<Vec<String>> {
+    managed_wifi_profiles(false)
 }
 
 pub fn ipv6_config_get() -> Result<String> {
@@ -1392,6 +1926,27 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         key if key.starts_with("private-address:") => {
             private_address_mode_set(&key["private-address:".len()..], next)
         }
+        key if key.starts_with("join-network:") => {
+            let ssid = &key["join-network:".len()..];
+            if next.is_empty() || next == "confirm" {
+                join_known_network(ssid)
+            } else {
+                join_network(ssid, Some(next))
+            }
+        }
+        key if key.starts_with("join-enterprise:") => {
+            let ssid = &key["join-enterprise:".len()..];
+            let (username, password) = next
+                .split_once(',')
+                .ok_or(Error::Unsupported("join-enterprise expects username,password"))?;
+            join_enterprise_network(ssid, username, password)
+        }
+        key if key.starts_with("forget-network:") && next == "confirm" => {
+            forget_network(&key["forget-network:".len()..])
+        }
+        key if key.starts_with("copy-network-password:") && next == "confirm" => {
+            copy_network_password(&key["copy-network-password:".len()..])
+        }
         "ask-to-join-networks" => ask_join_networks_set(next),
         "auto-hotspot" => auto_hotspot_mode_set(next),
         "require-admin-network-change" => require_admin_network_change_set(next == "on"),
@@ -1406,21 +1961,25 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             next.parse()
                 .map_err(|_| Error::Unsupported("invalid web proxy port"))?,
         ),
+        "proxy-http-credentials" => web_proxy_credentials_set(next),
         "proxy-https" => secure_web_proxy_set(next == "on"),
         "proxy-https-server" => secure_web_proxy_server_set(next),
         "proxy-https-port" => secure_web_proxy_port_set(
             next.parse()
                 .map_err(|_| Error::Unsupported("invalid secure web proxy port"))?,
         ),
+        "proxy-https-credentials" => secure_web_proxy_credentials_set(next),
         "proxy-socks" => socks_proxy_set(next == "on"),
         "proxy-socks-server" => socks_proxy_server_set(next),
         "proxy-socks-port" => socks_proxy_port_set(
             next.parse()
                 .map_err(|_| Error::Unsupported("invalid SOCKS proxy port"))?,
         ),
+        "proxy-socks-credentials" => socks_proxy_credentials_set(next),
         "dns-servers" => dns_servers_set(&comma_values(next)),
         "search-domains" => search_domains_set(&comma_values(next)),
         "proxy-bypass" => proxy_bypass_domains_set(&comma_values(next)),
+        "proxy-exclude-simple" => proxy_exclude_simple_set(next == "on"),
         "hardware-config" if next == "automatic" => hardware_automatic_set(),
         "hardware-config" if next == "manual" => hardware_mtu_set(hardware_mtu_get()?),
         "hardware-mtu" if next == "standard" => hardware_mtu_set(1500),
@@ -1429,8 +1988,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
                 .map_err(|_| Error::Unsupported("invalid Wi-Fi MTU"))?,
         ),
         "ipv4-config" => ipv4_config_set(next),
+        "ipv4-manual" => ipv4_manual_value_set(next),
         "dhcp-client-id" => dhcp_client_id_set(next),
         "renew-dhcp-lease" => renew_dhcp_lease(),
+        "run-diagnostics" => run_diagnostics(),
         "ipv6-config" => ipv6_config_set(next),
         "ipv6-manual" => ipv6_manual_value_set(next),
         "netbios-name" => netbios_name_set(next),
@@ -1443,7 +2004,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_service_details, set_profile_bool};
+    use super::{
+        collect_managed_wifi_profiles, normalize_available_networks, parse_service_details,
+        profiler_dbm_pair, profiler_security, set_profile_bool, AvailableNetwork,
+    };
 
     #[test]
     fn parses_networksetup_service_details() {
@@ -1453,6 +2017,49 @@ mod tests {
         assert_eq!(details.0.as_deref(), Some("10.0.0.51"));
         assert_eq!(details.1.as_deref(), Some("10.0.0.1"));
         assert_eq!(details.2.as_deref(), Some("aa:bb:cc:dd:ee:ff"));
+    }
+
+    #[test]
+    fn parses_profiler_scan_fields() {
+        assert_eq!(
+            profiler_dbm_pair("-43 dBm / -93 dBm"),
+            (Some(-43), Some(-93))
+        );
+        assert_eq!(
+            profiler_security("pairport_security_mode_wpa3_transition"),
+            "WPA2/WPA3 Personal"
+        );
+    }
+
+    #[test]
+    fn available_networks_group_bssids_but_preserve_redacted_rows() {
+        let network = |ssid: &str, signal| AvailableNetwork {
+            ssid: ssid.into(),
+            channel: String::new(),
+            phy_mode: String::new(),
+            security: String::new(),
+            signal_strength_dbm: Some(signal),
+            noise_dbm: None,
+            personal_hotspot: false,
+        };
+        let normalized = normalize_available_networks(vec![
+            network("Bubbles", -70),
+            network("Bubbles", -30),
+            network("<redacted>", -40),
+            network("<redacted>", -50),
+        ]);
+        assert_eq!(normalized.len(), 3);
+        assert_eq!(normalized[0].ssid, "<redacted>");
+        assert_eq!(normalized[2].ssid, "Bubbles");
+        assert_eq!(normalized[2].signal_strength_dbm, Some(-30));
+    }
+
+    #[test]
+    fn apple_personal_hotspot_ie_matches_vendor_type_6() {
+        let mut data = vec![0x00, 0x04, b't', b'e', b's', b't'];
+        data.extend_from_slice(&[221, 4, 0x00, 0x17, 0xf2, 6]);
+        assert!(super::apple_personal_hotspot_ie(&data));
+        assert!(!super::apple_personal_hotspot_ie(&[221, 4, 0x00, 0x17, 0xf2, 1]));
     }
 
     #[test]
@@ -1473,5 +2080,45 @@ mod tests {
             .unwrap()
             .get("LowDataMode")
             .is_none());
+    }
+
+    #[test]
+    fn managed_profile_inventory_filters_eap_payloads() {
+        let mut payload = plist::Dictionary::new();
+        payload.insert(
+            "PayloadType".into(),
+            plist::Value::String("com.apple.wifi.managed".into()),
+        );
+        payload.insert("SSID_STR".into(), plist::Value::String("Enterprise".into()));
+        let value = plist::Value::Dictionary(payload.clone());
+        let mut all = Vec::new();
+        collect_managed_wifi_profiles(&value, &mut all, false);
+        assert_eq!(all, ["Enterprise"]);
+
+        let mut eap = Vec::new();
+        collect_managed_wifi_profiles(&value, &mut eap, true);
+        assert!(eap.is_empty());
+
+        payload.insert(
+            "EAPClientConfiguration".into(),
+            plist::Value::Dictionary(plist::Dictionary::new()),
+        );
+        collect_managed_wifi_profiles(&plist::Value::Dictionary(payload), &mut eap, true);
+        assert_eq!(eap, ["Enterprise"]);
+    }
+
+    #[test]
+    fn join_enterprise_rejects_empty_fields() {
+        assert!(super::join_enterprise_network("", "user", "secret").is_err());
+        assert!(super::join_enterprise_network("Corp", "", "secret").is_err());
+    }
+
+    #[test]
+    fn cwf_ask_to_join_mode_matches_ghidra_mapping() {
+        assert_eq!(super::cwf_ask_to_join_mode_code("never").unwrap(), 1);
+        assert_eq!(super::cwf_ask_to_join_mode_code("AskToJoin").unwrap(), 2);
+        assert_eq!(super::cwf_ask_to_join_mode_code("Automatic").unwrap(), 3);
+        assert_eq!(super::cwf_ask_to_join_mode_label(1).unwrap(), "never");
+        assert_eq!(super::cwf_ask_to_join_mode_label(3).unwrap(), "automatic");
     }
 }

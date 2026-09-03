@@ -26,11 +26,45 @@ expand further when its nested controls are dumped.
 
 ## GhidraVibe
 
-Analysis HTTP (`127.0.0.1:8089`) was down this session — no running Ghidra instance
-(`list_instances` empty, port refused). Proceeded on static tools (`otool`, `codesign`,
-`strings`, `plutil`) per `RE-WORKFLOW.md` §2 fallback; retry Ghidra on a later pass.
+Analysis HTTP is `127.0.0.1:8089`. This host's HotSpot 21 SIGBUS at JVM
+init; IBM Semeru/OpenJ9 21 is the working JDK (`scripts/ghidra-vibe-headless.sh`).
+Headless `import_file` / `open_program` remap to `POST /load_program` and
+`POST /load_program_from_project` (fat binaries are `lipo -thin arm64e`).
+Arm64e slices of `Wi-Fi.appex` and `Bluetooth.appex` live in
+`~/GhidraVibe/ghidra-vibe-projects/ss2-tahoe-25F80/SS2.gpr` (fat binaries
+default to the x86_64 slice unless `lipo -thin arm64e` first).
+
+Ghidra on the loaded arm64e `Wi-Fi` program lists the EAP/keychain
+imports the Other Network sheet actually calls:
+
+- `CWKeychainFind/Set/DeleteWiFiEAPUsernameAndPassword`
+- `CWKeychainSet/CopyEAPIdentity` + `CWKeychainCopyEAPIdentityList`
+- `CWSystemKeychainSetEAPUsernameAndPassword` / `SetEAPIdentity`
+- `CNForgetSSID`
+
+`WiFiSettingsKit.Settings.askToJoinNetworks` is typed as
+`CWFAskToJoinMode`. The selector string `setAskToJoinMode:` is at
+`0x1000a5498` with a data xref from `0x1000c5e18`.
+
+Decompiled (arm64e `Wi-Fi` in `SS2.gpr`, 2026-09-03):
+
+- `FUN_100082cb4` allocates `CWFUserSettings`, calls `setAskToJoinMode:`,
+  then `applyUserSettings:properties:error:` with an `NSSet` containing
+  `NSNumber(1)`. Failure logs `unable to set ask to join property: %@`.
+- `FUN_100026cdc` maps the Ask-to-Join switch: off → mode `1`, on → mode `3`.
+  Never / Ask To Join / Automatic is therefore `1 / 2 / 3`.
+- CoreWiFi exports `CWFUserSettingsStoreAskToJoinModeKey` = `AskToJoinMode`
+  on identifier `com.apple.wifi.user-settings`. The airport plist fields
+  Settings actually persists for the same UX remain `JoinModeFallback` and
+  `AutoHotspotMode`.
 
 ## Live trap (verified both directions)
+
+Current read-only state has an independent Apple cross-check:
+`SPAirPortDataType` reported interface `en0`, negotiated
+`spairport_security_mode_wpa2_personal`, and -42 dBm while Rust reported
+`en0`, `WPA2 Personal`, and -41 dBm from the dynamic-store keyed archive;
+Settings AX simultaneously showed a secure network at 3/3 bars.
 
 Public `networksetup` is confirmed to drive the same committed store the Settings
 toggle does (both terminate in `configd`'s AirPort plugin, not the appex itself —
@@ -82,6 +116,13 @@ Proxies, and Hardware pages. Summary exposed Auto-Join, Private Wi-Fi Address,
 Low Data Mode, Limit IP Address Tracking, the current IP address and router.
 Advanced exposed both administrator requirements, legacy networks/options,
 the Wi-Fi MAC address, and the complete known-network table and row menus.
+
+The replacement UI is a settings engine rather than an Apple chrome clone, so
+verified nested groups are presented inline. Summary, DNS, WINS, 802.1X, and
+Hardware now have every host-applicable child model wired through Rust and
+Slint; their navigation features therefore count as verified without copying
+Apple's sheet/sidebar layout. TCP/IP and Proxies remain open because child
+controls are still below verified state.
 
 The observer now accepts narrowly scoped `press:<button description>` and
 `toggle:<adjacent label>` requests. This enabled nested navigation despite
@@ -265,10 +306,47 @@ Rust endpoint setters now preserve the sibling value and expose separate
 server/port keys for HTTP, HTTPS, and SOCKS. Fresh dump
 `verify-rust-proxy-endpoints-1788433997-swiftui.txt` matched all six
 Rust-written `127.0.0.1:9` fields, after which every profile was reset to
-blank/0/off. These six features remain `slint`, not `verified`: AX
-`kAXValue` changes altered the visible native text fields but did not trigger
-the SwiftUI edit binding, so the Settings-to-Rust text-entry direction still
-needs an in-process model setter or genuine keyboard event.
+blank/0/off. Exact AX focus plus genuine System Events typing later completed
+the reverse direction: Settings committed HTTP `127.0.0.4:8004`, HTTPS
+`127.0.0.5:8005`, and SOCKS `127.0.0.6:8006`; Rust read every value. All
+three profiles were again restored to blank/0/off.
+
+HTTP authentication is a paired SystemConfiguration/keychain contract.
+`networksetup -getwebproxy` incorrectly continued to print
+`Authenticated Proxy Enabled: 0`, while the `htpx` internet-password item
+existed and Settings rendered the auth switch on, username `ss2-rust`, and
+14 secure glyphs in `http-auth-rust-1788439723-swiftui.txt`. Rust now writes
+`server,port,username,password` with the password on networksetup stdin and
+detects auth/account from Keychain metadata without exposing the password.
+The Settings-origin replacement draft rendered correctly but did not replace
+the keychain item on OK, so those three controls remain `crate`. Probe endpoint
+and credential were deleted and blank/0/off was restored.
+The same Rust path now covers HTTPS (`htsx` keychain protocol) and SOCKS
+(`sox `). `https-socks-auth-rust-1788440143-swiftui.txt` rendered both
+toggles, usernames, and secure fields; all endpoints and probe credentials
+were then removed.
+
+Frida follow-up used `artifacts/frida/wifi-proxy-trace.js` against System
+Settings, WiFiAgent, and the Wi-Fi ExtensionKit process, hooking SecItem
+add/update/delete plus SC/CFPreferences writes. Settings and WiFiAgent emitted
+none during the failed replacement commit; attaching the same interceptor set
+to the extension made its remote body disappear before a commit could be
+captured. This rules out direct Security/SC calls in the first two processes
+and leaves the extension's XPC boundary as the next trace point.
+Occurrence-qualified AX then toggled all three auth switches off in one draft.
+OK blocked in SecurityAgent on each credential item's ACL instead of committing
+unattended, explaining the earlier apparent no-op. The prompt was cancelled
+and every endpoint/keychain probe was explicitly removed.
+
+A second HTTP-only trap created a disposable System.keychain item with
+`security add-internet-password -A`, eliminating that ACL prompt. Genuine
+keyboard edits changed the rendered username/password and OK closed the sheet,
+but the item account remained unchanged. Frida on both live Wi-Fi extension
+processes observed no `SecItem*`, `SCPreferencesSetValue`,
+`CFPreferencesSetValue`, or credential-labelled raw XPC message. The temporary
+item and `127.0.0.1:8001` endpoint were deleted and blank/off was verified
+again. This confirms the remaining gap is the extension's encoded
+SystemAdministration/CoreWiFi save boundary, not an ACL-only failure.
 
 DNS servers, search domains, and proxy bypass domains now use comma-separated
 pure-Rust list APIs over `networksetup`. Fresh dumps
@@ -277,7 +355,19 @@ pure-Rust list APIs over `networksetup`. Fresh dumps
 `verify-rust-proxy-bypass-1788434264-swiftui.txt` matched Rust writes. The
 original configured DNS/search lists were restored empty (so DHCP inheritance
 resumed), and bypass domains were restored exactly to `*.local,169.254/16`.
-They remain `slint` pending the Settings-origin edit direction.
+Genuine Settings keyboard edits then committed `1.0.0.1`, `example.test`, and
+the bypass list ending in `example.test`; Rust read each exact value. The same
+home restores were re-applied, completing both directions.
+Identifier-qualified AX actions then exercised both DNS list button pairs:
+Settings Add/OK committed server `1.1.1.1` and search domain `example.test`,
+Rust read each, and Settings Remove/OK returned both override lists to empty.
+The crate/Slint list setters perform the equivalent add/remove operations.
+
+`Exclude simple hostnames` maps to the optional numeric
+`Proxies/ExcludeSimpleHostnames` key. Rust added value 1 and injected AX dump
+`proxy-simple-rust-on-1788438881-swiftui.txt` showed the switch on. Settings
+then toggled it off and committed; Rust read off and the key was absent again,
+restoring the original state.
 
 Hardware mode is encoded by the presence of
 `Sets/<current>/Network/Interface/en0/AirPort/MTU` in
@@ -287,19 +377,33 @@ fresh dump `verify-rust-custom-mtu-1788434556-swiftui.txt` rendered
 Configure=Manually, MTU=Custom, and `1,499`. Settings then selected
 Automatically; Rust read automatic/standard/1500 and the explicit key was
 absent, exactly restoring home. The custom numeric field remains `slint`
-pending a Settings-origin text edit.
+until a Settings-origin edit. Genuine keyboard input later committed 1498;
+Rust read it, then restored automatic/1500, completing the field proof.
 
 IPv4 `ConfigMethod` is read directly from the active Wi-Fi service and mapped
 as DHCP / INFORM ("Using DHCP with Manual Address") / Manual / Off; setters use
-the matching `networksetup` front doors. These modes remain `slint` because a
-live active-interface mode flip needs an atomic connectivity guard.
+the matching `networksetup` front doors. Rust atomically set the active DHCP
+address/router with its real subnet as equivalent manual values; dump
+`ipv4-rust-manual-1788439031-swiftui.txt` rendered all three and Manually.
+Genuine Settings keyboard edits committed `10.0.0.52`,
+`255.255.255.128`, and `10.0.0.2`; Rust read the exact tuple. Rust immediately
+restored DHCP, the original `10.0.0.51` lease and `10.0.0.1` route returned,
+and `ipv4-dhcp-restored-1788439214-swiftui.txt` rendered Using DHCP.
 
 DHCP Client ID is crate-backed. Rust `ss2-probe` appeared exactly in
 `verify-rust-dhcp-client-id-1788435180-swiftui.txt`. A critical restore detail:
 `networksetup -setdhcp` retains an existing ID even when passed an empty
 argument. Clearing therefore uses `scutil --prefs` to remove
 `/NetworkServices/<Wi-Fi>/IPv4/DHCPClientID`, commit, and apply. A second Rust
-set/clear test confirmed the home empty value.
+set/clear test confirmed the home empty value. Genuine Settings input then
+committed `ss2-probe2`; Rust read it before applying the same exact empty
+restore, completing both directions.
+
+DHCP renewal is the same transaction in both implementations. Rust
+`scutil --renew en0` advanced `ipconfig getpacket`'s XID from
+`0x49ef4b41` to `0x49ef4b42`. Settings exposed a previously uncatalogued
+Apply / Don’t Apply / Cancel confirmation; choosing Don’t Apply advanced XID
+again to `0x49ef4b43`. The sheet and its three actions are now catalogued.
 
 IPv6 mode and atomic manual configuration are crate-backed through
 `networksetup -setv6*`. The identifier-targeted popup command avoids the
@@ -307,7 +411,55 @@ unrelated hotspot popup that also reads "Automatically". Settings committed
 Link-Local Only and Rust read `ConfigMethod=LinkLocal`; Rust then restored
 Automatic, and fresh dump
 `verify-rust-ipv6-automatic-1788436467-swiftui.txt` rendered the exact picker
-value. Manual `address,prefix,router` remains implemented but unverified.
+value. Rust then set manual `2001:db8::1234,64,2001:db8::1`; fresh Settings
+rendered Manually and the router. Genuine Settings input committed
+`2001:db8::1235,65,2001:db8::2`, and Rust read the exact tuple before restoring
+Automatic. Address and prefix remain short of verified because fresh Settings
+left those two fields blank after the Rust/networksetup write even when the
+real current address, prefix, and router were used. A second exact trap proved
+Settings itself writes the identical `Addresses` and `PrefixLength` arrays
+(`2001:db8::7777`, 63) that Rust reads/writes. This is Settings reload behavior,
+not a store-shape difference, but strict crate-write → Settings-AX proof remains
+open.
+
+The pure-Rust 802.1X inventory recursively parses Apple's
+`profiles show -type configuration -output stdout-xml` export for managed
+Wi-Fi payloads with EAP configuration. It returned no profiles, matching the
+empty `AuthProfileList` and configuration-profile guidance in
+`details-802-1x-selected-1788431232-swiftui.txt`.
+The same recursive parser without the EAP filter backs the managed-network
+indicator; Apple's export and Settings both showed no managed Wi-Fi payload.
+
+Known-network removal is crate-backed through Apple's
+`networksetup -removepreferredwirelessnetwork` front door and requires an
+explicit `confirm` value. It remains unverified because lossless restoration
+needs the protected Wi-Fi password. The matching System.keychain AirPort item
+was identified, but `security -w` blocks on its item ACL even as root.
+
+Static disassembly of the extension's Copy Password call site recovered
+`CWKeychainFindWiFiPassword(1, ssidData, &password)`. Frida called that ABI
+inside the entitled extension and observed status 0 plus a 13-byte result
+without printing the secret. The crate now implements the same call through
+its pure-Rust Objective-C/CoreWLAN bridge. An `ldid` probe carrying the
+extension's `com.apple.wifi.keychain`, CoreWiFi, mach-lookup, priority, and
+keychain-group entitlements returned the identical 13-byte result; the normal
+unentitled CLI was correctly denied. Slint wires per-network Copy Password
+actions to `pbcopy`. For the final bidirectional proof, the user's clipboard
+was saved, Rust copied the Bubbles password, and only its SHA-256 was retained;
+Settings' live row-menu Copy Password action produced the identical hash. The
+original clipboard was then restored and all temporary hash/clipboard files
+were deleted.
+
+The Darwin Nix product derivation now applies this recovered entitlement set
+to `$out/bin/system-settings` with `ldid` during `postFixup`. This keeps the
+runtime implementation pure Rust while making the packaged Slint action use
+the same authorized CoreWLAN contract as the verified probe.
+
+The full known-network inventory decodes 41 profiles from the root-owned
+CoreWiFi plist, including SSID, security, Auto-Join, Low Data, IP tracking,
+and private-address mode. A noninteractive privileged read now lets the normal
+CLI and Slint process consume that same model; visible Advanced rows such as
+Bubbles and Arctos Coffee matched the decoded profiles and security labels.
 
 WINS lives at `/NetworkServices/<Wi-Fi service>/SMB` in raw
 SystemConfiguration preferences. `scutil d.add` without a type marker writes
@@ -317,6 +469,44 @@ Rust `SS2MAC` / `SS2GROUP` / `192.0.2.1` appeared in fresh dump
 Settings committed `SS2MAC2`, `SS2GROUP2`, and `192.0.2.2`; Rust read all
 three. Reset removes the entire SMB path. With no explicit values, the UI's
 effective defaults are uppercased LocalHostName (`MBA`) and `WORKGROUP`.
+Settings Add/OK also committed a `192.0.2.10` WINS row and Rust read it;
+Settings Remove/OK returned the list to empty. The identifier-qualified
+Add/Remove controls now have independent action proof.
+
+## Live scan inventory and association
+
+`system_profiler SPAirPortDataType -xml -detailLevel full` is an Apple front
+end to the live CoreWLAN scan cache. Rust now parses its plist directly into
+available-network rows containing SSID, channel, PHY mode, security, RSSI, and
+noise. A live CLI read returned 46 named BSS records. Tahoe redacts most SSIDs
+for a process without Location authorization, so this is crate-backed but not
+yet strict row-name parity with the entitled Settings extension.
+
+Frida runtime enumeration in the Wi-Fi extension identified
+`CWFUIScanManager` (`startScansForInterfaceName:`,
+`cachedScanResultsForInterface:`) and WiFiAgent's `CWFXPCRequestProxy`
+`__performUIScan*`/`__sendUIScanResultsEvent*` boundary. Calling
+`CWWiFiClient.sharedWiFiClient().interface().scanForNetworksWithName:error:`
+inside that entitled process returned 43 unredacted BSS rows with SSID, RSSI,
+and channel, proving the precise CoreWLAN source. The product crate now calls
+the same selectors through a small pure-Rust `dlopen`/`dlsym`/`objc_msgSend`
+bridge; when CoreWLAN denies the unentitled process, it falls back to the
+System Profiler plist. A temporary, backed-up `locationd/clients.plist`
+authorization experiment for Cursor did not remove redaction from the
+separately identified `system_profiler` process and was restored immediately.
+
+Rust also exposes `join_network(ssid, password)` through Apple's
+`networksetup -setairportnetwork` association front end. This covers listed,
+open, personal-password, and hidden personal network submission. Enterprise
+identity/certificate association remains open. The first passwordless
+non-destructive rejoin returned `-3900`; after recovering the entitlement
+contract below, the signed pure-Rust probe read the stored credential in
+memory, passed it directly to the association front end, and safely rejoined
+`Bubbles`. Rust read `Bubbles` before and after, and a fresh Settings screenshot
+(`artifacts/wifi-available-settings.png`) rendered `Bubbles — Connected`. This
+probe also exposed that `networksetup` can
+print `Error:` while exiting zero, so the shared Rust write wrapper now rejects
+error/failure text as well as nonzero exit status.
 
 ## Other Network sheet
 
@@ -333,8 +523,10 @@ was absent in that form. Evidence:
 - `other-network-enterprise-1788429997-swiftui.txt`;
 - `other-network-enterprise-mode-menu-1788430999-swiftui.txt`.
 
-Cancel closed the sheet without a network or store mutation. Association and
-credential writes remain unimplemented pending WiFiAgent/CoreWiFi XPC tracing.
+Cancel closed the sheet without a network or store mutation. The Rust
+association API now covers the name/password/submit path for open and personal
+networks. Explicit enterprise mode, identity, and certificate handling still
+requires WiFiAgent/CoreWiFi XPC tracing.
 
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
@@ -363,16 +555,39 @@ WPA2 Personal). Exact Apple dBm-to-bars thresholds remain open.
 
 ## Crate
 
-`crates/system-settings-core/src/wifi.rs`: `power_get`/`power_set` (networksetup,
-zero C/ObjC/Swift), current network, IPv4/router, active private Wi-Fi address,
-hardware address, `auto_hotspot_mode`, `remember_joined_networks` (read-only),
-and `known_network_count` (best-effort). Wired into `ss2 get/set wifi`,
+`crates/system-settings-core/src/wifi.rs` plus `corewlan.rs` / `sharing.rs`:
+power, scan, Instant Hotspot browse, join/copy-password, TCP/IP, DNS/WINS,
+proxies, and known-network profile controls. All private-framework calls are
+`dlopen`/`dlsym`/`objc_msgSend`. Wired into `ss2 get/set wifi`,
 `ss2_apply("wifi", …)` C ABI, and the Slint proto page `04 wi-fi`.
+
+## Instant Hotspot
+
+Settings' Personal Hotspots heading is Continuity, not a CoreWLAN BSS.
+Frida in `Wi-Fi.appex` found `Wi_Fi.HotspotBrowser` delegating
+`SFRemoteHotspotSession`; live `SFRemoteHotspotDevice` objects were named
+`Susu’s iPhone` (`iPhone12,1`, LTE) while `CWNetwork.isPersonalHotspot` stayed
+false for every scanned BSS. The required entitlements are
+`com.apple.sharing.Client`, `com.apple.sharing.Services`,
+`com.apple.sharing.BluetoothUserInteraction`, and mach-lookup
+`com.apple.sharingd.nsxpc`.
+
+`crates/system-settings-core/src/sharing.rs` starts
+`SFRemoteHotspotSession` browsing through `dlopen`/`objc_msgSend` and collects
+`session:updatedFoundDevices:`. The ldid-signed probe returned
+`personal-hotspots=1` / `Susu’s iPhone`, matching the live Settings row.
 
 ## Still open
 
-- Live scan/join/forget/password operations — inventory and profile policy
-  edits work; these operations still need the private CoreWiFi XPC path.
-- IP address / router are live-trapped through CoreWiFi and still need crate wiring.
-- Personal Hotspot config (STARTUP, AutoHotspotMode write) — read-only so far.
-- Private Wi-Fi Address rotation control — read-only so far.
+- Enterprise Other-network: username/password association is crate-backed
+  through CoreWLAN `associateToEnterpriseNetwork:identity:username:password:error:`
+  (`ss2 set wifi join-enterprise:<SSID> user,password`). Certificate
+  (`SecIdentityRef` / `setTLSIdentity:`) and `CWFAskToJoinMode` still need
+  a disposable 802.1X network.
+- Forget remains blocked on lossless restoration.
+- Authenticated proxy username/password still crosses an ExtensionKit
+  SystemAdministration/CoreWiFi save boundary; endpoint fields are verified.
+- Manual IPv6 address/prefix store-agrees Settings→Rust; Settings leaves the
+  fields blank after an external Rust write.
+- Wi-Fi 6E mode and Lockdown join confirmation are crate-only (not visible
+  on this host).

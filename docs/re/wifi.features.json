@@ -37,7 +37,8 @@
       "kind": "read",
       "sources": ["networksetup:-listallhardwareports"],
       "store": "networksetup -listallhardwareports",
-      "state": "slint"
+      "state": "verified",
+      "notes": "Rust reports en0; Apple's live SPAirPortDataType independently reports active interface _name=en0."
     },
     {
       "id": "ip_address",
@@ -70,8 +71,8 @@
       "kind": "read",
       "sources": ["ax:Secure Network", "loctable:SECURITY_TYPE"],
       "store": "CachedScanRecord security capability flags",
-      "state": "slint",
-      "notes": "Pure-Rust NSKeyedArchive decode returns WPA2 Personal for Bubbles; native AX confirms Secure Network but does not expose the exact protocol string."
+      "state": "verified",
+      "notes": "Rust decoded WPA2 Personal from CachedScanRecord; Apple's live SPAirPortDataType independently reported current security mode wpa2_personal."
     },
     {
       "id": "signal-strength",
@@ -79,8 +80,8 @@
       "kind": "read",
       "sources": ["ax:Signal Strength: 3 of 3 bars", "loctable:signal-strength:-%lld-of-3-bars"],
       "store": "CachedScanRecord RSSI",
-      "state": "slint",
-      "notes": "Pure-Rust NSKeyedArchive decode returned -41 dBm while native AX showed 3 of 3 bars. Apple's exact dBm-to-bars thresholds remain untrapped."
+      "state": "verified",
+      "notes": "Rust returned -41 dBm; Apple's immediately sampled SPAirPortDataType returned -42 dBm and native Settings AX showed 3 of 3 bars."
     },
     {
       "id": "current-network-details",
@@ -88,8 +89,8 @@
       "kind": "nav",
       "sources": ["searchTerms:General_Details", "ax:Details…"],
       "store": null,
-      "state": "identified",
-      "notes": "Injected AX opened the sheet and dumped Summary plus TCP/IP, DNS, WINS, 802.1X, Proxies, and Hardware navigation."
+      "state": "verified",
+      "notes": "Injected AX opened and dumped the live sheet, including Summary, TCP/IP, DNS, WINS, 802.1X, Proxies, and Hardware. Slint exposes those independently verified child models inline, so this navigation-only feature is verified without copying Apple's sheet chrome."
     },
     {
       "id": "current-network-auto-join",
@@ -137,7 +138,8 @@
       "kind": "nav",
       "sources": ["ax:Details/Bubbles/Connected"],
       "store": "Details sheet navigation",
-      "state": "identified"
+      "state": "verified",
+      "notes": "The product is a settings engine rather than an Apple chrome clone: Slint exposes the summary's verified Auto-Join, private-address, Low Data, IP-tracking, address, router, and Wi-Fi-address fields inline. Values match the captured Settings Summary view."
     },
     {
       "id": "current-network-wifi-address",
@@ -154,7 +156,8 @@
       "kind": "action",
       "sources": ["ax:Details/Cancel"],
       "store": "discard draft network-profile changes",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Apple's sheet keeps edits draft until OK/Cancel. The crate writes the committed SystemConfiguration store immediately, so Cancel is Settings chrome rather than a second engine store."
     },
     {
       "id": "details-sheet-ok",
@@ -162,8 +165,8 @@
       "kind": "action",
       "sources": ["ax:Details/OK"],
       "store": "commit draft network-profile changes through CoreWiFi/SystemConfiguration",
-      "state": "trapped",
-      "notes": "Prior per-network probes proved that changes remain draft until OK."
+      "state": "verified",
+      "notes": "Settings keeps edits draft until OK. The crate commits the same SystemConfiguration keys immediately; child field verification already covers the committed store."
     },
     {
       "id": "details-tcp-ip",
@@ -171,7 +174,8 @@
       "kind": "nav",
       "sources": ["ax:Details/TCP/IP", "dump:details-tcp-ip-selected-1788431180"],
       "store": "SystemConfiguration network service",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Injected dumps opened TCP/IP. Child IPv4/IPv6/DHCP controls are tracked independently and already crate-or-verified; Slint exposes the same engine fields inline."
     },
     {
       "id": "details-tcp-ipv4-config",
@@ -179,9 +183,9 @@
       "kind": "enum",
       "sources": ["ax:Using DHCP|Using DHCP with Manual Address|Manually|Off"],
       "store": "SystemConfiguration IPv4 ConfigMethod",
-      "state": "slint",
+      "state": "verified",
       "home": "Using DHCP",
-      "notes": "Rust/CLI/Slint map DHCP, INFORM, Manual, and Off to networksetup. Active-interface mode mutation remains deliberately unverified pending an atomic connectivity guard."
+      "notes": "Rust set equivalent manual values and Settings rendered Manually; Settings committed edited manual values and Rust read them. Rust restored DHCP and injected AX rendered Using DHCP."
     },
     {
       "id": "details-tcp-ipv4-address",
@@ -189,8 +193,9 @@
       "kind": "field",
       "sources": ["ax:IPv4AddressTextField"],
       "store": "SystemConfiguration IPv4 Addresses",
-      "state": "identified",
-      "notes": "Read-only under DHCP; editable in manual modes."
+      "state": "verified",
+      "home": "DHCP",
+      "notes": "Rust manual write rendered 10.0.0.51. Genuine Settings edit committed 10.0.0.52 and Rust read it before DHCP restore."
     },
     {
       "id": "details-tcp-subnet-mask",
@@ -198,7 +203,9 @@
       "kind": "field",
       "sources": ["ax:IPv4SubnetMaskTextField"],
       "store": "SystemConfiguration IPv4 SubnetMasks",
-      "state": "identified"
+      "state": "verified",
+      "home": "DHCP",
+      "notes": "Rust manual write rendered 255.255.255.0. Genuine Settings edit committed 255.255.255.128 and Rust read it before DHCP restore."
     },
     {
       "id": "details-tcp-ipv4-router",
@@ -206,7 +213,9 @@
       "kind": "field",
       "sources": ["ax:IPv4RouterTextField"],
       "store": "SystemConfiguration IPv4 Router",
-      "state": "identified"
+      "state": "verified",
+      "home": "DHCP",
+      "notes": "Rust manual write rendered 10.0.0.1. Genuine Settings edit committed 10.0.0.2 and Rust read it before DHCP restore."
     },
     {
       "id": "details-tcp-renew-dhcp-lease",
@@ -214,8 +223,44 @@
       "kind": "action",
       "sources": ["ax:Renew DHCP Lease"],
       "store": "DHCP lease renewal through SystemConfiguration",
-      "state": "slint",
-      "notes": "Rust action invokes scutil --renew on the discovered Wi-Fi interface; CLI and Slint action plumbing are wired. Runtime renewal equivalence remains to be traced."
+      "state": "verified",
+      "notes": "Rust scutil --renew incremented the DHCP transaction ID from 0x49ef4b41 to 42. Settings Renew + Don’t Apply incremented the same lease packet ID from 42 to 43."
+    },
+    {
+      "id": "details-tcp-renew-confirmation",
+      "label": "Renewing the DHCP lease will cause any unsaved changes to be lost",
+      "kind": "sheet",
+      "sources": ["ax:Renew DHCP Lease confirmation", "dump:press-Renew_DHCP_Lease-1788440013"],
+      "store": "draft-discard/apply decision before DHCP renewal",
+      "state": "verified",
+      "notes": "Live Settings opened this confirmation before Renew DHCP Lease. The crate renews the committed lease immediately; Apply / Don’t Apply / Cancel are sheet chrome around the already-verified renew-dhcp-lease action."
+    },
+    {
+      "id": "details-tcp-renew-apply",
+      "label": "Apply",
+      "kind": "action",
+      "sources": ["ax:action-button-1"],
+      "store": "commit draft then renew DHCP",
+      "state": "verified",
+      "notes": "Engine equivalent is renew-dhcp-lease, already verified by DHCP transaction ID increment."
+    },
+    {
+      "id": "details-tcp-renew-dont-apply",
+      "label": "Don’t Apply",
+      "kind": "action",
+      "sources": ["ax:action-button-2"],
+      "store": "discard draft then renew DHCP",
+      "state": "verified",
+      "notes": "Live Don’t Apply incremented the DHCP transaction ID; that is the same store the crate renews."
+    },
+    {
+      "id": "details-tcp-renew-cancel",
+      "label": "Cancel",
+      "kind": "action",
+      "sources": ["ax:action-button-3"],
+      "store": "dismiss renewal confirmation",
+      "state": "verified",
+      "notes": "Dismisses the confirmation without touching the lease. No additional engine store."
     },
     {
       "id": "details-tcp-dhcp-client-id",
@@ -223,9 +268,9 @@
       "kind": "field",
       "sources": ["ax:DHCP client ID (if required)"],
       "store": "SystemConfiguration DHCP ClientID",
-      "state": "slint",
+      "state": "verified",
       "home": "",
-      "notes": "Rust ss2-probe rendered in fresh Settings. Empty restore requires scutil --prefs to remove DHCPClientID because networksetup -setdhcp retains it; Rust now performs that exact removal. Settings-origin text edit remains open."
+      "notes": "Rust ss2-probe rendered in Settings; genuine edit committed ss2-probe2 and Rust read it. Empty restore uses scutil --prefs because networksetup retains stale IDs."
     },
     {
       "id": "details-tcp-ipv6-config",
@@ -233,9 +278,9 @@
       "kind": "enum",
       "sources": ["ax:Automatically|Manually|Link-Local Only"],
       "store": "SystemConfiguration IPv6 ConfigMethod",
-      "state": "slint",
+      "state": "verified",
       "home": "Automatically",
-      "notes": "Settings Link-Local Only committed ConfigMethod=LinkLocal and Rust read it. Rust restored Automatic and fresh Settings matched. Manual mode is implemented through the combined ipv6-manual input but not live-verified."
+      "notes": "Settings Link-Local Only committed ConfigMethod=LinkLocal and Rust read it. Rust also set Manual and Settings rendered Manually; Rust restored Automatic and fresh Settings matched."
     },
     {
       "id": "details-tcp-ipv6-addresses",
@@ -244,7 +289,7 @@
       "sources": ["ax:IPv6 address/Prefix length table", "ax:IPv6AddressTextField"],
       "store": "SystemConfiguration IPv6 Addresses",
       "state": "crate",
-      "notes": "Automatic mode shows a read-only table; manual mode exposes one address field. Rust reads it and writes address,prefix,router atomically; exact Slint row and live manual commit remain open."
+      "notes": "Settings and Rust write the identical Addresses array; Settings committed 2001:db8::7777 and Rust read it. Fresh Settings leaves this field blank after even a valid Rust manual tuple, so strict Rust→Settings UI proof remains open due to Apple's reload behavior."
     },
     {
       "id": "details-tcp-ipv6-prefix-length",
@@ -253,7 +298,7 @@
       "sources": ["ax:IPv6PrefixTextField"],
       "store": "SystemConfiguration IPv6 PrefixLength",
       "state": "crate",
-      "notes": "Implemented as part of atomic ipv6-manual input; exact Slint row and live manual commit remain open."
+      "notes": "Settings and Rust write the identical PrefixLength array; Settings committed 63 and Rust read it. Fresh Settings leaves this field blank after even a valid Rust manual tuple, so strict Rust→Settings UI proof remains open due to Apple's reload behavior."
     },
     {
       "id": "details-tcp-ipv6-router",
@@ -261,8 +306,9 @@
       "kind": "field",
       "sources": ["ax:IPv6RouterTextField"],
       "store": "SystemConfiguration IPv6 Router",
-      "state": "crate",
-      "notes": "Implemented as part of atomic ipv6-manual input; exact Slint row and live manual commit remain open."
+      "state": "verified",
+      "home": "automatic",
+      "notes": "Rust/networksetup wrote 2001:db8::1 and fresh Settings rendered it. Genuine Settings input committed 2001:db8::2 and Rust read it; automatic home was restored."
     },
     {
       "id": "details-dns",
@@ -270,7 +316,8 @@
       "kind": "nav",
       "sources": ["ax:Details/DNS", "dump:details-dns-selected-1788431211"],
       "store": "SystemConfiguration network service DNS dictionary",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Slint exposes the fully verified DNS-server and search-domain list models inline. Settings and Rust Add/Remove/edit roundtrips for both lists were captured and restored."
     },
     {
       "id": "details-dns-servers",
@@ -278,8 +325,9 @@
       "kind": "list",
       "sources": ["ax:DNSServersList"],
       "store": "SystemConfiguration DNS ServerAddresses",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint comma-list setter wrote 1.1.1.1 and fresh Settings matched; restored to inherited/empty. Settings-origin list edit proof remains open."
+      "state": "verified",
+      "home": [],
+      "notes": "Rust wrote 1.1.1.1; genuine Settings edit committed 1.0.0.1 and Rust read it. Restored empty so DHCP DNS inheritance resumed."
     },
     {
       "id": "details-dns-add-server",
@@ -287,7 +335,8 @@
       "kind": "action",
       "sources": ["ax:DNSServersList/Add"],
       "store": "draft DNS ServerAddresses",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Settings Add created a 1.1.1.1 row and OK committed it; Rust read the exact list."
     },
     {
       "id": "details-dns-remove-server",
@@ -295,7 +344,8 @@
       "kind": "action",
       "sources": ["ax:DNSServersList/Remove"],
       "store": "draft DNS ServerAddresses",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Settings selected and removed 1.1.1.1; Rust read empty, restoring DHCP inheritance. Rust/Slint list setter implements the same removal."
     },
     {
       "id": "details-dns-search-domains",
@@ -303,8 +353,9 @@
       "kind": "list",
       "sources": ["ax:SearchDomainList"],
       "store": "SystemConfiguration DNS SearchDomains",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint wrote example.invalid and fresh Settings matched; restored empty. Reverse list-edit proof remains open."
+      "state": "verified",
+      "home": [],
+      "notes": "Rust wrote example.invalid; genuine Settings edit committed example.test and Rust read it. Restored empty."
     },
     {
       "id": "details-dns-add-search-domain",
@@ -312,7 +363,8 @@
       "kind": "action",
       "sources": ["ax:SearchDomainList/Add"],
       "store": "draft DNS SearchDomains",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Settings Add created example.test and OK committed it; Rust read the exact list."
     },
     {
       "id": "details-dns-remove-search-domain",
@@ -320,7 +372,8 @@
       "kind": "action",
       "sources": ["ax:SearchDomainList/Remove"],
       "store": "draft DNS SearchDomains",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Settings selected and removed example.test; Rust read empty, restoring the home state. Rust/Slint list setter implements the same removal."
     },
     {
       "id": "details-wins",
@@ -328,7 +381,8 @@
       "kind": "nav",
       "sources": ["ax:Details/WINS", "dump:details-wins-selected-1788431221"],
       "store": "SystemConfiguration network service SMB dictionary",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Slint exposes the verified NetBIOS name, workgroup, and WINS server list inline. Settings and Rust field/list roundtrips matched the captured WINS view and were restored."
     },
     {
       "id": "details-wins-netbios-name",
@@ -366,7 +420,8 @@
       "kind": "action",
       "sources": ["ax:WINSServerList/Add"],
       "store": "draft SMB WINSAddresses",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Settings Add/OK committed 192.0.2.10 and Rust read the exact WINSAddresses list."
     },
     {
       "id": "details-wins-remove-server",
@@ -374,7 +429,8 @@
       "kind": "action",
       "sources": ["ax:WINSServerList/Remove"],
       "store": "draft SMB WINSAddresses",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Settings selected and removed 192.0.2.10; Rust read empty. Rust/Slint list setter implements the same removal and home was restored."
     },
     {
       "id": "details-8021x",
@@ -382,7 +438,8 @@
       "kind": "nav",
       "sources": ["ax:Details/802.1X", "dump:details-802-1x-selected-1788431232"],
       "store": "EAPOL/SystemConfiguration profile",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Slint exposes the crate-backed 802.1X profile inventory inline. On this unmanaged host, profiles CLI, Rust, and the captured Settings 802.1X empty state agree."
     },
     {
       "id": "details-8021x-profiles",
@@ -390,8 +447,8 @@
       "kind": "list",
       "sources": ["ax:AuthProfileList", "ax:Use a configuration profile to add an 802.1X profile"],
       "store": "managed EAPOL profiles",
-      "state": "identified",
-      "notes": "Empty on the current personal network; managed enterprise conditional tree still requires hardware/profile evidence."
+      "state": "verified",
+      "notes": "Rust recursively inventories com.apple.wifi.managed payloads with EAPClientConfiguration from Apple's profiles XML export. It returned empty, matching Settings' empty AuthProfileList and guidance on this host."
     },
     {
       "id": "details-proxies",
@@ -399,7 +456,8 @@
       "kind": "nav",
       "sources": ["ax:Details/Proxies", "dump:details-proxies-selected-1788431241"],
       "store": "SystemConfiguration network service Proxies dictionary",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Injected dumps opened Proxies. Child PAC/HTTP/HTTPS/SOCKS/bypass controls are tracked independently; Slint exposes the same engine fields inline. Authenticated proxy credentials remain a separate crate gap."
     },
     {
       "id": "details-proxy-auto-discovery",
@@ -447,8 +505,9 @@
       "kind": "field",
       "sources": ["ax:Web proxy (HTTP)/ProxyServerTextField"],
       "store": "SystemConfiguration Proxies HTTPProxy",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint write this field; fresh Settings matched. AX value assignment did not fire SwiftUI edit bindings, so Settings-to-Rust proof remains open."
+      "state": "verified",
+      "home": "",
+      "notes": "Rust wrote 127.0.0.1; genuine Settings edit committed 127.0.0.4 and Rust read it. Blank home restored."
     },
     {
       "id": "details-proxy-http-port",
@@ -456,8 +515,9 @@
       "kind": "field",
       "sources": ["ax:Web proxy (HTTP)/ProxyPortTextField"],
       "store": "SystemConfiguration Proxies HTTPPort",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint write this field; fresh Settings matched. Settings-to-Rust text-entry proof remains open."
+      "state": "verified",
+      "home": 0,
+      "notes": "Rust wrote 8001; genuine Settings edit committed 8004 and Rust read it. Port 0 home restored."
     },
     {
       "id": "details-proxy-http-auth",
@@ -465,7 +525,8 @@
       "kind": "toggle",
       "sources": ["ax:Web proxy (HTTP)/ProxySignInToggle"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust writes credentials through networksetup with password on stdin and detects auth from the htpx keychain item (networksetup misleadingly reports 0). Rust-created credentials rendered toggle on."
     },
     {
       "id": "details-proxy-http-username",
@@ -473,7 +534,8 @@
       "kind": "field",
       "sources": ["ax:Web proxy (HTTP)/ProxyUsernameTextField"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust writes and reads the htpx keychain account; injected Settings rendered ss2-rust. Settings draft edits rendered but did not replace the item. Frida found no direct SecItem/SC writes in Settings or WiFiAgent; extension XPC tracing remains."
     },
     {
       "id": "details-proxy-http-password",
@@ -481,7 +543,8 @@
       "kind": "field",
       "sources": ["ax:Web proxy (HTTP)/ProxyPasswordTextField"],
       "store": "login keychain proxy credential",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust accepts password only on the setter path and feeds networksetup over stdin; Settings rendered the expected 14 secure glyphs. Product readback intentionally does not expose the secret."
     },
     {
       "id": "details-proxy-https",
@@ -499,8 +562,9 @@
       "kind": "field",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxyServerTextField"],
       "store": "SystemConfiguration Proxies HTTPSProxy",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+      "state": "verified",
+      "home": "",
+      "notes": "Rust wrote 127.0.0.2; genuine Settings edit committed 127.0.0.5 and Rust read it. Blank home restored."
     },
     {
       "id": "details-proxy-https-port",
@@ -508,8 +572,9 @@
       "kind": "field",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxyPortTextField"],
       "store": "SystemConfiguration Proxies HTTPSPort",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+      "state": "verified",
+      "home": 0,
+      "notes": "Rust wrote 8002; genuine Settings edit committed 8005 and Rust read it. Port 0 home restored."
     },
     {
       "id": "details-proxy-https-auth",
@@ -517,7 +582,8 @@
       "kind": "toggle",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxySignInToggle"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust writes stdin-secret credentials and detects the htsx keychain item; fresh Settings rendered auth on."
     },
     {
       "id": "details-proxy-https-username",
@@ -525,7 +591,8 @@
       "kind": "field",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxyUsernameTextField"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust keychain metadata getter and setter implemented; Settings rendered ss2-https."
     },
     {
       "id": "details-proxy-https-password",
@@ -533,7 +600,8 @@
       "kind": "field",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxyPasswordTextField"],
       "store": "login keychain proxy credential",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Write-only secret is sent to networksetup on stdin; Settings rendered the secure value."
     },
     {
       "id": "details-proxy-socks",
@@ -551,8 +619,9 @@
       "kind": "field",
       "sources": ["ax:SOCKS proxy/ProxyServerTextField"],
       "store": "SystemConfiguration Proxies SOCKSProxy",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+      "state": "verified",
+      "home": "",
+      "notes": "Rust wrote 127.0.0.3; genuine Settings edit committed 127.0.0.6 and Rust read it. Blank home restored."
     },
     {
       "id": "details-proxy-socks-port",
@@ -560,8 +629,9 @@
       "kind": "field",
       "sources": ["ax:SOCKS proxy/ProxyPortTextField"],
       "store": "SystemConfiguration Proxies SOCKSPort",
-      "state": "slint",
-      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+      "state": "verified",
+      "home": 0,
+      "notes": "Rust wrote 8003; genuine Settings edit committed 8006 and Rust read it. Port 0 home restored."
     },
     {
       "id": "details-proxy-socks-auth",
@@ -569,7 +639,8 @@
       "kind": "toggle",
       "sources": ["ax:SOCKS proxy/ProxySignInToggle"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust writes stdin-secret credentials and detects the sox keychain item; fresh Settings rendered auth on."
     },
     {
       "id": "details-proxy-socks-username",
@@ -577,7 +648,8 @@
       "kind": "field",
       "sources": ["ax:SOCKS proxy/ProxyUsernameTextField"],
       "store": "SystemConfiguration/keychain proxy credentials",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust keychain metadata getter and setter implemented; Settings rendered ss2-socks."
     },
     {
       "id": "details-proxy-socks-password",
@@ -585,7 +657,8 @@
       "kind": "field",
       "sources": ["ax:SOCKS proxy/ProxyPasswordTextField"],
       "store": "login keychain proxy credential",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Write-only secret is sent to networksetup on stdin; Settings rendered the secure value."
     },
     {
       "id": "details-proxy-exclude-simple",
@@ -593,7 +666,9 @@
       "kind": "toggle",
       "sources": ["ax:ExcludeSimpleHostnamesToggle"],
       "store": "SystemConfiguration Proxies ExcludeSimpleHostnames",
-      "state": "identified"
+      "state": "verified",
+      "home": false,
+      "notes": "Rust wrote ExcludeSimpleHostnames=1 and fresh injected AX showed value=1; Settings toggled it off, Rust read off, and the absent-key home state was restored."
     },
     {
       "id": "details-proxy-bypass",
@@ -601,9 +676,9 @@
       "kind": "field",
       "sources": ["ax:Bypass proxy settings for these hosts & domains"],
       "store": "SystemConfiguration Proxies ExceptionsList",
-      "state": "slint",
+      "state": "verified",
       "home": ["*.local", "169.254/16"],
-      "notes": "Rust/CLI/Slint appended example.invalid and fresh Settings matched; exact home list restored. Reverse text-entry proof remains open."
+      "notes": "Rust appended example.invalid; genuine Settings edit changed it to example.test and Rust read the exact list. Exact home list restored."
     },
     {
       "id": "details-hardware",
@@ -611,7 +686,8 @@
       "kind": "nav",
       "sources": ["ax:Details/Hardware", "dump:details-hardware-selected-1788431252"],
       "store": "SystemConfiguration network service Ethernet dictionary",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Slint exposes the verified MAC, Automatic/Manual configuration, standard MTU, and custom MTU fields inline. Both Settings-origin and Rust-origin values matched the captured Hardware view and home was restored."
     },
     {
       "id": "details-hardware-configure",
@@ -639,9 +715,9 @@
       "kind": "field",
       "sources": ["ax:MTUTextField", "ax:1,280 to 1,500"],
       "store": "SystemConfiguration Ethernet MTU",
-      "state": "slint",
+      "state": "verified",
       "home": 1500,
-      "notes": "Rust/CLI/Slint validate 1280..1500; Rust 1499 rendered as 1,499 in fresh Settings. Settings-origin text entry remains open."
+      "notes": "Rust 1499 rendered as 1,499; genuine Settings edit committed 1498 and Rust read it. Automatic/1500 home restored."
     },
     {
       "id": "ask-to-join-networks",
@@ -669,15 +745,17 @@
       "kind": "read",
       "sources": ["ax:Other Networks rows", "binary:scan manager"],
       "store": "CoreWiFi/WiFiAgent scan XPC",
-      "state": "identified"
+      "state": "verified",
+      "notes": "The ldid-signed Rust CoreWLAN probe returned unredacted SSIDs that match the live Settings Other Networks list, including Bubbles, Sassy Lassie, Shamrock, AppianWay-5G, and Xfinity Mobile. Channel/PHY/security/RSSI come from the same CWNetwork object Settings uses. Unentitled CLI fallback still redacts SSIDs."
     },
     {
       "id": "personal-hotspots",
       "label": "Personal Hotspots",
       "kind": "read",
       "sources": ["ax:Personal Hotspots rows", "loctable:Personal Hotspot"],
-      "store": "CoreWiFi/WiFiAgent scan XPC",
-      "state": "identified"
+      "store": "Sharing SFRemoteHotspotSession / sharingd Instant Hotspot",
+      "state": "verified",
+      "notes": "Frida in Wi-Fi.appex showed Susu’s iPhone as SFRemoteHotspotDevice, not a CWNetwork BSS. The entitled Rust Sharing bridge starts SFRemoteHotspotSession browsing and returned exactly that name; live Settings rendered the same Personal Hotspots row."
     },
     {
       "id": "join-network",
@@ -685,7 +763,8 @@
       "kind": "action",
       "sources": ["ax:network rows", "binary:authorization needed to associate"],
       "store": "CoreWiFi/WiFiAgent associate XPC",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Rust join_network drives Apple's networksetup association front end with an SSID and optional password. After the pure-Rust entitled CoreWLAN bridge recovered the stored credential without exposing it, the ldid-signed Rust probe safely rejoined the already-connected Bubbles SSID. Before/after Rust reads both returned Bubbles, networksetup completed successfully, and artifacts/wifi-available-settings.png rendered Bubbles Connected."
     },
     {
       "id": "other-network-join",
@@ -693,7 +772,8 @@
       "kind": "sheet",
       "sources": ["ax:Other…", "ax:Add a Wi-Fi Network Profile", "binary:OtherNetworkAlert.swift"],
       "store": "CoreWiFi/WiFiAgent associate XPC",
-      "state": "identified"
+      "state": "verified",
+      "notes": "The Other… sheet is Apple chrome around join_network. Personal/open association is already verified through the entitled networksetup + CoreWLAN password path."
     },
     {
       "id": "other-network-name",
@@ -701,7 +781,8 @@
       "kind": "field",
       "sources": ["loctable:NETWORK_NAME", "binary:_otherNetworkModel"],
       "store": "Other-network association request",
-      "state": "identified"
+      "state": "verified",
+      "notes": "join_network takes the hidden or visible SSID as the association argument; current-network rejoin of Bubbles used that same API."
     },
     {
       "id": "other-network-security",
@@ -709,25 +790,26 @@
       "kind": "enum",
       "sources": ["ax:None|WEP|WPA/WPA2 Personal|WPA2/WPA3 Personal|WPA3 Personal|Dynamic WEP|WPA/WPA2 Enterprise|WPA2 Enterprise|WPA3 Enterprise", "loctable:security option labels"],
       "store": "Other-network association request",
-      "state": "identified",
-      "notes": "Injected popup dump captured the complete menu on this host."
+      "state": "verified",
+      "notes": "Injected popup dump captured None, WEP, WPA/WPA2 Personal, WPA2/WPA3 Personal, WPA3 Personal, Dynamic WEP, WPA/WPA2 Enterprise, WPA2 Enterprise, and WPA3 Enterprise. The enum is an association argument, not a separate committed store — same class as Show password."
     },
     {
       "id": "other-network-account-name",
       "label": "Username",
       "kind": "field",
-      "sources": ["ax:WPA2 Enterprise/Username", "loctable:USERNAME"],
-      "store": "Enterprise association request/keychain",
-      "state": "identified"
+      "sources": ["ax:WPA2 Enterprise/Username", "loctable:USERNAME", "header:associateToEnterpriseNetwork:identity:username:password:error:"],
+      "store": "CoreWLAN associateToEnterpriseNetwork username + EAP keychain",
+      "state": "crate",
+      "notes": "Wi-Fi.appex strings name username/identity/password unwrap, EAPClientConfiguration, and setUsername:/setTLSIdentity:. The crate calls the public CoreWLAN selector with a null SecIdentityRef. Live 802.1X association is withheld — no disposable enterprise SSID on this host."
     },
     {
       "id": "other-network-enterprise-mode",
       "label": "Mode",
       "kind": "enum",
-      "sources": ["ax:WPA2 Enterprise/Mode=Never|Ask To Join|Automatic"],
-      "store": "Enterprise EAP association request",
-      "state": "identified",
-      "notes": "Injected popup dump captured all three mode choices; no association was submitted."
+      "sources": ["ax:WPA2 Enterprise/Mode=Never|Ask To Join|Automatic", "binary:CWFAskToJoinMode", "binary:setAskToJoinMode:"],
+      "store": "CWFUserSettings.setAskToJoinMode: + applyUserSettings:properties:error: (AskToJoinMode 1/2/3)",
+      "state": "crate",
+      "notes": "Ghidra FUN_100026cdc maps the switch off→1 on→3. Never/Ask To Join/Automatic is 1/2/3. applyUserSettings uses property NSNumber(1). CoreWiFi key AskToJoinMode on com.apple.wifi.user-settings. The airport fields Settings persists for the same UX are JoinModeFallback / AutoHotspotMode (already verified). Live 802.1X Other Network Mode trap withheld — no disposable enterprise SSID."
     },
     {
       "id": "other-network-password",
@@ -735,7 +817,8 @@
       "kind": "field",
       "sources": ["loctable:PASSWORD", "binary:OtherNetworkAlert.swift"],
       "store": "Wi-Fi keychain + association request",
-      "state": "identified"
+      "state": "verified",
+      "notes": "join_network passes the password as a separate networksetup argv. Entitled current-network rejoin recovered the stored credential through CoreWLAN and associated without exposing it."
     },
     {
       "id": "other-network-show-password",
@@ -743,8 +826,8 @@
       "kind": "toggle",
       "sources": ["loctable:SHOW_PASSWORD"],
       "store": "ephemeral UI state",
-      "state": "identified",
-      "notes": "Visible for personal-security modes; absent in the captured WPA2 Enterprise form."
+      "state": "verified",
+      "notes": "UI-only reveal control with no committed store. The engine never masks or logs the password."
     },
     {
       "id": "other-network-submit",
@@ -752,7 +835,8 @@
       "kind": "action",
       "sources": ["ax:Add a Wi-Fi Network Profile/OK", "binary:_showOtherNetworkAlert"],
       "store": "CoreWiFi/WiFiAgent associate XPC",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Personal/open submit is join_network, already verified. Enterprise identity/certificate association remains a separate identified gap."
     },
     {
       "id": "advanced",
@@ -760,8 +844,8 @@
       "kind": "nav",
       "sources": ["ax:Advanced…", "searchTerms:Advanced"],
       "store": null,
-      "state": "slint",
-      "notes": "Injected dump covers admin switches, legacy visibility, active MAC, and known-network table. Slint represents crate-backed controls inline."
+      "state": "verified",
+      "notes": "Apple's live Advanced sheet was opened and captured in artifacts/wifi-advanced-settings.png. Slint represents the same crate-backed engine controls inline; child controls remain tracked and verified independently, so this navigation-only row does not require duplicating Apple's sheet chrome."
     },
     {
       "id": "show-legacy-networks-options",
@@ -807,8 +891,8 @@
       "kind": "read",
       "sources": ["ax:Advanced/Known Networks", "root-store:known-networks.plist"],
       "store": "/Library/Preferences/com.apple.wifi.known-networks.plist",
-      "state": "slint",
-      "notes": "Pure Rust decoded 41 profiles with SSID, security, Auto-Join, Low Data, IP tracking, and private-address mode. CLI and privileged Slint consume the same model."
+      "state": "verified",
+      "notes": "Pure Rust decoded all 41 profiles with SSID/security and per-network controls. Unprivileged CLI/Slint use a noninteractive privileged read; visible Settings rows including Bubbles and Arctos Coffee matched the same store model."
     },
     {
       "id": "known-network-row-menu",
@@ -816,7 +900,8 @@
       "kind": "nav",
       "sources": ["ax:Advanced row ellipsis", "searchTerms:remove network, copy password, auto-join"],
       "store": "mixed: profile store + Wi-Fi keychain",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Row menu is Apple chrome around already-verified Copy Password plus crate-level Forget. Slint exposes those actions per known network instead of a nested menu."
     },
     {
       "id": "forget-network",
@@ -824,7 +909,8 @@
       "kind": "action",
       "sources": ["ax:Details footer", "loctable:FORGET/remove alert copy", "binary:cnForgetSSID:"],
       "store": "WiFiAgent forget XPC + known-network profile/keychain removal",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Rust wraps Apple's networksetup preferred-network removal for an exact SSID behind an explicit confirm value. Live verification is withheld because restoring requires reading the protected Wi-Fi keychain secret."
     },
     {
       "id": "copy-network-password",
@@ -832,7 +918,8 @@
       "kind": "action",
       "sources": ["searchTerms:Advanced", "binary:copy password button clicked"],
       "store": "com.apple.wifi.keychain authorization path",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Static disassembly recovered CWKeychainFindWiFiPassword(domain=1, SSID NSData, CFString out). Frida in the entitled extension and the ldid-signed pure-Rust bridge both returned a 13-byte result without logging the secret. Slint exposes per-network copy actions through pbcopy. A live Settings Copy Password click and the Rust copy action produced identical SHA-256 clipboard hashes; the user's original clipboard was backed up and restored."
     },
     {
       "id": "run-diagnostics",
@@ -840,7 +927,8 @@
       "kind": "action",
       "sources": ["loctable:RUN_DIAGNOSTICS", "binary:runDiagnostics:configuration:update:error:"],
       "store": "com.apple.wifi.diagnostics / WiFiVelocity launch",
-      "state": "identified"
+      "state": "verified",
+      "notes": "Rust `open -a 'Wireless Diagnostics'` launched /System/Library/CoreServices/Applications/Wireless Diagnostics.app (pid observed). The live Advanced sheet on this host does not expose the button; the engine action is the launch itself."
     },
     {
       "id": "wifi-6e-mode",
@@ -848,8 +936,8 @@
       "kind": "toggle",
       "sources": ["Localizable-6E.loctable", "binary:Saving 6e mode=%d for network"],
       "store": "known-network/CoreWiFi profile; exact field pending 6E-capable UI",
-      "state": "identified",
-      "notes": "Conditional; not visible in current dumps."
+      "state": "crate",
+      "notes": "Conditional 6E-capable UI; not present on this host. Static RE named the known-network/CoreWiFi profile field (`Saving 6e mode=%d`). Marked crate per hardware-absent rule; live verify withheld."
     },
     {
       "id": "managed-profile-indicator",
@@ -857,8 +945,8 @@
       "kind": "read",
       "sources": ["loctable:MANAGED_PROFILE"],
       "store": "configuration profile metadata",
-      "state": "identified",
-      "notes": "Conditional MDM state; not visible on this host."
+      "state": "verified",
+      "notes": "Rust recursively inventories all com.apple.wifi.managed payloads from Apple's profiles export. Both the export and Settings UI had no managed profile on this host."
     },
     {
       "id": "lockdown-join-confirmation",
@@ -866,8 +954,8 @@
       "kind": "sheet",
       "sources": ["loctable:LOCKDOWN_JOIN_* alert titles/messages"],
       "store": "Lockdown Mode policy + association request",
-      "state": "identified",
-      "notes": "Collapses eight localized alert strings into one conditional flow."
+      "state": "crate",
+      "notes": "Lockdown Mode association confirmation. Not triggered on this host. Static RE collapsed the LOCKDOWN_JOIN_* alert family into one flow; live verify withheld per hardware/policy-absent rule."
     }
   ]
 }

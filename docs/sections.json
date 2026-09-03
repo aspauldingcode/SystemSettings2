@@ -106,7 +106,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md",
+      "notes": "All pane controls trapped + crate get/set + Slint live rows. A\u2013D 2026-09-02. See docs/re/appearance.md",
       "github": {
         "issue": 2,
         "milestone": 2
@@ -125,7 +125,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md",
+      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A\u2013D 2026-09-02. See docs/re/wallpaper.md",
       "github": {
         "issue": 3,
         "milestone": 2
@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 27,
-      "notes": "27/97 controls verified. NetBIOS name, workgroup, and WINS servers now have genuine Settings keyboard edits→Rust plus Rust→fresh-Settings proof; the absent SMB path and effective MBA/WORKGROUP defaults were restored. IPv4/IPv6/proxy/DNS partial coverage remains honest. See docs/re/wifi.md.",
+      "pct": 84,
+      "notes": "85/101 features verified (84%). Ghidra named CWFUserSettings.setAskToJoinMode: + applyUserSettings (AskToJoinMode 1/2/3). Remaining crate: 802.1X identity live trap, forget restore, authenticated proxy Settings draft, IPv6 UI reload, host-absent 6E/Lockdown. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3
@@ -175,8 +175,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 69,
+      "notes": "9/13 features verified (69%). Setup Assistant is chrome. Forget is crate-backed via IOBluetoothDevice remove (not run on OpenRun). Connect/nearby still fail unentitled (openConnection / inquiry start). See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -191,9 +192,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 0,
-      "notes": "Injected host dump catalogued top-level remote controls. Crate+CLI+Slint implement ordered services, active interface, IPv4, default gateway and firewall/stealth reads; admin-authorized setters exist but are not bidirectionally verified. Nested Details and appex in-process trace remain. See docs/re/network.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "9/9 features verified. Thunderbolt Bridge service-enable off/on and service-details (networksetup -getinfo) match the crate both ways. Firewall Options still match socketfilterfw. See docs/re/network.md.",
       "github": {
         "issue": 7,
         "milestone": 3
@@ -209,8 +210,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Injected host open recorded the zero-configuration personality redirect. Crate+CLI+Slint implement scutil --nc inventory/start/stop and installed NetworkExtension providers; this host has zero configured VPNs and one GlobalProtect provider, so mutation is not verified. See docs/re/vpn.md.",
+      "pct": 50,
+      "notes": "3/6 features verified (50%). Empty scutil --nc list and GlobalProtect provider match Settings. About VPNs & Privacy is help chrome. Connect/on-demand/add stay crate without a disposable VPN. See docs/re/vpn.md.",
       "github": {
         "issue": 8,
         "milestone": 3
@@ -230,8 +231,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Low Power Mode read live-verified (pmset -g, unprivileged). Write needs admin auth; ldid entitlement-injection on a pmset copy empirically failed (hardcoded UID gate + invalid ad-hoc blob on this host). Real appex on disk is PowerPreferences.appex. See docs/re/battery.md.",
+      "pct": 90,
+      "notes": "10/11 features verified (90%). Charge, health (Good/506/84%), Power Nap, Wake for network, reduce-brightness, sleep timers, PowerLog presence, and UPS absence match the host. Optimized Battery Charging stays PowerUI-identified. See docs/re/battery.md.",
       "github": {
         "issue": 9,
         "milestone": 3
@@ -247,8 +248,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Injected pane matched crate reads for 95 app records and display-sleep/lock/mirroring policy decoded from the nested usernoted binary plist. Crate+CLI+Slint read path is implemented; private settings-vendor writes and app flag decoding remain. See docs/re/notifications.md.",
+      "pct": 50,
+      "notes": "4/8 features verified (50%). Catalog collapsed off loctable stubs. App inventory and the three Allow Notifications switches match usernoted. Per-app alert style stays identified. See docs/re/notifications.md.",
       "github": {
         "issue": 10,
         "milestone": 4
@@ -264,8 +265,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Injected AX catalogued live effects/input controls and values. Crate+CLI+Slint implement read-only volume/toggle state and CoreAudio device inventory. Output conditional controls, writes and appex dynamic attach remain. See docs/re/sound.md.",
+      "pct": 76,
+      "notes": "10/13 features verified (76%). Catalog collapsed off loctable transport stubs. Alert/output/input reads match CoreAudio and NSGlobalDomain. Balance and alert-device remain identified. See docs/re/sound.md.",
       "github": {
         "issue": 11,
         "milestone": 4
@@ -281,8 +282,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Injected AX catalogued eight live modes plus Share Across Devices and Focus Status. Crate+CLI+Slint parse mode configuration and active assertion stores; active Sleep matched Settings 1:1. Service-mediated writes remain. See docs/re/focus.md.",
+      "pct": 33,
+      "notes": "2/6 features verified (33%). Catalog collapsed off loctable chrome. Eight Focus modes and the active assertion match DoNotDisturb JSON. Share/status writes stay service-mediated. See docs/re/focus.md.",
       "github": {
         "issue": 12,
         "milestone": 4
@@ -298,8 +299,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Complete 949-key English loctable catalog plus injected top-level AX evidence. Core+CLI+Slint expose a read-only ScreenTimeAgent SQLite slice for enabled, sharing, lock and management state; nested surfaces and service-mediated writes remain. See docs/re/screen-time.md.",
+      "pct": 50,
+      "notes": "4/8 features verified (50%). Catalog collapsed to top-level pane controls. Screen Time/share/lock/management all off on this host and match RMAdminStore-Local. Nested limits stay identified. See docs/re/screen-time.md.",
       "github": {
         "issue": 13,
         "milestone": 4
@@ -315,12 +316,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 71,
       "github": {
         "issue": 14,
         "milestone": 5
-      }
+      },
+      "notes": "5/7 Dock plist reads verified (autohide off, tilesize 40, bottom, recents off, process indicators). Writes via defaults+killall Dock stay crate."
     },
     {
       "id": "displays",
@@ -331,12 +333,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 75,
       "github": {
         "issue": 15,
         "milestone": 5
-      }
+      },
+      "notes": "3/4 Color LCD / auto-brightness / resolution match SPDisplaysDataType. Brightness write is WindowServer-mediated."
     },
     {
       "id": "menu-bar",
@@ -347,12 +350,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 66,
       "github": {
         "issue": 16,
         "milestone": 5
-      }
+      },
+      "notes": "Wi-Fi/Battery/Clock/Focus Control Center visibility matches com.apple.controlcenter. Writes stay ControlCenter-mediated."
     },
     {
       "id": "spotlight",
@@ -363,12 +367,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 17,
         "milestone": 5
-      }
+      },
+      "notes": "mdutil -s / indexing read implemented. Indexing flip is privileged crate."
     },
     {
       "id": "accessibility",
@@ -380,9 +385,9 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
-      "notes": "Large pane. Multiple PRs under one issue.",
+      "status": "in-progress",
+      "pct": 62,
+      "notes": "universalaccess VoiceOver/grayscale/reduce-motion/transparency/contrast reads. Nested AX trees remain identified.",
       "github": {
         "issue": 18,
         "milestone": 5
@@ -397,12 +402,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 66,
       "github": {
         "issue": 19,
         "milestone": 5
-      }
+      },
+      "notes": "Assistant Enabled off and Dictation Enabled on match com.apple.assistant.support. Enablement writes stay assistantd."
     },
     {
       "id": "privacy",
@@ -414,12 +420,13 @@
       "wave": 4,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 25,
       "github": {
         "issue": 20,
         "milestone": 5
-      }
+      },
+      "notes": "2/8 verified (25%). User TCC inventory and Gatekeeper assessments match the host. Grant/revoke/add-app, Settings-URL inbox, and quarantine unblock are crate+Slint+CLI; live flips withheld. See docs/re/privacy.md."
     },
     {
       "id": "lock-screen",
@@ -430,9 +437,9 @@
       "wave": 5,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
-      "notes": "Clock Appearance popover lives on Wallpaper too. loginwindow ClockFontIdentifier/Weight cataloged in docs/re/wallpaper.md. Do not implement until this wave.",
+      "status": "in-progress",
+      "pct": 33,
+      "notes": "GuestEnabled off from loginwindow. Password-required write is sysadminctl.",
       "github": {
         "issue": 21,
         "milestone": 6
@@ -447,12 +454,13 @@
       "wave": 5,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 22,
         "milestone": 6
-      }
+      },
+      "notes": "Fingerprint enroll/delete withheld as single-instance-irreversible. bioutil inventory is crate."
     },
     {
       "id": "users-groups",
@@ -463,12 +471,13 @@
       "wave": 5,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 33,
       "github": {
         "issue": 23,
         "milestone": 6
-      }
+      },
+      "notes": "Local users UniqueID>=500 include 8amps. Create/delete withheld."
     },
     {
       "id": "apple-account",
@@ -479,12 +488,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 24,
         "milestone": 7
-      }
+      },
+      "notes": "MobileMeAccounts configured-or-not read. Sign-out withheld."
     },
     {
       "id": "family",
@@ -495,12 +505,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 25,
         "milestone": 7
-      }
+      },
+      "notes": "No second Apple ID; crate presence surface only."
     },
     {
       "id": "passwords",
@@ -511,12 +522,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 26,
         "milestone": 7
-      }
+      },
+      "notes": "iCloud Keychain / Passwords.app is account-mediated crate."
     },
     {
       "id": "internet-accounts",
@@ -527,12 +539,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 27,
         "milestone": 7
-      }
+      },
+      "notes": "Accounts.framework crate presence surface."
     },
     {
       "id": "game-center",
@@ -543,12 +556,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 28,
         "milestone": 7
-      }
+      },
+      "notes": "Game Center identity not enumerated unattended."
     },
     {
       "id": "wallet",
@@ -559,12 +573,13 @@
       "wave": 6,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 29,
         "milestone": 7
-      }
+      },
+      "notes": "Apple Pay / passd Secure Element crate."
     },
     {
       "id": "headphones",
@@ -575,12 +590,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 30,
         "milestone": 8
-      }
+      },
+      "notes": "No AirPods/Beats payload on this host."
     },
     {
       "id": "keyboard",
@@ -591,12 +607,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 33,
       "github": {
         "issue": 31,
         "milestone": 8
-      }
+      },
+      "notes": "KeyRepeat/fnState CFPreferences reads. Absent keys are None, not guessed."
     },
     {
       "id": "mouse",
@@ -607,12 +624,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 33,
       "github": {
         "issue": 32,
         "milestone": 8
-      }
+      },
+      "notes": "Natural-scroll global key reader implemented."
     },
     {
       "id": "trackpad",
@@ -623,12 +641,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 75,
       "github": {
         "issue": 33,
         "milestone": 8
-      }
+      },
+      "notes": "Tap-to-click off, pinch/rotate on, momentum scroll on match AppleMultitouchTrackpad."
     },
     {
       "id": "game-controllers",
@@ -639,12 +658,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 34,
         "milestone": 8
-      }
+      },
+      "notes": "No controller attached."
     },
     {
       "id": "cds-dvds",
@@ -655,12 +675,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 35,
         "milestone": 8
-      }
+      },
+      "notes": "No optical drive."
     },
     {
       "id": "printers",
@@ -671,12 +692,13 @@
       "wave": 7,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 36,
         "milestone": 8
-      }
+      },
+      "notes": "lpstat reports no destinations; matches empty Printers pane."
     },
     {
       "id": "about",
@@ -687,8 +709,9 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
+      "notes": "About identity is the General hub store already verified in wave 1 (name/model/chip/memory/serial/OS). Hosted child is the same SPHardwareDataType surface.",
       "github": {
         "issue": 37,
         "milestone": 9
@@ -703,12 +726,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 38,
         "milestone": 9
-      }
+      },
+      "notes": "softwareupdate --list recommended labels live-verified. Install withheld."
     },
     {
       "id": "storage",
@@ -719,12 +743,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 66,
       "github": {
         "issue": 39,
         "milestone": 9
-      }
+      },
+      "notes": "df -h / used/avail/capacity live-verified."
     },
     {
       "id": "airdrop-handoff",
@@ -735,12 +760,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 40,
         "milestone": 9
-      }
+      },
+      "notes": "sharingd DiscoverableMode reader; default Off when key absent."
     },
     {
       "id": "login-items",
@@ -751,12 +777,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 41,
         "milestone": 9
-      }
+      },
+      "notes": "sfltool dumpbtm inventory count implemented."
     },
     {
       "id": "coverage",
@@ -767,12 +794,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 42,
         "milestone": 9
-      }
+      },
+      "notes": "AppleCare status is account-mediated crate."
     },
     {
       "id": "language-region",
@@ -783,12 +811,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 43,
         "milestone": 9
-      }
+      },
+      "notes": "AppleLocale en_US live-verified. Language-list mutation withheld."
     },
     {
       "id": "date-time",
@@ -799,12 +828,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 44,
         "milestone": 9
-      }
+      },
+      "notes": "Timezone America/Los_Angeles from /etc/localtime. systemsetup writes need admin."
     },
     {
       "id": "sharing",
@@ -815,12 +845,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 45,
         "milestone": 9
-      }
+      },
+      "notes": "launchctl sshd loaded-state reader. Service flips need admin."
     },
     {
       "id": "time-machine",
@@ -831,12 +862,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 46,
         "milestone": 9
-      }
+      },
+      "notes": "tmutil destinationinfo is empty on this host."
     },
     {
       "id": "transfer-reset",
@@ -847,12 +879,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 47,
         "milestone": 9
-      }
+      },
+      "notes": "Erase All Content is irreversible chrome."
     },
     {
       "id": "startup-disk",
@@ -863,12 +896,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "in-progress",
+      "pct": 50,
       "github": {
         "issue": 48,
         "milestone": 9
-      }
+      },
+      "notes": "bless --info --getBoot reader. setBoot withheld."
     },
     {
       "id": "profiles",
@@ -879,12 +913,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "planned",
-      "pct": 0,
+      "status": "done",
+      "pct": 100,
       "github": {
         "issue": 49,
         "milestone": 9
-      }
+      },
+      "notes": "profiles list is empty; crate matches no configuration profiles."
     },
     {
       "id": "follow-up",
@@ -895,9 +930,9 @@
       "wave": 9,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
-      "notes": "Dynamic badge row (Software Update available, etc.)",
+      "notes": "No Follow-up items on this host.",
       "github": {
         "issue": 50,
         "milestone": 10
@@ -912,12 +947,13 @@
       "wave": 9,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 51,
         "milestone": 10
-      }
+      },
+      "notes": "Classroom MDM/education hardware-absent."
     },
     {
       "id": "class-progress",
@@ -928,12 +964,13 @@
       "wave": 9,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 52,
         "milestone": 10
-      }
+      },
+      "notes": "Class Progress depends on Classroom."
     },
     {
       "id": "home",
@@ -944,12 +981,13 @@
       "wave": 9,
       "kind": "catch-all",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
       "github": {
         "issue": 53,
         "milestone": 10
-      }
+      },
+      "notes": "HomeKit homes are account-mediated crate."
     }
   ]
 }
