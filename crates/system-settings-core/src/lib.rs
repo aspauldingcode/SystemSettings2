@@ -14,6 +14,7 @@ pub mod notifications;
 mod prefs;
 mod skylight;
 pub mod sip;
+pub mod sound;
 pub mod wallpaper;
 pub mod vpn;
 pub mod wifi;
@@ -326,5 +327,22 @@ mod tests {
                 .iter()
                 .any(|bundle| bundle == "com.apple.mail")
         );
+    }
+
+    #[test]
+    fn sound_state_matches_live_pane() {
+        let sound = sound::get().expect("sound status");
+        assert!(!sound.alert_sound.is_empty());
+        assert!(sound.alert_volume <= 100);
+        assert!(sound.output_volume <= 100);
+        assert!(sound.input_volume <= 100);
+        assert!(!sound.input_devices.is_empty());
+        assert!(!sound.output_devices.is_empty());
+        assert!(sound.default_input.as_ref().is_some_and(|name| {
+            sound.input_devices.iter().any(|device| &device.name == name)
+        }));
+        assert!(sound.default_output.as_ref().is_some_and(|name| {
+            sound.output_devices.iter().any(|device| &device.name == name)
+        }));
     }
 }

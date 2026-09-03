@@ -2,6 +2,9 @@
 First four (Foundation, Appearance, Wallpaper, General hub) are **done**. Do not start wave 2 crates until that stays true.
 Catalog-only checklists live at `docs/re/<id>.features.json` (`state: identified`). Same loop: identify → trap → crate → slint → verify.
 
+Wave 3 Sound now has an injected AX catalog plus a crate/CLI/Slint read-only
+slice; conditional Output controls, writes, and appex dynamic tracing remain.
+
 | Wave | Id | Title | Issue | Features | Appex |
 | --- | --- | --- | --- | --- | --- |
 | 2 | `battery` | Battery | #9 | 163 | yes |
@@ -12,7 +15,7 @@ Catalog-only checklists live at `docs/re/<id>.features.json` (`state: identified
 | 3 | `focus` | Focus | #12 | 26 | yes |
 | 3 | `notifications` | Notifications | #10 | 80 | yes |
 | 3 | `screen-time` | Screen Time | #13 | 81 | yes |
-| 3 | `sound` | Sound | #11 | 78 | yes |
+| 3 | `sound` | Sound | #11 | 93 | yes |
 | 4 | `accessibility` | Accessibility | #18 | 81 | yes |
 | 4 | `desktop-dock` | Desktop & Dock | #14 | 81 | yes |
 | 4 | `displays` | Displays | #15 | 81 | yes |

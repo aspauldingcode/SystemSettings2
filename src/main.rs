@@ -9,6 +9,7 @@ use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::notifications;
+use system_settings_core::sound;
 use system_settings_core::wallpaper;
 use system_settings_core::vpn;
 use system_settings_core::wifi;
@@ -212,7 +213,103 @@ fn seed() -> Vec<Page> {
         page("vpn", "07  vpn", vpn_fields()),
         page("focus", "08  focus", focus_fields()),
         page("notifications", "09  notifications", notification_fields()),
+        page("sound", "10  sound", sound_fields()),
     ]
+}
+
+fn sound_fields() -> Vec<LiveField> {
+    let status = sound::get().ok();
+    let mut fields = vec![
+        live(
+            "alert-sound",
+            status
+                .as_ref()
+                .map(|value| value.alert_sound.as_str())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "alert-volume",
+            &status
+                .as_ref()
+                .map(|value| value.alert_volume.to_string())
+                .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "boot-chime",
+            on_off(status.as_ref().map(|value| value.play_boot_chime)),
+            Kind::Fixed,
+        ),
+        live(
+            "ui-effects",
+            on_off(status.as_ref().map(|value| value.play_ui_sound_effects)),
+            Kind::Fixed,
+        ),
+        live(
+            "volume-feedback",
+            on_off(status.as_ref().map(|value| value.play_volume_feedback)),
+            Kind::Fixed,
+        ),
+        live(
+            "output",
+            status
+                .as_ref()
+                .and_then(|value| value.default_output.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "output-volume",
+            &status
+                .as_ref()
+                .map(|value| value.output_volume.to_string())
+                .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "output-mute",
+            on_off(status.as_ref().map(|value| value.output_muted)),
+            Kind::Fixed,
+        ),
+        live(
+            "input",
+            status
+                .as_ref()
+                .and_then(|value| value.default_input.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "input-volume",
+            &status
+                .as_ref()
+                .map(|value| value.input_volume.to_string())
+                .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+        ),
+    ];
+    if let Some(status) = status {
+        fields.extend(status.output_devices.into_iter().map(|device| LiveField {
+            key: "output-device",
+            value: device.name,
+            kind: Kind::Fixed,
+        }));
+        fields.extend(status.input_devices.into_iter().map(|device| LiveField {
+            key: "input-device",
+            value: device.name,
+            kind: Kind::Fixed,
+        }));
+    }
+    fields
+}
+
+fn on_off(value: Option<bool>) -> &'static str {
+    match value {
+        Some(true) => "on",
+        Some(false) => "off",
+        None => "—",
+    }
 }
 
 fn notification_fields() -> Vec<LiveField> {

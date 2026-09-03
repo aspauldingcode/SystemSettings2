@@ -263,8 +263,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
+      "notes": "Injected AX catalogued live effects/input controls and values. Crate+CLI+Slint implement read-only volume/toggle state and CoreAudio device inventory. Output conditional controls, writes and appex dynamic attach remain. See docs/re/sound.md.",
       "github": {
         "issue": 11,
         "milestone": 4

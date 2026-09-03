@@ -5,8 +5,192 @@
   "wave": 3,
   "title": "Sound",
   "appex": "/System/Library/ExtensionKit/Extensions/Sound.appex",
-  "home": {},
+  "home": {
+    "alert_sound": "Boop",
+    "alert_volume": 100,
+    "play_boot_chime": false,
+    "play_ui_sound_effects": true,
+    "play_volume_feedback": false,
+    "default_input": "MacBook Air Microphone",
+    "default_output": "MacBook Air Speakers",
+    "input_volume": 15
+  },
   "features": [
+    {
+      "id": "alert-sound",
+      "label": "Alert sound",
+      "kind": "read",
+      "sources": [
+        "ax:AlertSoundPicker",
+        "symbol:setAlertSoundPath:"
+      ],
+      "store": "NSGlobalDomain/com.apple.sound.beep.sound (absent = Boop)",
+      "state": "verified"
+    },
+    {
+      "id": "play-alert",
+      "label": "Play sound",
+      "kind": "action",
+      "sources": [
+        "ax:Play sound",
+        "symbol:playBeepSound"
+      ],
+      "store": "AudioServices transient action",
+      "state": "trapped"
+    },
+    {
+      "id": "alert-device",
+      "label": "Play sound effects through",
+      "kind": "read",
+      "sources": [
+        "ax:AlertDevicePicker",
+        "symbol:setAlertsOutputDevice:"
+      ],
+      "store": "CoreAudio alert device",
+      "state": "identified"
+    },
+    {
+      "id": "alert-volume",
+      "label": "Alert volume",
+      "kind": "read",
+      "sources": [
+        "ax:slider=1",
+        "system-audio:alert volume=100"
+      ],
+      "store": "system audio API; NSGlobalDomain key absent",
+      "state": "verified"
+    },
+    {
+      "id": "boot-chime",
+      "label": "Play sound on startup",
+      "kind": "read",
+      "sources": [
+        "ax:BootChimeCheckbox=0",
+        "symbol:setBootChimeMuted:"
+      ],
+      "store": "NVRAM/StartupMute=%01",
+      "state": "verified"
+    },
+    {
+      "id": "ui-effects",
+      "label": "Play user interface sound effects",
+      "kind": "read",
+      "sources": [
+        "ax:SoundEffectsCheckbox=1",
+        "binary:SP_PlayUISoundEffects"
+      ],
+      "store": "NSGlobalDomain/com.apple.sound.uiaudio.enabled (absent = on)",
+      "state": "verified"
+    },
+    {
+      "id": "volume-feedback",
+      "label": "Play feedback when volume is changed",
+      "kind": "read",
+      "sources": [
+        "ax:VolumeKeyFeedbackCheckbox=0",
+        "symbol:setPlayVolumeKeyFeedback:"
+      ],
+      "store": "NSGlobalDomain/com.apple.sound.beep.feedback (absent = off)",
+      "state": "verified"
+    },
+    {
+      "id": "output-input-tab",
+      "label": "Output & Input",
+      "kind": "read",
+      "sources": [
+        "ax:InputOutputTab"
+      ],
+      "store": "view selection only",
+      "state": "trapped"
+    },
+    {
+      "id": "output-device",
+      "label": "Output device",
+      "kind": "read",
+      "sources": [
+        "binary:OutputSourceTable",
+        "coreaudio:device inventory"
+      ],
+      "store": "CoreAudio default output device",
+      "state": "verified"
+    },
+    {
+      "id": "output-volume",
+      "label": "Output volume",
+      "kind": "read",
+      "sources": [
+        "binary:OutputVolumeSlider",
+        "system-audio:output volume"
+      ],
+      "store": "CoreAudio output volume",
+      "state": "verified"
+    },
+    {
+      "id": "output-mute",
+      "label": "Mute",
+      "kind": "read",
+      "sources": [
+        "binary:OutputMuteCheckbox",
+        "system-audio:output muted"
+      ],
+      "store": "CoreAudio output mute",
+      "state": "verified"
+    },
+    {
+      "id": "output-balance",
+      "label": "Balance",
+      "kind": "read",
+      "sources": [
+        "binary:OutputBalanceSlider",
+        "symbol:setBalance:"
+      ],
+      "store": "CoreAudio output balance",
+      "state": "identified"
+    },
+    {
+      "id": "input-device",
+      "label": "Input device",
+      "kind": "read",
+      "sources": [
+        "ax:InputSourceTable",
+        "coreaudio:device inventory"
+      ],
+      "store": "CoreAudio default input device",
+      "state": "verified"
+    },
+    {
+      "id": "input-volume",
+      "label": "Input volume",
+      "kind": "read",
+      "sources": [
+        "ax:InputVolumeSlider=0.1490196",
+        "system-audio:input volume=15"
+      ],
+      "store": "CoreAudio input volume",
+      "state": "verified"
+    },
+    {
+      "id": "input-level",
+      "label": "Input level",
+      "kind": "read",
+      "sources": [
+        "ax:Input level",
+        "symbol:hasInputMeter"
+      ],
+      "store": "CoreAudio live meter",
+      "state": "identified"
+    },
+    {
+      "id": "ambient-noise-reduction",
+      "label": "Ambient noise reduction",
+      "kind": "read",
+      "sources": [
+        "loctable:AMBIENT_NOISE_REDUCTION",
+        "symbol:hasInputNoiseReduction"
+      ],
+      "store": "conditional CoreAudio input-device property",
+      "state": "identified"
+    },
     {
       "id": "1394",
       "label": "1394",
@@ -33,16 +217,6 @@
       "kind": "read",
       "sources": [
         "loctable:ALERT_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ambient_noise_reduction",
-      "label": "AMBIENT_NOISE_REDUCTION",
-      "kind": "read",
-      "sources": [
-        "loctable:AMBIENT_NOISE_REDUCTION"
       ],
       "store": null,
       "state": "identified"

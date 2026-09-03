@@ -20,6 +20,7 @@ use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::notifications;
 use system_settings_core::sip;
+use system_settings_core::sound;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
 use system_settings_core::vpn;
 use system_settings_core::wifi::{self, WifiStatus};
@@ -41,6 +42,7 @@ Usage:
   ss2 get vpn [key]
   ss2 get focus
   ss2 get notifications
+  ss2 get sound [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
@@ -57,7 +59,8 @@ Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)
 Battery keys:    low-power-mode (asks for administrator authorization once)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
 VPN keys:        configurations providers; connect/disconnect accepts a configuration name
-Focus:           mode inventory and active assertion are read-only"
+Focus:           mode inventory and active assertion are read-only
+Sound:           alert/input/output state and device inventory are read-only"
     );
     std::process::exit(2);
 }
@@ -256,6 +259,51 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             println!("allow-when-locked={}", status.allow_when_locked);
             println!("allow-when-mirroring={}", status.allow_when_mirroring);
         }
+        "sound" => {
+            let status = sound::get().map_err(|e| e.to_string())?;
+            print_one("alert-sound", key, &status.alert_sound);
+            print_one("alert-volume", key, status.alert_volume);
+            print_one(
+                "boot-chime",
+                key,
+                if status.play_boot_chime { "on" } else { "off" },
+            );
+            print_one(
+                "ui-effects",
+                key,
+                if status.play_ui_sound_effects { "on" } else { "off" },
+            );
+            print_one(
+                "volume-feedback",
+                key,
+                if status.play_volume_feedback { "on" } else { "off" },
+            );
+            print_one("output-volume", key, status.output_volume);
+            print_one(
+                "output-mute",
+                key,
+                if status.output_muted { "on" } else { "off" },
+            );
+            print_one("input-volume", key, status.input_volume);
+            print_one(
+                "default-output",
+                key,
+                status.default_output.as_deref().unwrap_or("—"),
+            );
+            print_one(
+                "default-input",
+                key,
+                status.default_input.as_deref().unwrap_or("—"),
+            );
+            if key.is_none() || key == Some("devices") {
+                for device in status.output_devices {
+                    println!("output-device={}", device.name);
+                }
+                for device in status.input_devices {
+                    println!("input-device={}", device.name);
+                }
+            }
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -277,7 +325,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             }
         }
         _ => return Err(format!(
-            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus|notifications)"
+            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus|notifications|sound)"
         )),
     }
     Ok(())
