@@ -22,6 +22,7 @@ enum Kind {
     Toggle,
     Cycle(&'static [&'static str]),
     Text,
+    Action,
     Fixed,
 }
 
@@ -568,6 +569,11 @@ fn wifi_fields() -> Vec<LiveField> {
         .join(",");
     let hardware_manual = wifi::hardware_manual_get().unwrap_or(false);
     let hardware_mtu = wifi::hardware_mtu_get().unwrap_or(1500);
+    let ipv4_config = wifi::ipv4_config_get().unwrap_or_else(|_| "unknown".into());
+    let dhcp_client_id = wifi::dhcp_client_id_get()
+        .ok()
+        .flatten()
+        .unwrap_or_default();
     let mut fields = vec![
         live(
             "power",
@@ -783,6 +789,13 @@ fn wifi_fields() -> Vec<LiveField> {
             Kind::Cycle(&["standard", "custom"]),
         ),
         live("hardware-mtu-custom", &hardware_mtu.to_string(), Kind::Text),
+        live(
+            "ipv4-config",
+            &ipv4_config,
+            Kind::Cycle(&["dhcp", "dhcp-manual", "manual", "off"]),
+        ),
+        live("renew-dhcp-lease", "run", Kind::Action),
+        live("dhcp-client-id", &dhcp_client_id, Kind::Text),
     ];
     if let Ok(networks) = wifi::known_networks() {
         for network in networks {
@@ -869,7 +882,7 @@ fn wrap(index: usize, len: usize, delta: i32) -> usize {
 
 fn nudge(field: &mut LiveField, delta: i32) {
     match field.kind {
-        Kind::Fixed | Kind::Text => {}
+        Kind::Fixed | Kind::Text | Kind::Action => {}
         Kind::Toggle => {
             field.value = if field.value == "on" { "off" } else { "on" }.into();
         }
@@ -995,7 +1008,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 let i = st.field;
                 let page_id = st.pages[nav].id.to_string();
                 if let Some(f) = st.pages[nav].fields.get_mut(i) {
-                    if matches!(f.kind, Kind::Toggle | Kind::Cycle(_)) {
+                    if matches!(f.kind, Kind::Toggle | Kind::Cycle(_) | Kind::Action) {
                         nudge(f, delta);
                         let snapshot = f.clone();
                         apply(&page_id, &snapshot);

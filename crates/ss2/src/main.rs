@@ -64,7 +64,8 @@ Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  proxy-auto-config, proxy-auto-config-url,
                  proxy-http/https/socks and matching -server/-port,
                  dns-servers, search-domains, proxy-bypass,
-                 hardware-config, hardware-mtu, hardware-mtu-custom (root);
+                 hardware-config, hardware-mtu, hardware-mtu-custom,
+                 ipv4-config, dhcp-client-id, renew-dhcp-lease (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -720,6 +721,20 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         if mtu == 1500 { "standard" } else { "custom" },
     );
     print_one("hardware-mtu-custom", key, mtu.to_string());
+    print_one(
+        "ipv4-config",
+        key,
+        wifi::ipv4_config_get().unwrap_or_else(|_| "unknown".into()),
+    );
+    print_one(
+        "dhcp-client-id",
+        key,
+        wifi::dhcp_client_id_get()
+            .ok()
+            .flatten()
+            .unwrap_or_default(),
+    );
+    print_one("renew-dhcp-lease", key, "action");
     if key.is_some()
         && ![
             "power",
@@ -753,6 +768,9 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "hardware-config",
             "hardware-mtu",
             "hardware-mtu-custom",
+            "ipv4-config",
+            "dhcp-client-id",
+            "renew-dhcp-lease",
         ]
         .contains(&key.unwrap())
     {

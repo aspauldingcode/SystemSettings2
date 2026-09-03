@@ -289,6 +289,18 @@ Automatically; Rust read automatic/standard/1500 and the explicit key was
 absent, exactly restoring home. The custom numeric field remains `slint`
 pending a Settings-origin text edit.
 
+IPv4 `ConfigMethod` is read directly from the active Wi-Fi service and mapped
+as DHCP / INFORM ("Using DHCP with Manual Address") / Manual / Off; setters use
+the matching `networksetup` front doors. These modes remain `slint` because a
+live active-interface mode flip needs an atomic connectivity guard.
+
+DHCP Client ID is crate-backed. Rust `ss2-probe` appeared exactly in
+`verify-rust-dhcp-client-id-1788435180-swiftui.txt`. A critical restore detail:
+`networksetup -setdhcp` retains an existing ID even when passed an empty
+argument. Clearing therefore uses `scutil --prefs` to remove
+`/NetworkServices/<Wi-Fi>/IPv4/DHCPClientID`, commit, and apply. A second Rust
+set/clear test confirmed the home empty value.
+
 ## Other Network sheet
 
 Injected `Other…` opened “Add a Wi-Fi Network Profile” and captured Network

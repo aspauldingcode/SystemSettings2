@@ -905,6 +905,165 @@ pub fn hardware_mtu_set(mtu: u16) -> Result<()> {
     networksetup_status(&["-setMTU", &interface, &mtu.to_string()])
 }
 
+fn wifi_protocol(protocol: &str) -> Result<plist::Dictionary> {
+    let value = plist::Value::from_file(NETWORK_PREFERENCES_PLIST)
+        .map_err(|_| Error::Unsupported("unable to read network preferences"))?;
+    value
+        .as_dictionary()
+        .and_then(|root| root.get("NetworkServices"))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|services| {
+            services.values().find(|service| {
+                service
+                    .as_dictionary()
+                    .and_then(|dictionary| dictionary.get("UserDefinedName"))
+                    .and_then(plist::Value::as_string)
+                    == Some("Wi-Fi")
+            })
+        })
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|service| service.get(protocol))
+        .and_then(plist::Value::as_dictionary)
+        .cloned()
+        .ok_or(Error::Unsupported("Wi-Fi protocol configuration"))
+}
+
+fn wifi_service_id() -> Result<String> {
+    let value = plist::Value::from_file(NETWORK_PREFERENCES_PLIST)
+        .map_err(|_| Error::Unsupported("unable to read network preferences"))?;
+    value
+        .as_dictionary()
+        .and_then(|root| root.get("NetworkServices"))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|services| {
+            services.iter().find_map(|(id, service)| {
+                (service
+                    .as_dictionary()
+                    .and_then(|dictionary| dictionary.get("UserDefinedName"))
+                    .and_then(plist::Value::as_string)
+                    == Some("Wi-Fi"))
+                .then(|| id.clone())
+            })
+        })
+        .ok_or(Error::Unsupported("Wi-Fi service ID"))
+}
+
+fn clear_dhcp_client_id() -> Result<()> {
+    let service_id = wifi_service_id()?;
+    let path = format!("/NetworkServices/{service_id}/IPv4");
+    let script = format!("get {path}\nd.remove DHCPClientID\nset {path}\ncommit\napply\nquit\n");
+    let mut child = Command::new("/usr/sbin/scutil")
+        .arg("--prefs")
+        .stdin(Stdio::piped())
+        .spawn()?;
+    child
+        .stdin
+        .as_mut()
+        .ok_or(Error::Unsupported("scutil stdin"))?
+        .write_all(script.as_bytes())?;
+    if !child.wait()?.success() {
+        return Err(Error::Unsupported(
+            "scutil preference write failed; root is required",
+        ));
+    }
+    Ok(())
+}
+
+fn protocol_string(protocol: &str, key: &str) -> Result<Option<String>> {
+    Ok(wifi_protocol(protocol)?
+        .get(key)
+        .and_then(plist::Value::as_string)
+        .map(str::to_owned))
+}
+
+fn protocol_first_string(protocol: &str, key: &str) -> Result<Option<String>> {
+    Ok(wifi_protocol(protocol)?
+        .get(key)
+        .and_then(plist::Value::as_array)
+        .and_then(|values| values.first())
+        .and_then(plist::Value::as_string)
+        .map(str::to_owned))
+}
+
+pub fn ipv4_config_get() -> Result<String> {
+    Ok(match protocol_string("IPv4", "ConfigMethod")?.as_deref() {
+        Some("DHCP") => "dhcp",
+        Some("INFORM") => "dhcp-manual",
+        Some("Manual") => "manual",
+        Some("Off") => "off",
+        _ => "unknown",
+    }
+    .into())
+}
+
+pub fn ipv4_address_get() -> Result<Option<String>> {
+    protocol_first_string("IPv4", "Addresses")
+}
+
+pub fn ipv4_subnet_mask_get() -> Result<Option<String>> {
+    protocol_first_string("IPv4", "SubnetMasks")
+}
+
+pub fn ipv4_router_get() -> Result<Option<String>> {
+    protocol_string("IPv4", "Router")
+}
+
+pub fn dhcp_client_id_get() -> Result<Option<String>> {
+    protocol_string("IPv4", "DHCPClientID")
+}
+
+pub fn ipv4_config_set(method: &str) -> Result<()> {
+    let service = wifi_service()?;
+    match method {
+        "dhcp" => {
+            let client_id = dhcp_client_id_get()?.unwrap_or_default();
+            if client_id.is_empty() {
+                networksetup_status(&["-setdhcp", &service])
+            } else {
+                networksetup_status(&["-setdhcp", &service, &client_id])
+            }
+        }
+        "dhcp-manual" => {
+            let address = ipv4_address_get()?.ok_or(Error::Unsupported("IPv4 address is empty"))?;
+            networksetup_status(&["-setmanualwithdhcprouter", &service, &address])
+        }
+        "manual" => {
+            let status = get()?;
+            let address = ipv4_address_get()?
+                .or(status.ipv4_address)
+                .ok_or(Error::Unsupported("IPv4 address is empty"))?;
+            let subnet = ipv4_subnet_mask_get()?.unwrap_or_else(|| "255.255.255.0".into());
+            let router = ipv4_router_get()?
+                .or(status.router)
+                .ok_or(Error::Unsupported("IPv4 router is empty"))?;
+            networksetup_status(&["-setmanual", &service, &address, &subnet, &router])
+        }
+        "off" => networksetup_status(&["-setv4off", &service]),
+        _ => Err(Error::Unsupported("unknown IPv4 configuration method")),
+    }
+}
+
+pub fn dhcp_client_id_set(client_id: &str) -> Result<()> {
+    let service = wifi_service()?;
+    if client_id.is_empty() {
+        networksetup_status(&["-setdhcp", &service])?;
+        clear_dhcp_client_id()
+    } else {
+        networksetup_status(&["-setdhcp", &service, client_id])
+    }
+}
+
+pub fn renew_dhcp_lease() -> Result<()> {
+    let interface = wifi_interface()?;
+    let status = Command::new("/usr/sbin/scutil")
+        .args(["--renew", &interface])
+        .status()?;
+    if !status.success() {
+        return Err(Error::Unsupported("DHCP lease renewal failed"));
+    }
+    Ok(())
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -972,6 +1131,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             next.parse()
                 .map_err(|_| Error::Unsupported("invalid Wi-Fi MTU"))?,
         ),
+        "ipv4-config" => ipv4_config_set(next),
+        "dhcp-client-id" => dhcp_client_id_set(next),
+        "renew-dhcp-lease" => renew_dhcp_lease(),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }

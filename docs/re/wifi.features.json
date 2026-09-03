@@ -177,7 +177,9 @@
       "kind": "enum",
       "sources": ["ax:Using DHCP|Using DHCP with Manual Address|Manually|Off"],
       "store": "SystemConfiguration IPv4 ConfigMethod",
-      "state": "identified"
+      "state": "slint",
+      "home": "Using DHCP",
+      "notes": "Rust/CLI/Slint map DHCP, INFORM, Manual, and Off to networksetup. Active-interface mode mutation remains deliberately unverified pending an atomic connectivity guard."
     },
     {
       "id": "details-tcp-ipv4-address",
@@ -210,7 +212,8 @@
       "kind": "action",
       "sources": ["ax:Renew DHCP Lease"],
       "store": "DHCP lease renewal through SystemConfiguration",
-      "state": "identified"
+      "state": "slint",
+      "notes": "Rust action invokes scutil --renew on the discovered Wi-Fi interface; CLI and Slint action plumbing are wired. Runtime renewal equivalence remains to be traced."
     },
     {
       "id": "details-tcp-dhcp-client-id",
@@ -218,7 +221,9 @@
       "kind": "field",
       "sources": ["ax:DHCP client ID (if required)"],
       "store": "SystemConfiguration DHCP ClientID",
-      "state": "identified"
+      "state": "slint",
+      "home": "",
+      "notes": "Rust ss2-probe rendered in fresh Settings. Empty restore requires scutil --prefs to remove DHCPClientID because networksetup -setdhcp retains it; Rust now performs that exact removal. Settings-origin text edit remains open."
     },
     {
       "id": "details-tcp-ipv6-config",
