@@ -1,3 +1,5 @@
+import { LineEdit } from "std-widgets.slint";
+
 export struct NavItem {
     id: string,
     label: string,
@@ -6,6 +8,7 @@ export struct NavItem {
 export struct Field {
     key: string,
     value: string,
+    editable: bool,
 }
 
 export component AppWindow inherits Window {
@@ -31,6 +34,7 @@ export component AppWindow inherits Window {
     callback nudge-value(int);
     callback pick-nav(int);
     callback pick-field(int);
+    callback commit-field(int, string);
 
     property <color> ink: #0e0e0e;
     property <color> paper: #e8e4d4;
@@ -385,7 +389,19 @@ export component AppWindow inherits Window {
                                                 overflow: elide;
                                             }
 
-                                            Text {
+                                            if field.editable: LineEdit {
+                                                text: field.value;
+                                                font-family: "monospace";
+                                                font-size: unit * 0.9;
+                                                horizontal-stretch: 1;
+                                                accepted(text) => {
+                                                    root.pick-field(i);
+                                                    root.commit-field(i, text);
+                                                    keys.focus();
+                                                }
+                                            }
+
+                                            if !field.editable: Text {
                                                 text: field.value;
                                                 color: ink;
                                                 font-size: unit * 0.95;

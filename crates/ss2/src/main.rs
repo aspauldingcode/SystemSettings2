@@ -22,8 +22,8 @@ use system_settings_core::notifications;
 use system_settings_core::screen_time;
 use system_settings_core::sip;
 use system_settings_core::sound;
-use system_settings_core::wallpaper::{self, WallpaperStatus};
 use system_settings_core::vpn;
+use system_settings_core::wallpaper::{self, WallpaperStatus};
 use system_settings_core::wifi::{self, WifiStatus};
 
 fn usage() -> ! {
@@ -60,7 +60,11 @@ Wallpaper keys:  placement saver-delay saver-mode
 Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  limit-ip-tracking:<SSID>, private-address:<SSID>,
                  ask-to-join-networks, auto-hotspot, require-admin-*,
-                 show-legacy-networks (root);
+                 show-legacy-networks, proxy-auto-discovery,
+                 proxy-auto-config, proxy-auto-config-url,
+                 proxy-http/https/socks and matching -server/-port,
+                 dns-servers, search-domains, proxy-bypass,
+                 hardware-config, hardware-mtu, hardware-mtu-custom (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -455,13 +459,13 @@ fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
         if w.show_on_all_spaces { "on" } else { "off" },
     );
     print_one("placement", key, w.placement.as_str());
-    print_one(
-        "desktop",
-        key,
-        w.desktop.as_deref().unwrap_or("—"),
-    );
+    print_one("desktop", key, w.desktop.as_deref().unwrap_or("—"));
     print_one("idle", key, w.idle.as_deref().unwrap_or("—"));
-    print_one("saver-delay", key, format_delay(w.screen_saver_idle_seconds));
+    print_one(
+        "saver-delay",
+        key,
+        format_delay(w.screen_saver_idle_seconds),
+    );
     print_one("saver-mode", key, w.screen_saver_mode.as_str());
     print_one(
         "clock-font",
@@ -493,7 +497,11 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         w.current_network.as_deref().unwrap_or("—"),
     );
     print_one("interface", key, &w.interface);
-    print_one("ipv4-address", key, w.ipv4_address.as_deref().unwrap_or("—"));
+    print_one(
+        "ipv4-address",
+        key,
+        w.ipv4_address.as_deref().unwrap_or("—"),
+    );
     print_one("router", key, w.router.as_deref().unwrap_or("—"));
     print_one(
         "wifi-address",
@@ -577,6 +585,141 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         key,
         wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
     );
+    print_one(
+        "proxy-auto-discovery",
+        key,
+        if wifi::proxy_auto_discovery_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    print_one(
+        "proxy-auto-config",
+        key,
+        if wifi::proxy_auto_config_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    print_one(
+        "proxy-auto-config-url",
+        key,
+        wifi::proxy_auto_config_url_get()
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| "—".into()),
+    );
+    print_one(
+        "proxy-http",
+        key,
+        if wifi::web_proxy_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    let http = wifi::web_proxy_endpoint_get().ok();
+    print_one(
+        "proxy-http-server",
+        key,
+        http.as_ref()
+            .map(|value| value.server.as_str())
+            .unwrap_or(""),
+    );
+    print_one(
+        "proxy-http-port",
+        key,
+        http.as_ref()
+            .map(|value| value.port.to_string())
+            .unwrap_or_else(|| "0".into()),
+    );
+    print_one(
+        "proxy-https",
+        key,
+        if wifi::secure_web_proxy_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    let https = wifi::secure_web_proxy_endpoint_get().ok();
+    print_one(
+        "proxy-https-server",
+        key,
+        https
+            .as_ref()
+            .map(|value| value.server.as_str())
+            .unwrap_or(""),
+    );
+    print_one(
+        "proxy-https-port",
+        key,
+        https
+            .as_ref()
+            .map(|value| value.port.to_string())
+            .unwrap_or_else(|| "0".into()),
+    );
+    print_one(
+        "proxy-socks",
+        key,
+        if wifi::socks_proxy_get().unwrap_or(false) {
+            "on"
+        } else {
+            "off"
+        },
+    );
+    let socks = wifi::socks_proxy_endpoint_get().ok();
+    print_one(
+        "proxy-socks-server",
+        key,
+        socks
+            .as_ref()
+            .map(|value| value.server.as_str())
+            .unwrap_or(""),
+    );
+    print_one(
+        "proxy-socks-port",
+        key,
+        socks
+            .as_ref()
+            .map(|value| value.port.to_string())
+            .unwrap_or_else(|| "0".into()),
+    );
+    print_one(
+        "dns-servers",
+        key,
+        wifi::dns_servers_get().unwrap_or_default().join(","),
+    );
+    print_one(
+        "search-domains",
+        key,
+        wifi::search_domains_get().unwrap_or_default().join(","),
+    );
+    print_one(
+        "proxy-bypass",
+        key,
+        wifi::proxy_bypass_domains_get()
+            .unwrap_or_default()
+            .join(","),
+    );
+    print_one(
+        "hardware-config",
+        key,
+        if wifi::hardware_manual_get().unwrap_or(false) {
+            "manual"
+        } else {
+            "automatic"
+        },
+    );
+    let mtu = wifi::hardware_mtu_get().unwrap_or(1500);
+    print_one(
+        "hardware-mtu",
+        key,
+        if mtu == 1500 { "standard" } else { "custom" },
+    );
+    print_one("hardware-mtu-custom", key, mtu.to_string());
     if key.is_some()
         && ![
             "power",
@@ -592,6 +735,24 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "require-admin-network-change",
             "require-admin-power-toggle",
             "show-legacy-networks",
+            "proxy-auto-discovery",
+            "proxy-auto-config",
+            "proxy-auto-config-url",
+            "proxy-http",
+            "proxy-http-server",
+            "proxy-http-port",
+            "proxy-https",
+            "proxy-https-server",
+            "proxy-https-port",
+            "proxy-socks",
+            "proxy-socks-server",
+            "proxy-socks-port",
+            "dns-servers",
+            "search-domains",
+            "proxy-bypass",
+            "hardware-config",
+            "hardware-mtu",
+            "hardware-mtu-custom",
         ]
         .contains(&key.unwrap())
     {

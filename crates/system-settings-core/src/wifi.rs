@@ -17,7 +17,10 @@ use std::time::SystemTime;
 
 use crate::{Error, Result};
 
-const AIRPORT_PLIST: &str = "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist";
+const AIRPORT_PLIST: &str =
+    "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist";
+const NETWORK_PREFERENCES_PLIST: &str =
+    "/Library/Preferences/SystemConfiguration/preferences.plist";
 /// Root-owned (0600) — not directly readable by an unprivileged process.
 /// Kept here for documentation; `known_network_count` degrades to `Ok(0)`.
 const KNOWN_NETWORKS_PLIST: &str = "/Library/Preferences/com.apple.wifi.known-networks.plist";
@@ -44,6 +47,14 @@ pub struct KnownNetwork {
     pub security_types: Vec<String>,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProxyEndpoint {
+    pub enabled: bool,
+    pub server: String,
+    pub port: u16,
+    pub authenticated: bool,
+}
+
 fn networksetup() -> &'static str {
     "/usr/sbin/networksetup"
 }
@@ -54,6 +65,53 @@ fn networksetup_output(args: &[&str]) -> Result<String> {
         return Err(Error::Unsupported("networksetup command failed"));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+fn networksetup_status(args: &[&str]) -> Result<()> {
+    let status = Command::new(networksetup()).args(args).status()?;
+    if !status.success() {
+        return Err(Error::Unsupported(
+            "networksetup write failed; administrator authorization may be required",
+        ));
+    }
+    Ok(())
+}
+
+fn networksetup_list_get(command: &str) -> Result<Vec<String>> {
+    let service = wifi_service()?;
+    let text = networksetup_output(&[command, &service])?;
+    Ok(text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with("There aren't any"))
+        .map(str::to_owned)
+        .collect())
+}
+
+fn networksetup_list_set(command: &str, values: &[String]) -> Result<()> {
+    let service = wifi_service()?;
+    let mut args = vec![command.to_owned(), service];
+    if values.is_empty() {
+        args.push("Empty".into());
+    } else {
+        args.extend(values.iter().cloned());
+    }
+    let status = Command::new(networksetup()).args(&args).status()?;
+    if !status.success() {
+        return Err(Error::Unsupported(
+            "networksetup list write failed; administrator authorization may be required",
+        ));
+    }
+    Ok(())
+}
+
+fn comma_values(value: &str) -> Vec<String> {
+    value
+        .split(',')
+        .map(str::trim)
+        .filter(|item| !item.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// Parses `networksetup -listallhardwareports` for the Wi-Fi `Device:` line.
@@ -117,10 +175,7 @@ fn uid_index(value: &plist::Value) -> Option<usize> {
 
 fn ssid_from_scan_archive(bytes: &[u8]) -> Option<String> {
     let archive = plist::Value::from_reader(Cursor::new(bytes)).ok()?;
-    let objects = archive
-        .as_dictionary()?
-        .get("$objects")?
-        .as_array()?;
+    let objects = archive.as_dictionary()?.get("$objects")?.as_array()?;
     let root = objects.get(1)?.as_dictionary()?;
     let keys = root.get("NS.keys")?.as_array()?;
     let values = root.get("NS.objects")?.as_array()?;
@@ -149,10 +204,9 @@ fn current_network_from_dynamic_store(interface: &str) -> Result<Option<String>>
         return Err(Error::Unsupported("scutil AirPort state failed"));
     }
     let text = String::from_utf8_lossy(&output.stdout);
-    let hex = text.lines().find_map(|line| {
-        line.trim()
-            .strip_prefix("CachedScanRecord : <data> 0x")
-    });
+    let hex = text
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("CachedScanRecord : <data> 0x"));
     Ok(hex
         .and_then(decode_hex)
         .as_deref()
@@ -177,8 +231,7 @@ fn parse_service_details(text: &str) -> (Option<String>, Option<String>, Option<
 fn service_details() -> Result<(Option<String>, Option<String>, Option<String>)> {
     let service = wifi_service()?;
     Ok(parse_service_details(&networksetup_output(&[
-        "-getinfo",
-        &service,
+        "-getinfo", &service,
     ])?))
 }
 
@@ -258,7 +311,8 @@ pub fn remember_joined_networks() -> Result<bool> {
 /// 0600 root-owned store; unreadable without privilege escalation this
 /// process does not request. Returns 0 rather than failing `get()`.
 pub fn known_network_count() -> Result<usize> {
-    let v = plist::Value::from_file(KNOWN_NETWORKS_PLIST).map_err(|e| Error::Plist(e.to_string()))?;
+    let v =
+        plist::Value::from_file(KNOWN_NETWORKS_PLIST).map_err(|e| Error::Plist(e.to_string()))?;
     Ok(v.into_dictionary().map(|d| d.len()).unwrap_or(0))
 }
 
@@ -269,10 +323,7 @@ fn known_network_dictionary() -> Result<plist::Dictionary> {
         .ok_or_else(|| Error::Plist("known-network preferences root not a dict".into()))
 }
 
-fn profile<'a>(
-    networks: &'a plist::Dictionary,
-    ssid: &str,
-) -> Result<&'a plist::Dictionary> {
+fn profile<'a>(networks: &'a plist::Dictionary, ssid: &str) -> Result<&'a plist::Dictionary> {
     networks
         .get(&format!("wifi.network.ssid.{ssid}"))
         .and_then(plist::Value::as_dictionary)
@@ -397,7 +448,10 @@ fn write_plist_dictionary(path: &str, dictionary: plist::Dictionary) -> Result<(
         value
             .to_file_binary(&temp)
             .map_err(|error| Error::Plist(error.to_string()))?;
-        fs::set_permissions(&temp, fs::Permissions::from_mode(metadata.permissions().mode()))?;
+        fs::set_permissions(
+            &temp,
+            fs::Permissions::from_mode(metadata.permissions().mode()),
+        )?;
         fs::rename(&temp, path)?;
         Ok(())
     })();
@@ -442,10 +496,7 @@ pub fn limit_ip_tracking_set(ssid: &str, enabled: bool) -> Result<()> {
     if enabled {
         profile.remove("PrivacyProxyEnabled");
     } else {
-        profile.insert(
-            "PrivacyProxyEnabled".into(),
-            plist::Value::Boolean(false),
-        );
+        profile.insert("PrivacyProxyEnabled".into(), plist::Value::Boolean(false));
     }
     write_known_networks(networks)?;
     reload_airportd()
@@ -561,6 +612,299 @@ pub fn legacy_networks_set(enabled: bool) -> Result<()> {
     airport_bool_set("AllowLegacyNetworks", enabled, true)
 }
 
+pub fn proxy_auto_discovery_get() -> Result<bool> {
+    let service = wifi_service()?;
+    let text = networksetup_output(&["-getproxyautodiscovery", &service])?;
+    Ok(text
+        .lines()
+        .any(|line| line.trim() == "Auto Proxy Discovery: On"))
+}
+
+pub fn proxy_auto_discovery_set(enabled: bool) -> Result<()> {
+    let service = wifi_service()?;
+    networksetup_status(&[
+        "-setproxyautodiscovery",
+        &service,
+        if enabled { "on" } else { "off" },
+    ])
+}
+
+pub fn proxy_auto_config_get() -> Result<bool> {
+    let service = wifi_service()?;
+    let text = networksetup_output(&["-getautoproxyurl", &service])?;
+    Ok(text.lines().any(|line| line.trim() == "Enabled: Yes"))
+}
+
+pub fn proxy_auto_config_url_get() -> Result<Option<String>> {
+    let service = wifi_service()?;
+    let text = networksetup_output(&["-getautoproxyurl", &service])?;
+    Ok(text.lines().find_map(|line| {
+        line.trim()
+            .strip_prefix("URL: ")
+            .filter(|value| !value.is_empty() && *value != "(null)")
+            .map(str::to_owned)
+    }))
+}
+
+pub fn proxy_auto_config_set(enabled: bool) -> Result<()> {
+    if enabled && proxy_auto_config_url_get()?.is_none() {
+        return Err(Error::Unsupported(
+            "automatic proxy configuration requires a URL",
+        ));
+    }
+    let service = wifi_service()?;
+    networksetup_status(&[
+        "-setautoproxystate",
+        &service,
+        if enabled { "on" } else { "off" },
+    ])
+}
+
+pub fn proxy_auto_config_url_set(url: &str) -> Result<()> {
+    if url.trim().is_empty() {
+        return Err(Error::Unsupported("proxy configuration URL is empty"));
+    }
+    let service = wifi_service()?;
+    networksetup_status(&["-setautoproxyurl", &service, url])
+}
+
+fn proxy_enabled(command: &str) -> Result<bool> {
+    Ok(proxy_endpoint(command)?.enabled)
+}
+
+fn proxy_state_set(command: &str, enabled: bool) -> Result<()> {
+    let service = wifi_service()?;
+    networksetup_status(&[command, &service, if enabled { "on" } else { "off" }])
+}
+
+fn proxy_endpoint(command: &str) -> Result<ProxyEndpoint> {
+    let service = wifi_service()?;
+    let text = networksetup_output(&[command, &service])?;
+    let value = |prefix: &str| {
+        text.lines()
+            .find_map(|line| line.trim().strip_prefix(prefix))
+            .map(str::trim)
+    };
+    Ok(ProxyEndpoint {
+        enabled: value("Enabled: ") == Some("Yes"),
+        server: value("Server: ").unwrap_or_default().to_owned(),
+        port: value("Port: ")
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(0),
+        authenticated: value("Authenticated Proxy Enabled: ") == Some("1"),
+    })
+}
+
+fn proxy_endpoint_set(command: &str, server: &str, port: u16) -> Result<()> {
+    let service = wifi_service()?;
+    networksetup_status(&[command, &service, server, &port.to_string(), "off", "", ""])
+}
+
+pub fn web_proxy_get() -> Result<bool> {
+    proxy_enabled("-getwebproxy")
+}
+
+pub fn web_proxy_set(enabled: bool) -> Result<()> {
+    proxy_state_set("-setwebproxystate", enabled)
+}
+
+pub fn web_proxy_endpoint_get() -> Result<ProxyEndpoint> {
+    proxy_endpoint("-getwebproxy")
+}
+
+pub fn web_proxy_server_set(server: &str) -> Result<()> {
+    let current = web_proxy_endpoint_get()?;
+    if current.authenticated {
+        return Err(Error::Unsupported(
+            "refusing to replace authenticated web proxy without credentials",
+        ));
+    }
+    proxy_endpoint_set(
+        "-setwebproxy",
+        server,
+        if current.port == 0 {
+            8080
+        } else {
+            current.port
+        },
+    )
+}
+
+pub fn web_proxy_port_set(port: u16) -> Result<()> {
+    let current = web_proxy_endpoint_get()?;
+    if current.authenticated {
+        return Err(Error::Unsupported(
+            "refusing to replace authenticated web proxy without credentials",
+        ));
+    }
+    if current.server.is_empty() {
+        return Err(Error::Unsupported("web proxy server is empty"));
+    }
+    proxy_endpoint_set("-setwebproxy", &current.server, port)
+}
+
+pub fn secure_web_proxy_get() -> Result<bool> {
+    proxy_enabled("-getsecurewebproxy")
+}
+
+pub fn secure_web_proxy_set(enabled: bool) -> Result<()> {
+    proxy_state_set("-setsecurewebproxystate", enabled)
+}
+
+pub fn secure_web_proxy_endpoint_get() -> Result<ProxyEndpoint> {
+    proxy_endpoint("-getsecurewebproxy")
+}
+
+pub fn secure_web_proxy_server_set(server: &str) -> Result<()> {
+    let current = secure_web_proxy_endpoint_get()?;
+    if current.authenticated {
+        return Err(Error::Unsupported(
+            "refusing to replace authenticated secure web proxy without credentials",
+        ));
+    }
+    proxy_endpoint_set(
+        "-setsecurewebproxy",
+        server,
+        if current.port == 0 {
+            8080
+        } else {
+            current.port
+        },
+    )
+}
+
+pub fn secure_web_proxy_port_set(port: u16) -> Result<()> {
+    let current = secure_web_proxy_endpoint_get()?;
+    if current.authenticated {
+        return Err(Error::Unsupported(
+            "refusing to replace authenticated secure web proxy without credentials",
+        ));
+    }
+    if current.server.is_empty() {
+        return Err(Error::Unsupported("secure web proxy server is empty"));
+    }
+    proxy_endpoint_set("-setsecurewebproxy", &current.server, port)
+}
+
+pub fn socks_proxy_get() -> Result<bool> {
+    proxy_enabled("-getsocksfirewallproxy")
+}
+
+pub fn socks_proxy_set(enabled: bool) -> Result<()> {
+    proxy_state_set("-setsocksfirewallproxystate", enabled)
+}
+
+pub fn socks_proxy_endpoint_get() -> Result<ProxyEndpoint> {
+    proxy_endpoint("-getsocksfirewallproxy")
+}
+
+pub fn socks_proxy_server_set(server: &str) -> Result<()> {
+    let current = socks_proxy_endpoint_get()?;
+    if current.authenticated {
+        return Err(Error::Unsupported(
+            "refusing to replace authenticated SOCKS proxy without credentials",
+        ));
+    }
+    proxy_endpoint_set(
+        "-setsocksfirewallproxy",
+        server,
+        if current.port == 0 {
+            1080
+        } else {
+            current.port
+        },
+    )
+}
+
+pub fn socks_proxy_port_set(port: u16) -> Result<()> {
+    let current = socks_proxy_endpoint_get()?;
+    if current.authenticated {
+        return Err(Error::Unsupported(
+            "refusing to replace authenticated SOCKS proxy without credentials",
+        ));
+    }
+    if current.server.is_empty() {
+        return Err(Error::Unsupported("SOCKS proxy server is empty"));
+    }
+    proxy_endpoint_set("-setsocksfirewallproxy", &current.server, port)
+}
+
+pub fn dns_servers_get() -> Result<Vec<String>> {
+    networksetup_list_get("-getdnsservers")
+}
+
+pub fn dns_servers_set(servers: &[String]) -> Result<()> {
+    networksetup_list_set("-setdnsservers", servers)
+}
+
+pub fn search_domains_get() -> Result<Vec<String>> {
+    networksetup_list_get("-getsearchdomains")
+}
+
+pub fn search_domains_set(domains: &[String]) -> Result<()> {
+    networksetup_list_set("-setsearchdomains", domains)
+}
+
+pub fn proxy_bypass_domains_get() -> Result<Vec<String>> {
+    networksetup_list_get("-getproxybypassdomains")
+}
+
+pub fn proxy_bypass_domains_set(domains: &[String]) -> Result<()> {
+    networksetup_list_set("-setproxybypassdomains", domains)
+}
+
+pub fn hardware_manual_get() -> Result<bool> {
+    let interface = wifi_interface()?;
+    let value = plist::Value::from_file(NETWORK_PREFERENCES_PLIST)
+        .map_err(|_| Error::Unsupported("unable to read network preferences"))?;
+    let root = value
+        .as_dictionary()
+        .ok_or(Error::Unsupported("network preferences root"))?;
+    let current_set = root
+        .get("CurrentSet")
+        .and_then(plist::Value::as_string)
+        .and_then(|path| path.strip_prefix("/Sets/"))
+        .ok_or(Error::Unsupported("current network set"))?;
+    let airport = root
+        .get("Sets")
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|sets| sets.get(current_set))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|set| set.get("Network"))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|network| network.get("Interface"))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|interfaces| interfaces.get(&interface))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|interface| interface.get("AirPort"))
+        .and_then(plist::Value::as_dictionary);
+    Ok(airport.is_some_and(|dictionary| dictionary.contains_key("MTU")))
+}
+
+pub fn hardware_mtu_get() -> Result<u16> {
+    let interface = wifi_interface()?;
+    let text = networksetup_output(&["-getMTU", &interface])?;
+    text.split("Current Setting: ")
+        .nth(1)
+        .and_then(|value| value.trim().trim_end_matches(')').parse().ok())
+        .ok_or(Error::Unsupported("unable to parse Wi-Fi MTU"))
+}
+
+pub fn hardware_automatic_set() -> Result<()> {
+    let interface = wifi_interface()?;
+    networksetup_status(&["-setMTUAndMediaAutomatically", &interface])
+}
+
+pub fn hardware_mtu_set(mtu: u16) -> Result<()> {
+    if !(1280..=1500).contains(&mtu) {
+        return Err(Error::Unsupported(
+            "Wi-Fi MTU must be between 1280 and 1500",
+        ));
+    }
+    let interface = wifi_interface()?;
+    networksetup_status(&["-setMTU", &interface, &mtu.to_string()])
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -597,6 +941,37 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "require-admin-network-change" => require_admin_network_change_set(next == "on"),
         "require-admin-power-toggle" => require_admin_power_toggle_set(next == "on"),
         "show-legacy-networks" => legacy_networks_set(next == "on"),
+        "proxy-auto-discovery" => proxy_auto_discovery_set(next == "on"),
+        "proxy-auto-config" => proxy_auto_config_set(next == "on"),
+        "proxy-auto-config-url" => proxy_auto_config_url_set(next),
+        "proxy-http" => web_proxy_set(next == "on"),
+        "proxy-http-server" => web_proxy_server_set(next),
+        "proxy-http-port" => web_proxy_port_set(
+            next.parse()
+                .map_err(|_| Error::Unsupported("invalid web proxy port"))?,
+        ),
+        "proxy-https" => secure_web_proxy_set(next == "on"),
+        "proxy-https-server" => secure_web_proxy_server_set(next),
+        "proxy-https-port" => secure_web_proxy_port_set(
+            next.parse()
+                .map_err(|_| Error::Unsupported("invalid secure web proxy port"))?,
+        ),
+        "proxy-socks" => socks_proxy_set(next == "on"),
+        "proxy-socks-server" => socks_proxy_server_set(next),
+        "proxy-socks-port" => socks_proxy_port_set(
+            next.parse()
+                .map_err(|_| Error::Unsupported("invalid SOCKS proxy port"))?,
+        ),
+        "dns-servers" => dns_servers_set(&comma_values(next)),
+        "search-domains" => search_domains_set(&comma_values(next)),
+        "proxy-bypass" => proxy_bypass_domains_set(&comma_values(next)),
+        "hardware-config" if next == "automatic" => hardware_automatic_set(),
+        "hardware-config" if next == "manual" => hardware_mtu_set(hardware_mtu_get()?),
+        "hardware-mtu" if next == "standard" => hardware_mtu_set(1500),
+        "hardware-mtu-custom" => hardware_mtu_set(
+            next.parse()
+                .map_err(|_| Error::Unsupported("invalid Wi-Fi MTU"))?,
+        ),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }
@@ -624,10 +999,7 @@ mod tests {
         );
         set_profile_bool(&mut networks, "Test", "LowDataMode", true).unwrap();
         assert_eq!(
-            networks["wifi.network.ssid.Test"]
-                .as_dictionary()
-                .unwrap()["LowDataMode"]
-                .as_boolean(),
+            networks["wifi.network.ssid.Test"].as_dictionary().unwrap()["LowDataMode"].as_boolean(),
             Some(true)
         );
         set_profile_bool(&mut networks, "Test", "LowDataMode", false).unwrap();

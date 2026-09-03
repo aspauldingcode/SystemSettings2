@@ -407,6 +407,143 @@ private enum SS2Dump {
     return false
   }
 
+  static func selectAXRow(_ el: AXUIElement, matching target: String, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let values = [
+      axAttr(el, kAXTitleAttribute as CFString) as? String,
+      axAttr(el, kAXValueAttribute as CFString) as? String,
+      axAttr(el, kAXDescriptionAttribute as CFString) as? String,
+    ].compactMap { $0 }
+    if values.contains(target) {
+      var candidate: AXUIElement? = el
+      for _ in 0..<8 {
+        guard let current = candidate else { break }
+        let role = axAttr(current, kAXRoleAttribute as CFString) as? String
+        if role == kAXRowRole as String {
+          let selected = AXUIElementSetAttributeValue(
+            current,
+            kAXSelectedAttribute as CFString,
+            kCFBooleanTrue
+          )
+          if selected == .success {
+            return true
+          }
+          if AXUIElementPerformAction(current, kAXPressAction as CFString) == .success {
+            return true
+          }
+        }
+        candidate = axAttr(current, kAXParentAttribute as CFString) as! AXUIElement?
+      }
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children where selectAXRow(child, matching: target, count: &count) {
+        return true
+      }
+    }
+    return false
+  }
+
+  static func activateAXMenuItem(_ el: AXUIElement, matching target: String, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    let title = axAttr(el, kAXTitleAttribute as CFString) as? String
+    if role == kAXMenuItemRole as String, title == target {
+      return AXUIElementPerformAction(el, kAXPressAction as CFString) == .success
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children where activateAXMenuItem(child, matching: target, count: &count) {
+        return true
+      }
+    }
+    return false
+  }
+
+  static func setAXField(
+    _ el: AXUIElement,
+    identifier: String,
+    occurrence: Int,
+    value: String,
+    seen: inout Int,
+    count: inout Int
+  ) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    let id = axAttr(el, kAXIdentifierAttribute as CFString) as? String
+    if role == kAXTextFieldRole as String, id == identifier {
+      if seen == occurrence {
+        let focused = AXUIElementSetAttributeValue(
+          el,
+          kAXFocusedAttribute as CFString,
+          kCFBooleanTrue
+        )
+        guard focused == .success else { return false }
+        let current = (axAttr(el, kAXValueAttribute as CFString) as? String) ?? ""
+        var range = CFRange(location: 0, length: current.utf16.count)
+        if let selection = AXValueCreate(.cfRange, &range) {
+          _ = AXUIElementSetAttributeValue(
+            el,
+            kAXSelectedTextRangeAttribute as CFString,
+            selection
+          )
+        }
+        let utf16 = Array(value.utf16)
+        if let down = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true),
+          let up = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: false)
+        {
+          utf16.withUnsafeBufferPointer { buffer in
+            guard let base = buffer.baseAddress else { return }
+            down.keyboardSetUnicodeString(
+              stringLength: buffer.count,
+              unicodeString: base
+            )
+            up.keyboardSetUnicodeString(
+              stringLength: buffer.count,
+              unicodeString: base
+            )
+          }
+          down.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
+          up.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
+        } else {
+          return false
+        }
+        if let tabDown = CGEvent(
+          keyboardEventSource: nil,
+          virtualKey: 48,
+          keyDown: true
+        ),
+          let tabUp = CGEvent(
+            keyboardEventSource: nil,
+            virtualKey: 48,
+            keyDown: false
+          )
+        {
+          tabDown.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
+          tabUp.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
+        }
+        Thread.sleep(forTimeInterval: 0.15)
+        return (axAttr(el, kAXValueAttribute as CFString) as? String) == value
+      }
+      seen += 1
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children
+      where setAXField(
+        child,
+        identifier: identifier,
+        occurrence: occurrence,
+        value: value,
+        seen: &seen,
+        count: &count
+      ) {
+        return true
+      }
+    }
+    return false
+  }
+
   static func openAXPopup(_ el: AXUIElement, value target: String, count: inout Int) -> Bool {
     guard count < maxNodes else { return false }
     count += 1
@@ -456,6 +593,43 @@ private enum SS2Dump {
               let activated = activateAXElement(app, matching: target, count: &count)
               log("swiftui-dump activate target=\(target) result=\(activated ? "ok" : "not-found")")
               dumpLabel = "activate-\(target)"
+            } else if label.hasPrefix("select:") {
+              let target = String(label.dropFirst("select:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let selected = selectAXRow(app, matching: target, count: &count)
+              log("swiftui-dump select target=\(target) result=\(selected ? "ok" : "not-found")")
+              dumpLabel = "select-\(target)"
+            } else if label.hasPrefix("menu:") {
+              let target = String(label.dropFirst("menu:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let activated = activateAXMenuItem(app, matching: target, count: &count)
+              log("swiftui-dump menu target=\(target) result=\(activated ? "ok" : "not-found")")
+              dumpLabel = "menu-\(target)"
+            } else if label.hasPrefix("field:") {
+              let spec = String(label.dropFirst("field:".count))
+              let assignment = spec.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+              let selector = assignment.first.map(String.init) ?? ""
+              let value = assignment.count == 2 ? String(assignment[1]) : ""
+              let parts = selector.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+              let identifier = parts.first.map(String.init) ?? ""
+              let occurrence = parts.count == 2 ? Int(parts[1]) ?? 0 : 0
+              var seen = 0
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let changed = setAXField(
+                app,
+                identifier: identifier,
+                occurrence: occurrence,
+                value: value,
+                seen: &seen,
+                count: &count
+              )
+              log(
+                "swiftui-dump field id=\(identifier) occurrence=\(occurrence) result=\(changed ? "ok" : "not-found")"
+              )
+              dumpLabel = "field-\(identifier)-\(occurrence)"
             } else if label.hasPrefix("popup:") {
               let target = String(label.dropFirst("popup:".count))
               var count = 0

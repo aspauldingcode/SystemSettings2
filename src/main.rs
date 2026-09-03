@@ -11,8 +11,8 @@ use system_settings_core::network;
 use system_settings_core::notifications;
 use system_settings_core::screen_time;
 use system_settings_core::sound;
-use system_settings_core::wallpaper;
 use system_settings_core::vpn;
+use system_settings_core::wallpaper;
 use system_settings_core::wifi;
 
 slint::include_modules!();
@@ -21,6 +21,7 @@ slint::include_modules!();
 enum Kind {
     Toggle,
     Cycle(&'static [&'static str]),
+    Text,
     Fixed,
 }
 
@@ -63,7 +64,11 @@ fn seed() -> Vec<Page> {
         live("memory", &a_info.memory, Kind::Fixed),
         live("serial", &a_info.serial, Kind::Fixed),
         live("macos", &a_info.os_name, Kind::Fixed),
-        live("version", &format!("Version {}", a_info.os_version), Kind::Fixed),
+        live(
+            "version",
+            &format!("Version {}", a_info.os_version),
+            Kind::Fixed,
+        ),
     ]);
     for pane in general::hosted_panes() {
         // Hub rows: Apple title as key (matches Settings buttons).
@@ -144,7 +149,11 @@ fn seed() -> Vec<Page> {
             "appearance",
             "02  appearance",
             vec![
-                live("theme", a.theme.as_str(), Kind::Cycle(&["light", "dark", "auto"])),
+                live(
+                    "theme",
+                    a.theme.as_str(),
+                    Kind::Cycle(&["light", "dark", "auto"]),
+                ),
                 live(
                     "liquid-glass",
                     a.glass.as_str(),
@@ -173,7 +182,10 @@ fn seed() -> Vec<Page> {
                 live(
                     "icon-tint",
                     &a.icon_tint,
-                    Kind::Cycle(&["Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite"]),
+                    Kind::Cycle(&[
+                        "Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink",
+                        "Graphite",
+                    ]),
                 ),
                 live(
                     "icon-style",
@@ -442,11 +454,7 @@ fn focus_fields() -> Vec<LiveField> {
         .and_then(|status| status.modes.iter().find(|mode| mode.active))
         .map(|mode| mode.name.as_str())
         .unwrap_or("none");
-    let mut fields = vec![live(
-        "active",
-        active_name,
-        Kind::Fixed,
-    )];
+    let mut fields = vec![live("active", active_name, Kind::Fixed)];
     if let Some(status) = focus {
         fields.extend(status.modes.into_iter().map(|mode| LiveField {
             key: "mode".into(),
@@ -473,7 +481,11 @@ fn vpn_fields() -> Vec<LiveField> {
         .map(|status| status.providers.len())
         .unwrap_or(0);
     let mut fields = vec![
-        live("configurations", &configuration_count.to_string(), Kind::Fixed),
+        live(
+            "configurations",
+            &configuration_count.to_string(),
+            Kind::Fixed,
+        ),
         live("providers", &provider_count.to_string(), Kind::Fixed),
     ];
     if let Some(provider) = vpn.and_then(|status| status.providers.into_iter().next()) {
@@ -546,6 +558,16 @@ fn battery_fields() -> Vec<LiveField> {
 
 fn wifi_fields() -> Vec<LiveField> {
     let w = wifi::get().ok();
+    let http = wifi::web_proxy_endpoint_get().ok();
+    let https = wifi::secure_web_proxy_endpoint_get().ok();
+    let socks = wifi::socks_proxy_endpoint_get().ok();
+    let dns_servers = wifi::dns_servers_get().unwrap_or_default().join(",");
+    let search_domains = wifi::search_domains_get().unwrap_or_default().join(",");
+    let proxy_bypass = wifi::proxy_bypass_domains_get()
+        .unwrap_or_default()
+        .join(",");
+    let hardware_manual = wifi::hardware_manual_get().unwrap_or(false);
+    let hardware_mtu = wifi::hardware_mtu_get().unwrap_or(1500);
     let mut fields = vec![
         live(
             "power",
@@ -638,6 +660,129 @@ fn wifi_fields() -> Vec<LiveField> {
             },
             Kind::Toggle,
         ),
+        live(
+            "proxy-auto-discovery",
+            if wifi::proxy_auto_discovery_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "proxy-auto-config",
+            if wifi::proxy_auto_config_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "proxy-auto-config-url",
+            wifi::proxy_auto_config_url_get()
+                .ok()
+                .flatten()
+                .as_deref()
+                .unwrap_or("—"),
+            Kind::Text,
+        ),
+        live(
+            "proxy-http",
+            if wifi::web_proxy_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "proxy-http-server",
+            http.as_ref()
+                .map(|value| value.server.as_str())
+                .unwrap_or(""),
+            Kind::Text,
+        ),
+        live(
+            "proxy-http-port",
+            &http
+                .as_ref()
+                .map(|value| value.port.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Text,
+        ),
+        live(
+            "proxy-https",
+            if wifi::secure_web_proxy_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "proxy-https-server",
+            https
+                .as_ref()
+                .map(|value| value.server.as_str())
+                .unwrap_or(""),
+            Kind::Text,
+        ),
+        live(
+            "proxy-https-port",
+            &https
+                .as_ref()
+                .map(|value| value.port.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Text,
+        ),
+        live(
+            "proxy-socks",
+            if wifi::socks_proxy_get().unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "proxy-socks-server",
+            socks
+                .as_ref()
+                .map(|value| value.server.as_str())
+                .unwrap_or(""),
+            Kind::Text,
+        ),
+        live(
+            "proxy-socks-port",
+            &socks
+                .as_ref()
+                .map(|value| value.port.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Text,
+        ),
+        live("dns-servers", &dns_servers, Kind::Text),
+        live("search-domains", &search_domains, Kind::Text),
+        live("proxy-bypass", &proxy_bypass, Kind::Text),
+        live(
+            "hardware-config",
+            if hardware_manual {
+                "manual"
+            } else {
+                "automatic"
+            },
+            Kind::Cycle(&["automatic", "manual"]),
+        ),
+        live(
+            "hardware-mtu",
+            if hardware_mtu == 1500 {
+                "standard"
+            } else {
+                "custom"
+            },
+            Kind::Cycle(&["standard", "custom"]),
+        ),
+        live("hardware-mtu-custom", &hardware_mtu.to_string(), Kind::Text),
     ];
     if let Ok(networks) = wifi::known_networks() {
         for network in networks {
@@ -724,7 +869,7 @@ fn wrap(index: usize, len: usize, delta: i32) -> usize {
 
 fn nudge(field: &mut LiveField, delta: i32) {
     match field.kind {
-        Kind::Fixed => {}
+        Kind::Fixed | Kind::Text => {}
         Kind::Toggle => {
             field.value = if field.value == "on" { "off" } else { "on" }.into();
         }
@@ -760,7 +905,11 @@ fn apply(page_id: &str, field: &LiveField) {
 fn fingerprint(st: &State) -> String {
     st.pages
         .iter()
-        .flat_map(|p| p.fields.iter().map(|f| format!("{}:{}={}", p.id, f.key, f.value)))
+        .flat_map(|p| {
+            p.fields
+                .iter()
+                .map(|f| format!("{}:{}={}", p.id, f.key, f.value))
+        })
         .collect()
 }
 
@@ -788,6 +937,7 @@ fn paint(ui: &AppWindow, state: &State) {
         .map(|f| Field {
             key: s(&f.key),
             value: s(&f.value),
+            editable: matches!(f.kind, Kind::Text),
         })
         .collect::<Vec<_>>();
 
@@ -845,9 +995,11 @@ fn main() -> Result<(), slint::PlatformError> {
                 let i = st.field;
                 let page_id = st.pages[nav].id.to_string();
                 if let Some(f) = st.pages[nav].fields.get_mut(i) {
-                    nudge(f, delta);
-                    let snapshot = f.clone();
-                    apply(&page_id, &snapshot);
+                    if matches!(f.kind, Kind::Toggle | Kind::Cycle(_)) {
+                        nudge(f, delta);
+                        let snapshot = f.clone();
+                        apply(&page_id, &snapshot);
+                    }
                 }
                 refresh(&mut st);
                 paint(&ui, &st);
@@ -864,6 +1016,26 @@ fn main() -> Result<(), slint::PlatformError> {
                     st.field = index as usize;
                     ui.set_field_index(st.field as i32);
                 }
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_commit_field(move |index, value| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                let nav = st.nav;
+                let index = index.max(0) as usize;
+                let page_id = st.pages[nav].id.to_string();
+                if let Some(field) = st.pages[nav].fields.get_mut(index) {
+                    if matches!(field.kind, Kind::Text) {
+                        field.value = value.to_string();
+                        let snapshot = field.clone();
+                        apply(&page_id, &snapshot);
+                    }
+                }
+                refresh(&mut st);
+                paint(&ui, &st);
             }
         });
 
@@ -886,17 +1058,21 @@ fn main() -> Result<(), slint::PlatformError> {
     let poll_ui = ui.as_weak();
     let poll_state = state.clone();
     let timer = slint::Timer::default();
-    timer.start(slint::TimerMode::Repeated, Duration::from_millis(800), move || {
-        let Some(ui) = poll_ui.upgrade() else {
-            return;
-        };
-        let mut st = poll_state.borrow_mut();
-        let before = fingerprint(&st);
-        refresh(&mut st);
-        if fingerprint(&st) != before {
-            paint(&ui, &st);
-        }
-    });
+    timer.start(
+        slint::TimerMode::Repeated,
+        Duration::from_millis(800),
+        move || {
+            let Some(ui) = poll_ui.upgrade() else {
+                return;
+            };
+            let mut st = poll_state.borrow_mut();
+            let before = fingerprint(&st);
+            refresh(&mut st);
+            if fingerprint(&st) != before {
+                paint(&ui, &st);
+            }
+        },
+    );
     std::mem::forget(timer);
 
     ui.run()

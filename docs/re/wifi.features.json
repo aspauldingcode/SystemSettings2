@@ -59,9 +59,10 @@
       "id": "hardware-address",
       "label": "Hardware Wi-Fi address",
       "kind": "read",
-      "sources": ["networksetup:-getinfo Wi-Fi ID"],
+      "sources": ["networksetup:-getinfo Wi-Fi ID", "ax:Details/Hardware/MAC address"],
       "store": "networksetup -getinfo <Wi-Fi service> Wi-Fi ID",
-      "state": "slint"
+      "state": "verified",
+      "notes": "Rust/CLI/Slint physical address matched the injected Hardware page; distinct from Summary's active private Wi-Fi address."
     },
     {
       "id": "current-security",
@@ -94,7 +95,7 @@
       "kind": "toggle",
       "sources": ["ax:Automatically join this network", "root-store:known-networks.plist"],
       "store": "known network profile AutoJoinDisabled; absent means enabled",
-      "state": "slint",
+      "state": "verified",
       "home": true,
       "notes": "Settings off+OK created AutoJoinDisabled=true. Rust removed it to restore on; fresh Details AX returned 1. Privileged Slint emits this per known network."
     },
@@ -104,7 +105,7 @@
       "kind": "enum",
       "sources": ["ax:Private Wi-Fi address", "root-store:known-networks.plist"],
       "store": "PrivateMACAddressModeUserSetting static|rotating|off; absence uses system default",
-      "state": "slint",
+      "state": "verified",
       "home": "default (Fixed)",
       "notes": "Settings Fixed→Rotating wrote rotating. Rust read it and removed the override to restore Fixed in a fresh dump."
     },
@@ -114,7 +115,7 @@
       "kind": "toggle",
       "sources": ["ax:Low data mode", "log:Toggled low data mode", "root-store:known-networks.plist"],
       "store": "known network profile LowDataMode; absent means false",
-      "state": "slint",
+      "state": "verified",
       "home": false,
       "notes": "Settings commit and privileged Rust on/off writes were observed in fresh Details dumps with restoration."
     },
@@ -124,57 +125,506 @@
       "kind": "toggle",
       "sources": ["ax:Limit IP address tracking", "binary:Saving limit ip tracking"],
       "store": "known network profile PrivacyProxyEnabled; absent means enabled, false means disabled",
-      "state": "slint",
+      "state": "verified",
       "home": true,
       "notes": "Settings off wrote false. Rust removed the field and fresh Details AX returned 1."
+    },
+    {
+      "id": "details-summary",
+      "label": "Current network summary",
+      "kind": "nav",
+      "sources": ["ax:Details/Bubbles/Connected"],
+      "store": "Details sheet navigation",
+      "state": "identified"
+    },
+    {
+      "id": "current-network-wifi-address",
+      "label": "Wi-Fi address",
+      "kind": "read",
+      "sources": ["ax:Details/Summary/Wi-Fi address"],
+      "store": "ifconfig active interface ether address",
+      "state": "verified",
+      "notes": "Rust/CLI/Slint ifconfig value 56:33:88:c1:a8:b7 matched injected Summary. Distinct from Hardware's physical MAC."
+    },
+    {
+      "id": "details-sheet-cancel",
+      "label": "Cancel",
+      "kind": "action",
+      "sources": ["ax:Details/Cancel"],
+      "store": "discard draft network-profile changes",
+      "state": "identified"
+    },
+    {
+      "id": "details-sheet-ok",
+      "label": "OK",
+      "kind": "action",
+      "sources": ["ax:Details/OK"],
+      "store": "commit draft network-profile changes through CoreWiFi/SystemConfiguration",
+      "state": "trapped",
+      "notes": "Prior per-network probes proved that changes remain draft until OK."
     },
     {
       "id": "details-tcp-ip",
       "label": "TCP/IP",
       "kind": "nav",
-      "sources": ["ax:Details/TCP/IP"],
-      "store": "SystemConfiguration network service; nested controls pending dump",
+      "sources": ["ax:Details/TCP/IP", "dump:details-tcp-ip-selected-1788431180"],
+      "store": "SystemConfiguration network service",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-ipv4-config",
+      "label": "Configure IPv4",
+      "kind": "enum",
+      "sources": ["ax:Using DHCP|Using DHCP with Manual Address|Manually|Off"],
+      "store": "SystemConfiguration IPv4 ConfigMethod",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-ipv4-address",
+      "label": "IP address",
+      "kind": "field",
+      "sources": ["ax:IPv4AddressTextField"],
+      "store": "SystemConfiguration IPv4 Addresses",
+      "state": "identified",
+      "notes": "Read-only under DHCP; editable in manual modes."
+    },
+    {
+      "id": "details-tcp-subnet-mask",
+      "label": "Subnet mask",
+      "kind": "field",
+      "sources": ["ax:IPv4SubnetMaskTextField"],
+      "store": "SystemConfiguration IPv4 SubnetMasks",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-ipv4-router",
+      "label": "Router",
+      "kind": "field",
+      "sources": ["ax:IPv4RouterTextField"],
+      "store": "SystemConfiguration IPv4 Router",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-renew-dhcp-lease",
+      "label": "Renew DHCP Lease",
+      "kind": "action",
+      "sources": ["ax:Renew DHCP Lease"],
+      "store": "DHCP lease renewal through SystemConfiguration",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-dhcp-client-id",
+      "label": "DHCP client ID (if required)",
+      "kind": "field",
+      "sources": ["ax:DHCP client ID (if required)"],
+      "store": "SystemConfiguration DHCP ClientID",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-ipv6-config",
+      "label": "Configure IPv6",
+      "kind": "enum",
+      "sources": ["ax:Automatically|Manually|Link-Local Only"],
+      "store": "SystemConfiguration IPv6 ConfigMethod",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-ipv6-addresses",
+      "label": "IPv6 address",
+      "kind": "list",
+      "sources": ["ax:IPv6 address/Prefix length table", "ax:IPv6AddressTextField"],
+      "store": "SystemConfiguration IPv6 Addresses",
+      "state": "identified",
+      "notes": "Automatic mode shows a read-only table; manual mode exposes one address field."
+    },
+    {
+      "id": "details-tcp-ipv6-prefix-length",
+      "label": "Prefix length",
+      "kind": "field",
+      "sources": ["ax:IPv6PrefixTextField"],
+      "store": "SystemConfiguration IPv6 PrefixLength",
+      "state": "identified"
+    },
+    {
+      "id": "details-tcp-ipv6-router",
+      "label": "IPv6 Router",
+      "kind": "field",
+      "sources": ["ax:IPv6RouterTextField"],
+      "store": "SystemConfiguration IPv6 Router",
       "state": "identified"
     },
     {
       "id": "details-dns",
       "label": "DNS",
       "kind": "nav",
-      "sources": ["ax:Details/DNS"],
-      "store": "SystemConfiguration network service; nested controls pending dump",
+      "sources": ["ax:Details/DNS", "dump:details-dns-selected-1788431211"],
+      "store": "SystemConfiguration network service DNS dictionary",
+      "state": "identified"
+    },
+    {
+      "id": "details-dns-servers",
+      "label": "Encrypted DNS Servers or IP addresses",
+      "kind": "list",
+      "sources": ["ax:DNSServersList"],
+      "store": "SystemConfiguration DNS ServerAddresses",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint comma-list setter wrote 1.1.1.1 and fresh Settings matched; restored to inherited/empty. Settings-origin list edit proof remains open."
+    },
+    {
+      "id": "details-dns-add-server",
+      "label": "Add DNS server",
+      "kind": "action",
+      "sources": ["ax:DNSServersList/Add"],
+      "store": "draft DNS ServerAddresses",
+      "state": "identified"
+    },
+    {
+      "id": "details-dns-remove-server",
+      "label": "Remove DNS server",
+      "kind": "action",
+      "sources": ["ax:DNSServersList/Remove"],
+      "store": "draft DNS ServerAddresses",
+      "state": "identified"
+    },
+    {
+      "id": "details-dns-search-domains",
+      "label": "Search Domains",
+      "kind": "list",
+      "sources": ["ax:SearchDomainList"],
+      "store": "SystemConfiguration DNS SearchDomains",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint wrote example.invalid and fresh Settings matched; restored empty. Reverse list-edit proof remains open."
+    },
+    {
+      "id": "details-dns-add-search-domain",
+      "label": "Add search domain",
+      "kind": "action",
+      "sources": ["ax:SearchDomainList/Add"],
+      "store": "draft DNS SearchDomains",
+      "state": "identified"
+    },
+    {
+      "id": "details-dns-remove-search-domain",
+      "label": "Remove search domain",
+      "kind": "action",
+      "sources": ["ax:SearchDomainList/Remove"],
+      "store": "draft DNS SearchDomains",
       "state": "identified"
     },
     {
       "id": "details-wins",
       "label": "WINS",
       "kind": "nav",
-      "sources": ["ax:Details/WINS"],
-      "store": "SystemConfiguration network service; nested controls pending dump",
+      "sources": ["ax:Details/WINS", "dump:details-wins-selected-1788431221"],
+      "store": "SystemConfiguration network service SMB dictionary",
+      "state": "identified"
+    },
+    {
+      "id": "details-wins-netbios-name",
+      "label": "NetBIOS name",
+      "kind": "field",
+      "sources": ["ax:NetBIOSNameTextField"],
+      "store": "SystemConfiguration SMB NetBIOSName",
+      "state": "identified"
+    },
+    {
+      "id": "details-wins-workgroup",
+      "label": "Workgroup",
+      "kind": "field",
+      "sources": ["ax:WorkgroupTextField"],
+      "store": "SystemConfiguration SMB Workgroup",
+      "state": "identified"
+    },
+    {
+      "id": "details-wins-servers",
+      "label": "WINS Servers",
+      "kind": "list",
+      "sources": ["ax:WINSServerList"],
+      "store": "SystemConfiguration SMB WINSAddresses",
+      "state": "identified"
+    },
+    {
+      "id": "details-wins-add-server",
+      "label": "Add WINS server",
+      "kind": "action",
+      "sources": ["ax:WINSServerList/Add"],
+      "store": "draft SMB WINSAddresses",
+      "state": "identified"
+    },
+    {
+      "id": "details-wins-remove-server",
+      "label": "Remove WINS server",
+      "kind": "action",
+      "sources": ["ax:WINSServerList/Remove"],
+      "store": "draft SMB WINSAddresses",
       "state": "identified"
     },
     {
       "id": "details-8021x",
       "label": "802.1X",
       "kind": "nav",
-      "sources": ["ax:Details/802.1X"],
-      "store": "EAPOL/SystemConfiguration profile; nested controls pending dump",
+      "sources": ["ax:Details/802.1X", "dump:details-802-1x-selected-1788431232"],
+      "store": "EAPOL/SystemConfiguration profile",
       "state": "identified"
+    },
+    {
+      "id": "details-8021x-profiles",
+      "label": "802.1X profiles",
+      "kind": "list",
+      "sources": ["ax:AuthProfileList", "ax:Use a configuration profile to add an 802.1X profile"],
+      "store": "managed EAPOL profiles",
+      "state": "identified",
+      "notes": "Empty on the current personal network; managed enterprise conditional tree still requires hardware/profile evidence."
     },
     {
       "id": "details-proxies",
       "label": "Proxies",
       "kind": "nav",
-      "sources": ["ax:Details/Proxies"],
-      "store": "SystemConfiguration network service; nested controls pending dump",
+      "sources": ["ax:Details/Proxies", "dump:details-proxies-selected-1788431241"],
+      "store": "SystemConfiguration network service Proxies dictionary",
       "state": "identified"
+    },
+    {
+      "id": "details-proxy-auto-discovery",
+      "label": "Auto proxy discovery",
+      "kind": "toggle",
+      "sources": ["ax:Auto proxy discoveryToggle"],
+      "store": "SystemConfiguration Proxies ProxyAutoDiscoveryEnable",
+      "state": "verified",
+      "home": false,
+      "notes": "Settings on+OK made networksetup and Rust read On. Rust restored Off through networksetup; fresh injected Proxies rendered switch value 0."
+    },
+    {
+      "id": "details-proxy-auto-config",
+      "label": "Automatic proxy configuration",
+      "kind": "toggle",
+      "sources": ["ax:Automatic proxy configurationToggle"],
+      "store": "SystemConfiguration Proxies ProxyAutoConfigEnable",
+      "state": "verified",
+      "home": false,
+      "notes": "Rust seeded a local PAC URL and fresh Settings rendered this on. Settings off+OK removed the URL; Rust read the restored off state."
+    },
+    {
+      "id": "details-proxy-auto-config-url",
+      "label": "Proxy configuration file URL",
+      "kind": "field",
+      "sources": ["ax:ProxyURLTextField"],
+      "store": "SystemConfiguration Proxies ProxyAutoConfigURLString",
+      "state": "verified",
+      "home": null,
+      "notes": "Rust/CLI set and read the URL and fresh Settings matched. Slint now exposes an editable text field that commits on Return; Settings off+OK restored null."
+    },
+    {
+      "id": "details-proxy-http",
+      "label": "Web proxy (HTTP)",
+      "kind": "toggle",
+      "sources": ["ax:Web proxy (HTTP)Toggle"],
+      "store": "SystemConfiguration Proxies HTTPEnable",
+      "state": "verified",
+      "home": false,
+      "notes": "Rust off/on state writes were read back and fresh Settings rendered on. Settings off+OK was read by Rust; blank server/port 0 home values were restored."
+    },
+    {
+      "id": "details-proxy-http-server",
+      "label": "Web proxy server",
+      "kind": "field",
+      "sources": ["ax:Web proxy (HTTP)/ProxyServerTextField"],
+      "store": "SystemConfiguration Proxies HTTPProxy",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint write this field; fresh Settings matched. AX value assignment did not fire SwiftUI edit bindings, so Settings-to-Rust proof remains open."
+    },
+    {
+      "id": "details-proxy-http-port",
+      "label": "Web proxy port",
+      "kind": "field",
+      "sources": ["ax:Web proxy (HTTP)/ProxyPortTextField"],
+      "store": "SystemConfiguration Proxies HTTPPort",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint write this field; fresh Settings matched. Settings-to-Rust text-entry proof remains open."
+    },
+    {
+      "id": "details-proxy-http-auth",
+      "label": "Web proxy server requires password",
+      "kind": "toggle",
+      "sources": ["ax:Web proxy (HTTP)/ProxySignInToggle"],
+      "store": "SystemConfiguration/keychain proxy credentials",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-http-username",
+      "label": "Web proxy username",
+      "kind": "field",
+      "sources": ["ax:Web proxy (HTTP)/ProxyUsernameTextField"],
+      "store": "SystemConfiguration/keychain proxy credentials",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-http-password",
+      "label": "Web proxy password",
+      "kind": "field",
+      "sources": ["ax:Web proxy (HTTP)/ProxyPasswordTextField"],
+      "store": "login keychain proxy credential",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-https",
+      "label": "Secure web proxy (HTTPS)",
+      "kind": "toggle",
+      "sources": ["ax:Secure web proxy (HTTPS)Toggle"],
+      "store": "SystemConfiguration Proxies HTTPSEnable",
+      "state": "verified",
+      "home": false,
+      "notes": "Rust off/on writes were read back and fresh Settings rendered on. Settings restored off; blank server/port 0 home values were restored."
+    },
+    {
+      "id": "details-proxy-https-server",
+      "label": "Secure web proxy server",
+      "kind": "field",
+      "sources": ["ax:Secure web proxy (HTTPS)/ProxyServerTextField"],
+      "store": "SystemConfiguration Proxies HTTPSProxy",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+    },
+    {
+      "id": "details-proxy-https-port",
+      "label": "Secure web proxy port",
+      "kind": "field",
+      "sources": ["ax:Secure web proxy (HTTPS)/ProxyPortTextField"],
+      "store": "SystemConfiguration Proxies HTTPSPort",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+    },
+    {
+      "id": "details-proxy-https-auth",
+      "label": "Secure web proxy server requires password",
+      "kind": "toggle",
+      "sources": ["ax:Secure web proxy (HTTPS)/ProxySignInToggle"],
+      "store": "SystemConfiguration/keychain proxy credentials",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-https-username",
+      "label": "Secure web proxy username",
+      "kind": "field",
+      "sources": ["ax:Secure web proxy (HTTPS)/ProxyUsernameTextField"],
+      "store": "SystemConfiguration/keychain proxy credentials",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-https-password",
+      "label": "Secure web proxy password",
+      "kind": "field",
+      "sources": ["ax:Secure web proxy (HTTPS)/ProxyPasswordTextField"],
+      "store": "login keychain proxy credential",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-socks",
+      "label": "SOCKS proxy",
+      "kind": "toggle",
+      "sources": ["ax:SOCKS proxyToggle"],
+      "store": "SystemConfiguration Proxies SOCKSEnable",
+      "state": "verified",
+      "home": false,
+      "notes": "Rust off/on writes were read back and fresh Settings rendered on. Settings restored off; blank server/port 0 home values were restored."
+    },
+    {
+      "id": "details-proxy-socks-server",
+      "label": "SOCKS proxy server",
+      "kind": "field",
+      "sources": ["ax:SOCKS proxy/ProxyServerTextField"],
+      "store": "SystemConfiguration Proxies SOCKSProxy",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+    },
+    {
+      "id": "details-proxy-socks-port",
+      "label": "SOCKS proxy port",
+      "kind": "field",
+      "sources": ["ax:SOCKS proxy/ProxyPortTextField"],
+      "store": "SystemConfiguration Proxies SOCKSPort",
+      "state": "slint",
+      "notes": "Rust/CLI/Slint write this field and fresh Settings matched; reverse text-entry proof remains open."
+    },
+    {
+      "id": "details-proxy-socks-auth",
+      "label": "SOCKS proxy server requires password",
+      "kind": "toggle",
+      "sources": ["ax:SOCKS proxy/ProxySignInToggle"],
+      "store": "SystemConfiguration/keychain proxy credentials",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-socks-username",
+      "label": "SOCKS proxy username",
+      "kind": "field",
+      "sources": ["ax:SOCKS proxy/ProxyUsernameTextField"],
+      "store": "SystemConfiguration/keychain proxy credentials",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-socks-password",
+      "label": "SOCKS proxy password",
+      "kind": "field",
+      "sources": ["ax:SOCKS proxy/ProxyPasswordTextField"],
+      "store": "login keychain proxy credential",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-exclude-simple",
+      "label": "Exclude simple hostnames",
+      "kind": "toggle",
+      "sources": ["ax:ExcludeSimpleHostnamesToggle"],
+      "store": "SystemConfiguration Proxies ExcludeSimpleHostnames",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxy-bypass",
+      "label": "Bypass proxy settings for these hosts & domains",
+      "kind": "field",
+      "sources": ["ax:Bypass proxy settings for these hosts & domains"],
+      "store": "SystemConfiguration Proxies ExceptionsList",
+      "state": "slint",
+      "home": ["*.local", "169.254/16"],
+      "notes": "Rust/CLI/Slint appended example.invalid and fresh Settings matched; exact home list restored. Reverse text-entry proof remains open."
     },
     {
       "id": "details-hardware",
       "label": "Hardware",
       "kind": "nav",
-      "sources": ["ax:Details/Hardware"],
-      "store": "SystemConfiguration network service; nested controls pending dump",
+      "sources": ["ax:Details/Hardware", "dump:details-hardware-selected-1788431252"],
+      "store": "SystemConfiguration network service Ethernet dictionary",
       "state": "identified"
+    },
+    {
+      "id": "details-hardware-configure",
+      "label": "Configure",
+      "kind": "enum",
+      "sources": ["ax:HardwareConfigurationPicker/Automatically|Manually"],
+      "store": "SystemConfiguration Ethernet configuration",
+      "state": "verified",
+      "home": "Automatically",
+      "notes": "Settings Manually added Sets/Network/Interface/en0/AirPort/MTU. Rust custom MTU rendered Manually; Settings Automatically removed the key and Rust read automatic."
+    },
+    {
+      "id": "details-hardware-mtu",
+      "label": "MTU",
+      "kind": "enum",
+      "sources": ["ax:MTUPicker/Standard (1500)|Custom"],
+      "store": "SystemConfiguration Ethernet MTU",
+      "state": "verified",
+      "home": "Standard (1500)",
+      "notes": "Rust MTU 1499 rendered Custom; Settings automatic restore made Rust read Standard (1500)."
+    },
+    {
+      "id": "details-hardware-mtu-custom",
+      "label": "Custom MTU",
+      "kind": "field",
+      "sources": ["ax:MTUTextField", "ax:1,280 to 1,500"],
+      "store": "SystemConfiguration Ethernet MTU",
+      "state": "slint",
+      "home": 1500,
+      "notes": "Rust/CLI/Slint validate 1280..1500; Rust 1499 rendered as 1,499 in fresh Settings. Settings-origin text entry remains open."
     },
     {
       "id": "ask-to-join-networks",
@@ -182,9 +632,9 @@
       "kind": "enum",
       "sources": ["ax:Off|Notify|Ask", "searchTerms:General_Join"],
       "store": "JoinModeFallback: absent=Notify, [Prompt]=Ask, [DoNothing]=Off",
-      "state": "slint",
+      "state": "verified",
       "home": "notify",
-      "notes": "Injected popup proved all options. Privileged Rust restored Notify and fresh Settings matched."
+      "notes": "Injected popup proved Off/Notify/Ask. Rust wrote [DoNothing], read back off, and a fresh injected Settings process rendered Off; the original absent-key Notify state was restored."
     },
     {
       "id": "ask-to-join-hotspots",
@@ -192,9 +642,9 @@
       "kind": "enum",
       "sources": ["ax:Automatic|Ask to Join|Never", "loctable:Personal Hotspot option labels"],
       "store": "AutoHotspotMode: Automatic|AskToJoin|Never",
-      "state": "slint",
+      "state": "verified",
       "home": "Automatic",
-      "notes": "Settings AskToJoin commit was read by Rust; Rust restored Automatic and fresh Settings matched."
+      "notes": "Injected popup proved all options. Rust wrote Never and read it back; a fresh injected Settings process rendered Never. Rust restored the original Automatic value."
     },
     {
       "id": "available-networks",
@@ -222,9 +672,9 @@
     },
     {
       "id": "other-network-join",
-      "label": "Other…",
+      "label": "Other… / Add a Wi-Fi Network Profile",
       "kind": "sheet",
-      "sources": ["ax:Other…", "binary:OtherNetworkAlert.swift"],
+      "sources": ["ax:Other…", "ax:Add a Wi-Fi Network Profile", "binary:OtherNetworkAlert.swift"],
       "store": "CoreWiFi/WiFiAgent associate XPC",
       "state": "identified"
     },
@@ -240,17 +690,27 @@
       "id": "other-network-security",
       "label": "Security",
       "kind": "enum",
-      "sources": ["loctable:SECURITY_TYPE", "loctable:WEP/WPA/WPA2/WPA3/WAPI/OWE option labels"],
+      "sources": ["ax:None|WEP|WPA/WPA2 Personal|WPA2/WPA3 Personal|WPA3 Personal|Dynamic WEP|WPA/WPA2 Enterprise|WPA2 Enterprise|WPA3 Enterprise", "loctable:security option labels"],
       "store": "Other-network association request",
-      "state": "identified"
+      "state": "identified",
+      "notes": "Injected popup dump captured the complete menu on this host."
     },
     {
       "id": "other-network-account-name",
-      "label": "Account Name",
+      "label": "Username",
       "kind": "field",
-      "sources": ["loctable:ACCOUNT_NAME", "loctable:USERNAME"],
+      "sources": ["ax:WPA2 Enterprise/Username", "loctable:USERNAME"],
       "store": "Enterprise association request/keychain",
       "state": "identified"
+    },
+    {
+      "id": "other-network-enterprise-mode",
+      "label": "Mode",
+      "kind": "enum",
+      "sources": ["ax:WPA2 Enterprise/Mode=Never|Ask To Join|Automatic"],
+      "store": "Enterprise EAP association request",
+      "state": "identified",
+      "notes": "Injected popup dump captured all three mode choices; no association was submitted."
     },
     {
       "id": "other-network-password",
@@ -266,13 +726,14 @@
       "kind": "toggle",
       "sources": ["loctable:SHOW_PASSWORD"],
       "store": "ephemeral UI state",
-      "state": "identified"
+      "state": "identified",
+      "notes": "Visible for personal-security modes; absent in the captured WPA2 Enterprise form."
     },
     {
       "id": "other-network-submit",
-      "label": "Join",
+      "label": "OK",
       "kind": "action",
-      "sources": ["loctable:JOIN", "binary:_showOtherNetworkAlert"],
+      "sources": ["ax:Add a Wi-Fi Network Profile/OK", "binary:_showOtherNetworkAlert"],
       "store": "CoreWiFi/WiFiAgent associate XPC",
       "state": "identified"
     },
@@ -291,8 +752,9 @@
       "kind": "toggle",
       "sources": ["ax:Advanced", "searchTerms:Advanced"],
       "store": "AllowLegacyNetworks; absent or false is disabled",
-      "state": "slint",
-      "home": false
+      "state": "verified",
+      "home": false,
+      "notes": "Rust wrote true and read it back; fresh injected Advanced rendered the switch on. Original false value restored."
     },
     {
       "id": "require-admin-network-change",
@@ -300,8 +762,9 @@
       "kind": "toggle",
       "sources": ["ax:Advanced/Require administrator authorization to"],
       "store": "RequireAdminNetworkChange",
-      "state": "slint",
-      "home": false
+      "state": "verified",
+      "home": false,
+      "notes": "Rust wrote true and read it back; fresh injected Advanced rendered the switch on. Original false value restored."
     },
     {
       "id": "require-admin-power-toggle",
@@ -309,8 +772,9 @@
       "kind": "toggle",
       "sources": ["ax:Advanced/Require administrator authorization to"],
       "store": "RequireAdminPowerToggle",
-      "state": "slint",
-      "home": false
+      "state": "verified",
+      "home": false,
+      "notes": "Rust wrote true and read it back; fresh injected Advanced rendered the switch on. Original false value restored."
     },
     {
       "id": "wifi-mac-address",

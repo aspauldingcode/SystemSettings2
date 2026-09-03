@@ -164,17 +164,20 @@ Top-level “Ask to join networks” uses
 
 The injected popup exposed all three options and live selections proved Ask
 and Off. `ask_join_networks_mode/set` plus the `ask-to-join-networks` CLI/C ABI
-key implement the same values. Rust removed the override to restore Notify;
-the CLI matched immediately and fresh-process dump
-`rust-join-networks-restored-fresh-1788428484-swiftui.txt` showed Notify.
+key implement the same values. With Settings closed, the Rust setter wrote
+`["DoNothing"]`; fresh-process dump
+`verify-ask-join-off-relaunch-1788430313-swiftui.txt` rendered Off. Rust then
+removed the override to restore Notify and read it back immediately. Settings
+caches this model, so an already-open pane does not reliably refresh after an
+out-of-process store write.
 
 “Ask to join hotspots” is `AutoHotspotMode` in the same plist. Live menu
 selection proved `Automatic`, `AskToJoin`, and `Never`. The crate now reads
 and writes those values, the CLI/C ABI accept `auto-hotspot`, and Slint exposes
-the three-value cycle. Rust read the Settings `AskToJoin` commit, restored
-`Automatic`, and fresh-process dump
-`rust-hotspot-restored-fresh-1788428712-swiftui.txt` matched. Writes to this
-root-owned plist require privilege.
+the three-value cycle. Rust wrote `Never`, read it back, and fresh-process dump
+`verify-hotspot-never-relaunch-1788430452-swiftui.txt` rendered Never. It then
+restored the original `Automatic` value. Writes to this root-owned plist
+require privilege.
 
 Advanced's three switches are also direct airport preferences:
 
@@ -185,9 +188,9 @@ Advanced's three switches are also direct airport preferences:
 
 Each injected switch changed its field 1:1. The crate exposes gets/sets and
 CLI/C ABI keys for all three, and Slint has crate-backed toggles. Privileged
-Rust restored the original false values; fresh Advanced dump
-`rust-admin-controls-restored-1788428990-swiftui.txt` reported all three
-switches at 0.
+Rust wrote all three true values and read them back; fresh Advanced dump
+`verify-advanced-on-relaunch-1788430573-swiftui.txt` reported all three
+switches at 1. Rust then restored the original false values.
 
 The root-readable known-network store is now decoded into a pure-Rust
 `KnownNetwork` inventory: SSID, security types, Auto-Join, Low Data, IP
@@ -196,6 +199,113 @@ profiles on this host. Slint's field model now supports owned/dynamic keys and
 generates four editable crate-backed rows per profile when launched with
 access to the mode-0600 store; ordinary unprivileged launches still degrade to
 the public summary instead of inventing data.
+
+## Details sub-pages
+
+The observer's generic `activate:` fallback reported success on sidebar labels
+without changing the selected `AXOutlineRow`, so the first six labeled files
+were discarded: they all contained Summary. A dedicated `select:` command now
+sets `AXSelected=true` on the owning row. Replacement dumps captured the real
+TCP/IP, DNS, WINS, 802.1X, Proxies, and Hardware bodies:
+
+- TCP/IP: IPv4 mode (Using DHCP, Using DHCP with Manual Address, Manually,
+  Off), address/subnet/router, DHCP lease renewal and client ID; IPv6 mode
+  (Automatically, Manually, Link-Local Only), router, address/prefix table,
+  and manual router/address/prefix fields.
+- DNS: encrypted DNS servers or IP addresses and search-domain lists, each
+  with Add and Remove actions.
+- WINS: NetBIOS name, Workgroup, and a WINS server list with Add/Remove.
+- 802.1X: the current personal network has only the configuration-profile
+  guidance and empty `AuthProfileList`; an enterprise/managed profile remains
+  necessary for the conditional profile tree.
+- Proxies: Auto discovery, PAC configuration and URL, HTTP/HTTPS/SOCKS
+  enablement with server/port and conditional username/password, Exclude
+  simple hostnames, and the bypass-hosts field.
+- Hardware: physical MAC address, Automatic/Manual configuration, and
+  Standard (1500)/Custom MTU. Custom exposes a 1,280–1,500 field.
+
+All conditional mode/toggle changes were draft sheet state and were discarded
+with Cancel. Evidence uses the `details-*-selected-*.txt`,
+`tcp-ipv*-*.txt`, `proxies-conditional-fields-*.txt`,
+`proxy-sign-in-fields-*.txt`, and `hardware-*.txt` artifacts.
+
+The first committed Proxies trap changed only Auto proxy discovery and pressed
+OK. `networksetup -getproxyautodiscovery Wi-Fi` changed from `Off` to `On`,
+proving the pane commits the same SystemConfiguration field exposed by
+Apple's stable `networksetup` front door. The pure-Rust crate wraps that front
+door as `proxy_auto_discovery_get/set`; CLI/C ABI use
+`proxy-auto-discovery`, and Slint exposes the same toggle. Rust read the
+Settings On commit, restored Off, and fresh-process dump
+`verify-wpad-off-relaunch-1788432743-swiftui.txt` rendered switch value 0.
+
+Automatic proxy configuration requires a URL before Settings will commit On.
+Rust set `http://127.0.0.1/ss2-probe.pac` through
+`networksetup -setautoproxyurl`; fresh dump
+`verify-rust-pac-url-1788433020-swiftui.txt` rendered the toggle on and the
+exact URL. Settings off+OK removed the URL, restoring the original null/off
+state, and Rust read both restored values. The Slint field model now has an
+editable text kind that commits on Return, so both the toggle and URL are
+crate-backed inputs rather than display-only rows.
+
+HTTP proxy enablement follows the same front-door contract. A temporary
+`127.0.0.1:9` unauthenticated endpoint made the state valid; Rust toggled
+HTTP off/on and fresh dump `verify-rust-http-on-1788433310-swiftui.txt`
+rendered the on switch and exact endpoint. Settings off+OK made Rust read off.
+Because disabling retains the endpoint, the final restore explicitly reset
+server to blank, port to 0, authentication off, and state off.
+
+The same serial probe verified HTTPS and SOCKS in
+`verify-rust-https-on-1788433422-swiftui.txt` and
+`verify-rust-socks-on-1788433515-swiftui.txt`. Each Rust state write appeared
+in fresh Settings, each Settings off commit was read by Rust, and each
+temporary endpoint was then reset to the original blank/0/unauthenticated
+profile.
+
+Rust endpoint setters now preserve the sibling value and expose separate
+server/port keys for HTTP, HTTPS, and SOCKS. Fresh dump
+`verify-rust-proxy-endpoints-1788433997-swiftui.txt` matched all six
+Rust-written `127.0.0.1:9` fields, after which every profile was reset to
+blank/0/off. These six features remain `slint`, not `verified`: AX
+`kAXValue` changes altered the visible native text fields but did not trigger
+the SwiftUI edit binding, so the Settings-to-Rust text-entry direction still
+needs an in-process model setter or genuine keyboard event.
+
+DNS servers, search domains, and proxy bypass domains now use comma-separated
+pure-Rust list APIs over `networksetup`. Fresh dumps
+`verify-rust-dns-server-1788434133-swiftui.txt`,
+`verify-rust-search-domain-1788434196-swiftui.txt`, and
+`verify-rust-proxy-bypass-1788434264-swiftui.txt` matched Rust writes. The
+original configured DNS/search lists were restored empty (so DHCP inheritance
+resumed), and bypass domains were restored exactly to `*.local,169.254/16`.
+They remain `slint` pending the Settings-origin edit direction.
+
+Hardware mode is encoded by the presence of
+`Sets/<current>/Network/Interface/en0/AirPort/MTU` in
+`preferences.plist`: Settings Manually at standard MTU added `MTU = 1500`;
+`networksetup -setMTUAndMediaAutomatically` removed it. Rust set 1499 and
+fresh dump `verify-rust-custom-mtu-1788434556-swiftui.txt` rendered
+Configure=Manually, MTU=Custom, and `1,499`. Settings then selected
+Automatically; Rust read automatic/standard/1500 and the explicit key was
+absent, exactly restoring home. The custom numeric field remains `slint`
+pending a Settings-origin text edit.
+
+## Other Network sheet
+
+Injected `Other…` opened “Add a Wi-Fi Network Profile” and captured Network
+Name, Security, Password, Show password, Cancel, and OK. The security popup
+contained None, WEP, WPA/WPA2 Personal, WPA2/WPA3 Personal, WPA3 Personal,
+Dynamic WEP, WPA/WPA2 Enterprise, WPA2 Enterprise, and WPA3 Enterprise.
+Selecting WPA2 Enterprise without submitting exposed conditional Mode
+(Never, Ask To Join, Automatic), Username, and Password fields; Show password
+was absent in that form. Evidence:
+
+- `other-network-sheet-1788429940-swiftui.txt`;
+- `other-network-security-menu-1788429972-swiftui.txt`;
+- `other-network-enterprise-1788429997-swiftui.txt`;
+- `other-network-enterprise-mode-menu-1788430999-swiftui.txt`.
+
+Cancel closed the sheet without a network or store mutation. Association and
+credential writes remain unimplemented pending WiFiAgent/CoreWiFi XPC tracing.
 
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.

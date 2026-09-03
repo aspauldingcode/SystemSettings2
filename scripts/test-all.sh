@@ -30,13 +30,13 @@ restore_home() {
   "$SS2" set appearance wallpaper-tint on >/dev/null || true
   "$SS2" set appearance scroll-bars automatic >/dev/null || true
   "$SS2" set appearance scroll-click next-page >/dev/null || true
-  "$SS2" set wallpaper placement crop >/dev/null || true
   "$SS2" set wallpaper saver-delay 20m >/dev/null || true
-  "$SS2" set wallpaper saver-mode custom >/dev/null || true
   DESKTOP="${SS2_HOME_DESKTOP:-$HOME/Library/Containers/com.apple.wallpaper.extension.image/Data/Library/Caches/6278B119-5A9F-4346-AA0D-6AC01C8BEA08.png}"
   IDLE="${SS2_HOME_IDLE:-$HOME/.cache/dendritic/lutgen/lake/tokyo-night-moon/light.png}"
   if [[ -f "$DESKTOP" && -f "$IDLE" ]]; then
     "$SS2" set wallpaper images "$DESKTOP" "$IDLE" crop >/dev/null || true
+    "$SS2" set wallpaper placement crop >/dev/null || true
+    "$SS2" set wallpaper saver-mode custom >/dev/null || true
   fi
 }
 

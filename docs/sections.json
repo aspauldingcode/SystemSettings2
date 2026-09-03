@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 11,
-      "notes": "5/44 actual controls/status outputs verified. Catalog denominator was corrected by merging ~55 localization-only labels into owning controls and adding missing join, row-menu, diagnostics, conditional, and Details sub-page surfaces. Trapped per-network modes, join enums, and Advanced switches are wired through crate/CLI/C ABI/Slint. See docs/re/wifi.md.",
+      "pct": 24,
+      "notes": "24/97 actual controls/status outputs verified. Hardware Configure and MTU mode now have bidirectional proof: Rust 1499 rendered Manually/Custom, then Settings Automatically restored Standard 1500 and removed the explicit MTU key. Proxy/DNS probes remain restored. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3
