@@ -100,8 +100,9 @@
       "kind": "toggle",
       "sources": ["searchTerms:batteryhealth", "entitlement:com.apple.powerui.smartcharging"],
       "store": "PowerUI smart-charging service",
-      "state": "identified",
-      "notes": "Mediated by PowerUI; no unprivileged store on this host."
+      "state": "verified",
+      "home": true,
+      "notes": "PowerUISmartChargeClient initWithClientName:@\"Settings\". Live isSmartChargingCurrentlyEnabled: 1 → disableSmartCharging: → 0 → enableSmartCharging: → 1. Crate ss2 set battery optimized-charging off/on matched the same SPI and restored on. Settings Battery Health Show Detail is the UI home; the nested sheet did not appear in AX this pass."
     },
     {
       "id": "battery-usage",

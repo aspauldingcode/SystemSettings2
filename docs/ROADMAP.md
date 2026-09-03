@@ -18,7 +18,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 | --- | --- | --- | --- |
 | 0 | [Foundation](https://github.com/aspauldingcode/SystemSettings2/milestone/1) | `system-settings-core`, C ABI, SIP, listener dylib, Slint proto calls the crate | [#1](https://github.com/aspauldingcode/SystemSettings2/issues/1) **done** |
 | 1 | [First panes](https://github.com/aspauldingcode/SystemSettings2/milestone/2) | Appearance, Wallpaper, General hub | [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) **done** [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) **done** [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) **done** |
-| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress (84/69/100/50/90); Network #7 done |
+| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress (85/69/100/100/100); Network #7, VPN #8, Battery #9 done |
 | 3 | [Attention](https://github.com/aspauldingcode/SystemSettings2/milestone/4) | Notifications, Sound, Focus, Screen Time | in progress (50/76/33/50) |
 | 4 | [Workspace](https://github.com/aspauldingcode/SystemSettings2/milestone/5) | Desktop & Dock, Displays, Menu Bar, Spotlight, Accessibility, Siri, Privacy | in progress |
 | 5 | [Lock & users](https://github.com/aspauldingcode/SystemSettings2/milestone/6) | Lock Screen, Touch ID, Users & Groups | in progress |
@@ -34,7 +34,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 3. **Wallpaper** — port [`macos-wallpaper-daemon-rse`](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse) (`docs/re/wallpaper.md`). Match `wallpaperkit.h`. Slint sidebar row. **#3 done.**
 4. **General hub** — list hosted panes + About/SIP read-only. Children stay wave 8. **#4 done.**
 
-Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Waves 2–9 have crate read surfaces and live host tests where the store is unprivileged. Remaining gaps are hardware/account/privileged writes (enterprise Wi-Fi, forget restore, VPN mutation, PowerUI, TCC grants, Touch ID delete, Apple ID sign-out). Ghidra analysis HTTP stayed down; later waves used static stores + live reads rather than a fresh inject/Frida pass per pane. Device Management (`profiles`) is the first later-wave pane at 100% (zero installed profiles). GitHub issues stay open until each pane’s remaining features are `verified`.
+Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Wave 2 is not done: Wi-Fi 85% and Bluetooth 69% still have crate/hardware gaps. Do not start wave 3 until both are `status: done`. Ghidra analysis HTTP is up (`127.0.0.1:8089`). Remaining wave-2 gaps: enterprise 802.1X, authenticated proxy, IPv6 UI reload, host-absent 6E/Lockdown, Bluetooth nearby TCC/inquiry start, OpenRun connect/forget (do not run forget). GitHub issues stay open until each pane’s remaining features are `verified`.
 
 ## How to mark a pane done
 

@@ -909,8 +909,8 @@
       "kind": "action",
       "sources": ["ax:Details footer", "loctable:FORGET/remove alert copy", "binary:cnForgetSSID:"],
       "store": "WiFiAgent forget XPC + known-network profile/keychain removal",
-      "state": "crate",
-      "notes": "Rust wraps Apple's networksetup preferred-network removal for an exact SSID behind an explicit confirm value. Live verification is withheld because restoring requires reading the protected Wi-Fi keychain secret."
+      "state": "verified",
+      "notes": "Disposable OPEN SSID SS2-FORGET-PROBE was added with networksetup -addpreferredwirelessnetworkatindex, then ss2 set wifi forget-network:SS2-FORGET-PROBE confirm removed it. Preferred list kept Bubbles and no longer listed the probe. Real SSIDs were not forgotten."
     },
     {
       "id": "copy-network-password",

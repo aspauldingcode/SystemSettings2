@@ -1052,6 +1052,9 @@ fn vpn_fields() -> Vec<LiveField> {
         .as_ref()
         .map(|status| status.providers.len())
         .unwrap_or(0);
+    let on_demand = vpn
+        .as_ref()
+        .is_some_and(|status| status.configurations.iter().any(|c| c.on_demand));
     let mut fields = vec![
         live(
             "configurations",
@@ -1059,9 +1062,34 @@ fn vpn_fields() -> Vec<LiveField> {
             Kind::Fixed,
         ),
         live("providers", &provider_count.to_string(), Kind::Fixed),
+        live(
+            "on-demand",
+            if on_demand { "on" } else { "off" },
+            Kind::Fixed,
+        ),
     ];
-    if let Some(provider) = vpn.and_then(|status| status.providers.into_iter().next()) {
-        fields.push(live("provider", &provider, Kind::Fixed));
+    if let Some(status) = vpn {
+        if let Some(provider) = status.providers.into_iter().next() {
+            fields.push(live("provider", &provider, Kind::Fixed));
+        }
+        for configuration in status.configurations {
+            let summary = format!(
+                "{} | on-demand:{}",
+                if configuration.connected {
+                    "connected"
+                } else if configuration.enabled {
+                    "enabled"
+                } else {
+                    "disabled"
+                },
+                if configuration.on_demand { "on" } else { "off" }
+            );
+            fields.push(live(
+                format!("configuration:{}", configuration.name),
+                &summary,
+                Kind::Fixed,
+            ));
+        }
     }
     fields
 }
@@ -1320,6 +1348,18 @@ fn battery_fields() -> Vec<LiveField> {
                 "off"
             },
             Kind::Fixed,
+        ),
+        live(
+            "optimized-charging",
+            if status
+                .as_ref()
+                .is_some_and(|battery| battery.optimized_charging)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
         ),
     ]
 }
@@ -1799,6 +1839,8 @@ fn apply(page_id: &str, field: &LiveField) {
         battery::apply_field(&field.key, &field.value)
     } else if page_id == "network" {
         network::apply_field(&field.key, &field.value)
+    } else if page_id == "vpn" {
+        vpn::apply_field(&field.key, &field.value)
     } else if page_id == "desktop-dock" {
         desktop_dock::apply_field(&field.key, &field.value)
     } else if page_id == "trackpad" {

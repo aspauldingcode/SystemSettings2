@@ -81,7 +81,8 @@ Usage:
   ss2 set bluetooth <key> <value>
   ss2 set battery <key> <value>
   ss2 set network <key> <value>
-  ss2 set vpn connect|disconnect <configuration-name>
+  ss2 set vpn connect|disconnect|remove <configuration-name>
+  ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
   ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight <key> <value>
 
@@ -110,8 +111,11 @@ Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  network/interface/IP/router/MAC
                  /known-networks/available-networks/personal-hotspots/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
+                 optimized-charging (PowerUI SmartCharge, no admin prompt)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
-VPN keys:        configurations providers; connect/disconnect accepts a configuration name
+VPN keys:        configurations providers on-demand;
+                 connect/disconnect/remove <name>;
+                 add-pppoe:<device>:<name> account,password
 Focus:           mode inventory and active assertion are read-only
 Sound:           alert/input/output state and device inventory are read-only
 Screen Time:     enabled, sharing, lock and management state are read-only
@@ -408,6 +412,15 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     "off"
                 },
             );
+            print_one(
+                "optimized-charging",
+                key,
+                if status.optimized_charging {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
         }
         "network" => {
             if let Some(name) = key.and_then(|k| k.strip_prefix("service-details:")) {
@@ -476,10 +489,19 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let vpn = vpn::get().map_err(|e| e.to_string())?;
             print_one("configurations", key, vpn.configurations.len());
             print_one("providers", key, vpn.providers.len());
-            if key.is_none() {
-                for configuration in vpn.configurations {
+            print_one(
+                "on-demand",
+                key,
+                if vpn.configurations.iter().any(|c| c.on_demand) {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            if key.is_none() || key == Some("configurations") || key == Some("on-demand") {
+                for configuration in &vpn.configurations {
                     println!(
-                        "configuration.{}={}",
+                        "configuration.{}={}|on-demand:{}",
                         configuration.name,
                         if configuration.connected {
                             "connected"
@@ -487,9 +509,12 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                             "enabled"
                         } else {
                             "disabled"
-                        }
+                        },
+                        if configuration.on_demand { "on" } else { "off" }
                     );
                 }
+            }
+            if key.is_none() || key == Some("providers") {
                 for provider in vpn.providers {
                     println!("provider={provider}");
                 }

@@ -27,6 +27,7 @@ pub struct BatteryStatus {
     pub system_sleep_minutes: Option<u64>,
     pub ups_present: bool,
     pub battery_usage_available: bool,
+    pub optimized_charging: bool,
 }
 
 fn pmset_text() -> Result<String> {
@@ -144,7 +145,116 @@ pub fn get() -> Result<BatteryStatus> {
             "/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL",
         )
         .exists(),
+        optimized_charging: optimized_charging_get().unwrap_or(false),
     })
+}
+
+/// PowerUI `PowerUISmartChargeClient` (`initWithClientName:@"Settings"`).
+/// Live trap: `isSmartChargingCurrentlyEnabled:` 1 → `disableSmartCharging:` → 0
+/// → `enableSmartCharging:` → 1.
+fn powerui_client() -> Result<*mut libc::c_void> {
+    unsafe {
+        let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+        let foundation = libc::dlopen(
+            c"/System/Library/Frameworks/Foundation.framework/Foundation".as_ptr(),
+            libc::RTLD_LAZY,
+        );
+        let powerui = libc::dlopen(
+            c"/System/Library/PrivateFrameworks/PowerUI.framework/PowerUI".as_ptr(),
+            libc::RTLD_LAZY,
+        );
+        if objc.is_null() || foundation.is_null() || powerui.is_null() {
+            return Err(Error::Unsupported("PowerUI runtime unavailable"));
+        }
+        type GetClass = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type MsgId = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> *mut libc::c_void;
+        type MsgIdId =
+            unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, *mut libc::c_void)
+                -> *mut libc::c_void;
+        type MsgIdCStr =
+            unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void, *const std::ffi::c_char)
+                -> *mut libc::c_void;
+        let get_class = libc::dlsym(objc, c"objc_getClass".as_ptr());
+        let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+        let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+        if get_class.is_null() || register_sel.is_null() || msg_send.is_null() {
+            return Err(Error::Unsupported("libobjc symbols unavailable"));
+        }
+        let get_class: GetClass = std::mem::transmute_copy(&get_class);
+        let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+        let msg_id: MsgId = std::mem::transmute_copy(&msg_send);
+        let msg_id_id: MsgIdId = std::mem::transmute_copy(&msg_send);
+        let msg_id_cstr: MsgIdCStr = std::mem::transmute_copy(&msg_send);
+        let cls = get_class(c"PowerUISmartChargeClient".as_ptr());
+        let nsstring = get_class(c"NSString".as_ptr());
+        if cls.is_null() || nsstring.is_null() {
+            return Err(Error::Unsupported("PowerUISmartChargeClient unavailable"));
+        }
+        let name = msg_id_cstr(
+            nsstring,
+            register_sel(c"stringWithUTF8String:".as_ptr()),
+            c"Settings".as_ptr(),
+        );
+        let alloc = msg_id(cls, register_sel(c"alloc".as_ptr()));
+        let client = msg_id_id(alloc, register_sel(c"initWithClientName:".as_ptr()), name);
+        if client.is_null() {
+            return Err(Error::Unsupported("PowerUISmartChargeClient init failed"));
+        }
+        Ok(client)
+    }
+}
+
+pub fn optimized_charging_get() -> Result<bool> {
+    unsafe {
+        let client = powerui_client()?;
+        type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type MsgBoolErr = unsafe extern "C" fn(
+            *mut libc::c_void,
+            *mut libc::c_void,
+            *mut *mut libc::c_void,
+        ) -> u8;
+        let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+        let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+        let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+        let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+        let msg_bool_err: MsgBoolErr = std::mem::transmute_copy(&msg_send);
+        let mut err = std::ptr::null_mut();
+        let enabled = msg_bool_err(
+            client,
+            register_sel(c"isSmartChargingCurrentlyEnabled:".as_ptr()),
+            &mut err,
+        );
+        Ok(enabled != 0)
+    }
+}
+
+pub fn optimized_charging_set(on: bool) -> Result<()> {
+    unsafe {
+        let client = powerui_client()?;
+        type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type MsgBoolErr = unsafe extern "C" fn(
+            *mut libc::c_void,
+            *mut libc::c_void,
+            *mut *mut libc::c_void,
+        ) -> u8;
+        let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+        let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+        let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+        let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+        let msg_bool_err: MsgBoolErr = std::mem::transmute_copy(&msg_send);
+        let mut err = std::ptr::null_mut();
+        let selector = if on {
+            c"enableSmartCharging:"
+        } else {
+            c"disableSmartCharging:"
+        };
+        let ok = msg_bool_err(client, register_sel(selector.as_ptr()), &mut err);
+        if ok == 0 {
+            return Err(Error::Unsupported("PowerUI smart charging set failed"));
+        }
+        Ok(())
+    }
 }
 
 pub fn low_power_mode_get() -> Result<bool> {
@@ -178,6 +288,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "wake-for-network" => {
             privileged_pmset(&["-a", "womp", if next == "on" { "1" } else { "0" }])
         }
+        "optimized-charging" => optimized_charging_set(next == "on"),
         _ => Err(Error::Unsupported("battery field")),
     }
 }

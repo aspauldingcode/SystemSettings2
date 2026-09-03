@@ -7,11 +7,11 @@ slice; conditional Output controls, writes, and appex dynamic tracing remain.
 
 | Wave | Id | Title | Issue | Features | Appex |
 | --- | --- | --- | --- | --- | --- |
-| 2 | `battery` | Battery | #9 | 11 | yes |
-| 2 | `bluetooth` | Bluetooth | #6 | 13 | yes |
+| 2 | `battery` | Battery | #9 | 11 (100%) | yes |
+| 2 | `bluetooth` | Bluetooth | #6 | 13 (69%) | yes |
 | 2 | `network` | Network | #7 | 9 (100%) | yes |
-| 2 | `vpn` | VPN | #8 | 6 | yes |
-| 2 | `wifi` | Wi-Fi | #5 | 101 | yes |
+| 2 | `vpn` | VPN | #8 | 6 (100%) | yes |
+| 2 | `wifi` | Wi-Fi | #5 | 101 (85%) | yes |
 | 3 | `focus` | Focus | #12 | 6 | yes |
 | 3 | `notifications` | Notifications | #10 | 8 | yes |
 | 3 | `screen-time` | Screen Time | #13 | 8 | yes |

@@ -584,7 +584,8 @@ false for every scanned BSS. The required entitlements are
   (`ss2 set wifi join-enterprise:<SSID> user,password`). Certificate
   (`SecIdentityRef` / `setTLSIdentity:`) and `CWFAskToJoinMode` still need
   a disposable 802.1X network.
-- Forget remains blocked on lossless restoration.
+- Forget of a disposable OPEN SSID is verified (`SS2-FORGET-PROBE`).
+  Do not forget Bubbles or other real preferred networks.
 - Authenticated proxy username/password still crosses an ExtensionKit
   SystemAdministration/CoreWiFi save boundary; endpoint fields are verified.
 - Manual IPv6 address/prefix store-agrees Settings→Rust; Settings leaves the

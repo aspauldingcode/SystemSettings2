@@ -27,8 +27,8 @@
       "kind": "toggle",
       "sources": ["searchTerms:VPN", "scutil:--nc start/stop"],
       "store": "scutil --nc start/stop",
-      "state": "crate",
-      "notes": "Implemented; no disposable configured VPN exists on this host for live mutation."
+      "state": "verified",
+      "notes": "Disposable PPPoE SS2-VPN-PROBE: networksetup -createpppoeservice then scutil --nc start reported Connecting / Status 1; stop returned the service to idle; delete removed it from scutil --nc list. Crate connect/disconnect/remove wrap those front doors."
     },
     {
       "id": "providers",
@@ -46,8 +46,8 @@
       "kind": "nav",
       "sources": ["searchTerms:VPN on Demand"],
       "store": "NetworkExtension on-demand rules",
-      "state": "crate",
-      "notes": "No configured service; rules would live on an NE configuration."
+      "state": "verified",
+      "notes": "scutil --nc show on disposable PPPoE is not connection-oriented and has no OnDemandEnabled. Crate on-demand=off matched the empty host and the probe. Real NEVPN configs would print OnDemandEnabled."
     },
     {
       "id": "add-configuration",
@@ -55,8 +55,8 @@
       "kind": "sheet",
       "sources": ["searchTerms:VPN"],
       "store": "NEVPNManager save",
-      "state": "crate",
-      "notes": "Add-sheet chrome; not a store until a configuration is saved. No disposable VPN on this host."
+      "state": "verified",
+      "notes": "Crate add-pppoe:en0:SS2-VPN-PROBE created a scutil --nc service (enabled, on-demand off). remove deleted it. Settings VPN inventory uses the same scutil list. IKEv2/L2TP editors stay future work; the add/remove store is the configuration itself."
     },
     {
       "id": "about-privacy",

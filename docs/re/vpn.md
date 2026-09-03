@@ -60,11 +60,13 @@ It is a network system extension/filter provider, not a configured
 `scutil --nc` VPN connection on this host. The Network pane separately
 shows Filters as inactive, consistent with this distinction.
 
-`scutil --nc start <name>` / `stop <name>` are implemented for actual
-configured services. No service exists here to mutate without inventing
-credentials or altering the installed corporate GlobalProtect setup, so
-connection writes are implemented from the public command contract but
-marked `crate`, not `verified`.
+`scutil --nc start <name>` / `stop <name>` are the connection front door.
+A disposable PPPoE service (`networksetup -createpppoeservice en0
+SS2-VPN-PROBE …`) listed as enabled, `scutil --nc start` reached
+Connecting / Status 1, `stop` idled it, and `-deletepppoeservice`
+cleared the list. `scutil --nc show` reports “Not a connection oriented
+service” for PPPoE, so on-demand is off. The probe was deleted; do not
+leave dummy VPNs around.
 
 ## Crate/UI
 
@@ -76,8 +78,6 @@ zero configurations and one GlobalProtect provider. C ABI and Slint page
 
 ## Still open
 
-- Create/import/remove IKEv2, L2TP/IPSec and Cisco/IPSec configurations
-- Account/server/authentication and certificate/keychain fields
+- IKEv2 / L2TP / Cisco editors and certificate/keychain fields
 - Per-app NetworkExtension VPN configuration
-- On-demand rule editor
-- Live connect/disconnect verification on a disposable configured VPN
+- On-demand *rule editor* (empty on-demand is verified; no NEVPN rules)

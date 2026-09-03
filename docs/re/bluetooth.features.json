@@ -81,7 +81,7 @@
       "sources": ["loctable:btsa_remove_prompt"],
       "store": "IOBluetoothDevice remove (IOReturn); Bluetooth.appex UnpairAlertModifier",
       "state": "crate",
-      "notes": "Ghidra strings name UnpairAlertModifier and SUCCESS: unpaired from. Live class_respondsToSelector(remove)=true; crate calls -[IOBluetoothDevice remove]. Not executed against OpenRun Pro by Shokz (only daily-driver accessory)."}
+      "notes": "Ghidra strings name UnpairAlertModifier and SUCCESS: unpaired from. Live class_respondsToSelector(remove)=true; crate calls -[IOBluetoothDevice remove]. Not executed against OpenRun Pro by Shokz (only daily-driver accessory)."
     },
     {
       "id": "nearby-devices",
@@ -90,7 +90,7 @@
       "sources": ["ax:Nearby", "loctable:nearby_devices", "binary:_nearbyDevices", "header:IOBluetoothDeviceInquiry"],
       "store": "IOBluetoothDeviceInquiry foundDevices; Settings uses controller.inquiryStateChangedHandler",
       "state": "crate",
-      "notes": "Bluetooth.appex strings name _nearbyDevices, inquiryState, and Number of Nearby Devices. The crate runs IOBluetoothDeviceInquiry for ~8s. Live Settings row-name parity is still open."
+      "notes": "Crate now allocates SS2BtInquiryDelegate (deviceInquiryStarted:/DeviceFound:/Complete:) and calls inquiryWithDelegate: with that object. initWithDelegate: logs a live pointer, but start still fails unentitled/TCC. OpenRun connect/forget stay unexecuted. Nearby remains crate."
     },
     {
       "id": "serial-ports",

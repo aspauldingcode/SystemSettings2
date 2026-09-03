@@ -86,12 +86,29 @@ displaysleep 60. Writes for Low Power Mode / Power Nap / womp still use
 the interactive administrator fallback. Wired into `ss2 get/set battery`,
 C ABI, Slint page `05 battery`.
 
+## Optimized Battery Charging
+
+`PowerUI.framework` `PowerUISmartChargeClient` with
+`initWithClientName:@"Settings"` (`PowerUISmartChargeClientSettings`).
+
+Live trap (python ctypes, then crate):
+
+```
+isSmartChargingCurrentlyEnabled: → 1
+disableSmartCharging: → 0
+enableSmartCharging: → 1
+```
+
+`ss2 get/set battery optimized-charging` uses the same `dlopen`/`objc_msgSend`
+path. Notify: `com.apple.powerui.smartchargestatuschanged`. Settings UI lives
+under Battery Health → Show Detail; the nested sheet did not appear in AX
+this pass. The committed store is the PowerUI SPI.
+
 ## Still open
 
-- Optimized Battery Charging — PowerUI smart-charging service; no
-  unprivileged store on this host (`com.apple.powerui` domain missing).
 - Low Power Mode password-less write — needs `powerd` XPC reversing or a
-  privileged helper.
+  privileged helper. The Tahoe pane shows Low Power Mode as a popup
+  (`Never`), not only an on/off toggle.
 
 PowerLog history is present at
 `/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL` (`ss2 get

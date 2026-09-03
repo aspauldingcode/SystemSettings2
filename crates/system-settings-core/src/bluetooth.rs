@@ -7,6 +7,7 @@
 
 use std::io::Cursor;
 use std::process::Command;
+use std::sync::OnceLock;
 
 use crate::{Error, Result};
 
@@ -332,6 +333,113 @@ pub fn forget(address: &str) -> Result<()> {
     Ok(())
 }
 
+unsafe extern "C" fn ss2_bt_inquiry_started(
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+) {
+}
+
+unsafe extern "C" fn ss2_bt_inquiry_two(
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+    _: *mut libc::c_void,
+) {
+}
+
+fn inquiry_delegate() -> Result<*mut libc::c_void> {
+    unsafe {
+        let objc = libc::dlopen(c"/usr/lib/libobjc.A.dylib".as_ptr(), libc::RTLD_LAZY);
+        let foundation = libc::dlopen(
+            c"/System/Library/Frameworks/Foundation.framework/Foundation".as_ptr(),
+            libc::RTLD_LAZY,
+        );
+        if objc.is_null() || foundation.is_null() {
+            return Err(Error::Unsupported("libobjc runtime unavailable"));
+        }
+        type GetClass = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type RegisterSel = unsafe extern "C" fn(*const std::ffi::c_char) -> *mut libc::c_void;
+        type AllocPair = unsafe extern "C" fn(
+            *mut libc::c_void,
+            *const std::ffi::c_char,
+            usize,
+        ) -> *mut libc::c_void;
+        type AddMethod = unsafe extern "C" fn(
+            *mut libc::c_void,
+            *mut libc::c_void,
+            *mut libc::c_void,
+            *const std::ffi::c_char,
+        ) -> u8;
+        type RegisterClass = unsafe extern "C" fn(*mut libc::c_void);
+        type MsgId = unsafe extern "C" fn(*mut libc::c_void, *mut libc::c_void) -> *mut libc::c_void;
+        let get_class = libc::dlsym(objc, c"objc_getClass".as_ptr());
+        let register_sel = libc::dlsym(objc, c"sel_registerName".as_ptr());
+        let alloc_pair = libc::dlsym(objc, c"objc_allocateClassPair".as_ptr());
+        let add_method = libc::dlsym(objc, c"class_addMethod".as_ptr());
+        let register_class = libc::dlsym(objc, c"objc_registerClassPair".as_ptr());
+        let msg_send = libc::dlsym(objc, c"objc_msgSend".as_ptr());
+        if get_class.is_null()
+            || register_sel.is_null()
+            || alloc_pair.is_null()
+            || add_method.is_null()
+            || register_class.is_null()
+            || msg_send.is_null()
+        {
+            return Err(Error::Unsupported("libobjc class-pair symbols unavailable"));
+        }
+        let get_class: GetClass = std::mem::transmute_copy(&get_class);
+        let register_sel: RegisterSel = std::mem::transmute_copy(&register_sel);
+        let alloc_pair: AllocPair = std::mem::transmute_copy(&alloc_pair);
+        let add_method: AddMethod = std::mem::transmute_copy(&add_method);
+        let register_class: RegisterClass = std::mem::transmute_copy(&register_class);
+        let msg_id: MsgId = std::mem::transmute_copy(&msg_send);
+        static READY: OnceLock<()> = OnceLock::new();
+        READY.get_or_init(|| {
+            if !get_class(c"SS2BtInquiryDelegate".as_ptr()).is_null() {
+                return;
+            }
+            let nso = get_class(c"NSObject".as_ptr());
+            if nso.is_null() {
+                return;
+            }
+            let cls = alloc_pair(nso, c"SS2BtInquiryDelegate".as_ptr(), 0);
+            if cls.is_null() {
+                return;
+            }
+            let _ = add_method(
+                cls,
+                register_sel(c"deviceInquiryStarted:".as_ptr()),
+                ss2_bt_inquiry_started as *mut libc::c_void,
+                c"v@:@".as_ptr(),
+            );
+            let _ = add_method(
+                cls,
+                register_sel(c"deviceInquiryDeviceFound:device:".as_ptr()),
+                ss2_bt_inquiry_two as *mut libc::c_void,
+                c"v@:@@".as_ptr(),
+            );
+            let _ = add_method(
+                cls,
+                register_sel(c"deviceInquiryComplete:error:".as_ptr()),
+                ss2_bt_inquiry_two as *mut libc::c_void,
+                c"v@:@@".as_ptr(),
+            );
+            register_class(cls);
+        });
+        let cls = get_class(c"SS2BtInquiryDelegate".as_ptr());
+        if cls.is_null() {
+            return Err(Error::Unsupported("SS2BtInquiryDelegate unavailable"));
+        }
+        let alloc = msg_id(cls, register_sel(c"alloc".as_ptr()));
+        let delegate = msg_id(alloc, register_sel(c"init".as_ptr()));
+        if delegate.is_null() {
+            return Err(Error::Unsupported("Bluetooth inquiry delegate init failed"));
+        }
+        Ok(delegate)
+    }
+}
+
 /// Nearby unpaired devices from `IOBluetoothDeviceInquiry`.
 ///
 /// Settings' Nearby list is driven by `controller.inquiryStateChangedHandler`
@@ -381,10 +489,11 @@ pub fn nearby_devices() -> Result<Vec<BluetoothDevice>> {
         if inquiry_class.is_null() {
             return Err(Error::Unsupported("IOBluetoothDeviceInquiry unavailable"));
         }
+        let delegate = inquiry_delegate()?;
         let inquiry = msg_id_id(
             inquiry_class,
             register_sel(c"inquiryWithDelegate:".as_ptr()),
-            std::ptr::null_mut(),
+            delegate,
         );
         if inquiry.is_null() {
             return Err(Error::Unsupported("Bluetooth inquiry object unavailable"));
@@ -393,11 +502,11 @@ pub fn nearby_devices() -> Result<Vec<BluetoothDevice>> {
         msg_void_u8(
             inquiry,
             register_sel(c"setUpdateNewDeviceNames:".as_ptr()),
-            0,
+            1,
         );
         let status = msg_i32(inquiry, register_sel(c"start".as_ptr()));
         if status != 0 {
-            return Err(Error::Unsupported("Bluetooth inquiry failed to start"));
+            return Err(Error::Unsupported("Bluetooth inquiry failed to start (unentitled or TCC)"));
         }
         let nsdate = get_class(c"NSDate".as_ptr());
         let nsrunloop = get_class(c"NSRunLoop".as_ptr());

@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 84,
-      "notes": "85/101 features verified (84%). Ghidra named CWFUserSettings.setAskToJoinMode: + applyUserSettings (AskToJoinMode 1/2/3). Remaining crate: 802.1X identity live trap, forget restore, authenticated proxy Settings draft, IPv6 UI reload, host-absent 6E/Lockdown. See docs/re/wifi.md.",
+      "pct": 85,
+      "notes": "86/101 features verified (85%). Disposable SS2-FORGET-PROBE forget is verified. Remaining crate: 802.1X identity, authenticated proxy, IPv6 UI reload, host-absent 6E/Lockdown, enterprise Mode. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3
@@ -177,7 +177,7 @@
       "parent": null,
       "status": "in-progress",
       "pct": 69,
-      "notes": "9/13 features verified (69%). Setup Assistant is chrome. Forget is crate-backed via IOBluetoothDevice remove (not run on OpenRun). Connect/nearby still fail unentitled (openConnection / inquiry start). See docs/re/bluetooth.md.",
+      "notes": "9/13 features verified (69%). Forget is crate-backed via IOBluetoothDevice remove (not run on OpenRun). Nearby now builds a real inquiry delegate; start still fails unentitled/TCC. Connect fails while OpenRun is off. See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -209,9 +209,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 50,
-      "notes": "3/6 features verified (50%). Empty scutil --nc list and GlobalProtect provider match Settings. About VPNs & Privacy is help chrome. Connect/on-demand/add stay crate without a disposable VPN. See docs/re/vpn.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "6/6 features verified. Disposable PPPoE SS2-VPN-PROBE add/connect/disconnect/delete and empty on-demand match scutil --nc. GlobalProtect is a provider, not a connection. See docs/re/vpn.md.",
       "github": {
         "issue": 8,
         "milestone": 3
@@ -230,9 +230,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 90,
-      "notes": "10/11 features verified (90%). Charge, health (Good/506/84%), Power Nap, Wake for network, reduce-brightness, sleep timers, PowerLog presence, and UPS absence match the host. Optimized Battery Charging stays PowerUI-identified. See docs/re/battery.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "11/11 features verified. Optimized Battery Charging is PowerUISmartChargeClient (Settings client); crate off/on restore matched the live SPI. See docs/re/battery.md.",
       "github": {
         "issue": 9,
         "milestone": 3
