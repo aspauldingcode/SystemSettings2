@@ -32,6 +32,17 @@ echo appearance > /tmp/ss2-dump.request
 
 Artifacts: `artifacts/view-dumps/<label>-<epoch>-swiftui.txt`
 
+## arm64e Swift linking
+
+The final dylib must be linked by `swiftc`, not by passing a compiled Swift
+object to `clang -dynamiclib`. On Tahoe 26.5.1 the latter produced malformed
+Swift class metadata authentication: System Settings died before `main` in
+`libobjc readClass()` / `map_images` with `PAC_EXCEPTION`.
+
+The build script uses the Swift driver for the final link and applies the same
+deployment target to its C constructor object. A successful injection logs
+`ss2-swiftui-dump loaded` before the delayed boot dump.
+
 ## What it dumps
 
 1. **NSView** tree (host window)
