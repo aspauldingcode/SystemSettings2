@@ -15,6 +15,15 @@ Host: macOS Tahoe 26.5.1 (25F80). `com.apple.wifi-settings-extension`.
   `configd`'s AirPort plugin. `launchctl print system` lists `com.apple.private.corewifi-xpc`,
   `com.apple.private.corewifi.{readonly,unrestricted,user-agent}-xpc`.
 
+The feature catalog was normalized after the first full nested-view pass:
+localized descriptions, status words, security option labels, and alert copy
+no longer count as separate features. They are evidence on their owning
+control. Missing real surfaces were added for scan/join, Other Network fields,
+known-row actions, Details sub-pages, diagnostics, 6E, managed profiles, and
+Lockdown confirmation. The honest current denominator is 44 controls,
+navigation targets, actions, and status outputs; each Details sub-page will
+expand further when its nested controls are dumped.
+
 ## GhidraVibe
 
 Analysis HTTP (`127.0.0.1:8089`) was down this session — no running Ghidra instance

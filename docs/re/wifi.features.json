@@ -5,56 +5,118 @@
   "wave": 2,
   "title": "Wi-Fi",
   "appex": "/System/Library/ExtensionKit/Extensions/Wi-Fi.appex",
-  "home": { "power": true, "auto_hotspot_mode": "Automatic", "remember_joined_networks": true },
+  "home": {
+    "power": true,
+    "auto_hotspot_mode": "Automatic",
+    "ask_to_join_networks": "notify"
+  },
+  "catalog_notes": "Only user-visible controls, actions, navigation targets, and status outputs count as features. Localized option labels, descriptions, alert copy, and status strings are sources on their owning feature, not separate denominator entries. Details sub-pages remain placeholders until each nested control is dumped and expanded.",
   "features": [
     {
       "id": "power",
-      "label": "Wi-Fi (master toggle, no distinct loctable string)",
+      "label": "Wi-Fi",
       "kind": "toggle",
-      "sources": ["ax", "manual"],
-      "store": "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist PowerEnabled; set via networksetup -setairportpower (confirmed same store as Settings toggle, no private XPC needed)",
+      "sources": ["ax:Wi-Fi master switch", "manual"],
+      "store": "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist PowerEnabled; set through networksetup",
       "state": "verified",
       "home": true,
-      "notes": "Bidirectional live verification 2026-09-03: injected Settings AX changed on→off and crate read returned off; crate networksetup write restored on and a fresh Settings AX dump returned switch value 1."
+      "notes": "Injected Settings AX changed on→off and crate read returned off; crate restored on and a fresh Settings dump returned switch value 1."
+    },
+    {
+      "id": "network_name",
+      "label": "Current network",
+      "kind": "read",
+      "sources": ["ax:Bubbles", "loctable:NETWORK_NAME", "dynamic-store:CachedScanRecord"],
+      "store": "State:/Network/Interface/<if>/AirPort CachedScanRecord binary NSKeyedArchive → SSID_STR; networksetup fallback",
+      "state": "verified",
+      "notes": "Pure Rust decodes the unredacted keyed archive when Tahoe redacts direct SSID fields. CLI returned Bubbles, matching injected Settings and Slint."
+    },
+    {
+      "id": "interface",
+      "label": "Wi-Fi interface",
+      "kind": "read",
+      "sources": ["networksetup:-listallhardwareports"],
+      "store": "networksetup -listallhardwareports",
+      "state": "slint"
+    },
+    {
+      "id": "ip_address",
+      "label": "IP address",
+      "kind": "read",
+      "sources": ["ax:IP address", "log:CoreWiFi GET IPv4 ADDRS", "networksetup:-getinfo"],
+      "store": "networksetup -getinfo <Wi-Fi service>; Settings uses CoreWiFi internal XPC GET IPv4 ADDRS",
+      "state": "verified"
+    },
+    {
+      "id": "router",
+      "label": "Router",
+      "kind": "read",
+      "sources": ["ax:Router", "log:CoreWiFi GET IPv4 ROUTER", "networksetup:-getinfo"],
+      "store": "networksetup -getinfo <Wi-Fi service>; Settings uses CoreWiFi internal XPC GET IPv4 ROUTER",
+      "state": "verified"
+    },
+    {
+      "id": "hardware-address",
+      "label": "Hardware Wi-Fi address",
+      "kind": "read",
+      "sources": ["networksetup:-getinfo Wi-Fi ID"],
+      "store": "networksetup -getinfo <Wi-Fi service> Wi-Fi ID",
+      "state": "slint"
+    },
+    {
+      "id": "current-security",
+      "label": "Current network security",
+      "kind": "read",
+      "sources": ["ax:Secure Network", "loctable:SECURITY_TYPE"],
+      "store": "CoreWiFi current scan/profile record; exact unprivileged read pending",
+      "state": "identified"
+    },
+    {
+      "id": "signal-strength",
+      "label": "Signal strength",
+      "kind": "read",
+      "sources": ["ax:Signal Strength: 3 of 3 bars", "loctable:signal-strength:-%lld-of-3-bars"],
+      "store": "CoreWiFi current scan record; exact read pending",
+      "state": "identified"
     },
     {
       "id": "current-network-details",
-      "label": "Current network details",
+      "label": "Details…",
       "kind": "nav",
-      "sources": ["searchTerms:General_Details", "ax:Details…", "manual"],
+      "sources": ["searchTerms:General_Details", "ax:Details…"],
       "store": null,
       "state": "identified",
-      "notes": "Injected AX press opened and dumped the live details sheet: current network, TCP/IP, DNS, WINS, 802.1X, Proxies, and Hardware."
+      "notes": "Injected AX opened the sheet and dumped Summary plus TCP/IP, DNS, WINS, 802.1X, Proxies, and Hardware navigation."
     },
     {
       "id": "current-network-auto-join",
       "label": "Automatically join this network",
       "kind": "toggle",
       "sources": ["ax:Automatically join this network", "root-store:known-networks.plist"],
-      "store": "known network profile AutoJoinDisabled (absent means enabled), committed through private CoreWiFi XPC",
+      "store": "known network profile AutoJoinDisabled; absent means enabled",
       "state": "slint",
       "home": true,
-      "notes": "Injected Settings off+OK created AutoJoinDisabled=true. Privileged Rust auto_join_set(true) removed the inverse key and a fresh Details dump returned AX value 1. The unrelated private-address defaults materialized by Settings OK were removed and connectivity was verified."
+      "notes": "Settings off+OK created AutoJoinDisabled=true. Rust removed it to restore on; fresh Details AX returned 1. Privileged Slint emits this per known network."
     },
     {
       "id": "current-network-private-address",
       "label": "Private Wi-Fi address",
       "kind": "enum",
       "sources": ["ax:Private Wi-Fi address", "root-store:known-networks.plist"],
-      "store": "known network profile PrivateMACAddressModeUserSetting: static/fixed, rotating, off; absence uses system default",
+      "store": "PrivateMACAddressModeUserSetting static|rotating|off; absence uses system default",
       "state": "slint",
-      "home": "default (resolves to Fixed)",
-      "notes": "Injected popup selection Fixed→Rotating plus OK added PrivateMACAddressModeUserSetting=rotating and its timestamp. Privileged Rust read matched rotating; Rust default removed both override fields, and a fresh Details dump resolved to Fixed with connectivity restored."
+      "home": "default (Fixed)",
+      "notes": "Settings Fixed→Rotating wrote rotating. Rust read it and removed the override to restore Fixed in a fresh dump."
     },
     {
       "id": "current-network-low-data",
       "label": "Low data mode",
       "kind": "toggle",
-      "sources": ["ax:Low data mode", "log:Toggled low data mode switch from detail page", "root-store:known-networks.plist"],
-      "store": "per-network profile LowDataMode in /Library/Preferences/com.apple.wifi.known-networks.plist; Settings commits through private CoreWiFi profile save",
+      "sources": ["ax:Low data mode", "log:Toggled low data mode", "root-store:known-networks.plist"],
+      "store": "known network profile LowDataMode; absent means false",
       "state": "slint",
       "home": false,
-      "notes": "Settings trap: injected AX changed 0→1 and OK committed the field. Rust verification: privileged crate write produced Low Data Mode AX value 1 in a fresh Details sheet, then removal restored AX value 0 and connectivity. The direct writer preserves the profile and atomically replaces the root-owned store; only airportd-maintained timestamps changed during reload. Slint generates a toggle per root-readable known network."
+      "notes": "Settings commit and privileged Rust on/off writes were observed in fresh Details dumps with restoration."
     },
     {
       "id": "current-network-limit-ip-tracking",
@@ -64,778 +126,267 @@
       "store": "known network profile PrivacyProxyEnabled; absent means enabled, false means disabled",
       "state": "slint",
       "home": true,
-      "notes": "Precise injected toggle off+OK added PrivacyProxyEnabled=false. Privileged Rust removal restored enabled and a fresh Details dump returned AX value 1. Initial automation exposed an adjacent-switch targeting bug; observer now chooses the first switch after the exact label. All probe side effects were removed."
+      "notes": "Settings off wrote false. Rust removed the field and fresh Details AX returned 1."
+    },
+    {
+      "id": "details-tcp-ip",
+      "label": "TCP/IP",
+      "kind": "nav",
+      "sources": ["ax:Details/TCP/IP"],
+      "store": "SystemConfiguration network service; nested controls pending dump",
+      "state": "identified"
+    },
+    {
+      "id": "details-dns",
+      "label": "DNS",
+      "kind": "nav",
+      "sources": ["ax:Details/DNS"],
+      "store": "SystemConfiguration network service; nested controls pending dump",
+      "state": "identified"
+    },
+    {
+      "id": "details-wins",
+      "label": "WINS",
+      "kind": "nav",
+      "sources": ["ax:Details/WINS"],
+      "store": "SystemConfiguration network service; nested controls pending dump",
+      "state": "identified"
+    },
+    {
+      "id": "details-8021x",
+      "label": "802.1X",
+      "kind": "nav",
+      "sources": ["ax:Details/802.1X"],
+      "store": "EAPOL/SystemConfiguration profile; nested controls pending dump",
+      "state": "identified"
+    },
+    {
+      "id": "details-proxies",
+      "label": "Proxies",
+      "kind": "nav",
+      "sources": ["ax:Details/Proxies"],
+      "store": "SystemConfiguration network service; nested controls pending dump",
+      "state": "identified"
+    },
+    {
+      "id": "details-hardware",
+      "label": "Hardware",
+      "kind": "nav",
+      "sources": ["ax:Details/Hardware"],
+      "store": "SystemConfiguration network service; nested controls pending dump",
+      "state": "identified"
     },
     {
       "id": "ask-to-join-networks",
       "label": "Ask to join networks",
       "kind": "enum",
-      "sources": ["searchTerms:General_Join"],
-      "store": "com.apple.airport.preferences.plist JoinModeFallback: absent=Notify, [Prompt]=Ask, [DoNothing]=Off",
+      "sources": ["ax:Off|Notify|Ask", "searchTerms:General_Join"],
+      "store": "JoinModeFallback: absent=Notify, [Prompt]=Ask, [DoNothing]=Off",
       "state": "slint",
       "home": "notify",
-      "notes": "Injected popup traps proved all menu options and the Ask/Off encodings. Privileged Rust removed the override to restore Notify; CLI read matched and a fresh Settings process showed Notify."
+      "notes": "Injected popup proved all options. Privileged Rust restored Notify and fresh Settings matched."
     },
     {
       "id": "ask-to-join-hotspots",
       "label": "Ask to join hotspots",
       "kind": "enum",
-      "sources": ["searchTerms:General_Join"],
-      "store": "com.apple.airport.preferences.plist AutoHotspotMode",
+      "sources": ["ax:Automatic|Ask to Join|Never", "loctable:Personal Hotspot option labels"],
+      "store": "AutoHotspotMode: Automatic|AskToJoin|Never",
       "state": "slint",
       "home": "Automatic",
-      "notes": "Injected popup/keyboard traps proved Automatic, AskToJoin, and Never. Rust read the Settings AskToJoin commit, restored Automatic, and a fresh Settings dump matched. Slint exposes the three-value crate-backed cycle; write requires root."
+      "notes": "Settings AskToJoin commit was read by Rust; Rust restored Automatic and fresh Settings matched."
+    },
+    {
+      "id": "available-networks",
+      "label": "Other Networks",
+      "kind": "read",
+      "sources": ["ax:Other Networks rows", "binary:scan manager"],
+      "store": "CoreWiFi/WiFiAgent scan XPC",
+      "state": "identified"
+    },
+    {
+      "id": "personal-hotspots",
+      "label": "Personal Hotspots",
+      "kind": "read",
+      "sources": ["ax:Personal Hotspots rows", "loctable:Personal Hotspot"],
+      "store": "CoreWiFi/WiFiAgent scan XPC",
+      "state": "identified"
+    },
+    {
+      "id": "join-network",
+      "label": "Join a listed network",
+      "kind": "action",
+      "sources": ["ax:network rows", "binary:authorization needed to associate"],
+      "store": "CoreWiFi/WiFiAgent associate XPC",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-join",
+      "label": "Other…",
+      "kind": "sheet",
+      "sources": ["ax:Other…", "binary:OtherNetworkAlert.swift"],
+      "store": "CoreWiFi/WiFiAgent associate XPC",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-name",
+      "label": "Network Name",
+      "kind": "field",
+      "sources": ["loctable:NETWORK_NAME", "binary:_otherNetworkModel"],
+      "store": "Other-network association request",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-security",
+      "label": "Security",
+      "kind": "enum",
+      "sources": ["loctable:SECURITY_TYPE", "loctable:WEP/WPA/WPA2/WPA3/WAPI/OWE option labels"],
+      "store": "Other-network association request",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-account-name",
+      "label": "Account Name",
+      "kind": "field",
+      "sources": ["loctable:ACCOUNT_NAME", "loctable:USERNAME"],
+      "store": "Enterprise association request/keychain",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-password",
+      "label": "Password",
+      "kind": "field",
+      "sources": ["loctable:PASSWORD", "binary:OtherNetworkAlert.swift"],
+      "store": "Wi-Fi keychain + association request",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-show-password",
+      "label": "Show password",
+      "kind": "toggle",
+      "sources": ["loctable:SHOW_PASSWORD"],
+      "store": "ephemeral UI state",
+      "state": "identified"
+    },
+    {
+      "id": "other-network-submit",
+      "label": "Join",
+      "kind": "action",
+      "sources": ["loctable:JOIN", "binary:_showOtherNetworkAlert"],
+      "store": "CoreWiFi/WiFiAgent associate XPC",
+      "state": "identified"
     },
     {
       "id": "advanced",
-      "label": "Advanced",
+      "label": "Advanced…",
       "kind": "nav",
-      "sources": ["searchTerms:Advanced", "ax:Advanced…", "manual"],
+      "sources": ["ax:Advanced…", "searchTerms:Advanced"],
       "store": null,
       "state": "slint",
-      "notes": "Injected AX press opened and dumped the live sheet: two administrator switches, legacy-options switch, MAC address, and the complete known-network table with security and per-row menus. Slint now represents these crate-backed controls and generates four editable rows per known network when run with root store access."
+      "notes": "Injected dump covers admin switches, legacy visibility, active MAC, and known-network table. Slint represents crate-backed controls inline."
     },
     {
       "id": "show-legacy-networks-options",
       "label": "Show legacy networks and options",
       "kind": "toggle",
-      "sources": ["searchTerms:Advanced"],
-      "store": "com.apple.airport.preferences.plist AllowLegacyNetworks; absent or false=disabled",
+      "sources": ["ax:Advanced", "searchTerms:Advanced"],
+      "store": "AllowLegacyNetworks; absent or false is disabled",
       "state": "slint",
-      "home": false,
-      "notes": "Injected Advanced toggle added true. Rust restored disabled; airportd normalized the removed override to explicit false, and fresh Settings Advanced matched. CLI/C ABI and Slint toggle are wired; write requires root."
-    },
-    {
-      "id": "require-administrator",
-      "label": "Require administrator to",
-      "kind": "sheet",
-      "sources": ["searchTerms:Advanced"],
-      "store": null,
-      "state": "identified",
-      "notes": "Nested administrator-requirement options for network changes and Wi-Fi power."
+      "home": false
     },
     {
       "id": "require-admin-network-change",
       "label": "Change networks",
       "kind": "toggle",
       "sources": ["ax:Advanced/Require administrator authorization to"],
-      "store": "com.apple.airport.preferences.plist RequireAdminNetworkChange",
+      "store": "RequireAdminNetworkChange",
       "state": "slint",
-      "home": false,
-      "notes": "Injected toggle changed false→true 1:1. Privileged Rust restored false; fresh Settings dump matched. CLI/C ABI and Slint toggle are wired."
+      "home": false
     },
     {
       "id": "require-admin-power-toggle",
       "label": "Turn Wi-Fi on or off",
       "kind": "toggle",
       "sources": ["ax:Advanced/Require administrator authorization to"],
-      "store": "com.apple.airport.preferences.plist RequireAdminPowerToggle",
+      "store": "RequireAdminPowerToggle",
       "state": "slint",
-      "home": false,
-      "notes": "Injected toggle changed false→true 1:1. Privileged Rust restored false; fresh Settings dump matched. CLI/C ABI and Slint toggle are wired."
+      "home": false
     },
     {
       "id": "wifi-mac-address",
-      "label": "Wi-Fi MAC Address",
+      "label": "Wi-Fi MAC address",
       "kind": "read",
-      "sources": ["searchTerms:Advanced", "ax:Wi-Fi MAC address", "ifconfig:en0 ether"],
-      "store": "active Wi-Fi interface ether address from ifconfig; networksetup Wi-Fi ID separately exposes hardware address",
+      "sources": ["ax:Advanced/Wi-Fi MAC address", "ifconfig:ether"],
+      "store": "active Wi-Fi interface ether address",
       "state": "verified"
-    },
-    {
-      "id": "remember_this_network",
-      "label": "REMEMBER_THIS_NETWORK",
-      "kind": "read",
-      "sources": ["loctable:REMEMBER_THIS_NETWORK", "manual"],
-      "store": "com.apple.airport.preferences.plist RememberJoinedNetworks",
-      "state": "crate",
-      "home": true,
-      "notes": "Read-only in crate so far; per-network override lives in root-only known-networks.plist, not yet reachable unprivileged."
-    },
-    {
-      "id": "account_name",
-      "label": "ACCOUNT_NAME",
-      "kind": "read",
-      "sources": [
-        "loctable:ACCOUNT_NAME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "automatically_join_network",
-      "label": "AUTOMATICALLY_JOIN_NETWORK",
-      "kind": "read",
-      "sources": [
-        "loctable:AUTOMATICALLY_JOIN_NETWORK"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "auto_join",
-      "label": "AUTO_JOIN",
-      "kind": "read",
-      "sources": [
-        "loctable:AUTO_JOIN"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "cancel",
-      "label": "CANCEL",
-      "kind": "read",
-      "sources": [
-        "loctable:CANCEL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "connected",
-      "label": "CONNECTED",
-      "kind": "read",
-      "sources": [
-        "loctable:CONNECTED"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "connecting",
-      "label": "CONNECTING",
-      "kind": "read",
-      "sources": [
-        "loctable:CONNECTING"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "forget",
-      "label": "FORGET",
-      "kind": "read",
-      "sources": [
-        "loctable:FORGET"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "forget-%lld-wi\u2011fi-networks?",
-      "label": "Forget %lld Wi\u2011Fi networks?",
-      "kind": "read",
-      "sources": [
-        "loctable:Forget %lld Wi\u2011Fi networks?"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "invalid",
-      "label": "INVALID",
-      "kind": "read",
-      "sources": [
-        "loctable:INVALID"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ip_address",
-      "label": "IP_ADDRESS",
-      "kind": "read",
-      "sources": [
-        "loctable:IP_ADDRESS",
-        "ax:IP address",
-        "log:CoreWiFi GET IPv4 ADDRS",
-        "networksetup:-getinfo"
-      ],
-      "store": "networksetup -getinfo <Wi-Fi service> IP address; Settings uses CoreWiFi internal XPC GET IPv4 ADDRS",
-      "state": "verified"
-    },
-    {
-      "id": "join",
-      "label": "JOIN",
-      "kind": "read",
-      "sources": [
-        "loctable:JOIN"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "limit_ip_tracking_description",
-      "label": "LIMIT_IP_TRACKING_DESCRIPTION",
-      "kind": "read",
-      "sources": [
-        "loctable:LIMIT_IP_TRACKING_DESCRIPTION"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "limit_ip_tracking_title",
-      "label": "LIMIT_IP_TRACKING_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:LIMIT_IP_TRACKING_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_captive_network_message",
-      "label": "LOCKDOWN_JOIN_CAPTIVE_NETWORK_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_CAPTIVE_NETWORK_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_captive_network_title",
-      "label": "LOCKDOWN_JOIN_CAPTIVE_NETWORK_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_CAPTIVE_NETWORK_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_open_network_message",
-      "label": "LOCKDOWN_JOIN_OPEN_NETWORK_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_OPEN_NETWORK_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_open_network_title",
-      "label": "LOCKDOWN_JOIN_OPEN_NETWORK_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_OPEN_NETWORK_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_other_network_message",
-      "label": "LOCKDOWN_JOIN_OTHER_NETWORK_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_OTHER_NETWORK_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_other_network_title",
-      "label": "LOCKDOWN_JOIN_OTHER_NETWORK_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_OTHER_NETWORK_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_tkip_network_message",
-      "label": "LOCKDOWN_JOIN_TKIP_NETWORK_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_TKIP_NETWORK_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_weak_network_title",
-      "label": "LOCKDOWN_JOIN_WEAK_NETWORK_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_WEAK_NETWORK_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_wep_network_message",
-      "label": "LOCKDOWN_JOIN_WEP_NETWORK_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_WEP_NETWORK_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lockdown_join_wpa_network_message",
-      "label": "LOCKDOWN_JOIN_WPA_NETWORK_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:LOCKDOWN_JOIN_WPA_NETWORK_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "managed_profile",
-      "label": "MANAGED_PROFILE",
-      "kind": "read",
-      "sources": [
-        "loctable:MANAGED_PROFILE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "more-actions",
-      "label": "More Actions",
-      "kind": "read",
-      "sources": [
-        "loctable:More Actions"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "network_name",
-      "label": "NETWORK_NAME",
-      "kind": "read",
-      "sources": [
-        "loctable:NETWORK_NAME",
-        "ax:connected network name",
-        "networksetup:-getairportnetwork"
-      ],
-      "store": "State:/Network/Interface/<if>/AirPort CachedScanRecord binary NSKeyedArchive → SSID_STR; networksetup fallback",
-      "state": "verified",
-      "notes": "Tahoe redacts direct SSID fields and networksetup can report not associated. Pure Rust now decodes SSID_STR from the unredacted CachedScanRecord keyed archive in the public dynamic store; CLI returned Bubbles, matching injected Settings AX and Slint."
-    },
-    {
-      "id": "none",
-      "label": "NONE",
-      "kind": "read",
-      "sources": [
-        "loctable:NONE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "not_connected",
-      "label": "NOT_CONNECTED",
-      "kind": "read",
-      "sources": [
-        "loctable:NOT_CONNECTED"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "no_networks",
-      "label": "NO_NETWORKS",
-      "kind": "read",
-      "sources": [
-        "loctable:NO_NETWORKS"
-      ],
-      "store": null,
-      "state": "identified"
     },
     {
       "id": "networks",
-      "label": "Networks",
+      "label": "Known Networks",
       "kind": "read",
-      "sources": [
-        "loctable:Networks",
-        "root-store:known-networks.plist",
-        "cli:ss2 get wifi known-networks"
-      ],
+      "sources": ["ax:Advanced/Known Networks", "root-store:known-networks.plist"],
       "store": "/Library/Preferences/com.apple.wifi.known-networks.plist",
       "state": "slint",
-      "notes": "Pure-Rust inventory decoded 41 profiles on this host with SSID, security types, auto-join, Low Data, IP tracking, and private-address mode. CLI and privileged Slint consume the same crate model."
+      "notes": "Pure Rust decoded 41 profiles with SSID, security, Auto-Join, Low Data, IP tracking, and private-address mode. CLI and privileged Slint consume the same model."
     },
     {
-      "id": "ok",
-      "label": "OK",
-      "kind": "read",
-      "sources": [
-        "loctable:OK"
-      ],
-      "store": null,
+      "id": "known-network-row-menu",
+      "label": "Known network row menu",
+      "kind": "nav",
+      "sources": ["ax:Advanced row ellipsis", "searchTerms:remove network, copy password, auto-join"],
+      "store": "mixed: profile store + Wi-Fi keychain",
       "state": "identified"
     },
     {
-      "id": "owe",
-      "label": "OWE",
-      "kind": "read",
-      "sources": [
-        "loctable:OWE"
-      ],
-      "store": null,
+      "id": "forget-network",
+      "label": "Forget This Network… / Remove From List",
+      "kind": "action",
+      "sources": ["ax:Details footer", "loctable:FORGET/remove alert copy", "binary:cnForgetSSID:"],
+      "store": "WiFiAgent forget XPC + known-network profile/keychain removal",
       "state": "identified"
     },
     {
-      "id": "password",
-      "label": "PASSWORD",
-      "kind": "read",
-      "sources": [
-        "loctable:PASSWORD"
-      ],
-      "store": null,
+      "id": "copy-network-password",
+      "label": "Copy Password",
+      "kind": "action",
+      "sources": ["searchTerms:Advanced", "binary:copy password button clicked"],
+      "store": "com.apple.wifi.keychain authorization path",
       "state": "identified"
     },
     {
-      "id": "password_alert_title",
-      "label": "PASSWORD_ALERT_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:PASSWORD_ALERT_TITLE"
-      ],
-      "store": null,
+      "id": "run-diagnostics",
+      "label": "Run Diagnostics…",
+      "kind": "action",
+      "sources": ["loctable:RUN_DIAGNOSTICS", "binary:runDiagnostics:configuration:update:error:"],
+      "store": "com.apple.wifi.diagnostics / WiFiVelocity launch",
       "state": "identified"
     },
     {
-      "id": "password_alert_title_ch",
-      "label": "PASSWORD_ALERT_TITLE_CH",
-      "kind": "read",
-      "sources": [
-        "loctable:PASSWORD_ALERT_TITLE_CH"
-      ],
-      "store": null,
-      "state": "identified"
+      "id": "wifi-6e-mode",
+      "label": "Wi-Fi 6E mode",
+      "kind": "toggle",
+      "sources": ["Localizable-6E.loctable", "binary:Saving 6e mode=%d for network"],
+      "store": "known-network/CoreWiFi profile; exact field pending 6E-capable UI",
+      "state": "identified",
+      "notes": "Conditional; not visible in current dumps."
     },
     {
-      "id": "personal-hotspot",
-      "label": "Personal Hotspot",
+      "id": "managed-profile-indicator",
+      "label": "Managed network profile",
       "kind": "read",
-      "sources": [
-        "loctable:Personal Hotspot"
-      ],
-      "store": null,
-      "state": "identified"
+      "sources": ["loctable:MANAGED_PROFILE"],
+      "store": "configuration profile metadata",
+      "state": "identified",
+      "notes": "Conditional MDM state; not visible on this host."
     },
     {
-      "id": "personal-hotspot-ask-to-join",
-      "label": "Personal Hotspot Ask To Join",
-      "kind": "read",
-      "sources": [
-        "loctable:Personal Hotspot Ask To Join"
-      ],
-      "store": "com.apple.airport.preferences.plist AutoHotspotMode=AskToJoin",
-      "state": "slint"
-    },
-    {
-      "id": "personal-hotspot-automatic",
-      "label": "Personal Hotspot Automatic",
-      "kind": "read",
-      "sources": [
-        "loctable:Personal Hotspot Automatic",
-        "manual"
-      ],
-      "store": "com.apple.airport.preferences.plist AutoHotspotMode",
-      "state": "slint",
-      "home": "Automatic",
-      "notes": "Option represented by the crate-backed Ask to Join Hotspots cycle."
-    },
-    {
-      "id": "personal-hotspot-never",
-      "label": "Personal Hotspot Never",
-      "kind": "read",
-      "sources": [
-        "loctable:Personal Hotspot Never"
-      ],
-      "store": "com.apple.airport.preferences.plist AutoHotspotMode=Never",
-      "state": "slint"
-    },
-    {
-      "id": "remove_networks",
-      "label": "REMOVE_NETWORKS",
-      "kind": "read",
-      "sources": [
-        "loctable:REMOVE_NETWORKS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "remove_networks_icloud",
-      "label": "REMOVE_NETWORKS_ICLOUD",
-      "kind": "read",
-      "sources": [
-        "loctable:REMOVE_NETWORKS_ICLOUD"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "remove_one_network",
-      "label": "REMOVE_ONE_NETWORK",
-      "kind": "read",
-      "sources": [
-        "loctable:REMOVE_ONE_NETWORK"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "remove_one_network_icloud",
-      "label": "REMOVE_ONE_NETWORK_ICLOUD",
-      "kind": "read",
-      "sources": [
-        "loctable:REMOVE_ONE_NETWORK_ICLOUD"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "remove_one_network_title",
-      "label": "REMOVE_ONE_NETWORK_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:REMOVE_ONE_NETWORK_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "router",
-      "label": "ROUTER",
-      "kind": "read",
-      "sources": [
-        "loctable:ROUTER",
-        "ax:Router",
-        "log:CoreWiFi GET IPv4 ROUTER",
-        "networksetup:-getinfo"
-      ],
-      "store": "networksetup -getinfo <Wi-Fi service> Router; Settings uses CoreWiFi internal XPC GET IPv4 ROUTER",
-      "state": "verified"
-    },
-    {
-      "id": "run_diagnostics",
-      "label": "RUN_DIAGNOSTICS",
-      "kind": "read",
-      "sources": [
-        "loctable:RUN_DIAGNOSTICS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "searching",
-      "label": "SEARCHING",
-      "kind": "read",
-      "sources": [
-        "loctable:SEARCHING"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "security_type",
-      "label": "SECURITY_TYPE",
-      "kind": "read",
-      "sources": [
-        "loctable:SECURITY_TYPE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "show_password",
-      "label": "SHOW_PASSWORD",
-      "kind": "read",
-      "sources": [
-        "loctable:SHOW_PASSWORD"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "secure-network",
-      "label": "Secure Network",
-      "kind": "read",
-      "sources": [
-        "loctable:Secure Network"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "signal-strength:-%lld-of-3-bars",
-      "label": "Signal Strength: %lld of 3 bars",
-      "kind": "read",
-      "sources": [
-        "loctable:Signal Strength: %lld of 3 bars"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "turn_off",
-      "label": "TURN_OFF",
-      "kind": "read",
-      "sources": [
-        "loctable:TURN_OFF"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "username",
-      "label": "USERNAME",
-      "kind": "read",
-      "sources": [
-        "loctable:USERNAME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wapi",
-      "label": "WAPI",
-      "kind": "read",
-      "sources": [
-        "loctable:WAPI"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wep",
-      "label": "WEP",
-      "kind": "read",
-      "sources": [
-        "loctable:WEP"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wifi_6e_mode",
-      "label": "WIFI_6E_MODE",
-      "kind": "read",
-      "sources": [
-        "loctable:WIFI_6E_MODE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wifi_compatibility_description",
-      "label": "WIFI_COMPATIBILITY_DESCRIPTION",
-      "kind": "read",
-      "sources": [
-        "loctable:WIFI_COMPATIBILITY_DESCRIPTION"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wifi_off",
-      "label": "WIFI_OFF",
-      "kind": "read",
-      "sources": [
-        "loctable:WIFI_OFF"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wifi_off_ch",
-      "label": "WIFI_OFF_CH",
-      "kind": "read",
-      "sources": [
-        "loctable:WIFI_OFF_CH"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa2_enterprise",
-      "label": "WPA2_ENTERPRISE",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA2_ENTERPRISE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa2_personal",
-      "label": "WPA2_PERSONAL",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA2_PERSONAL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa2_personal_mixed",
-      "label": "WPA2_PERSONAL_MIXED",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA2_PERSONAL_MIXED"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa3_enterprise",
-      "label": "WPA3_ENTERPRISE",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA3_ENTERPRISE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa3_personal",
-      "label": "WPA3_PERSONAL",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA3_PERSONAL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa3_personal_transitional",
-      "label": "WPA3_PERSONAL_TRANSITIONAL",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA3_PERSONAL_TRANSITIONAL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa_enterprise",
-      "label": "WPA_ENTERPRISE",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA_ENTERPRISE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wpa_personal",
-      "label": "WPA_PERSONAL",
-      "kind": "read",
-      "sources": [
-        "loctable:WPA_PERSONAL"
-      ],
-      "store": null,
-      "state": "identified"
+      "id": "lockdown-join-confirmation",
+      "label": "Lockdown Mode join confirmation",
+      "kind": "sheet",
+      "sources": ["loctable:LOCKDOWN_JOIN_* alert titles/messages"],
+      "store": "Lockdown Mode policy + association request",
+      "state": "identified",
+      "notes": "Collapses eight localized alert strings into one conditional flow."
     }
   ]
 }
