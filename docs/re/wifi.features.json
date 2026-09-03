@@ -72,7 +72,7 @@
       "kind": "enum",
       "sources": ["searchTerms:General_Join"],
       "store": "com.apple.airport.preferences.plist JoinModeFallback: absent=Notify, [Prompt]=Ask, [DoNothing]=Off",
-      "state": "crate",
+      "state": "slint",
       "home": "notify",
       "notes": "Injected popup traps proved all menu options and the Ask/Off encodings. Privileged Rust removed the override to restore Notify; CLI read matched and a fresh Settings process showed Notify."
     },
@@ -82,7 +82,9 @@
       "kind": "enum",
       "sources": ["searchTerms:General_Join"],
       "store": "com.apple.airport.preferences.plist AutoHotspotMode",
-      "state": "identified"
+      "state": "slint",
+      "home": "Automatic",
+      "notes": "Injected popup/keyboard traps proved Automatic, AskToJoin, and Never. Rust read the Settings AskToJoin commit, restored Automatic, and a fresh Settings dump matched. Slint exposes the three-value crate-backed cycle; write requires root."
     },
     {
       "id": "advanced",
@@ -501,8 +503,8 @@
       "sources": [
         "loctable:Personal Hotspot Ask To Join"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "com.apple.airport.preferences.plist AutoHotspotMode=AskToJoin",
+      "state": "slint"
     },
     {
       "id": "personal-hotspot-automatic",
@@ -513,9 +515,9 @@
         "manual"
       ],
       "store": "com.apple.airport.preferences.plist AutoHotspotMode",
-      "state": "crate",
+      "state": "slint",
       "home": "Automatic",
-      "notes": "Read-only in crate so far; write path not trapped yet."
+      "notes": "Option represented by the crate-backed Ask to Join Hotspots cycle."
     },
     {
       "id": "personal-hotspot-never",
@@ -524,8 +526,8 @@
       "sources": [
         "loctable:Personal Hotspot Never"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "com.apple.airport.preferences.plist AutoHotspotMode=Never",
+      "state": "slint"
     },
     {
       "id": "remove_networks",

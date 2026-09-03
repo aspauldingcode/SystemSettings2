@@ -157,6 +157,22 @@ pub fn auto_hotspot_mode() -> Result<String> {
         .to_string())
 }
 
+pub fn auto_hotspot_mode_set(mode: &str) -> Result<()> {
+    let stored = match mode {
+        "automatic" | "Automatic" => "Automatic",
+        "ask" | "AskToJoin" => "AskToJoin",
+        "never" | "Never" => "Never",
+        _ => return Err(Error::Unsupported("ask-to-join-hotspots mode")),
+    };
+    let mut dict = airport_dict()?;
+    dict.insert(
+        "AutoHotspotMode".into(),
+        plist::Value::String(stored.into()),
+    );
+    write_plist_dictionary(AIRPORT_PLIST, dict)?;
+    reload_airportd()
+}
+
 /// `RememberJoinedNetworks` — backs "Auto-Join" defaults for newly joined networks.
 pub fn remember_joined_networks() -> Result<bool> {
     let dict = airport_dict()?;
@@ -413,6 +429,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             private_address_mode_set(&key["private-address:".len()..], next)
         }
         "ask-to-join-networks" => ask_join_networks_set(next),
+        "auto-hotspot" => auto_hotspot_mode_set(next),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }

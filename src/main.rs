@@ -602,9 +602,14 @@ fn wifi_fields() -> Vec<LiveField> {
             Kind::Fixed,
         ),
         live(
+            "ask-to-join-networks",
+            &wifi::ask_join_networks_mode().unwrap_or_else(|_| "notify".into()),
+            Kind::Cycle(&["notify", "ask", "off"]),
+        ),
+        live(
             "auto-hotspot",
             &wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
-            Kind::Fixed,
+            Kind::Cycle(&["Automatic", "AskToJoin", "Never"]),
         ),
     ]
 }

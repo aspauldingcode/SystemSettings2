@@ -159,6 +159,14 @@ key implement the same values. Rust removed the override to restore Notify;
 the CLI matched immediately and fresh-process dump
 `rust-join-networks-restored-fresh-1788428484-swiftui.txt` showed Notify.
 
+“Ask to join hotspots” is `AutoHotspotMode` in the same plist. Live menu
+selection proved `Automatic`, `AskToJoin`, and `Never`. The crate now reads
+and writes those values, the CLI/C ABI accept `auto-hotspot`, and Slint exposes
+the three-value cycle. Rust read the Settings `AskToJoin` commit, restored
+`Automatic`, and fresh-process dump
+`rust-hotspot-restored-fresh-1788428712-swiftui.txt` matched. Writes to this
+root-owned plist require privilege.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved
