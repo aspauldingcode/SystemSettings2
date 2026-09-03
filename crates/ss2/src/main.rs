@@ -14,6 +14,7 @@ use std::env;
 use std::process::ExitCode;
 
 use system_settings_core::appearance::{self, Appearance};
+use system_settings_core::battery;
 use system_settings_core::general;
 use system_settings_core::sip;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
@@ -31,16 +32,19 @@ Usage:
   ss2 get wallpaper [key]
   ss2 get general
   ss2 get wifi [key]
+  ss2 get battery [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
   ss2 set wifi <key> <value>
+  ss2 set battery <key> <value>
 
 Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
-Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)"
+Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)
+Battery keys:    low-power-mode (asks for administrator authorization once)"
     );
     std::process::exit(2);
 }
@@ -150,6 +154,10 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let wf = wifi::get().map_err(|e| e.to_string())?;
             print_wifi(&wf, key);
         }
+        "battery" => {
+            let lpm = battery::low_power_mode_get().map_err(|e| e.to_string())?;
+            print_one("low-power-mode", key, if lpm { "on" } else { "off" });
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -170,7 +178,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 println!("hosted.{}={}", p.id, p.title);
             }
         }
-        _ => return Err(format!("unknown page '{page}' (appearance|wallpaper|general|wifi)")),
+        _ => return Err(format!("unknown page '{page}' (appearance|wallpaper|general|wifi|battery)")),
     }
     Ok(())
 }
@@ -180,6 +188,7 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
         "appearance" => appearance::apply_field(key, value).map_err(|e| e.to_string())?,
         "wallpaper" => wallpaper::apply_field(key, value).map_err(|e| e.to_string())?,
         "wifi" => wifi::apply_field(key, value).map_err(|e| e.to_string())?,
+        "battery" => battery::apply_field(key, value).map_err(|e| e.to_string())?,
         _ => return Err(format!("cannot set page '{page}'")),
     }
     // Echo committed store.

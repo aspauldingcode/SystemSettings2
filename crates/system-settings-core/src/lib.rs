@@ -2,6 +2,7 @@
 //! Behavior never lives in a GUI.
 
 pub mod appearance;
+pub mod battery;
 mod cabi;
 mod error;
 pub mod general;

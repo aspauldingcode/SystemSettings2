@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use slint::{ModelRc, SharedString, VecModel};
 use system_settings_core::appearance::{self, Appearance};
+use system_settings_core::battery;
 use system_settings_core::general;
 use system_settings_core::wallpaper;
 use system_settings_core::wifi;
@@ -202,7 +203,17 @@ fn seed() -> Vec<Page> {
         ),
         page("wallpaper", "03  wallpaper", wall_fields),
         page("wifi", "04  wi-fi", wifi_fields()),
+        page("battery", "05  battery", battery_fields()),
     ]
+}
+
+fn battery_fields() -> Vec<LiveField> {
+    let lpm = battery::low_power_mode_get().unwrap_or(false);
+    vec![live(
+        "low-power-mode",
+        if lpm { "on" } else { "off" },
+        Kind::Toggle,
+    )]
 }
 
 fn wifi_fields() -> Vec<LiveField> {
@@ -316,6 +327,8 @@ fn apply(page_id: &str, field: &LiveField) {
         wallpaper::apply_field(field.key, &field.value)
     } else if page_id == "wifi" {
         wifi::apply_field(field.key, &field.value)
+    } else if page_id == "battery" {
+        battery::apply_field(field.key, &field.value)
     } else {
         Ok(())
     };

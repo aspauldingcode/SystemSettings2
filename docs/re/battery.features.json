@@ -5,8 +5,18 @@
   "wave": 2,
   "title": "Battery",
   "appex": "/System/Library/ExtensionKit/Extensions/PowerPreferences.appex",
-  "home": {},
+  "home": { "low_power_mode": false },
   "features": [
+    {
+      "id": "low-power-mode",
+      "label": "Low Power Mode (no distinct loctable string on this host)",
+      "kind": "toggle",
+      "sources": ["ax", "manual"],
+      "store": "pmset -g / per-UUID com.apple.PowerManagement.<UUID>.plist LowPowerMode (AC Power + Battery Power dicts)",
+      "state": "crate",
+      "home": false,
+      "notes": "Read live-verified against pmset -g (unprivileged). Write needs root; ldid entitlement-injection experiment on a pmset copy failed both because pmset's gate is a hardcoded UID check and because codesign flagged the ad-hoc entitlement blob itself invalid on this host (see docs/re/battery.md). Set path falls back to osascript admin-privileges (1 interactive prompt) — not live-verified this pass (needs interactive auth this session can't supply)."
+    },
     {
       "id": "automatic_restart_aapc",
       "label": "AUTOMATIC_RESTART_AAPC",

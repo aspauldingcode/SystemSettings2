@@ -227,8 +227,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
+      "notes": "Low Power Mode read live-verified (pmset -g, unprivileged). Write needs admin auth; ldid entitlement-injection on a pmset copy empirically failed (hardcoded UID gate + invalid ad-hoc blob on this host). Real appex on disk is PowerPreferences.appex. See docs/re/battery.md.",
       "github": {
         "issue": 9,
         "milestone": 3

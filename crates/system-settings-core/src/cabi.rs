@@ -8,6 +8,7 @@ use std::ptr;
 use std::sync::Mutex;
 
 use crate::appearance::{self, Theme};
+use crate::battery;
 use crate::sip;
 use crate::wallpaper;
 use crate::wifi;
@@ -84,8 +85,9 @@ pub extern "C" fn ss2_apply(page: *const c_char, key: *const c_char, value: *con
         "appearance" => appearance::apply_field(&key, &value),
         "wallpaper" => wallpaper::apply_field(&key, &value),
         "wifi" => wifi::apply_field(&key, &value),
+        "battery" => battery::apply_field(&key, &value),
         _ => {
-            set_err("page must be appearance|wallpaper|wifi");
+            set_err("page must be appearance|wallpaper|wifi|battery");
             return 1;
         }
     };
