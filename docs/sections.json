@@ -175,9 +175,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 85,
-      "notes": "11/13 features verified (85%). Nearby works on the ldid-signed binary (43 BLE devices). Disconnect no-ops while OpenRun is off, matching Settings Not Connected. Connect failed (accessory off). Forget not run on OpenRun. See docs/re/bluetooth.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3

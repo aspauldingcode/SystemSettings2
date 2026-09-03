@@ -71,16 +71,36 @@ effect either way. Two live hypotheses, neither confirmed yet:
   Strings name `_nearbyDevices`, `inquiryStateChangedHandler`, and
   `_showUnpairAlert`. Nearby inventory is crate-backed via
   `IOBluetoothDeviceInquiry` (`ss2 get bluetooth nearby`). Forget is
-  crate-backed via `-[IOBluetoothDevice remove]` (class responds; not
-  executed on OpenRun Pro by Shokz). Nearby uses CoreBluetooth
-  `CBCentralManager` (Settings' `inquiryStateChangedHandler` /
-  `_nearbyDevices`). Unsigned `cargo run -p ss2` is CB state=3 and falls
-  back to Classic inquiry (0 devices). An `ldid`-signed ss2 with
-  `com.apple.private.tcc.allow` / `kTCCServiceBluetoothAlways` scanned 43
-  BLE devices (STARDUST, Alex’s Apple Watch, Room A/C, …). Settings Nearby
-  showed `j855020` in the same session. OpenRun connect failed (accessory
-  off); disconnect of the already-disconnected address returned 0. Do not
-  forget OpenRun.
+  crate-backed via `-[IOBluetoothDevice remove]` (class responds). Nearby
+  uses CoreBluetooth `CBCentralManager` (Settings'
+  `inquiryStateChangedHandler` / `_nearbyDevices`). Unsigned `cargo run
+  -p ss2` is CB state=3 and falls back to Classic inquiry (0 devices).
+  An `ldid`-signed ss2 with `com.apple.private.tcc.allow` /
+  `kTCCServiceBluetoothAlways` scanned 43 BLE devices (STARDUST, Alex’s
+  Apple Watch, Room A/C, …). Settings Nearby showed `j855020` in the
+  same session.
+
+## Connect / disconnect / forget — live 2026-09-03
+
+OpenRun Pro by Shokz (`C0:86:B3:6F:97:7A`) was powered on.
+
+1. Settings Show Detail → Connect → AX `Connected - battery.50 60%`.
+   Crate `device.C0:86:B3:6F:97:7A=…|connected|Headphones`. Profiler
+   listed `Services: 0x800019 < HFP AVRCP A2DP ACL >`.
+2. `ss2 set bluetooth disconnect C0:86:B3:6F:97:7A` (ldid-signed) →
+   crate not-connected; Settings AX `Not Connected`; profiler dropped
+   Services.
+3. `ss2 set bluetooth connect C0:86:B3:6F:97:7A` → crate connected;
+   Settings AX `Connected - battery.50 60%` again.
+4. Settings Forget This Device… opened `UnpairAlertModifier`:
+   “Are you sure you want to forget “OpenRun Pro by Shokz”?” /
+   Forget Device / Cancel. Cancel left the accessory paired and
+   connected. Crate `forget()` refuses this address. Settings'
+   `CBController deleteDevice:completion:` needs an approved App ID
+   (entitled probe: `CBErrorDomain -6773` / `App ID not approved`).
+   Product unpair is `-[IOBluetoothDevice remove]`. A same-radio
+   `SS2-BT-PROBE` advertiser did not appear in Settings Nearby. Do not
+   forget OpenRun.
 
 ## Crate
 

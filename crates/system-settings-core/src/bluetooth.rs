@@ -274,12 +274,27 @@ pub fn disconnect(address: &str) -> Result<()> {
     device_connection(address, false)
 }
 
-/// Forget / unpair. Bluetooth.appex strings name `UnpairAlertModifier` and
-/// `SUCCESS: unpaired from: %s`; Ghidra has no public unpair symbol. Live
-/// `IOBluetoothDevice` responds to `remove` (IOReturn). Do not call this on
-/// the host's only daily-driver accessory.
+/// OpenRun Pro by Shokz — the host's only daily-driver accessory.
+/// Forget must never target this address.
+const OPENRUN_ADDRESS: &str = "C0:86:B3:6F:97:7A";
+
+fn normalize_bt_address(address: &str) -> String {
+    address.trim().to_ascii_uppercase()
+}
+
+/// Forget / unpair. Bluetooth.appex `UnpairAlertModifier` confirm logs
+/// `SUCCESS: unpaired from: %s`. Settings' `CBController deleteDevice:`
+/// needs an approved App ID (probe: CBError -6773). The callable store
+/// from an ldid-signed client is `-[IOBluetoothDevice remove]` (IOReturn).
+/// Refuses the host daily-driver accessory.
 pub fn forget(address: &str) -> Result<()> {
-    let address = std::ffi::CString::new(address.trim())
+    let normalized = normalize_bt_address(address);
+    if normalized == OPENRUN_ADDRESS {
+        return Err(Error::Unsupported(
+            "refusing to forget OpenRun Pro by Shokz (daily-driver accessory)",
+        ));
+    }
+    let address = std::ffi::CString::new(normalized)
         .map_err(|_| Error::Unsupported("Bluetooth address"))?;
     if address.as_bytes().is_empty() {
         return Err(Error::Unsupported("Bluetooth address is empty"));
@@ -875,7 +890,16 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{attrib_on, collect_devices, BluetoothDevice};
+    use super::{attrib_on, collect_devices, forget, BluetoothDevice};
+
+    #[test]
+    fn forget_refuses_openrun_daily_driver() {
+        let err = forget("c0:86:b3:6f:97:7a").unwrap_err();
+        assert!(
+            format!("{err}").contains("OpenRun"),
+            "forget must refuse the daily-driver accessory"
+        );
+    }
 
     #[test]
     fn attrib_on_matches_profiler_strings() {

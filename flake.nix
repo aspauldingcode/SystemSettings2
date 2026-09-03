@@ -27,12 +27,15 @@
       packages = forAllSystems (
         system:
         let
-          inherit (self.libFor.${system}) rustToolchain systemSettings;
+          inherit (self.libFor.${system}) pkgs rustToolchain systemSettings ss2Sign;
         in
         {
           default = systemSettings;
           system-settings = systemSettings;
           rust-toolchain = rustToolchain;
+          ldid = pkgs.ldid;
+          frida-tools = pkgs.frida-tools;
+          ss2-sign = ss2Sign;
         }
       );
 
@@ -42,19 +45,30 @@
           program = "${self.packages.${system}.default}/bin/system-settings";
           meta.description = "Tiny Slint settings prototype";
         };
+        ldid = {
+          type = "app";
+          program = "${self.packages.${system}.ldid}/bin/ldid";
+          meta.description = "Link Identity Editor (flake-pinned)";
+        };
+        ss2-sign = {
+          type = "app";
+          program = "${self.packages.${system}.ss2-sign}/bin/ss2-sign";
+          meta.description = "ldid-sign cargo-built ss2 and system-settings";
+        };
       });
 
       # Dev shell only needs the rust overlay; it does not import Cargo.nix.
       devShells = forAllSystems (
         system:
         let
-          inherit (self.libFor.${system}) pkgs rustToolchain nativeInputs;
+          inherit (self.libFor.${system}) pkgs rustToolchain nativeInputs ss2Sign;
         in
         {
           default = pkgs.mkShell {
             packages = [
               rustToolchain
               crate2nix.packages.${system}.default
+              ss2Sign
             ]
             ++ nativeInputs;
           };
@@ -187,6 +201,34 @@
               mainProgram = "system-settings";
             };
           });
+
+          # Sign cargo-built bins with the same entitlements the flake
+          # stamps onto $out/bin/system-settings. Needed for CoreBluetooth
+          # Nearby (kTCCServiceBluetoothAlways) when using `cargo run -p ss2`.
+          ss2Sign = pkgs.writeShellApplication {
+            name = "ss2-sign";
+            runtimeInputs = [ pkgs.ldid ];
+            text = ''
+              ents="${systemSettingsEntitlements}"
+              signed=0
+              for bin in \
+                target/debug/ss2 \
+                target/debug/system-settings \
+                target/release/ss2 \
+                target/release/system-settings
+              do
+                if [ -x "$bin" ]; then
+                  ldid -S"$ents" "$bin"
+                  echo "ldid signed $bin"
+                  signed=1
+                fi
+              done
+              if [ "$signed" -eq 0 ]; then
+                echo "ss2-sign: no cargo binaries under target/{debug,release}" >&2
+                exit 1
+              fi
+            '';
+          };
         in
         {
           inherit
@@ -195,6 +237,7 @@
             nativeInputs
             cargoNix
             systemSettings
+            ss2Sign
             ;
         }
       );

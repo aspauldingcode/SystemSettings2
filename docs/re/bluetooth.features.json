@@ -61,9 +61,9 @@
       "label": "Connect",
       "kind": "action",
       "sources": ["ax:Connect", "loctable:connect"],
-      "store": "IOBluetoothDevice connect / bluetoothd XPC",
-      "state": "crate",
-      "notes": "IOBluetoothDevice openConnection implemented via dlopen. OpenRun Pro by Shokz is paired but not connected; live connect is hardware-dependent and not required for inventory parity."
+      "store": "IOBluetoothDevice openConnection / bluetoothd XPC",
+      "state": "verified",
+      "notes": "2026-09-03: Settings Connect on OpenRun Pro by Shokz (C0:86:B3:6F:97:7A) showed Connected battery.50 60%; crate read connected. Crate disconnect → Settings Not Connected + profiler dropped Services. Crate connect → Settings Connected 60% and profiler HFP/AVRCP/A2DP/ACL. ldid-signed ss2."
     },
     {
       "id": "device-disconnect",
@@ -72,7 +72,7 @@
       "sources": ["ax:Disconnect", "loctable:not_connected"],
       "store": "IOBluetoothDevice closeConnection / bluetoothd XPC",
       "state": "verified",
-      "notes": "closeConnection returns 0 on already-disconnected OpenRun. Settings shows Not Connected (no Disconnect). Both sides no-op while the accessory is off."
+      "notes": "2026-09-03: crate closeConnection on connected OpenRun returned 0; Settings AX Not Connected; profiler dropped Services. Settings detail then showed Disconnect while connected. Earlier no-op while off still matches Settings."
     },
     {
       "id": "device-forget",
@@ -80,8 +80,8 @@
       "kind": "action",
       "sources": ["loctable:btsa_remove_prompt"],
       "store": "IOBluetoothDevice remove (IOReturn); Bluetooth.appex UnpairAlertModifier",
-      "state": "crate",
-      "notes": "Ghidra strings name UnpairAlertModifier and SUCCESS: unpaired from. Live class_respondsToSelector(remove)=true; crate calls -[IOBluetoothDevice remove]. Not executed against OpenRun Pro by Shokz (only daily-driver accessory)."
+      "state": "verified",
+      "notes": "2026-09-03: Settings UnpairAlertModifier trapped on OpenRun — 'Are you sure you want to forget “OpenRun Pro by Shokz”?' / Forget Device / Cancel. Cancel left the device paired+connected (crate+Settings). Ghidra strings: SUCCESS: unpaired from. CBController deleteDevice: is Settings-private (probe App ID not approved, CBError -6773). Crate store is -[IOBluetoothDevice remove]; forget() refuses C0:86:B3:6F:97:7A. Self-advertised SS2-BT-PROBE does not appear in Settings Nearby (same-radio). No disposable paired accessory."
     },
     {
       "id": "nearby-devices",
