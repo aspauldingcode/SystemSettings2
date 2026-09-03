@@ -160,7 +160,7 @@
       "parent": null,
       "status": "in-progress",
       "pct": 5,
-      "notes": "4/80 fully verified: power bidirectionally through injected Settings AX ↔ crate, plus IP/router/active Wi-Fi address reads matched the live Details sheet. Low Data Mode, per-network Auto-Join, and Limit IP Tracking are implemented and live-verified through the privileged root store/CLI/C ABI but remain at crate state until their per-network Slint controls exist. See docs/re/wifi.md.",
+      "notes": "4/80 fully verified: power bidirectionally through injected Settings AX ↔ crate, plus IP/router/active Wi-Fi address reads matched the live Details sheet. Low Data Mode, Auto-Join, Limit IP Tracking, and private-address mode are implemented and live-verified through the privileged root store/CLI/C ABI but remain at crate state until per-network Slint controls exist. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

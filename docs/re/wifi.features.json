@@ -41,9 +41,10 @@
       "label": "Private Wi-Fi address",
       "kind": "enum",
       "sources": ["ax:Private Wi-Fi address", "root-store:known-networks.plist"],
-      "store": "known network profile private-MAC fields, committed through private CoreWiFi XPC",
-      "state": "identified",
-      "home": "Fixed"
+      "store": "known network profile PrivateMACAddressModeUserSetting: static/fixed, rotating, off; absence uses system default",
+      "state": "crate",
+      "home": "default (resolves to Fixed)",
+      "notes": "Injected popup selection Fixed→Rotating plus OK added PrivateMACAddressModeUserSetting=rotating and its timestamp. Privileged Rust read matched rotating; Rust default removed both override fields, and a fresh Details dump resolved to Fixed with connectivity restored."
     },
     {
       "id": "current-network-low-data",

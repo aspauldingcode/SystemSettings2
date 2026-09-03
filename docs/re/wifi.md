@@ -135,6 +135,17 @@ value 1. A first automation attempt selected the adjacent Low Data switch;
 the observer was corrected to select the first `AXSwitch` following the exact
 label, that bad probe was fully restored, and only the corrected trap counts.
 
+Private Wi-Fi address mode is
+`PrivateMACAddressModeUserSetting = static|rotating|off`; absence delegates to
+the system default (`PrivateMACAddressModeSystemSetting = 0` resolves to Fixed
+on this host). Injected popup selection Fixed → Rotating plus OK wrote
+`rotating` and `PrivateMACAddressModeUserSettingUpdatedAt`. The crate exposes
+`private_address_mode_get/set(ssid, mode)` with
+`fixed|rotating|off|default`, updates the same timestamps, and reloads
+`airportd`. Rust read the Settings commit as rotating, then `default` removed
+the override; `rust-private-address-restored-final-1788428109-swiftui.txt`
+showed Fixed and the connection remained active.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved

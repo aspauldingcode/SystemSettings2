@@ -12,6 +12,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::Command;
+use std::time::SystemTime;
 
 use crate::{Error, Result};
 
@@ -215,6 +216,18 @@ pub fn limit_ip_tracking_get(ssid: &str) -> Result<bool> {
         .unwrap_or(true))
 }
 
+/// Explicit per-network private-address override. `None` means the system
+/// default (Fixed on this host) applies.
+pub fn private_address_mode_get(ssid: &str) -> Result<Option<String>> {
+    Ok(profile(&known_networks()?, ssid)?
+        .get("PrivateMACAddressModeUserSetting")
+        .and_then(plist::Value::as_string)
+        .map(|value| match value {
+            "static" => "fixed".to_owned(),
+            other => other.to_owned(),
+        }))
+}
+
 fn set_profile_bool(
     networks: &mut plist::Dictionary,
     ssid: &str,
@@ -296,6 +309,40 @@ pub fn limit_ip_tracking_set(ssid: &str, enabled: bool) -> Result<()> {
     reload_airportd()
 }
 
+pub fn private_address_mode_set(ssid: &str, mode: &str) -> Result<()> {
+    let stored = match mode {
+        "default" => None,
+        "fixed" => Some("static"),
+        "rotating" => Some("rotating"),
+        "off" => Some("off"),
+        _ => return Err(Error::Unsupported("private Wi-Fi address mode")),
+    };
+    let mut networks = known_networks()?;
+    let profile = networks
+        .get_mut(&format!("wifi.network.ssid.{ssid}"))
+        .and_then(plist::Value::as_dictionary_mut)
+        .ok_or_else(|| Error::Plist(format!("known Wi-Fi network not found: {ssid}")))?;
+    if let Some(stored) = stored {
+        profile.insert(
+            "PrivateMACAddressModeUserSetting".into(),
+            plist::Value::String(stored.into()),
+        );
+        profile.insert(
+            "PrivateMACAddressModeUserSettingUpdatedAt".into(),
+            plist::Value::Date(plist::Date::from(SystemTime::now())),
+        );
+    } else {
+        profile.remove("PrivateMACAddressModeUserSetting");
+        profile.remove("PrivateMACAddressModeUserSettingUpdatedAt");
+    }
+    profile.insert(
+        "UpdatedAt".into(),
+        plist::Value::Date(plist::Date::from(SystemTime::now())),
+    );
+    write_known_networks(networks)?;
+    reload_airportd()
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -323,6 +370,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         key if key.starts_with("limit-ip-tracking:") => {
             limit_ip_tracking_set(&key["limit-ip-tracking:".len()..], next == "on")
+        }
+        key if key.starts_with("private-address:") => {
+            private_address_mode_set(&key["private-address:".len()..], next)
         }
         _ => Err(Error::Unsupported("wifi field")),
     }

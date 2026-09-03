@@ -58,7 +58,7 @@ Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
 Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
-                 limit-ip-tracking:<SSID> (root);
+                 limit-ip-tracking:<SSID>, private-address:<SSID> (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -196,6 +196,13 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     key,
                     if enabled { "on" } else { "off" },
                 );
+            } else if let Some(ssid) =
+                key.and_then(|value| value.strip_prefix("private-address:"))
+            {
+                let mode = wifi::private_address_mode_get(ssid)
+                    .map_err(|e| e.to_string())?
+                    .unwrap_or_else(|| "default".into());
+                print_one(&format!("private-address:{ssid}"), key, mode);
             } else {
                 let wf = wifi::get().map_err(|e| e.to_string())?;
                 print_wifi(&wf, key);
