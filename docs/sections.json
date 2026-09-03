@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 4,
-      "notes": "4/82 fully verified: power bidirectionally through injected Settings AX ↔ crate, plus IP/router/active Wi-Fi address reads matched live Details. All trapped per-network modes, join prompt enums, and Advanced switches are wired through crate, CLI/C ABI, and Slint; privileged Slint dynamically emits four controls for each of 41 decoded known networks. Remaining catalog entries and private current-SSID access are open. See docs/re/wifi.md.",
+      "pct": 6,
+      "notes": "5/82 fully verified: power bidirectionally through injected Settings AX ↔ crate; current SSID is decoded unprivileged from the dynamic-store CachedScanRecord; IP/router/active Wi-Fi address match live Details. All trapped per-network modes, join enums, and Advanced switches are wired through crate, CLI/C ABI, and Slint; privileged Slint emits controls for 41 known profiles. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

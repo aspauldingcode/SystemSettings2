@@ -204,9 +204,12 @@ The same log window proved that IP address and router reads use
 The crate's `networksetup -getinfo` values matched the live details sheet
 (`10.0.0.51`, router `10.0.0.1`), and `ifconfig en0` matched the sheet's
 active private Wi-Fi address. The separate `Wi-Fi ID` value is the hardware
-address. Current SSID remains partial: Tahoe's unentitled
-`networksetup -getairportnetwork` can return “not associated” while the
-interface is active and Settings shows the connected network.
+address. Tahoe's direct SSID fields are privacy-redacted and
+`networksetup -getairportnetwork` can return “not associated”, but
+`State:/Network/Interface/<if>/AirPort` contains an unredacted binary
+`CachedScanRecord`. The crate decodes its NSKeyedArchive object table and
+resolves `SSID_STR`; it returned `Bubbles`, matching live Settings AX without
+root or native product code.
 
 ## Crate
 
@@ -218,8 +221,8 @@ and `known_network_count` (best-effort). Wired into `ss2 get/set wifi`,
 
 ## Still open
 
-- Networks list (scan/join/forget/password) — needs the private CoreWiFi XPC path or a
-  root-context reader for `known-networks.plist`; Frida hook on `WiFiAgent` next pass.
+- Live scan/join/forget/password operations — inventory and profile policy
+  edits work; these operations still need the private CoreWiFi XPC path.
 - IP address / router are live-trapped through CoreWiFi and still need crate wiring.
 - Personal Hotspot config (STARTUP, AutoHotspotMode write) — read-only so far.
 - Private Wi-Fi Address rotation control — read-only so far.

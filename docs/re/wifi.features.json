@@ -414,9 +414,9 @@
         "ax:connected network name",
         "networksetup:-getairportnetwork"
       ],
-      "store": "networksetup -getairportnetwork <interface>",
-      "state": "slint",
-      "notes": "Wired with a best-effort public read, but Tahoe currently returns 'not associated' to the unentitled CLI while Settings shows the connected SSID; private CoreWiFi read remains required."
+      "store": "State:/Network/Interface/<if>/AirPort CachedScanRecord binary NSKeyedArchive → SSID_STR; networksetup fallback",
+      "state": "verified",
+      "notes": "Tahoe redacts direct SSID fields and networksetup can report not associated. Pure Rust now decodes SSID_STR from the unredacted CachedScanRecord keyed archive in the public dynamic store; CLI returned Bubbles, matching injected Settings AX and Slint."
     },
     {
       "id": "none",

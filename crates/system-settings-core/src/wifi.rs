@@ -9,9 +9,10 @@
 //! the same committed store.
 
 use std::fs;
+use std::io::{Cursor, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
 use crate::{Error, Result};
@@ -90,10 +91,72 @@ fn wifi_service() -> Result<String> {
 
 fn current_network(interface: &str) -> Result<Option<String>> {
     let text = networksetup_output(&["-getairportnetwork", interface])?;
-    Ok(text
+    let public = text
         .trim()
         .strip_prefix("Current Wi-Fi Network: ")
-        .map(str::to_owned))
+        .map(str::to_owned);
+    Ok(public.or(current_network_from_dynamic_store(interface)?))
+}
+
+fn decode_hex(input: &str) -> Option<Vec<u8>> {
+    if !input.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..input.len())
+        .step_by(2)
+        .map(|index| u8::from_str_radix(&input[index..index + 2], 16).ok())
+        .collect()
+}
+
+fn uid_index(value: &plist::Value) -> Option<usize> {
+    match value {
+        plist::Value::Uid(uid) => usize::try_from(uid.get()).ok(),
+        _ => None,
+    }
+}
+
+fn ssid_from_scan_archive(bytes: &[u8]) -> Option<String> {
+    let archive = plist::Value::from_reader(Cursor::new(bytes)).ok()?;
+    let objects = archive
+        .as_dictionary()?
+        .get("$objects")?
+        .as_array()?;
+    let root = objects.get(1)?.as_dictionary()?;
+    let keys = root.get("NS.keys")?.as_array()?;
+    let values = root.get("NS.objects")?.as_array()?;
+    keys.iter().zip(values).find_map(|(key, value)| {
+        let key = objects.get(uid_index(key)?)?.as_string()?;
+        if key != "SSID_STR" {
+            return None;
+        }
+        objects
+            .get(uid_index(value)?)?
+            .as_string()
+            .map(str::to_owned)
+    })
+}
+
+fn current_network_from_dynamic_store(interface: &str) -> Result<Option<String>> {
+    let mut child = Command::new("/usr/sbin/scutil")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    if let Some(stdin) = child.stdin.as_mut() {
+        writeln!(stdin, "show State:/Network/Interface/{interface}/AirPort")?;
+    }
+    let output = child.wait_with_output()?;
+    if !output.status.success() {
+        return Err(Error::Unsupported("scutil AirPort state failed"));
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let hex = text.lines().find_map(|line| {
+        line.trim()
+            .strip_prefix("CachedScanRecord : <data> 0x")
+    });
+    Ok(hex
+        .and_then(decode_hex)
+        .as_deref()
+        .and_then(ssid_from_scan_archive))
 }
 
 fn parse_service_details(text: &str) -> (Option<String>, Option<String>, Option<String>) {
