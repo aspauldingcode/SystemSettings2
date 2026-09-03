@@ -32,8 +32,9 @@
       "kind": "toggle",
       "sources": ["ax:Automatically join this network", "root-store:known-networks.plist"],
       "store": "known network profile AutoJoinDisabled (absent means enabled), committed through private CoreWiFi XPC",
-      "state": "identified",
-      "home": true
+      "state": "crate",
+      "home": true,
+      "notes": "Injected Settings off+OK created AutoJoinDisabled=true. Privileged Rust auto_join_set(true) removed the inverse key and a fresh Details dump returned AX value 1. The unrelated private-address defaults materialized by Settings OK were removed and connectivity was verified."
     },
     {
       "id": "current-network-private-address",

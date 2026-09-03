@@ -57,7 +57,8 @@ Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
-Wifi keys:       power, low-data-mode:<SSID> (root); network/interface/IP/router/MAC
+Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID> (root);
+                 network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
@@ -175,6 +176,13 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 let enabled = wifi::low_data_mode_get(ssid).map_err(|e| e.to_string())?;
                 print_one(
                     &format!("low-data-mode:{ssid}"),
+                    key,
+                    if enabled { "on" } else { "off" },
+                );
+            } else if let Some(ssid) = key.and_then(|value| value.strip_prefix("auto-join:")) {
+                let enabled = wifi::auto_join_get(ssid).map_err(|e| e.to_string())?;
+                print_one(
+                    &format!("auto-join:{ssid}"),
                     key,
                     if enabled { "on" } else { "off" },
                 );

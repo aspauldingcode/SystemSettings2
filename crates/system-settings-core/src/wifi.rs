@@ -198,6 +198,14 @@ pub fn low_data_mode_get(ssid: &str) -> Result<bool> {
         .unwrap_or(false))
 }
 
+/// `AutoJoinDisabled` is inverse and absent when automatic joining is enabled.
+pub fn auto_join_get(ssid: &str) -> Result<bool> {
+    Ok(!profile(&known_networks()?, ssid)?
+        .get("AutoJoinDisabled")
+        .and_then(plist::Value::as_boolean)
+        .unwrap_or(false))
+}
+
 fn set_profile_bool(
     networks: &mut plist::Dictionary,
     ssid: &str,
@@ -254,6 +262,13 @@ pub fn low_data_mode_set(ssid: &str, enabled: bool) -> Result<()> {
     reload_airportd()
 }
 
+pub fn auto_join_set(ssid: &str, enabled: bool) -> Result<()> {
+    let mut networks = known_networks()?;
+    set_profile_bool(&mut networks, ssid, "AutoJoinDisabled", !enabled)?;
+    write_known_networks(networks)?;
+    reload_airportd()
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -275,6 +290,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "power" => power_set(next == "on"),
         key if key.starts_with("low-data-mode:") => {
             low_data_mode_set(&key["low-data-mode:".len()..], next == "on")
+        }
+        key if key.starts_with("auto-join:") => {
+            auto_join_set(&key["auto-join:".len()..], next == "on")
         }
         _ => Err(Error::Unsupported("wifi field")),
     }

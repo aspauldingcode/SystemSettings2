@@ -117,6 +117,14 @@ Live crate → Settings proof:
   `UpdatedAt` and `BrokenBackhaulStateUdatedAt` timestamps; connectivity and
   the user-facing value were restored.
 
+The same profile writer backs per-network Auto-Join. A Settings off+OK trap
+created `AutoJoinDisabled = true`; enabled is represented by the key being
+absent. `auto_join_get/set(ssid)` and the `auto-join:<SSID>` CLI/C ABI key use
+that inverse contract. Rust restore removed the key and
+`rust-auto-join-restored-1788427580-swiftui.txt` showed the Settings switch at
+value 1. As with the Low Data probe, Settings OK materialized unrelated private
+address defaults; those were removed during restoration.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved
