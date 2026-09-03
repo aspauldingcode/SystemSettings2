@@ -9,7 +9,7 @@ Catalog-only checklists live at `docs/re/<id>.features.json` (`state: identified
 | 2 | `network` | Network | #7 | 103 | yes |
 | 2 | `vpn` | VPN | #8 | 85 | yes |
 | 2 | `wifi` | Wi-Fi | #5 | 76 | yes |
-| 3 | `focus` | Focus | #12 | 22 | yes |
+| 3 | `focus` | Focus | #12 | 26 | yes |
 | 3 | `notifications` | Notifications | #10 | 76 | yes |
 | 3 | `screen-time` | Screen Time | #13 | 81 | yes |
 | 3 | `sound` | Sound | #11 | 78 | yes |

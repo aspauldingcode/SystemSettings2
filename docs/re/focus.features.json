@@ -5,8 +5,51 @@
   "wave": 3,
   "title": "Focus",
   "appex": "/System/Library/ExtensionKit/Extensions/FocusSettingsExtension.appex",
-  "home": {},
+  "home": {
+    "active_mode": "com.apple.sleep.sleep-mode",
+    "share_across_devices": true,
+    "focus_status": true
+  },
   "features": [
+    {
+      "id": "mode-inventory",
+      "label": "Focus modes",
+      "kind": "nav",
+      "sources": ["inject:focus-main", "manual"],
+      "store": "~/Library/DoNotDisturb/DB/ModeConfigurations.json",
+      "state": "slint",
+      "home": 8,
+      "notes": "Crate parses identifiers, names, symbols, visibility, triggers, lock-screen dimming and badge suppression."
+    },
+    {
+      "id": "active-mode",
+      "label": "Active Focus mode",
+      "kind": "read",
+      "sources": ["inject:focus-main", "manual"],
+      "store": "~/Library/DoNotDisturb/DB/Assertions.json storeAssertionRecords",
+      "state": "slint",
+      "home": "com.apple.sleep.sleep-mode",
+      "notes": "Injected AX showed Sleep, On; crate independently parsed the active Sleep assertion."
+    },
+    {
+      "id": "share-across-devices",
+      "label": "Share across devices",
+      "kind": "toggle",
+      "sources": ["inject:focus-main"],
+      "store": null,
+      "state": "identified",
+      "home": true
+    },
+    {
+      "id": "focus-status",
+      "label": "Focus status",
+      "kind": "nav",
+      "sources": ["inject:focus-main"],
+      "store": null,
+      "state": "identified",
+      "home": true,
+      "notes": "Nested per-app permission list for sharing notifications-silenced status."
+    },
     {
       "id": "add_focus",
       "label": "ADD_FOCUS",

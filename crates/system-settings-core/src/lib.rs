@@ -5,6 +5,7 @@ pub mod appearance;
 pub mod battery;
 mod cabi;
 mod error;
+pub mod focus;
 pub mod general;
 pub mod inject;
 mod notify;
@@ -303,5 +304,14 @@ mod tests {
                 .iter()
                 .any(|provider| provider.contains("GlobalProtect"))
         );
+    }
+
+    #[test]
+    fn focus_modes_match_live_store() {
+        let focus = focus::get().expect("focus status");
+        assert_eq!(focus.modes.len(), 8);
+        assert!(focus.modes.iter().any(|mode| mode.name == "Do Not Disturb"));
+        assert!(focus.modes.iter().any(|mode| mode.name == "School"));
+        assert!(focus.active_mode.is_some());
     }
 }

@@ -5,6 +5,7 @@ use std::time::Duration;
 use slint::{ModelRc, SharedString, VecModel};
 use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::battery;
+use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::wallpaper;
@@ -208,7 +209,35 @@ fn seed() -> Vec<Page> {
         page("battery", "05  battery", battery_fields()),
         page("network", "06  network", network_fields()),
         page("vpn", "07  vpn", vpn_fields()),
+        page("focus", "08  focus", focus_fields()),
     ]
+}
+
+fn focus_fields() -> Vec<LiveField> {
+    let focus = focus::get().ok();
+    let active_name = focus
+        .as_ref()
+        .and_then(|status| status.modes.iter().find(|mode| mode.active))
+        .map(|mode| mode.name.as_str())
+        .unwrap_or("none");
+    let mut fields = vec![live(
+        "active",
+        active_name,
+        Kind::Fixed,
+    )];
+    if let Some(status) = focus {
+        fields.extend(status.modes.into_iter().map(|mode| LiveField {
+            key: "mode",
+            value: format!(
+                "{}{} · {} triggers",
+                if mode.active { "● " } else { "" },
+                mode.name,
+                mode.trigger_count
+            ),
+            kind: Kind::Fixed,
+        }));
+    }
+    fields
 }
 
 fn vpn_fields() -> Vec<LiveField> {

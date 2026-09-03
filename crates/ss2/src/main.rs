@@ -15,6 +15,7 @@ use std::process::ExitCode;
 
 use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::battery;
+use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::sip;
@@ -37,6 +38,7 @@ Usage:
   ss2 get battery [key]
   ss2 get network [key]
   ss2 get vpn [key]
+  ss2 get focus
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
@@ -52,7 +54,8 @@ Wallpaper keys:  placement saver-delay saver-mode
 Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)
 Battery keys:    low-power-mode (asks for administrator authorization once)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
-VPN keys:        configurations providers; connect/disconnect accepts a configuration name"
+VPN keys:        configurations providers; connect/disconnect accepts a configuration name
+Focus:           mode inventory and active assertion are read-only"
     );
     std::process::exit(2);
 }
@@ -218,6 +221,25 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 }
             }
         }
+        "focus" => {
+            let focus = focus::get().map_err(|e| e.to_string())?;
+            println!(
+                "active={}",
+                focus.active_mode.as_deref().unwrap_or("none")
+            );
+            for mode in focus.modes {
+                println!(
+                    "mode.{}=active:{} visible:{} triggers:{} dim-lock:{} hide-badges:{} symbol:{}",
+                    mode.name,
+                    mode.active,
+                    mode.visible,
+                    mode.trigger_count,
+                    mode.dims_lock_screen,
+                    mode.hides_application_badges,
+                    mode.symbol
+                );
+            }
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -239,7 +261,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             }
         }
         _ => return Err(format!(
-            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn)"
+            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus)"
         )),
     }
     Ok(())

@@ -278,8 +278,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
+      "notes": "Injected AX catalogued eight live modes plus Share Across Devices and Focus Status. Crate+CLI+Slint parse mode configuration and active assertion stores; active Sleep matched Settings 1:1. Service-mediated writes remain. See docs/re/focus.md.",
       "github": {
         "issue": 12,
         "milestone": 4
