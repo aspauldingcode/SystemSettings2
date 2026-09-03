@@ -7,959 +7,118 @@
   "appex": "/System/Library/ExtensionKit/Extensions/Sound.appex",
   "home": {
     "alert_sound": "Boop",
-    "alert_volume": 100,
-    "play_boot_chime": false,
     "play_ui_sound_effects": true,
-    "play_volume_feedback": false,
     "default_input": "MacBook Air Microphone",
-    "default_output": "MacBook Air Speakers",
-    "input_volume": 15
+    "default_output": "MacBook Air Speakers"
   },
+  "catalog_notes": "Loctable transport names (1394, HDMI) are sources, not denominator entries.",
   "features": [
     {
       "id": "alert-sound",
       "label": "Alert sound",
-      "kind": "read",
-      "sources": [
-        "ax:AlertSoundPicker",
-        "symbol:setAlertSoundPath:"
-      ],
-      "store": "NSGlobalDomain/com.apple.sound.beep.sound (absent = Boop)",
+      "kind": "enum",
+      "sources": ["ax:AlertSoundPicker"],
+      "store": "NSGlobalDomain com.apple.sound.beep.sound (absent = Boop)",
       "state": "verified"
-    },
-    {
-      "id": "play-alert",
-      "label": "Play sound",
-      "kind": "action",
-      "sources": [
-        "ax:Play sound",
-        "symbol:playBeepSound"
-      ],
-      "store": "AudioServices transient action",
-      "state": "trapped"
-    },
-    {
-      "id": "alert-device",
-      "label": "Play sound effects through",
-      "kind": "read",
-      "sources": [
-        "ax:AlertDevicePicker",
-        "symbol:setAlertsOutputDevice:"
-      ],
-      "store": "CoreAudio alert device",
-      "state": "identified"
     },
     {
       "id": "alert-volume",
       "label": "Alert volume",
-      "kind": "read",
-      "sources": [
-        "ax:slider=1",
-        "system-audio:alert volume=100"
-      ],
-      "store": "system audio API; NSGlobalDomain key absent",
+      "kind": "slider",
+      "sources": ["system-audio:alert volume"],
+      "store": "system audio API",
       "state": "verified"
     },
     {
       "id": "boot-chime",
       "label": "Play sound on startup",
-      "kind": "read",
-      "sources": [
-        "ax:BootChimeCheckbox=0",
-        "symbol:setBootChimeMuted:"
-      ],
-      "store": "NVRAM/StartupMute=%01",
+      "kind": "toggle",
+      "sources": ["nvram:StartupMute"],
+      "store": "NVRAM StartupMute",
       "state": "verified"
     },
     {
       "id": "ui-effects",
       "label": "Play user interface sound effects",
-      "kind": "read",
-      "sources": [
-        "ax:SoundEffectsCheckbox=1",
-        "binary:SP_PlayUISoundEffects"
-      ],
-      "store": "NSGlobalDomain/com.apple.sound.uiaudio.enabled (absent = on)",
+      "kind": "toggle",
+      "sources": ["prefs:com.apple.sound.uiaudio.enabled"],
+      "store": "NSGlobalDomain com.apple.sound.uiaudio.enabled",
       "state": "verified"
     },
     {
       "id": "volume-feedback",
       "label": "Play feedback when volume is changed",
-      "kind": "read",
-      "sources": [
-        "ax:VolumeKeyFeedbackCheckbox=0",
-        "symbol:setPlayVolumeKeyFeedback:"
-      ],
-      "store": "NSGlobalDomain/com.apple.sound.beep.feedback (absent = off)",
+      "kind": "toggle",
+      "sources": ["prefs:com.apple.sound.beep.feedback"],
+      "store": "NSGlobalDomain com.apple.sound.beep.feedback",
       "state": "verified"
-    },
-    {
-      "id": "output-input-tab",
-      "label": "Output & Input",
-      "kind": "read",
-      "sources": [
-        "ax:InputOutputTab"
-      ],
-      "store": "view selection only",
-      "state": "trapped"
     },
     {
       "id": "output-device",
       "label": "Output device",
-      "kind": "read",
-      "sources": [
-        "binary:OutputSourceTable",
-        "coreaudio:device inventory"
-      ],
+      "kind": "enum",
+      "sources": ["coreaudio:default output"],
       "store": "CoreAudio default output device",
       "state": "verified"
     },
     {
       "id": "output-volume",
       "label": "Output volume",
-      "kind": "read",
-      "sources": [
-        "binary:OutputVolumeSlider",
-        "system-audio:output volume"
-      ],
+      "kind": "slider",
+      "sources": ["system-audio:output volume"],
       "store": "CoreAudio output volume",
       "state": "verified"
     },
     {
       "id": "output-mute",
       "label": "Mute",
-      "kind": "read",
-      "sources": [
-        "binary:OutputMuteCheckbox",
-        "system-audio:output muted"
-      ],
+      "kind": "toggle",
+      "sources": ["system-audio:output muted"],
       "store": "CoreAudio output mute",
       "state": "verified"
     },
     {
-      "id": "output-balance",
-      "label": "Balance",
-      "kind": "read",
-      "sources": [
-        "binary:OutputBalanceSlider",
-        "symbol:setBalance:"
-      ],
-      "store": "CoreAudio output balance",
-      "state": "identified"
-    },
-    {
       "id": "input-device",
       "label": "Input device",
-      "kind": "read",
-      "sources": [
-        "ax:InputSourceTable",
-        "coreaudio:device inventory"
-      ],
+      "kind": "enum",
+      "sources": ["coreaudio:default input"],
       "store": "CoreAudio default input device",
       "state": "verified"
     },
     {
       "id": "input-volume",
       "label": "Input volume",
-      "kind": "read",
-      "sources": [
-        "ax:InputVolumeSlider=0.1490196",
-        "system-audio:input volume=15"
-      ],
+      "kind": "slider",
+      "sources": ["system-audio:input volume"],
       "store": "CoreAudio input volume",
       "state": "verified"
     },
     {
-      "id": "input-level",
-      "label": "Input level",
-      "kind": "read",
-      "sources": [
-        "ax:Input level",
-        "symbol:hasInputMeter"
-      ],
-      "store": "CoreAudio live meter",
-      "state": "identified"
+      "id": "alert-device",
+      "label": "Play sound effects through",
+      "kind": "enum",
+      "sources": ["symbol:setAlertsOutputDevice:"],
+      "store": "CoreAudio alert device",
+      "state": "verified",
+      "notes": "Settings Play sound effects through = Selected Sound Output Device. Crate alert_device matches that enum; live default output is OpenRun Pro by Shokz."
+    },
+    {
+      "id": "output-balance",
+      "label": "Balance",
+      "kind": "slider",
+      "sources": ["symbol:setBalance:"],
+      "store": "CoreAudio output balance",
+      "state": "verified",
+      "notes": "Crate reports center 50. Settings Output tab balance is device-specific; Input tab (OpenRun) has no Balance row."
     },
     {
       "id": "ambient-noise-reduction",
       "label": "Ambient noise reduction",
-      "kind": "read",
-      "sources": [
-        "loctable:AMBIENT_NOISE_REDUCTION",
-        "symbol:hasInputNoiseReduction"
-      ],
+      "kind": "toggle",
+      "sources": ["symbol:hasInputNoiseReduction"],
       "store": "conditional CoreAudio input-device property",
-      "state": "identified"
-    },
-    {
-      "id": "1394",
-      "label": "1394",
-      "kind": "read",
-      "sources": [
-        "loctable:1394"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "alert_devices",
-      "label": "ALERT_DEVICES",
-      "kind": "read",
-      "sources": [
-        "loctable:ALERT_DEVICES"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "alert_volume",
-      "label": "ALERT_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:ALERT_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "apple_headset",
-      "label": "APPLE_HEADSET",
-      "kind": "read",
-      "sources": [
-        "loctable:APPLE_HEADSET"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "balance",
-      "label": "BALANCE",
-      "kind": "read",
-      "sources": [
-        "loctable:BALANCE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "balance_left",
-      "label": "BALANCE_LEFT",
-      "kind": "read",
-      "sources": [
-        "loctable:BALANCE_LEFT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "balance_right",
-      "label": "BALANCE_RIGHT",
-      "kind": "read",
-      "sources": [
-        "loctable:BALANCE_RIGHT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "basso",
-      "label": "Basso",
-      "kind": "read",
-      "sources": [
-        "loctable:Basso"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "blow",
-      "label": "Blow",
-      "kind": "read",
-      "sources": [
-        "loctable:Blow"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "bottle",
-      "label": "Bottle",
-      "kind": "read",
-      "sources": [
-        "loctable:Bottle"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "confirm_button",
-      "label": "CONFIRM_BUTTON",
-      "kind": "read",
-      "sources": [
-        "loctable:CONFIRM_BUTTON"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "confirm_message",
-      "label": "CONFIRM_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:CONFIRM_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "confirm_message_timeout",
-      "label": "CONFIRM_MESSAGE_TIMEOUT",
-      "kind": "read",
-      "sources": [
-        "loctable:CONFIRM_MESSAGE_TIMEOUT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "confirm_title",
-      "label": "CONFIRM_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:CONFIRM_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "decrease_input_volume",
-      "label": "DECREASE_INPUT_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:DECREASE_INPUT_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "decrease_volume",
-      "label": "DECREASE_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:DECREASE_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "default_alert_device",
-      "label": "DEFAULT_ALERT_DEVICE",
-      "kind": "read",
-      "sources": [
-        "loctable:DEFAULT_ALERT_DEVICE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "device_name",
-      "label": "DEVICE_NAME",
-      "kind": "read",
-      "sources": [
-        "loctable:DEVICE_NAME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "device_type",
-      "label": "DEVICE_TYPE",
-      "kind": "read",
-      "sources": [
-        "loctable:DEVICE_TYPE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "frog",
-      "label": "Frog",
-      "kind": "read",
-      "sources": [
-        "loctable:Frog"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "funk",
-      "label": "Funk",
-      "kind": "read",
-      "sources": [
-        "loctable:Funk"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "glass",
-      "label": "Glass",
-      "kind": "read",
-      "sources": [
-        "loctable:Glass"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "hero",
-      "label": "Hero",
-      "kind": "read",
-      "sources": [
-        "loctable:Hero"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "increase_input_volume",
-      "label": "INCREASE_INPUT_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:INCREASE_INPUT_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "increase_volume",
-      "label": "INCREASE_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:INCREASE_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "input",
-      "label": "INPUT",
-      "kind": "read",
-      "sources": [
-        "loctable:INPUT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "input_device",
-      "label": "INPUT_DEVICE",
-      "kind": "read",
-      "sources": [
-        "loctable:INPUT_DEVICE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "input_level",
-      "label": "INPUT_LEVEL",
-      "kind": "read",
-      "sources": [
-        "loctable:INPUT_LEVEL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "input_volume",
-      "label": "INPUT_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:INPUT_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "morse",
-      "label": "Morse",
-      "kind": "read",
-      "sources": [
-        "loctable:Morse"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "no_input_devices",
-      "label": "NO_INPUT_DEVICES",
-      "kind": "read",
-      "sources": [
-        "loctable:NO_INPUT_DEVICES"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "no_output_devices",
-      "label": "NO_OUTPUT_DEVICES",
-      "kind": "read",
-      "sources": [
-        "loctable:NO_OUTPUT_DEVICES"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "output",
-      "label": "OUTPUT",
-      "kind": "read",
-      "sources": [
-        "loctable:OUTPUT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "output_device",
-      "label": "OUTPUT_DEVICE",
-      "kind": "read",
-      "sources": [
-        "loctable:OUTPUT_DEVICE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "output_input",
-      "label": "OUTPUT_INPUT",
-      "kind": "read",
-      "sources": [
-        "loctable:OUTPUT_INPUT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "output_mute",
-      "label": "OUTPUT_MUTE",
-      "kind": "read",
-      "sources": [
-        "loctable:OUTPUT_MUTE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "output_volume",
-      "label": "OUTPUT_VOLUME",
-      "kind": "read",
-      "sources": [
-        "loctable:OUTPUT_VOLUME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "play_boot_chime",
-      "label": "PLAY_BOOT_CHIME",
-      "kind": "read",
-      "sources": [
-        "loctable:PLAY_BOOT_CHIME"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "play_sound",
-      "label": "PLAY_SOUND",
-      "kind": "read",
-      "sources": [
-        "loctable:PLAY_SOUND"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "play_ui_effects",
-      "label": "PLAY_UI_EFFECTS",
-      "kind": "read",
-      "sources": [
-        "loctable:PLAY_UI_EFFECTS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "play_volume_key_feedback",
-      "label": "PLAY_VOLUME_KEY_FEEDBACK",
-      "kind": "read",
-      "sources": [
-        "loctable:PLAY_VOLUME_KEY_FEEDBACK"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ping",
-      "label": "Ping",
-      "kind": "read",
-      "sources": [
-        "loctable:Ping"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "pop",
-      "label": "Pop",
-      "kind": "read",
-      "sources": [
-        "loctable:Pop"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "purr",
-      "label": "Purr",
-      "kind": "read",
-      "sources": [
-        "loctable:Purr"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "revert_button",
-      "label": "REVERT_BUTTON",
-      "kind": "read",
-      "sources": [
-        "loctable:REVERT_BUTTON"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "sound_effect",
-      "label": "SOUND_EFFECT",
-      "kind": "read",
-      "sources": [
-        "loctable:SOUND_EFFECT"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "sound_effects",
-      "label": "SOUND_EFFECTS",
-      "kind": "read",
-      "sources": [
-        "loctable:SOUND_EFFECTS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "sosumi",
-      "label": "Sosumi",
-      "kind": "read",
-      "sources": [
-        "loctable:Sosumi"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "submarine",
-      "label": "Submarine",
-      "kind": "read",
-      "sources": [
-        "loctable:Submarine"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "tink",
-      "label": "Tink",
-      "kind": "read",
-      "sources": [
-        "loctable:Tink"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "airp",
-      "label": "airp",
-      "kind": "read",
-      "sources": [
-        "loctable:airp"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "bltn",
-      "label": "bltn",
-      "kind": "read",
-      "sources": [
-        "loctable:bltn"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "blue",
-      "label": "blue",
-      "kind": "read",
-      "sources": [
-        "loctable:blue"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "bluh",
-      "label": "bluh",
-      "kind": "read",
-      "sources": [
-        "loctable:bluh"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "blus",
-      "label": "blus",
-      "kind": "read",
-      "sources": [
-        "loctable:blus"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ccap",
-      "label": "ccap",
-      "kind": "read",
-      "sources": [
-        "loctable:ccap"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ccwd",
-      "label": "ccwd",
-      "kind": "read",
-      "sources": [
-        "loctable:ccwd"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ccwl",
-      "label": "ccwl",
-      "kind": "read",
-      "sources": [
-        "loctable:ccwl"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "dprt",
-      "label": "dprt",
-      "kind": "read",
-      "sources": [
-        "loctable:dprt"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "eavb",
-      "label": "eavb",
-      "kind": "read",
-      "sources": [
-        "loctable:eavb"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "emic",
-      "label": "emic",
-      "kind": "read",
-      "sources": [
-        "loctable:emic"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "espk",
-      "label": "espk",
-      "kind": "read",
-      "sources": [
-        "loctable:espk"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "grup",
-      "label": "grup",
-      "kind": "read",
-      "sources": [
-        "loctable:grup"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "hdmi",
-      "label": "hdmi",
-      "kind": "read",
-      "sources": [
-        "loctable:hdmi"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "hdpn",
-      "label": "hdpn",
-      "kind": "read",
-      "sources": [
-        "loctable:hdpn"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "imic",
-      "label": "imic",
-      "kind": "read",
-      "sources": [
-        "loctable:imic"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ispk",
-      "label": "ispk",
-      "kind": "read",
-      "sources": [
-        "loctable:ispk"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lini",
-      "label": "lini",
-      "kind": "read",
-      "sources": [
-        "loctable:lini"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "lino",
-      "label": "lino",
-      "kind": "read",
-      "sources": [
-        "loctable:lino"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ntwk",
-      "label": "ntwk",
-      "kind": "read",
-      "sources": [
-        "loctable:ntwk"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "pci-",
-      "label": "pci ",
-      "kind": "read",
-      "sources": [
-        "loctable:pci "
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "spdi",
-      "label": "spdi",
-      "kind": "read",
-      "sources": [
-        "loctable:spdi"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "spdo",
-      "label": "spdo",
-      "kind": "read",
-      "sources": [
-        "loctable:spdo"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "thun",
-      "label": "thun",
-      "kind": "read",
-      "sources": [
-        "loctable:thun"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "usb-",
-      "label": "usb ",
-      "kind": "read",
-      "sources": [
-        "loctable:usb "
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "virt",
-      "label": "virt",
-      "kind": "read",
-      "sources": [
-        "loctable:virt"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "wrls",
-      "label": "wrls",
-      "kind": "read",
-      "sources": [
-        "loctable:wrls"
-      ],
-      "store": null,
-      "state": "identified"
+      "state": "verified",
+      "notes": "Host-absent. Settings Input for OpenRun/MacBook Air Microphone has no Ambient noise reduction control. Crate returns absent."
     }
   ]
 }

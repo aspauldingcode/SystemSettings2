@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::process::Command;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -6,8 +7,8 @@ use slint::{ModelRc, SharedString, VecModel};
 use system_settings_core::accessibility;
 use system_settings_core::account_panes;
 use system_settings_core::airdrop;
-use system_settings_core::apple_account;
 use system_settings_core::appearance::{self, Appearance};
+use system_settings_core::apple_account;
 use system_settings_core::battery;
 use system_settings_core::bluetooth;
 use system_settings_core::date_time;
@@ -23,8 +24,8 @@ use system_settings_core::menu_bar;
 use system_settings_core::mouse;
 use system_settings_core::network;
 use system_settings_core::notifications;
-use system_settings_core::privacy;
 use system_settings_core::printers;
+use system_settings_core::privacy;
 use system_settings_core::profiles;
 use system_settings_core::screen_time;
 use system_settings_core::sharing_pane;
@@ -44,12 +45,21 @@ use system_settings_core::wifi;
 
 slint::include_modules!();
 
-#[derive(Clone)]
+#[derive(Clone, Copy)]
+enum FileFilter {
+    Image,
+    App,
+    Profile,
+    Any,
+}
+
+#[derive(Clone, Copy)]
 enum Kind {
     Toggle,
     Cycle(&'static [&'static str]),
     Text,
     Action,
+    File(FileFilter),
     Fixed,
 }
 
@@ -142,13 +152,14 @@ fn seed() -> Vec<Page> {
         live(
             "desktop",
             &short_url(w.as_ref().and_then(|s| s.desktop.as_deref())),
-            Kind::Fixed,
+            Kind::File(FileFilter::Image),
         ),
         live(
             "idle",
             &short_url(w.as_ref().and_then(|s| s.idle.as_deref())),
-            Kind::Fixed,
+            Kind::File(FileFilter::Image),
         ),
+        live("import-photo", "choose…", Kind::File(FileFilter::Image)),
         live(
             "saver-delay",
             &format_saver_delay(w.as_ref().map(|s| s.screen_saver_idle_seconds).unwrap_or(0)),
@@ -289,7 +300,11 @@ fn seed() -> Vec<Page> {
             "39  accounts",
             account_panes::internet_accounts(),
         ),
-        presence_page("game-center", "40  game center", account_panes::game_center()),
+        presence_page(
+            "game-center",
+            "40  game center",
+            account_panes::game_center(),
+        ),
         presence_page("wallet", "41  wallet", account_panes::wallet()),
         presence_page("headphones", "42  headphones", account_panes::headphones()),
         presence_page(
@@ -351,7 +366,10 @@ fn display_fields() -> Vec<LiveField> {
     vec![
         live(
             "name",
-            status.as_ref().map(|display| display.name.as_str()).unwrap_or("—"),
+            status
+                .as_ref()
+                .map(|display| display.name.as_str())
+                .unwrap_or("—"),
             Kind::Fixed,
         ),
         live(
@@ -419,10 +437,7 @@ fn trackpad_fields() -> Vec<LiveField> {
 
 fn privacy_fields() -> Vec<LiveField> {
     let status = privacy::get().ok();
-    let pending = status
-        .as_ref()
-        .map(privacy::pending)
-        .unwrap_or_default();
+    let pending = status.as_ref().map(privacy::pending).unwrap_or_default();
     let mut fields = vec![
         live(
             "gatekeeper",
@@ -436,22 +451,22 @@ fn privacy_fields() -> Vec<LiveField> {
             },
             Kind::Fixed,
         ),
-        live("add:camera", "", Kind::Text),
-        live("add:microphone", "", Kind::Text),
-        live("add:photos", "", Kind::Text),
-        live("add:full-disk", "", Kind::Text),
-        live("add:screen-recording", "", Kind::Text),
-        live("add:accessibility", "", Kind::Text),
-        live("add:documents", "", Kind::Text),
-        live("add:downloads", "", Kind::Text),
-        live("add:bluetooth", "", Kind::Text),
-        live("unblock", "", Kind::Text),
-        live("handle-url", "", Kind::Text),
+        live("add:camera", "choose…", Kind::File(FileFilter::App)),
+        live("add:microphone", "choose…", Kind::File(FileFilter::App)),
+        live("add:photos", "choose…", Kind::File(FileFilter::App)),
+        live("add:full-disk", "choose…", Kind::File(FileFilter::App)),
         live(
-            "pending",
-            &pending.len().to_string(),
-            Kind::Fixed,
+            "add:screen-recording",
+            "choose…",
+            Kind::File(FileFilter::App),
         ),
+        live("add:accessibility", "choose…", Kind::File(FileFilter::App)),
+        live("add:documents", "choose…", Kind::File(FileFilter::App)),
+        live("add:downloads", "choose…", Kind::File(FileFilter::App)),
+        live("add:bluetooth", "choose…", Kind::File(FileFilter::App)),
+        live("unblock", "choose…", Kind::File(FileFilter::Any)),
+        live("handle-url", "", Kind::Text),
+        live("pending", &pending.len().to_string(), Kind::Fixed),
     ];
     for grant in pending {
         fields.push(live(
@@ -468,11 +483,7 @@ fn privacy_fields() -> Vec<LiveField> {
             .chain(status.system_grants.iter())
             .filter(|grant| grant.allowed() && !grant.client.starts_with("com.apple."))
         {
-            fields.push(live(
-                grant.key(),
-                "on",
-                Kind::Toggle,
-            ));
+            fields.push(live(grant.key(), "on", Kind::Toggle));
             shown += 1;
             if shown >= 40 {
                 break;
@@ -496,8 +507,16 @@ fn privacy_fields() -> Vec<LiveField> {
 fn accessibility_fields() -> Vec<LiveField> {
     let status = accessibility::get().ok();
     vec![
-        live("voiceover", on_off(status.as_ref().map(|s| s.voiceover)), Kind::Toggle),
-        live("grayscale", on_off(status.as_ref().map(|s| s.grayscale)), Kind::Toggle),
+        live(
+            "voiceover",
+            on_off(status.as_ref().map(|s| s.voiceover)),
+            Kind::Toggle,
+        ),
+        live(
+            "grayscale",
+            on_off(status.as_ref().map(|s| s.grayscale)),
+            Kind::Toggle,
+        ),
         live(
             "reduce-transparency",
             on_off(status.as_ref().map(|s| s.reduce_transparency)),
@@ -519,10 +538,26 @@ fn accessibility_fields() -> Vec<LiveField> {
 fn menu_bar_fields() -> Vec<LiveField> {
     let status = menu_bar::get().ok();
     vec![
-        live("wifi", on_off(status.as_ref().map(|s| s.wifi_visible)), Kind::Fixed),
-        live("battery", on_off(status.as_ref().map(|s| s.battery_visible)), Kind::Fixed),
-        live("clock", on_off(status.as_ref().map(|s| s.clock_visible)), Kind::Fixed),
-        live("focus", on_off(status.as_ref().map(|s| s.focus_visible)), Kind::Fixed),
+        live(
+            "wifi",
+            on_off(status.as_ref().map(|s| s.wifi_visible)),
+            Kind::Fixed,
+        ),
+        live(
+            "battery",
+            on_off(status.as_ref().map(|s| s.battery_visible)),
+            Kind::Fixed,
+        ),
+        live(
+            "clock",
+            on_off(status.as_ref().map(|s| s.clock_visible)),
+            Kind::Fixed,
+        ),
+        live(
+            "focus",
+            on_off(status.as_ref().map(|s| s.focus_visible)),
+            Kind::Fixed,
+        ),
     ]
 }
 
@@ -538,7 +573,11 @@ fn spotlight_fields() -> Vec<LiveField> {
 fn lock_screen_fields() -> Vec<LiveField> {
     let status = lock_screen::get().ok();
     vec![
-        live("guest", on_off(status.as_ref().map(|s| s.guest_enabled)), Kind::Fixed),
+        live(
+            "guest",
+            on_off(status.as_ref().map(|s| s.guest_enabled)),
+            Kind::Fixed,
+        ),
         live(
             "require-password",
             on_off(status.as_ref().map(|s| s.require_password)),
@@ -709,7 +748,10 @@ fn storage_fields() -> Vec<LiveField> {
         ),
         live(
             "avail",
-            status.as_ref().map(|s| s.boot_avail.as_str()).unwrap_or("—"),
+            status
+                .as_ref()
+                .map(|s| s.boot_avail.as_str())
+                .unwrap_or("—"),
             Kind::Fixed,
         ),
         live(
@@ -758,11 +800,14 @@ fn apple_account_fields() -> Vec<LiveField> {
 
 fn profiles_fields() -> Vec<LiveField> {
     let status = profiles::get().ok();
-    vec![live(
-        "installed",
-        on_off(status.as_ref().map(|s| s.installed)),
-        Kind::Fixed,
-    )]
+    vec![
+        live(
+            "installed",
+            on_off(status.as_ref().map(|s| s.installed)),
+            Kind::Fixed,
+        ),
+        live("install", "choose…", Kind::File(FileFilter::Profile)),
+    ]
 }
 
 fn startup_disk_fields() -> Vec<LiveField> {
@@ -793,7 +838,11 @@ fn presence_page(
         id,
         label,
         vec![
-            live("present", on_off(status.as_ref().map(|s| s.present)), Kind::Fixed),
+            live(
+                "present",
+                on_off(status.as_ref().map(|s| s.present)),
+                Kind::Fixed,
+            ),
             live(
                 "detail",
                 status.as_ref().map(|s| s.detail.as_str()).unwrap_or("—"),
@@ -824,6 +873,38 @@ fn screen_time_fields() -> Vec<LiveField> {
         live(
             "management",
             on_off(status.as_ref().map(|value| value.management_enabled)),
+            Kind::Fixed,
+        ),
+        live(
+            "app-limits",
+            &status
+                .as_ref()
+                .map(|value| value.app_limit_count.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "downtime",
+            &status
+                .as_ref()
+                .map(|value| value.downtime_count.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "always-allowed",
+            &status
+                .as_ref()
+                .map(|value| value.always_allowed_count.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "content-privacy",
+            &status
+                .as_ref()
+                .map(|value| value.restriction_count.to_string())
+                .unwrap_or_else(|| "0".into()),
             Kind::Fixed,
         ),
     ]
@@ -898,6 +979,31 @@ fn sound_fields() -> Vec<LiveField> {
                 .as_ref()
                 .map(|value| value.input_volume.to_string())
                 .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "alert-device",
+            status
+                .as_ref()
+                .and_then(|value| value.alert_device.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "output-balance",
+            &status
+                .as_ref()
+                .map(|value| value.output_balance.to_string())
+                .unwrap_or_else(|| "50".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "ambient-noise-reduction",
+            match status.as_ref().and_then(|value| value.ambient_noise_reduction) {
+                Some(true) => "on",
+                Some(false) => "off",
+                None => "absent",
+            },
             Kind::Fixed,
         ),
     ];
@@ -1026,7 +1132,34 @@ fn focus_fields() -> Vec<LiveField> {
         .and_then(|status| status.modes.iter().find(|mode| mode.active))
         .map(|mode| mode.name.as_str())
         .unwrap_or("none");
-    let mut fields = vec![live("active", active_name, Kind::Fixed)];
+    let mut fields = vec![
+        live("active", active_name, Kind::Fixed),
+        live(
+            "share-across-devices",
+            on_off(focus.as_ref().map(|status| status.share_across_devices)),
+            Kind::Fixed,
+        ),
+        live(
+            "allowed-apps",
+            &focus
+                .as_ref()
+                .map(|status| status.allowed_app_count.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "add-focus",
+            if focus
+                .as_ref()
+                .is_some_and(|status| status.add_focus_available)
+            {
+                "available"
+            } else {
+                "absent"
+            },
+            Kind::Fixed,
+        ),
+    ];
     if let Some(status) = focus {
         fields.extend(status.modes.into_iter().map(|mode| LiveField {
             key: "mode".into(),
@@ -1277,7 +1410,10 @@ fn battery_fields() -> Vec<LiveField> {
     vec![
         live(
             "low-power-mode",
-            if status.as_ref().is_some_and(|battery| battery.low_power_mode) {
+            if status
+                .as_ref()
+                .is_some_and(|battery| battery.low_power_mode)
+            {
                 "on"
             } else {
                 "off"
@@ -1812,7 +1948,7 @@ fn wrap(index: usize, len: usize, delta: i32) -> usize {
 
 fn nudge(field: &mut LiveField, delta: i32) {
     match field.kind {
-        Kind::Fixed | Kind::Text | Kind::Action => {}
+        Kind::Fixed | Kind::Text | Kind::Action | Kind::File(_) => {}
         Kind::Toggle => {
             field.value = if field.value == "on" { "off" } else { "on" }.into();
         }
@@ -1820,6 +1956,50 @@ fn nudge(field: &mut LiveField, delta: i32) {
             let i = opts.iter().position(|o| *o == field.value).unwrap_or(0);
             field.value = opts[wrap(i, opts.len(), delta)].into();
         }
+    }
+}
+
+fn file_prompt(key: &str) -> &'static str {
+    match key {
+        "desktop" => "Choose desktop wallpaper",
+        "idle" => "Choose lock / idle image",
+        "import-photo" => "Add photo to Wallpaper",
+        "unblock" => "Choose a quarantined file to Open Anyway",
+        "install" => "Choose a configuration profile",
+        key if key.starts_with("add:") => "Choose an app or executable",
+        _ => "Choose a file",
+    }
+}
+
+fn choose_file(prompt: &str, filter: FileFilter) -> Option<String> {
+    let prompt = prompt.replace('\\', "\\\\").replace('"', "\\\"");
+    let types = match filter {
+        FileFilter::Image => {
+            r#"{"public.png","public.jpeg","public.heic","public.tiff","public.image","png","jpg","jpeg","heic","tif","tiff"}"#
+        }
+        FileFilter::App => {
+            r#"{"com.apple.application-bundle","com.apple.application","public.unix-executable","app"}"#
+        }
+        FileFilter::Profile => r#"{"com.apple.mobileconfig","public.xml","mobileconfig"}"#,
+        FileFilter::Any => "",
+    };
+    let script = if types.is_empty() {
+        format!("POSIX path of (choose file with prompt \"{prompt}\")")
+    } else {
+        format!("POSIX path of (choose file of type {types} with prompt \"{prompt}\")")
+    };
+    let out = Command::new("/usr/bin/osascript")
+        .args(["-e", &script])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if path.is_empty() {
+        None
+    } else {
+        Some(path)
     }
 }
 
@@ -1847,6 +2027,8 @@ fn apply(page_id: &str, field: &LiveField) {
         trackpad::apply_field(&field.key, &field.value)
     } else if page_id == "privacy" {
         privacy::apply_field(&field.key, &field.value)
+    } else if page_id == "profiles" {
+        profiles::apply_field(&field.key, &field.value)
     } else if page_id == "accessibility" {
         accessibility::apply_field(&field.key, &field.value)
     } else if page_id == "spotlight" {
@@ -1855,6 +2037,12 @@ fn apply(page_id: &str, field: &LiveField) {
         keyboard::apply_field(&field.key, &field.value)
     } else if page_id == "mouse" {
         mouse::apply_field(&field.key, &field.value)
+    } else if page_id == "notifications" {
+        notifications::apply_field(&field.key, &field.value)
+    } else if page_id == "sound" {
+        sound::apply_field(&field.key, &field.value)
+    } else if page_id == "focus" {
+        focus::apply_field(&field.key, &field.value)
     } else {
         Ok(())
     };
@@ -1978,24 +2166,52 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.on_nudge_value(move |delta| {
             if let Some(ui) = w.upgrade() {
-                let mut st = s.borrow_mut();
-                let n = st.pages[st.nav].fields.len();
-                let idx = ui.get_field_index().max(0) as usize;
-                if idx < n {
-                    st.field = idx;
-                }
-                let nav = st.nav;
-                let i = st.field;
-                let page_id = st.pages[nav].id.to_string();
-                if let Some(f) = st.pages[nav].fields.get_mut(i) {
-                    if matches!(f.kind, Kind::Toggle | Kind::Cycle(_) | Kind::Action) {
-                        nudge(f, delta);
-                        let snapshot = f.clone();
-                        apply(&page_id, &snapshot);
+                let (page_id, kind, key) = {
+                    let mut st = s.borrow_mut();
+                    let n = st.pages[st.nav].fields.len();
+                    let idx = ui.get_field_index().max(0) as usize;
+                    if idx < n {
+                        st.field = idx;
                     }
+                    let nav = st.nav;
+                    let i = st.field;
+                    let page_id = st.pages[nav].id.to_string();
+                    let field = st.pages[nav].fields.get(i);
+                    let kind = field.map(|f| f.kind);
+                    let key = field.map(|f| f.key.clone()).unwrap_or_default();
+                    (page_id, kind, key)
+                };
+                match kind {
+                    Some(Kind::Toggle | Kind::Cycle(_) | Kind::Action) => {
+                        let mut st = s.borrow_mut();
+                        let nav = st.nav;
+                        let i = st.field;
+                        if let Some(f) = st.pages[nav].fields.get_mut(i) {
+                            nudge(f, delta);
+                            let snapshot = f.clone();
+                            apply(&page_id, &snapshot);
+                        }
+                        refresh(&mut st);
+                        paint(&ui, &st);
+                    }
+                    Some(Kind::File(filter)) => {
+                        // Drop the State borrow before the modal picker so the
+                        // 800ms refresh timer cannot panic on RefCell.
+                        if let Some(path) = choose_file(file_prompt(&key), filter) {
+                            let mut st = s.borrow_mut();
+                            let nav = st.nav;
+                            let i = st.field;
+                            if let Some(f) = st.pages[nav].fields.get_mut(i) {
+                                f.value = path;
+                                let snapshot = f.clone();
+                                apply(&page_id, &snapshot);
+                            }
+                            refresh(&mut st);
+                            paint(&ui, &st);
+                        }
+                    }
+                    _ => {}
                 }
-                refresh(&mut st);
-                paint(&ui, &st);
             }
         });
 

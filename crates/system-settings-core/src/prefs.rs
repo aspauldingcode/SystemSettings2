@@ -321,6 +321,55 @@ pub fn set_i32_app_current_host(app: &str, key: &str, value: i32) -> Result<()> 
     Ok(())
 }
 
+fn set_app_value(app: &str, key: &str, value: CFTypeRef) -> Result<()> {
+    let app = CfString::new(app)?;
+    let key = CfString::new(key)?;
+    unsafe {
+        CFPreferencesSetValue(
+            key.0,
+            value,
+            app.0,
+            kCFPreferencesCurrentUser,
+            kCFPreferencesAnyHost,
+        );
+        if CFPreferencesSynchronize(app.0, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) == 0 {
+            return Err(Error::Prefs("CFPreferencesSynchronize app failed"));
+        }
+    }
+    Ok(())
+}
+
+pub fn set_bool_app(app: &str, key: &str, value: bool) -> Result<()> {
+    unsafe {
+        set_app_value(
+            app,
+            key,
+            if value {
+                kCFBooleanTrue
+            } else {
+                kCFBooleanFalse
+            },
+        )
+    }
+}
+
+pub fn set_i32_app(app: &str, key: &str, value: i32) -> Result<()> {
+    unsafe {
+        let n = value;
+        let num = CFNumberCreate(
+            ptr::null(),
+            K_CF_NUMBER_SINT32_TYPE,
+            &n as *const i32 as *const c_void,
+        );
+        if num.is_null() {
+            return Err(Error::Prefs("CFNumberCreate failed"));
+        }
+        let out = set_app_value(app, key, num);
+        CFRelease(num);
+        out
+    }
+}
+
 /// Remove a global key (Settings Light appearance deletes `AppleInterfaceStyle`).
 pub fn remove(key: &str) -> Result<()> {
     let key = CfString::new(key)?;

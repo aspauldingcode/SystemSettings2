@@ -53,6 +53,10 @@ pub struct ScreenTimeStatus {
     pub share_across_devices: bool,
     pub settings_locked: bool,
     pub management_enabled: bool,
+    pub app_limit_count: i64,
+    pub downtime_count: i64,
+    pub always_allowed_count: i64,
+    pub restriction_count: i64,
 }
 
 pub fn database_path() -> Result<PathBuf> {
@@ -84,15 +88,20 @@ pub fn get() -> Result<ScreenTimeStatus> {
     }
     let database = Database { raw: database, api };
     let columns = database.query_status()?;
-    Ok(status_from_columns(columns))
+    let nested = database.query_nested_counts()?;
+    Ok(status_from_columns(columns, nested))
 }
 
-fn status_from_columns(columns: [i64; 4]) -> ScreenTimeStatus {
+fn status_from_columns(columns: [i64; 4], nested: [i64; 4]) -> ScreenTimeStatus {
     ScreenTimeStatus {
         screen_time_enabled: columns[0] != 0,
         share_across_devices: columns[1] != 0,
         settings_locked: columns[2] != 0,
         management_enabled: columns[3] != 0,
+        app_limit_count: nested[0],
+        downtime_count: nested[1],
+        always_allowed_count: nested[2],
+        restriction_count: nested[3],
     }
 }
 
@@ -116,6 +125,36 @@ impl Database {
                       FROM ZUSERDEVICESTATE
                       WHERE ZLOCALDEVICE = 1 AND ZLOCALUSER = 1
                       ORDER BY Z_PK LIMIT 1), 0)";
+        let mut statement = ptr::null_mut();
+        let result = unsafe {
+            (self.api.prepare_v2)(self.raw, sql.as_ptr(), -1, &mut statement, ptr::null_mut())
+        };
+        if result != 0 {
+            return Err(Error::Database(sqlite_error(self.api, self.raw, result)));
+        }
+        let statement = Statement {
+            raw: statement,
+            api: self.api,
+        };
+        let result = unsafe { (self.api.step)(statement.raw) };
+        if result != SQLITE_ROW {
+            return Err(Error::Database(sqlite_error(self.api, self.raw, result)));
+        }
+        let mut values = [0_i64; 4];
+        for (column, value) in values.iter_mut().enumerate() {
+            if unsafe { (self.api.column_type)(statement.raw, column as c_int) } != SQLITE_NULL {
+                *value = unsafe { (self.api.column_int64)(statement.raw, column as c_int) };
+            }
+        }
+        Ok(values)
+    }
+
+    fn query_nested_counts(&self) -> Result<[i64; 4]> {
+        let sql = c"SELECT
+            (SELECT COUNT(*) FROM ZBLUEPRINTUSAGELIMIT),
+            (SELECT COUNT(*) FROM ZDOWNTIME),
+            (SELECT COUNT(*) FROM ZAPPEXCEPTION),
+            (SELECT COUNT(*) FROM ZBLUEPRINT)";
         let mut statement = ptr::null_mut();
         let result = unsafe {
             (self.api.prepare_v2)(self.raw, sql.as_ptr(), -1, &mut statement, ptr::null_mut())
@@ -249,12 +288,16 @@ mod tests {
     #[test]
     fn maps_nonzero_sqlite_values_to_enabled_state() {
         assert_eq!(
-            status_from_columns([1, 2, -1, 7]),
+            status_from_columns([1, 2, -1, 7], [0; 4]),
             ScreenTimeStatus {
                 screen_time_enabled: true,
                 share_across_devices: true,
                 settings_locked: true,
                 management_enabled: true,
+                app_limit_count: 0,
+                downtime_count: 0,
+                always_allowed_count: 0,
+                restriction_count: 0,
             }
         );
     }
@@ -262,12 +305,16 @@ mod tests {
     #[test]
     fn maps_null_defaults_and_zero_to_disabled_state() {
         assert_eq!(
-            status_from_columns([0; 4]),
+            status_from_columns([0; 4], [0; 4]),
             ScreenTimeStatus {
                 screen_time_enabled: false,
                 share_across_devices: false,
                 settings_locked: false,
                 management_enabled: false,
+                app_limit_count: 0,
+                downtime_count: 0,
+                always_allowed_count: 0,
+                restriction_count: 0,
             }
         );
     }

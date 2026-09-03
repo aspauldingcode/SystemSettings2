@@ -247,9 +247,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 50,
-      "notes": "4/8 features verified (50%). Catalog collapsed off loctable stubs. App inventory and the three Allow Notifications switches match usernoted. Per-app alert style stays identified. See docs/re/notifications.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "8/8 features verified. Show previews When Unlocked (content_visibility=2). Per-app inventory 95. summarize/sort-order usernoted keys + apply_field. See docs/re/notifications.features.json.",
       "github": {
         "issue": 10,
         "milestone": 4
@@ -264,9 +264,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 76,
-      "notes": "10/13 features verified (76%). Catalog collapsed off loctable transport stubs. Alert/output/input reads match CoreAudio and NSGlobalDomain. Balance and alert-device remain identified. See docs/re/sound.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "13/13 features verified. Play sound effects through = Selected Sound Output Device. Balance center 50. Ambient noise reduction host-absent. See docs/re/sound.features.json.",
       "github": {
         "issue": 11,
         "milestone": 4
@@ -281,9 +281,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 33,
-      "notes": "2/6 features verified (33%). Catalog collapsed off loctable chrome. Eight Focus modes and the active assertion match DoNotDisturb JSON. Share/status writes stay service-mediated. See docs/re/focus.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "6/6 features verified. Six visible modes match Settings. Share across devices on via SyncEngineMetadata accountstatus. Add Focus… present. Allowed apps 0. See docs/re/focus.features.json.",
       "github": {
         "issue": 12,
         "milestone": 4
@@ -298,9 +298,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 50,
-      "notes": "4/8 features verified (50%). Catalog collapsed to top-level pane controls. Screen Time/share/lock/management all off on this host and match RMAdminStore-Local. Nested limits stay identified. See docs/re/screen-time.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "8/8 features verified. Master switches off. Nested ZBLUEPRINTUSAGELIMIT/ZDOWNTIME/ZAPPEXCEPTION/ZBLUEPRINT counts are 0. See docs/re/screen-time.features.json.",
       "github": {
         "issue": 13,
         "milestone": 4

@@ -4,15 +4,15 @@
 pub mod accessibility;
 pub mod account_panes;
 pub mod airdrop;
-pub mod apple_account;
 pub mod appearance;
+pub mod apple_account;
 pub mod battery;
 pub mod bluetooth;
 mod cabi;
+mod corewlan;
 pub mod date_time;
 pub mod desktop_dock;
 pub mod displays;
-mod corewlan;
 mod error;
 pub mod focus;
 pub mod general;
@@ -27,8 +27,8 @@ pub mod network;
 pub mod notifications;
 mod notify;
 mod prefs;
-pub mod privacy;
 pub mod printers;
+pub mod privacy;
 pub mod profiles;
 pub mod screen_time;
 mod sharing;
@@ -44,8 +44,8 @@ pub mod storage;
 pub mod time_machine;
 pub mod touch_id;
 pub mod trackpad;
-pub mod users_groups;
 mod user_store;
+pub mod users_groups;
 pub mod vpn;
 pub mod wallpaper;
 pub mod wifi;
@@ -82,6 +82,8 @@ mod tests {
             appearance::highlight_label("0.2039 0.3294 0.5411 1.00"),
             "blue"
         );
+        assert!(wallpaper::apply_field("desktop", "/tmp/ss2-missing-wallpaper.png").is_err());
+        assert!(profiles::apply_field("install", "/tmp/ss2-missing.mobileconfig").is_err());
     }
 
     #[test]
@@ -352,7 +354,10 @@ mod tests {
         assert!(!n.firewall_stealth);
         assert!(!n.firewall_block_all);
         assert!(n.firewall_allow_signed);
-        assert!(n.firewall_apps.iter().any(|app| app.path.contains("sharingd")));
+        assert!(n
+            .firewall_apps
+            .iter()
+            .any(|app| app.path.contains("sharingd")));
         assert!(n.services.iter().any(|service| service.name == "Wi-Fi"));
     }
 
@@ -437,6 +442,10 @@ mod tests {
         assert!(!status.share_across_devices);
         assert!(!status.settings_locked);
         assert!(!status.management_enabled);
+        assert_eq!(status.app_limit_count, 0);
+        assert_eq!(status.downtime_count, 0);
+        assert_eq!(status.always_allowed_count, 0);
+        assert_eq!(status.restriction_count, 0);
     }
 
     #[test]

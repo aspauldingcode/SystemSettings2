@@ -534,6 +534,23 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         "focus" => {
             let focus = focus::get().map_err(|e| e.to_string())?;
             println!("active={}", focus.active_mode.as_deref().unwrap_or("none"));
+            println!(
+                "share-across-devices={}",
+                if focus.share_across_devices {
+                    "on"
+                } else {
+                    "off"
+                }
+            );
+            println!("allowed-apps={}", focus.allowed_app_count);
+            println!(
+                "add-focus={}",
+                if focus.add_focus_available {
+                    "available"
+                } else {
+                    "absent"
+                }
+            );
             for mode in focus.modes {
                 println!(
                     "mode.{}=active:{} visible:{} triggers:{} dim-lock:{} hide-badges:{} symbol:{}",
@@ -560,6 +577,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             println!("allow-when-sleeping={}", status.allow_when_display_sleeping);
             println!("allow-when-locked={}", status.allow_when_locked);
             println!("allow-when-mirroring={}", status.allow_when_mirroring);
+            println!("per-app-alerts={}", status.per_app_alert_styles.len());
         }
         "sound" => {
             let status = sound::get().map_err(|e| e.to_string())?;
@@ -605,6 +623,21 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 status.default_input.as_deref().unwrap_or("—"),
             );
+            print_one(
+                "alert-device",
+                key,
+                status.alert_device.as_deref().unwrap_or("—"),
+            );
+            print_one("output-balance", key, status.output_balance);
+            print_one(
+                "ambient-noise-reduction",
+                key,
+                match status.ambient_noise_reduction {
+                    Some(true) => "on",
+                    Some(false) => "off",
+                    None => "absent",
+                },
+            );
             if key.is_none() || key == Some("devices") {
                 for device in status.output_devices {
                     println!("output-device={}", device.name);
@@ -648,6 +681,10 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     "off"
                 },
             );
+            print_one("app-limits", key, status.app_limit_count);
+            print_one("downtime", key, status.downtime_count);
+            print_one("always-allowed", key, status.always_allowed_count);
+            print_one("content-privacy", key, status.restriction_count);
         }
         "desktop-dock" => {
             let status = desktop_dock::get().map_err(|e| e.to_string())?;
@@ -968,6 +1005,12 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
         "spotlight" => spotlight::apply_field(key, value).map_err(|e| e.to_string())?,
         "privacy" => privacy::apply_field(key, value).map_err(|e| e.to_string())?,
         "profiles" => profiles::apply_field(key, value).map_err(|e| e.to_string())?,
+        "notifications" => notifications::apply_field(key, value).map_err(|e| e.to_string())?,
+        "sound" => sound::apply_field(key, value).map_err(|e| e.to_string())?,
+        "focus" => focus::apply_field(key, value).map_err(|e| e.to_string())?,
+        "screen-time" => {
+            return Err("Screen Time writes are mediated by ScreenTimeAgent".into());
+        }
         _ => return Err(format!("cannot set page '{page}'")),
     }
     // Echo committed store.

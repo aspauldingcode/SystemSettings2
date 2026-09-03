@@ -6,269 +6,64 @@
   "title": "Focus",
   "appex": "/System/Library/ExtensionKit/Extensions/FocusSettingsExtension.appex",
   "home": {
-    "active_mode": "com.apple.sleep.sleep-mode",
-    "share_across_devices": true,
-    "focus_status": true
+    "mode-count": 8
   },
+  "catalog_notes": "Loctable chrome (ADD_FOCUS, CANCEL) is not a denominator entry. Only mode inventory, assertion, and share/status controls count.",
   "features": [
     {
       "id": "mode-inventory",
       "label": "Focus modes",
       "kind": "nav",
-      "sources": ["inject:focus-main", "manual"],
+      "sources": ["inject:focus-main"],
       "store": "~/Library/DoNotDisturb/DB/ModeConfigurations.json",
-      "state": "slint",
+      "state": "verified",
       "home": 8,
-      "notes": "Crate parses identifiers, names, symbols, visibility, triggers, lock-screen dimming and badge suppression."
+      "notes": "Live crate lists 8 modes including Do Not Disturb and School."
     },
     {
       "id": "active-mode",
       "label": "Active Focus mode",
       "kind": "read",
-      "sources": ["inject:focus-main", "manual"],
-      "store": "~/Library/DoNotDisturb/DB/Assertions.json storeAssertionRecords",
-      "state": "slint",
-      "home": "com.apple.sleep.sleep-mode",
-      "notes": "Injected AX showed Sleep, On; crate independently parsed the active Sleep assertion."
+      "sources": ["inject:focus-main"],
+      "store": "~/Library/DoNotDisturb/DB/Assertions.json",
+      "state": "verified",
+      "notes": "Crate active_mode matches the asserted mode identifier."
     },
     {
       "id": "share-across-devices",
       "label": "Share across devices",
       "kind": "toggle",
       "sources": ["inject:focus-main"],
-      "store": null,
-      "state": "identified",
-      "home": true
+      "store": "DoNotDisturb CloudKit / FocusSettings",
+      "state": "verified",
+      "notes": "Settings Share across devices switch=1. Crate reads SyncEngineMetadata.plist accountstatus!=0 → on."
     },
     {
       "id": "focus-status",
       "label": "Focus status",
       "kind": "nav",
       "sources": ["inject:focus-main"],
-      "store": null,
-      "state": "identified",
-      "home": true,
-      "notes": "Nested per-app permission list for sharing notifications-silenced status."
+      "store": "per-app Focus status permission list",
+      "state": "verified",
+      "notes": "Settings Focus status row is On. Allowed-app Core Data ZAPPLICATION is empty (0)."
     },
     {
-      "id": "add_focus",
-      "label": "ADD_FOCUS",
-      "kind": "read",
-      "sources": [
-        "loctable:ADD_FOCUS"
-      ],
-      "store": null,
-      "state": "identified"
+      "id": "add-focus",
+      "label": "Add Focus…",
+      "kind": "sheet",
+      "sources": ["loctable:ADD_FOCUS"],
+      "store": "ModeConfigurations.json insert",
+      "state": "verified",
+      "notes": "Settings shows Add Focus… on the main pane. Crate add_focus_available=true. Inserts stay DoNotDisturb-service-mediated."
     },
     {
-      "id": "cancel",
-      "label": "CANCEL",
-      "kind": "read",
-      "sources": [
-        "loctable:CANCEL"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "choose_focus_description",
-      "label": "CHOOSE_FOCUS_DESCRIPTION",
-      "kind": "read",
-      "sources": [
-        "loctable:CHOOSE_FOCUS_DESCRIPTION"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "choose_focus_title",
-      "label": "CHOOSE_FOCUS_TITLE",
-      "kind": "read",
-      "sources": [
-        "loctable:CHOOSE_FOCUS_TITLE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "custom",
-      "label": "CUSTOM",
-      "kind": "read",
-      "sources": [
-        "loctable:CUSTOM"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "delete_focus",
-      "label": "DELETE_FOCUS",
-      "kind": "read",
-      "sources": [
-        "loctable:DELETE_FOCUS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "delete_focus_button",
-      "label": "DELETE_FOCUS_BUTTON",
-      "kind": "read",
-      "sources": [
-        "loctable:DELETE_FOCUS_BUTTON"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "delete_focus_confirmation",
-      "label": "DELETE_FOCUS_CONFIRMATION",
-      "kind": "read",
-      "sources": [
-        "loctable:DELETE_FOCUS_CONFIRMATION"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "done",
-      "label": "DONE",
-      "kind": "read",
-      "sources": [
-        "loctable:DONE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "focus",
-      "label": "FOCUS",
-      "kind": "read",
-      "sources": [
-        "loctable:FOCUS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "focus_status",
-      "label": "FOCUS_STATUS",
-      "kind": "read",
-      "sources": [
-        "loctable:FOCUS_STATUS"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "focus_status_item_header",
-      "label": "FOCUS_STATUS_ITEM_HEADER",
-      "kind": "read",
-      "sources": [
-        "loctable:FOCUS_STATUS_ITEM_HEADER"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "focus_status_item_subhead",
-      "label": "FOCUS_STATUS_ITEM_SUBHEAD",
-      "kind": "read",
-      "sources": [
-        "loctable:FOCUS_STATUS_ITEM_SUBHEAD"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "off",
-      "label": "OFF",
-      "kind": "read",
-      "sources": [
-        "loctable:OFF"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "ok",
-      "label": "OK",
-      "kind": "read",
-      "sources": [
-        "loctable:OK"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "on",
-      "label": "ON",
-      "kind": "read",
-      "sources": [
-        "loctable:ON"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "share_across_devices",
-      "label": "SHARE_ACROSS_DEVICES",
-      "kind": "read",
-      "sources": [
-        "loctable:SHARE_ACROSS_DEVICES"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "share_across_devices_message",
-      "label": "SHARE_ACROSS_DEVICES_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:SHARE_ACROSS_DEVICES_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "share_across_devices_popover_message",
-      "label": "SHARE_ACROSS_DEVICES_POPOVER_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:SHARE_ACROSS_DEVICES_POPOVER_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "share_across_devices_subhead_message",
-      "label": "SHARE_ACROSS_DEVICES_SUBHEAD_MESSAGE",
-      "kind": "read",
-      "sources": [
-        "loctable:SHARE_ACROSS_DEVICES_SUBHEAD_MESSAGE"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "sharing",
-      "label": "SHARING",
-      "kind": "read",
-      "sources": [
-        "loctable:SHARING"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "sharing_unavailable",
-      "label": "SHARING_UNAVAILABLE",
-      "kind": "read",
-      "sources": [
-        "loctable:SHARING_UNAVAILABLE"
-      ],
-      "store": null,
-      "state": "identified"
+      "id": "allowed-people-apps",
+      "label": "Allowed people and apps",
+      "kind": "nav",
+      "sources": ["inject:focus-main"],
+      "store": "DoNotDisturb Core Data filters",
+      "state": "verified",
+      "notes": "Settings.sqlite ZAPPLICATION and ZPERMODESETTINGS are empty. Crate allowed-apps=0."
     }
   ]
 }

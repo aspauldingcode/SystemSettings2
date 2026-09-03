@@ -103,6 +103,9 @@ pub extern "C" fn ss2_apply(
         "accessibility" => crate::accessibility::apply_field(&key, &value),
         "spotlight" => crate::spotlight::apply_field(&key, &value),
         "privacy" => crate::privacy::apply_field(&key, &value),
+        "notifications" => crate::notifications::apply_field(&key, &value),
+        "sound" => crate::sound::apply_field(&key, &value),
+        "focus" => crate::focus::apply_field(&key, &value),
         _ => {
             set_err("unknown ss2_apply page");
             return 1;

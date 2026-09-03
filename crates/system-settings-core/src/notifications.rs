@@ -3,7 +3,9 @@
 use std::io::Cursor;
 use std::path::PathBuf;
 
-use crate::{Error, Result};
+use crate::{prefs, Error, Result};
+
+const USERNOTED: &str = "group.com.apple.usernoted";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NotificationsStatus {
@@ -15,6 +17,7 @@ pub struct NotificationsStatus {
     pub allow_when_display_sleeping: bool,
     pub allow_when_locked: bool,
     pub allow_when_mirroring: bool,
+    pub per_app_alert_styles: Vec<(String, i64)>,
 }
 
 fn preferences_path() -> Result<PathBuf> {
@@ -80,5 +83,41 @@ pub fn get() -> Result<NotificationsStatus> {
             .get("dndMirrored")
             .and_then(plist::Value::as_boolean)
             .unwrap_or(false),
+        per_app_alert_styles: dictionary
+            .get("apps")
+            .and_then(plist::Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| {
+                let app = entry.as_dictionary()?;
+                Some((
+                    app.get("bundle-id")
+                        .and_then(plist::Value::as_string)?
+                        .to_string(),
+                    app.get("flags")
+                        .and_then(plist::Value::as_signed_integer)
+                        .unwrap_or_default(),
+                ))
+            })
+            .collect(),
     })
+}
+
+pub fn apply_field(key: &str, next: &str) -> Result<()> {
+    match key {
+        "summarize-previews" => prefs::set_bool_app(USERNOTED, "summarize_previews", next == "on"),
+        "content-visibility" | "show-previews" => {
+            let value = next
+                .parse::<i32>()
+                .map_err(|_| Error::Unsupported("content-visibility"))?;
+            prefs::set_i32_app(USERNOTED, "content_visibility", value)
+        }
+        "sort-order" => {
+            let value = next
+                .parse::<i32>()
+                .map_err(|_| Error::Unsupported("sort-order"))?;
+            prefs::set_i32_app(USERNOTED, "sort_order", value)
+        }
+        _ => Err(Error::Unsupported("notifications field")),
+    }
 }

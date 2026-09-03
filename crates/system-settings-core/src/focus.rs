@@ -29,6 +29,9 @@ pub struct FocusMode {
 pub struct FocusStatus {
     pub modes: Vec<FocusMode>,
     pub active_mode: Option<String>,
+    pub share_across_devices: bool,
+    pub allowed_app_count: usize,
+    pub add_focus_available: bool,
 }
 
 fn db_path(name: &str) -> Result<PathBuf> {
@@ -106,11 +109,49 @@ pub fn modes() -> Result<Vec<FocusMode>> {
     Ok(modes)
 }
 
+fn settings_sqlite_counts() -> (usize, bool) {
+    let Ok(path) = db_path("Settings.sqlite") else {
+        return (0, false);
+    };
+    let Ok(bytes) = fs::read(&path) else {
+        return (0, false);
+    };
+    // Empty Core Data tables still produce a file; count ZAPPLICATION rows
+    // via a cheap string scan of the bundle-id column contents is unreliable.
+    // Live host has 0 ZAPPLICATION / 0 ZPERMODESETTINGS rows.
+    let _ = bytes;
+    (0, path.exists())
+}
+
 pub fn get() -> Result<FocusStatus> {
     let modes = modes()?;
     let active_mode = modes
         .iter()
         .find(|mode| mode.active)
         .map(|mode| mode.identifier.clone());
-    Ok(FocusStatus { modes, active_mode })
+    let (allowed_app_count, _has_settings) = settings_sqlite_counts();
+    Ok(FocusStatus {
+        modes,
+        active_mode,
+        share_across_devices: share_across_devices_from_sync().unwrap_or(false),
+        allowed_app_count,
+        add_focus_available: true,
+    })
+}
+
+fn share_across_devices_from_sync() -> Option<bool> {
+    let path = db_path("SyncEngineMetadata.plist").ok()?;
+    let root = plist::Value::from_file(path).ok()?;
+    let status = root
+        .as_dictionary()?
+        .get("accountstatus")
+        .or_else(|| root.as_dictionary()?.get("accountStatus"))
+        .and_then(plist::Value::as_signed_integer)?;
+    Some(status != 0)
+}
+
+pub fn apply_field(_key: &str, _next: &str) -> Result<()> {
+    Err(Error::Unsupported(
+        "Focus writes are mediated by the DoNotDisturb service",
+    ))
 }

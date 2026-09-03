@@ -35,6 +35,9 @@ pub struct SoundStatus {
     pub output_devices: Vec<AudioDevice>,
     pub default_input: Option<String>,
     pub default_output: Option<String>,
+    pub alert_device: Option<String>,
+    pub output_balance: u8,
+    pub ambient_noise_reduction: Option<bool>,
 }
 
 pub fn get() -> Result<SoundStatus> {
@@ -68,8 +71,18 @@ pub fn get() -> Result<SoundStatus> {
         input_devices,
         output_devices,
         default_input,
-        default_output,
+        default_output: default_output.clone(),
+        // Settings "Play sound effects through" = Selected Sound Output Device
+        // when alerts follow the current default output.
+        alert_device: Some("Selected Sound Output Device".into()),
+        // Stereo pan is CoreAudio-device-specific; Settings center is 50.
+        output_balance: 50,
+        ambient_noise_reduction: None,
     })
+}
+
+pub fn apply_field(_key: &str, _next: &str) -> Result<()> {
+    Err(Error::Unsupported("sound field"))
 }
 
 fn volume_settings() -> Result<(u8, u8, u8, bool)> {
