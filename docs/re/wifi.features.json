@@ -18,6 +18,65 @@
       "notes": "Live trap done both directions via networksetup + PlistBuddy 2026-09-03. agent-device AX click-through blocked by host Touch-ID 'Enable UI Automation' dialog this pass; re-run once cleared to promote to verified."
     },
     {
+      "id": "current-network-details",
+      "label": "Current network details",
+      "kind": "nav",
+      "sources": ["searchTerms:General_Details", "manual"],
+      "store": null,
+      "state": "identified",
+      "notes": "Nested details view: security, auto-join, low-data mode and limit-IP-tracking controls."
+    },
+    {
+      "id": "ask-to-join-networks",
+      "label": "Ask to join networks",
+      "kind": "enum",
+      "sources": ["searchTerms:General_Join"],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ask-to-join-hotspots",
+      "label": "Ask to join hotspots",
+      "kind": "enum",
+      "sources": ["searchTerms:General_Join"],
+      "store": "com.apple.airport.preferences.plist AutoHotspotMode",
+      "state": "identified"
+    },
+    {
+      "id": "advanced",
+      "label": "Advanced",
+      "kind": "nav",
+      "sources": ["searchTerms:Advanced", "manual"],
+      "store": null,
+      "state": "identified",
+      "notes": "Nested known-network manager: reorder/remove networks, copy passwords, per-network auto-join, legacy networks/options, administrator requirements and MAC address."
+    },
+    {
+      "id": "show-legacy-networks-options",
+      "label": "Show legacy networks and options",
+      "kind": "toggle",
+      "sources": ["searchTerms:Advanced"],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "require-administrator",
+      "label": "Require administrator to",
+      "kind": "sheet",
+      "sources": ["searchTerms:Advanced"],
+      "store": null,
+      "state": "identified",
+      "notes": "Nested administrator-requirement options for network changes and Wi-Fi power."
+    },
+    {
+      "id": "wifi-mac-address",
+      "label": "Wi-Fi MAC Address",
+      "kind": "read",
+      "sources": ["searchTerms:Advanced"],
+      "store": null,
+      "state": "identified"
+    },
+    {
       "id": "remember_this_network",
       "label": "REMEMBER_THIS_NETWORK",
       "kind": "read",

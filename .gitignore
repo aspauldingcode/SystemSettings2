@@ -1,4 +1,5 @@
 /target
+/crates/target
 /result
 /result-*
 .direnv

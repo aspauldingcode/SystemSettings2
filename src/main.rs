@@ -6,6 +6,7 @@ use slint::{ModelRc, SharedString, VecModel};
 use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::battery;
 use system_settings_core::general;
+use system_settings_core::network;
 use system_settings_core::wallpaper;
 use system_settings_core::wifi;
 
@@ -204,7 +205,61 @@ fn seed() -> Vec<Page> {
         page("wallpaper", "03  wallpaper", wall_fields),
         page("wifi", "04  wi-fi", wifi_fields()),
         page("battery", "05  battery", battery_fields()),
+        page("network", "06  network", network_fields()),
     ]
+}
+
+fn network_fields() -> Vec<LiveField> {
+    let n = network::get().ok();
+    let mut fields = vec![
+        live(
+            "active-interface",
+            n.as_ref()
+                .and_then(|s| s.active_interface.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "ipv4-address",
+            n.as_ref()
+                .and_then(|s| s.ipv4_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "default-gateway",
+            n.as_ref()
+                .and_then(|s| s.default_gateway.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "firewall",
+            if n.as_ref().map(|s| s.firewall_enabled).unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "firewall-stealth",
+            if n.as_ref().map(|s| s.firewall_stealth).unwrap_or(false) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+    ];
+    fields.push(live(
+        "services",
+        &n.as_ref()
+            .map(|s| s.services.len().to_string())
+            .unwrap_or_else(|| "0".into()),
+        Kind::Fixed,
+    ));
+    fields
 }
 
 fn battery_fields() -> Vec<LiveField> {
@@ -329,6 +384,8 @@ fn apply(page_id: &str, field: &LiveField) {
         wifi::apply_field(field.key, &field.value)
     } else if page_id == "battery" {
         battery::apply_field(field.key, &field.value)
+    } else if page_id == "network" {
+        network::apply_field(field.key, &field.value)
     } else {
         Ok(())
     };

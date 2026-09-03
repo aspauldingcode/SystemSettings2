@@ -8,6 +8,239 @@
   "home": {},
   "features": [
     {
+      "id": "network-services",
+      "label": "Networking services",
+      "kind": "nav",
+      "sources": ["searchTerms:Network", "manual"],
+      "store": "SystemConfiguration preferences + SCDynamicStore",
+      "state": "crate",
+      "notes": "Top-level ordered service names/enabled state are implemented and live-verified through networksetup. Add/remove/reorder and nested Details remain identified."
+    },
+    {
+      "id": "active-interface",
+      "label": "Active network interface",
+      "kind": "read",
+      "sources": ["inject:network-main", "manual"],
+      "store": "SCDynamicStore via scutil --nwi",
+      "state": "slint",
+      "home": "en0"
+    },
+    {
+      "id": "ipv4-address",
+      "label": "IPv4 address",
+      "kind": "read",
+      "sources": ["searchTerms:TCP/IP", "manual"],
+      "store": "SCDynamicStore via scutil --nwi",
+      "state": "slint",
+      "home": "10.0.0.51"
+    },
+    {
+      "id": "default-gateway",
+      "label": "Default router",
+      "kind": "read",
+      "sources": ["searchTerms:TCP/IP", "manual"],
+      "store": "routing table via route -n get default",
+      "state": "slint",
+      "home": "10.0.0.1"
+    },
+    {
+      "id": "firewall-power",
+      "label": "Turn firewall on or off",
+      "kind": "toggle",
+      "sources": ["searchTerms:Firewall", "inject:network-main", "manual"],
+      "store": "ApplicationFirewall service via socketfilterfw",
+      "state": "slint",
+      "home": false,
+      "notes": "Read verified against socketfilterfw. Write requires administrator authorization and is not bidirectionally verified."
+    },
+    {
+      "id": "firewall-stealth",
+      "label": "Stealth Mode",
+      "kind": "toggle",
+      "sources": ["searchTerms:Firewall", "manual"],
+      "store": "ApplicationFirewall service via socketfilterfw",
+      "state": "slint",
+      "home": false,
+      "notes": "Read verified against socketfilterfw. Write requires administrator authorization and is not bidirectionally verified."
+    },
+    {
+      "id": "tcp-ip",
+      "label": "TCP/IP",
+      "kind": "nav",
+      "sources": ["searchTerms:TCP/IP"],
+      "store": "SystemConfiguration IPv4/IPv6 entities",
+      "state": "identified",
+      "notes": "Configure IPv4/IPv6, address, subnet mask, router, DHCP client ID, prefix length and Renew DHCP Lease."
+    },
+    {
+      "id": "dns",
+      "label": "DNS",
+      "kind": "nav",
+      "sources": ["searchTerms:DNS"],
+      "store": "SystemConfiguration DNS entity",
+      "state": "identified",
+      "notes": "Ordered DNS servers and search domains editors."
+    },
+    {
+      "id": "wins",
+      "label": "WINS",
+      "kind": "nav",
+      "sources": ["searchTerms:WINS"],
+      "store": "SystemConfiguration SMB entity",
+      "state": "identified",
+      "notes": "NetBIOS name, workgroup and ordered WINS servers."
+    },
+    {
+      "id": "proxies",
+      "label": "Proxies",
+      "kind": "nav",
+      "sources": ["searchTerms:Proxies", "resource:Proxies.plist"],
+      "store": "SystemConfiguration Proxies entity",
+      "state": "identified",
+      "notes": "Auto Proxy Discovery, PAC URL, HTTP, HTTPS, SOCKS and bypass-host controls."
+    },
+    {
+      "id": "proxy-wpad",
+      "label": "Auto Proxy Discovery",
+      "kind": "toggle",
+      "sources": ["resource:Proxies.plist"],
+      "store": "SystemConfiguration Proxies ProxyAutoDiscoveryEnable",
+      "state": "identified"
+    },
+    {
+      "id": "proxy-auto",
+      "label": "Automatic Proxy Configuration",
+      "kind": "toggle",
+      "sources": ["resource:Proxies.plist"],
+      "store": "SystemConfiguration Proxies ProxyAutoConfigEnable/ProxyAutoConfigURLString",
+      "state": "identified"
+    },
+    {
+      "id": "proxy-http",
+      "label": "Web Proxy (HTTP)",
+      "kind": "toggle",
+      "sources": ["resource:Proxies.plist"],
+      "store": "SystemConfiguration Proxies HTTPEnable/HTTPProxy/HTTPPort",
+      "state": "identified"
+    },
+    {
+      "id": "proxy-https",
+      "label": "Secure Web Proxy (HTTPS)",
+      "kind": "toggle",
+      "sources": ["resource:Proxies.plist"],
+      "store": "SystemConfiguration Proxies HTTPSEnable/HTTPSProxy/HTTPSPort",
+      "state": "identified"
+    },
+    {
+      "id": "proxy-socks",
+      "label": "SOCKS Proxy",
+      "kind": "toggle",
+      "sources": ["resource:Proxies.plist"],
+      "store": "SystemConfiguration Proxies SOCKSEnable/SOCKSProxy/SOCKSPort",
+      "state": "identified"
+    },
+    {
+      "id": "ethernet-hardware",
+      "label": "Ethernet hardware options",
+      "kind": "nav",
+      "sources": ["searchTerms:Advanced Ethernet"],
+      "store": "SystemConfiguration Ethernet entity",
+      "state": "identified",
+      "notes": "Ethernet ID, speed, duplex and MTU."
+    },
+    {
+      "id": "firewall",
+      "label": "Firewall",
+      "kind": "nav",
+      "sources": ["searchTerms:Firewall"],
+      "store": null,
+      "state": "identified",
+      "notes": "Firewall power, advanced application rules and Stealth Mode nested controls."
+    },
+    {
+      "id": "virtual-interfaces",
+      "label": "Manage virtual interfaces",
+      "kind": "sheet",
+      "sources": ["searchTerms:VirtualInterfaces"],
+      "store": "SystemConfiguration sets/services",
+      "state": "identified",
+      "notes": "VLAN, bridge and link-aggregate creation/removal."
+    },
+    {
+      "id": "vlan",
+      "label": "VLAN",
+      "kind": "sheet",
+      "sources": ["searchTerms:VLAN"],
+      "store": "SystemConfiguration VLAN interfaces",
+      "state": "identified"
+    },
+    {
+      "id": "bond",
+      "label": "Manage Link Aggregates",
+      "kind": "sheet",
+      "sources": ["searchTerms:Bond"],
+      "store": "SystemConfiguration bond interfaces",
+      "state": "identified"
+    },
+    {
+      "id": "802-1x",
+      "label": "802.1X authentication",
+      "kind": "sheet",
+      "sources": ["searchTerms:802.1X"],
+      "store": "SystemConfiguration EAPOL entity + keychain identities",
+      "state": "identified",
+      "notes": "Certificate and EAP method tree: TTLS, PEAP, TLS, EAP-FAST, LEAP and MD5."
+    },
+    {
+      "id": "ppp",
+      "label": "PPP",
+      "kind": "nav",
+      "sources": ["searchTerms:PPP"],
+      "store": "SystemConfiguration PPP entity",
+      "state": "identified",
+      "notes": "Disconnect conditions, redial/echo, verbose logging and user-switch/logout behavior."
+    },
+    {
+      "id": "pppoe",
+      "label": "PPPoE",
+      "kind": "nav",
+      "sources": ["searchTerms:PPPoE"],
+      "store": "SystemConfiguration PPPoE interface + PPP entity",
+      "state": "identified"
+    },
+    {
+      "id": "modem",
+      "label": "Modem options",
+      "kind": "nav",
+      "sources": ["searchTerms:Modem", "searchTerms:Advanced Modem"],
+      "store": "SystemConfiguration Modem + PPP entities",
+      "state": "identified"
+    },
+    {
+      "id": "wwan",
+      "label": "WWAN",
+      "kind": "nav",
+      "sources": ["searchTerms:WWAN"],
+      "store": "SystemConfiguration WWAN entity",
+      "state": "identified"
+    },
+    {
+      "id": "thunderbolt-networking",
+      "label": "IP Over Thunderbolt",
+      "kind": "nav",
+      "sources": ["searchTerms:Thunderbolt"],
+      "store": "SystemConfiguration Thunderbolt bridge service",
+      "state": "identified"
+    },
+    {
+      "id": "six-to-four",
+      "label": "6to4",
+      "kind": "nav",
+      "sources": ["searchTerms:6to4"],
+      "store": "SystemConfiguration 6to4 interface",
+      "state": "identified"
+    },
+    {
       "id": "%@_mdm_managed",
       "label": "%@_MDM_MANAGED",
       "kind": "read",

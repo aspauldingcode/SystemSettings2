@@ -8,6 +8,31 @@
   "home": {},
   "features": [
     {
+      "id": "configurations",
+      "label": "VPN options",
+      "kind": "nav",
+      "sources": ["searchTerms:VPN", "manual"],
+      "store": "NetworkExtension preferences + SystemConfiguration legacy VPN services",
+      "state": "identified",
+      "notes": "Configuration list and add/remove/detail flows for IKEv2, L2TP/IPSec, Cisco/IPSec and app-provided NetworkExtension VPNs."
+    },
+    {
+      "id": "connection",
+      "label": "Connect or disconnect VPN",
+      "kind": "toggle",
+      "sources": ["searchTerms:VPN"],
+      "store": "NEVPNManager connection/XPC state",
+      "state": "identified"
+    },
+    {
+      "id": "on-demand",
+      "label": "VPN on Demand",
+      "kind": "nav",
+      "sources": ["searchTerms:VPN on Demand"],
+      "store": "NetworkExtension on-demand rules",
+      "state": "identified"
+    },
+    {
       "id": "about-vpns-&-privacy\u2026",
       "label": "About VPNs & Privacy\u2026",
       "kind": "read",

@@ -18,7 +18,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 | --- | --- | --- | --- |
 | 0 | [Foundation](https://github.com/aspauldingcode/SystemSettings2/milestone/1) | `system-settings-core`, C ABI, SIP, listener dylib, Slint proto calls the crate | [#1](https://github.com/aspauldingcode/SystemSettings2/issues/1) **done** |
 | 1 | [First panes](https://github.com/aspauldingcode/SystemSettings2/milestone/2) | Appearance, Wallpaper, General hub | [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) **done** [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) **done** [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) **done** |
-| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | planned |
+| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress |
 | 3 | [Attention](https://github.com/aspauldingcode/SystemSettings2/milestone/4) | Notifications, Sound, Focus, Screen Time | planned |
 | 4 | [Workspace](https://github.com/aspauldingcode/SystemSettings2/milestone/5) | Desktop & Dock, Displays, Menu Bar, Spotlight, Accessibility, Siri, Privacy | planned |
 | 5 | [Lock & users](https://github.com/aspauldingcode/SystemSettings2/milestone/6) | Lock Screen, Touch ID, Users & Groups | planned |
@@ -34,7 +34,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 3. **Wallpaper** — port [`macos-wallpaper-daemon-rse`](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse) (`docs/re/wallpaper.md`). Match `wallpaperkit.h`. Slint sidebar row. **#3 done.**
 4. **General hub** — list hosted panes + About/SIP read-only. Children stay wave 8. **#4 done.**
 
-Outer loop queue (catalog-only until a wave is in crate): [`docs/re/QUEUE.md`](./re/QUEUE.md). Next dequeue is wave 2 Wi-Fi.
+Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Wave 2 is active; Wi-Fi/Battery slices are implemented, Bluetooth is researched, and Network is in progress.
 
 ## How to mark a pane done
 

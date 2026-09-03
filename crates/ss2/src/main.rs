@@ -16,6 +16,7 @@ use std::process::ExitCode;
 use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::battery;
 use system_settings_core::general;
+use system_settings_core::network;
 use system_settings_core::sip;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
 use system_settings_core::wifi::{self, WifiStatus};
@@ -33,18 +34,21 @@ Usage:
   ss2 get general
   ss2 get wifi [key]
   ss2 get battery [key]
+  ss2 get network [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
   ss2 set wifi <key> <value>
   ss2 set battery <key> <value>
+  ss2 set network <key> <value>
 
 Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
 Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)
-Battery keys:    low-power-mode (asks for administrator authorization once)"
+Battery keys:    low-power-mode (asks for administrator authorization once)
+Network keys:    firewall firewall-stealth (writes ask for administrator authorization)"
     );
     std::process::exit(2);
 }
@@ -158,6 +162,35 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let lpm = battery::low_power_mode_get().map_err(|e| e.to_string())?;
             print_one("low-power-mode", key, if lpm { "on" } else { "off" });
         }
+        "network" => {
+            let n = network::get().map_err(|e| e.to_string())?;
+            print_one(
+                "active-interface",
+                key,
+                n.active_interface.as_deref().unwrap_or("—"),
+            );
+            print_one("ipv4-address", key, n.ipv4_address.as_deref().unwrap_or("—"));
+            print_one(
+                "default-gateway",
+                key,
+                n.default_gateway.as_deref().unwrap_or("—"),
+            );
+            print_one("firewall", key, if n.firewall_enabled { "on" } else { "off" });
+            print_one(
+                "firewall-stealth",
+                key,
+                if n.firewall_stealth { "on" } else { "off" },
+            );
+            if key.is_none() || key == Some("services") {
+                for service in n.services {
+                    println!(
+                        "service.{}={}",
+                        service.name,
+                        if service.enabled { "on" } else { "off" }
+                    );
+                }
+            }
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -178,7 +211,9 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 println!("hosted.{}={}", p.id, p.title);
             }
         }
-        _ => return Err(format!("unknown page '{page}' (appearance|wallpaper|general|wifi|battery)")),
+        _ => return Err(format!(
+            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network)"
+        )),
     }
     Ok(())
 }
@@ -189,6 +224,7 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
         "wallpaper" => wallpaper::apply_field(key, value).map_err(|e| e.to_string())?,
         "wifi" => wifi::apply_field(key, value).map_err(|e| e.to_string())?,
         "battery" => battery::apply_field(key, value).map_err(|e| e.to_string())?,
+        "network" => network::apply_field(key, value).map_err(|e| e.to_string())?,
         _ => return Err(format!("cannot set page '{page}'")),
     }
     // Echo committed store.

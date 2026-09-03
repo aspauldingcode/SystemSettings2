@@ -8,6 +8,7 @@ mod error;
 pub mod general;
 pub mod inject;
 mod notify;
+pub mod network;
 mod prefs;
 mod skylight;
 pub mod sip;
@@ -278,5 +279,17 @@ mod tests {
         wifi::power_set(true).expect("on");
         std::thread::sleep(std::time::Duration::from_millis(500));
         assert!(wifi::power_get().expect("power restored"));
+    }
+
+    #[test]
+    fn network_live_status_matches_host() {
+        let n = network::get().expect("network status");
+        assert!(!n.services.is_empty());
+        assert_eq!(n.active_interface.as_deref(), Some("en0"));
+        assert!(n.ipv4_address.is_some());
+        assert!(n.default_gateway.is_some());
+        assert!(!n.firewall_enabled);
+        assert!(!n.firewall_stealth);
+        assert!(n.services.iter().any(|service| service.name == "Wi-Fi"));
     }
 }

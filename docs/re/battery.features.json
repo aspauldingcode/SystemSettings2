@@ -18,6 +18,82 @@
       "notes": "Read live-verified against pmset -g (unprivileged). Write needs root; ldid entitlement-injection experiment on a pmset copy failed both because pmset's gate is a hardcoded UID check and because codesign flagged the ad-hoc entitlement blob itself invalid on this host (see docs/re/battery.md). Set path falls back to osascript admin-privileges (1 interactive prompt) — not live-verified this pass (needs interactive auth this session can't supply)."
     },
     {
+      "id": "battery-health",
+      "label": "Battery Health",
+      "kind": "sheet",
+      "sources": ["searchTerms:batteryhealth", "manual"],
+      "store": "IOPowerSources/AppleSmartBattery + PowerUI smart-charging service",
+      "state": "identified",
+      "notes": "Condition, maximum capacity, service message and Optimized Battery Charging."
+    },
+    {
+      "id": "battery-usage",
+      "label": "Battery",
+      "kind": "read",
+      "sources": ["searchTerms:currentSource"],
+      "store": "PowerLog.framework",
+      "state": "identified",
+      "notes": "Battery-level and screen-on/energy-usage history charts."
+    },
+    {
+      "id": "ups",
+      "label": "UPS",
+      "kind": "nav",
+      "sources": ["searchTerms:currentSource"],
+      "store": "IOPowerSources UPS preferences",
+      "state": "identified",
+      "notes": "Desktop-only, hardware-dependent."
+    },
+    {
+      "id": "power-nap",
+      "label": "Power Nap",
+      "kind": "toggle",
+      "sources": ["searchTerms:options"],
+      "store": "com.apple.PowerManagement DarkWakeBackgroundTasks",
+      "state": "identified"
+    },
+    {
+      "id": "wake-for-network-access",
+      "label": "Wake for network access",
+      "kind": "enum",
+      "sources": ["searchTerms:options"],
+      "store": "com.apple.PowerManagement Wake On LAN",
+      "state": "identified"
+    },
+    {
+      "id": "automatic-graphics-switching",
+      "label": "Automatic Graphics Switching",
+      "kind": "toggle",
+      "sources": ["searchTerms:options"],
+      "store": "AppleGraphicsControl preferences",
+      "state": "identified",
+      "notes": "Only shown on dual-GPU Macs."
+    },
+    {
+      "id": "optimize-video-streaming",
+      "label": "Optimize video streaming while on battery",
+      "kind": "toggle",
+      "sources": ["searchTerms:options"],
+      "store": "com.apple.PowerManagement",
+      "state": "identified"
+    },
+    {
+      "id": "slightly-dim-display",
+      "label": "Slightly dim the display on battery",
+      "kind": "toggle",
+      "sources": ["searchTerms:options"],
+      "store": "com.apple.PowerManagement ReduceBrightness",
+      "state": "identified"
+    },
+    {
+      "id": "prevent-automatic-sleep",
+      "label": "Prevent automatic sleeping on power adapter when the display is off",
+      "kind": "toggle",
+      "sources": ["searchTerms:options"],
+      "store": "com.apple.PowerManagement SleepDisabled",
+      "state": "identified"
+    },
+    {
       "id": "automatic_restart_aapc",
       "label": "AUTOMATIC_RESTART_AAPC",
       "kind": "read",

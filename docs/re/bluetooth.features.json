@@ -18,14 +18,38 @@
       "notes": "Inconclusive live probe 2026-09-03: get() stayed 0 across a set(0)/set(1) roundtrip from an unentitled python3 ctypes probe while system_profiler reported State: On throughout. Likely needs kTCCServiceBluetoothAlways TCC grant (seen in Bluetooth.appex entitlements as com.apple.private.tcc.allow) or the real state lives only in bluetoothd over XPC. Next: Frida-trace com.apple.bluetooth.xpc during a real Settings toggle. See docs/re/bluetooth.md. Not shipped as crate code — unverified."
     },
     {
-      "id": "?",
-      "label": "?",
-      "kind": "read",
-      "sources": [
-        "loctable:?"
-      ],
+      "id": "devices",
+      "label": "Bluetooth devices",
+      "kind": "nav",
+      "sources": ["searchTerms:Main", "manual"],
+      "store": null,
+      "state": "identified",
+      "notes": "Device discovery plus pair, connect, disconnect, forget/remove and per-device detail actions."
+    },
+    {
+      "id": "serial-ports",
+      "label": "Bluetooth serial ports",
+      "kind": "nav",
+      "sources": ["searchTerms:Main"],
+      "store": "/Library/Preferences/com.apple.Bluetooth.plist PersistentPorts",
+      "state": "identified"
+    },
+    {
+      "id": "audio",
+      "label": "Bluetooth audio",
+      "kind": "nav",
+      "sources": ["searchTerms:Main"],
       "store": null,
       "state": "identified"
+    },
+    {
+      "id": "setup-assistant",
+      "label": "Bluetooth Setup Assistant",
+      "kind": "sheet",
+      "sources": ["searchTerms:Main"],
+      "store": null,
+      "state": "identified",
+      "notes": "Nearby-device discovery/connection flow with AirDrop, AirPlay, Find My and Location Services dependencies."
     },
     {
       "id": "a2dp",
