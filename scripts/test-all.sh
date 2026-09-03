@@ -68,6 +68,16 @@ run cargo build -p ss2 -p system-settings -p system-settings-core
 test -x "$SS2"
 test -x "$GUI"
 
+log "crate-purity: system-settings-core must stay 100% pure Rust (no C/ObjC/Swift compiled in)"
+FORBIDDEN='objc2|objc-sys|^objc |cocoa|swift-bridge|swift-rs| cc v| cc-rs'
+TREE="$(run cargo tree -p system-settings-core --edges normal,build 2>&1)"
+if printf '%s' "$TREE" | grep -Eiq "$FORBIDDEN"; then
+  fail "system-settings-core pulled in a forbidden C/ObjC/Swift-compiling dependency"
+  printf '%s\n' "$TREE" | grep -Ei "$FORBIDDEN" >&2
+else
+  ok "system-settings-core dependency tree is pure Rust"
+fi
+
 # Host-state tests expect this machine's home baseline (Blue / Crop / …).
 restore_home
 

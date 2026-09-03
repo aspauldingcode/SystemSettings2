@@ -1,0 +1,76 @@
+# Bluetooth — RE notes
+
+Host: macOS Tahoe 26.5.1 (25F80). `com.apple.BluetoothSettings`.
+
+## Catalog
+
+- `Bluetooth.appex` (`CFBundleExecutable = Bluetooth`, legacy
+  `com.apple.preferences.Bluetooth` / `Bluetooth.prefPane`).
+- Links public `CoreBluetooth.framework` + private `CoreBluetoothUI.framework`.
+- Entitlements include `com.apple.bluetooth.{internal,settings,system,xpc}`,
+  `com.apple.private.bmk.allow`, and — notably —
+  `com.apple.private.tcc.allow: [kTCCServiceBluetoothAlways,
+  kTCCServiceBluetoothPeripheral, kTCCServiceAccessibility]`. This is the
+  first concrete evidence in this repo of the `com.apple.private.tcc.allow`
+  pattern the entitlement/TCC track (project plan Track 2) is built around:
+  a process holding this entitlement array is pre-authorized for those TCC
+  services without ever prompting the user or writing a `TCC.db` row via
+  the normal consent flow.
+
+## Power control — dlopen, zero C/ObjC/Swift, inconclusive live result
+
+`IOBluetooth.framework` (public) exports (via the dyld shared cache — no
+standalone Mach-O on disk since Big Sur, confirmed with `nm`/`otool`
+failing "No such file", but `dlopen`/`dlsym` still resolve at runtime)
+the same private C functions `blueutil` uses:
+
+- `IOBluetoothPreferenceGetControllerPowerState() -> int`
+- `IOBluetoothPreferenceSetControllerPowerState(int)`
+- `IOBluetoothPreferencesAvailable() -> int`
+
+Tried live from a `python3 ctypes` probe (same dlopen/dlsym technique
+`skylight.rs` uses, callable from pure Rust with zero compiled C/ObjC):
+
+```
+BEFORE:   IOBluetoothPreferenceGetControllerPowerState() = 0
+set(0); sleep 1.5
+AFTER OFF: = 0
+set(1); sleep 1.5
+RESTORED:  = 0
+system_profiler SPBluetoothDataType -> State: On   (the whole time)
+```
+
+**Inconclusive — not claiming this control works.** The preference
+getter never moved off `0` even though `system_profiler` reported the
+radio staying `On` throughout, and the setter produced no observable
+effect either way. Two live hypotheses, neither confirmed yet:
+
+1. The calling process (bare `python3` here) has no `kTCCServiceBluetoothAlways`
+   grant, so `bluetoothd` silently no-ops the preference write/read for
+   an unentitled caller — consistent with the TCC entitlement spotted
+   above. A process built with `com.apple.private.tcc.allow` (which,
+   per the Battery/`pmset` finding, would need a real Apple signature to
+   be honored — ad-hoc `ldid` was shown invalid on this host) or a
+   process with a genuine user-granted `kTCCServiceBluetoothAlways` row
+   might behave differently.
+2. `IOBluetoothPreferenceGetControllerPowerState` is a known-stale/legacy
+   API on modern macOS (several `blueutil` issue threads report the same
+   symptom on recent OS versions) and the real live state now lives
+   entirely server-side in `bluetoothd`, reachable only over
+   `com.apple.bluetooth.xpc`.
+
+## Next steps (not done this pass)
+
+- Frida-attach `bluetoothd` (now installed via nix: `frida`, `frida-trace`)
+  and trace `com.apple.bluetooth.xpc` around a real Settings-driven toggle
+  to see the actual XPC selector/payload.
+- Try the same `dlopen` probe from a binary that has been granted the
+  `Bluetooth` TCC row via a real one-time System Settings prompt (Privacy
+  & Security -> Bluetooth), to isolate hypothesis 1 vs 2.
+- GhidraVibe decompile of `Bluetooth.appex` once the analysis HTTP service
+  is back up (down all of this session).
+
+No `system-settings-core::bluetooth` module was written this pass —
+per the project rule against guessing a control, this is left
+`identified`/researched-only in `docs/re/bluetooth.features.json` rather
+than shipping a get/set that cannot be shown to actually change anything.

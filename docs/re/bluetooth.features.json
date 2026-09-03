@@ -8,6 +8,16 @@
   "home": {},
   "features": [
     {
+      "id": "power",
+      "label": "Bluetooth (master toggle, no distinct loctable string)",
+      "kind": "toggle",
+      "sources": ["ax", "manual"],
+      "store": "IOBluetooth.framework IOBluetoothPreference{Get,Set}ControllerPowerState (dlopen/dlsym, zero C/ObjC/Swift) OR com.apple.bluetooth.xpc live state in bluetoothd — undetermined which",
+      "state": "identified",
+      "home": null,
+      "notes": "Inconclusive live probe 2026-09-03: get() stayed 0 across a set(0)/set(1) roundtrip from an unentitled python3 ctypes probe while system_profiler reported State: On throughout. Likely needs kTCCServiceBluetoothAlways TCC grant (seen in Bluetooth.appex entitlements as com.apple.private.tcc.allow) or the real state lives only in bluetoothd over XPC. Next: Frida-trace com.apple.bluetooth.xpc during a real Settings toggle. See docs/re/bluetooth.md. Not shipped as crate code — unverified."
+    },
+    {
       "id": "?",
       "label": "?",
       "kind": "read",
