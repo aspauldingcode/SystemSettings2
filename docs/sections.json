@@ -158,8 +158,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
+      "notes": "Power trapped+crate+slint (networksetup path; agent-device AX click-through blocked by host Touch ID automation dialog). Auto-hotspot + remember-joined read-only. Networks list needs private CoreWiFi XPC or root reader. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

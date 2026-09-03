@@ -11,6 +11,7 @@ mod prefs;
 mod skylight;
 pub mod sip;
 pub mod wallpaper;
+pub mod wifi;
 
 pub use appearance::{
     AccentColor, Appearance, GlassStyle, IconStyle, IconTheme, ScrollBarClick, ScrollBars,
@@ -29,6 +30,7 @@ mod tests {
 
     static APPEARANCE_LOCK: Mutex<()> = Mutex::new(());
     static WALLPAPER_LOCK: Mutex<()> = Mutex::new(());
+    static WIFI_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn stores_match_settings_keys() {
@@ -261,5 +263,19 @@ mod tests {
         assert_eq!(g.about.memory, "16 GB");
         assert!(!g.about.name.is_empty());
         assert!(!g.about.serial.is_empty() && g.about.serial != "?");
+    }
+
+    #[test]
+    fn wifi_power_roundtrip_restores_home() {
+        let _g = WIFI_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        use crate::wifi;
+        let home = wifi::power_get().expect("home power");
+        assert!(home, "host home state is Wi-Fi on");
+        wifi::power_set(false).expect("off");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert!(!wifi::power_get().expect("power off"));
+        wifi::power_set(true).expect("on");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert!(wifi::power_get().expect("power restored"));
     }
 }

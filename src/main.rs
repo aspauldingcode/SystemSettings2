@@ -6,6 +6,7 @@ use slint::{ModelRc, SharedString, VecModel};
 use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::general;
 use system_settings_core::wallpaper;
+use system_settings_core::wifi;
 
 slint::include_modules!();
 
@@ -200,6 +201,39 @@ fn seed() -> Vec<Page> {
             ],
         ),
         page("wallpaper", "03  wallpaper", wall_fields),
+        page("wifi", "04  wi-fi", wifi_fields()),
+    ]
+}
+
+fn wifi_fields() -> Vec<LiveField> {
+    let w = wifi::get().ok();
+    vec![
+        live(
+            "power",
+            if w.as_ref().map(|s| s.power).unwrap_or(true) {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
+        ),
+        live(
+            "interface",
+            &w.as_ref().map(|s| s.interface.clone()).unwrap_or_default(),
+            Kind::Fixed,
+        ),
+        live(
+            "known-networks",
+            &w.as_ref()
+                .map(|s| s.known_network_count.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "auto-hotspot",
+            &wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
+            Kind::Fixed,
+        ),
     ]
 }
 
@@ -280,6 +314,8 @@ fn apply(page_id: &str, field: &LiveField) {
         appearance::apply_field(field.key, &field.value)
     } else if page_id == "wallpaper" {
         wallpaper::apply_field(field.key, &field.value)
+    } else if page_id == "wifi" {
+        wifi::apply_field(field.key, &field.value)
     } else {
         Ok(())
     };

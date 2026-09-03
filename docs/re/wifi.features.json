@@ -5,8 +5,28 @@
   "wave": 2,
   "title": "Wi-Fi",
   "appex": "/System/Library/ExtensionKit/Extensions/Wi-Fi.appex",
-  "home": {},
+  "home": { "power": true, "auto_hotspot_mode": "Automatic", "remember_joined_networks": true },
   "features": [
+    {
+      "id": "power",
+      "label": "Wi-Fi (master toggle, no distinct loctable string)",
+      "kind": "toggle",
+      "sources": ["ax", "manual"],
+      "store": "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist PowerEnabled; set via networksetup -setairportpower (confirmed same store as Settings toggle, no private XPC needed)",
+      "state": "trapped",
+      "home": true,
+      "notes": "Live trap done both directions via networksetup + PlistBuddy 2026-09-03. agent-device AX click-through blocked by host Touch-ID 'Enable UI Automation' dialog this pass; re-run once cleared to promote to verified."
+    },
+    {
+      "id": "remember_this_network",
+      "label": "REMEMBER_THIS_NETWORK",
+      "kind": "read",
+      "sources": ["loctable:REMEMBER_THIS_NETWORK", "manual"],
+      "store": "com.apple.airport.preferences.plist RememberJoinedNetworks",
+      "state": "crate",
+      "home": true,
+      "notes": "Read-only in crate so far; per-network override lives in root-only known-networks.plist, not yet reachable unprivileged."
+    },
     {
       "id": "account_name",
       "label": "ACCOUNT_NAME",
@@ -382,10 +402,13 @@
       "label": "Personal Hotspot Automatic",
       "kind": "read",
       "sources": [
-        "loctable:Personal Hotspot Automatic"
+        "loctable:Personal Hotspot Automatic",
+        "manual"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "com.apple.airport.preferences.plist AutoHotspotMode",
+      "state": "crate",
+      "home": "Automatic",
+      "notes": "Read-only in crate so far; write path not trapped yet."
     },
     {
       "id": "personal-hotspot-never",
@@ -393,16 +416,6 @@
       "kind": "read",
       "sources": [
         "loctable:Personal Hotspot Never"
-      ],
-      "store": null,
-      "state": "identified"
-    },
-    {
-      "id": "remember_this_network",
-      "label": "REMEMBER_THIS_NETWORK",
-      "kind": "read",
-      "sources": [
-        "loctable:REMEMBER_THIS_NETWORK"
       ],
       "store": null,
       "state": "identified"

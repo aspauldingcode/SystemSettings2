@@ -17,6 +17,7 @@ use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::general;
 use system_settings_core::sip;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
+use system_settings_core::wifi::{self, WifiStatus};
 
 fn usage() -> ! {
     eprintln!(
@@ -29,14 +30,17 @@ Usage:
   ss2 get appearance [key]
   ss2 get wallpaper [key]
   ss2 get general
+  ss2 get wifi [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
+  ss2 set wifi <key> <value>
 
 Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
-                 (all-spaces / clock-* are read-only here)"
+                 (all-spaces / clock-* are read-only here)
+Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)"
     );
     std::process::exit(2);
 }
@@ -117,6 +121,8 @@ fn cmd_doctor() -> Result<(), String> {
     print_appearance(&a, None);
     let w = wallpaper::status().map_err(|e| e.to_string())?;
     print_wallpaper(&w, None);
+    let wf = wifi::get().map_err(|e| e.to_string())?;
+    print_wifi(&wf, None);
     let g = general::get();
     println!(
         "general.name={} model={} ({}) {} {} hosted={}",
@@ -140,6 +146,10 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let w = wallpaper::status().map_err(|e| e.to_string())?;
             print_wallpaper(&w, key);
         }
+        "wifi" => {
+            let wf = wifi::get().map_err(|e| e.to_string())?;
+            print_wifi(&wf, key);
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -160,7 +170,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 println!("hosted.{}={}", p.id, p.title);
             }
         }
-        _ => return Err(format!("unknown page '{page}' (appearance|wallpaper|general)")),
+        _ => return Err(format!("unknown page '{page}' (appearance|wallpaper|general|wifi)")),
     }
     Ok(())
 }
@@ -169,6 +179,7 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
     match page {
         "appearance" => appearance::apply_field(key, value).map_err(|e| e.to_string())?,
         "wallpaper" => wallpaper::apply_field(key, value).map_err(|e| e.to_string())?,
+        "wifi" => wifi::apply_field(key, value).map_err(|e| e.to_string())?,
         _ => return Err(format!("cannot set page '{page}'")),
     }
     // Echo committed store.
@@ -252,6 +263,23 @@ fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
         .contains(&key.unwrap())
     {
         eprintln!("unknown wallpaper key '{}'", key.unwrap());
+        std::process::exit(2);
+    }
+}
+
+fn print_wifi(w: &WifiStatus, key: Option<&str>) {
+    print_one("power", key, if w.power { "on" } else { "off" });
+    print_one("interface", key, &w.interface);
+    print_one("known-networks", key, w.known_network_count);
+    print_one(
+        "auto-hotspot",
+        key,
+        wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
+    );
+    if key.is_some()
+        && !["power", "interface", "known-networks", "auto-hotspot"].contains(&key.unwrap())
+    {
+        eprintln!("unknown wifi key '{}'", key.unwrap());
         std::process::exit(2);
     }
 }

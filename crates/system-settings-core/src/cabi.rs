@@ -10,6 +10,7 @@ use std::sync::Mutex;
 use crate::appearance::{self, Theme};
 use crate::sip;
 use crate::wallpaper;
+use crate::wifi;
 
 static LAST_ERROR: Mutex<Option<CString>> = Mutex::new(None);
 
@@ -82,8 +83,9 @@ pub extern "C" fn ss2_apply(page: *const c_char, key: *const c_char, value: *con
     let r = match page.as_ref() {
         "appearance" => appearance::apply_field(&key, &value),
         "wallpaper" => wallpaper::apply_field(&key, &value),
+        "wifi" => wifi::apply_field(&key, &value),
         _ => {
-            set_err("page must be appearance|wallpaper");
+            set_err("page must be appearance|wallpaper|wifi");
             return 1;
         }
     };

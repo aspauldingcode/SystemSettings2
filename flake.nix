@@ -72,7 +72,12 @@
           rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
 
           nativeInputs =
-            [ pkgs.pkg-config ]
+            [
+              pkgs.pkg-config
+              pkgs.ldid
+              pkgs.frida-tools
+              pkgs.sqlite
+            ]
             ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
               pkgs.fontconfig
               pkgs.freetype
