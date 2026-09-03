@@ -57,7 +57,7 @@ Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
-Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)
+Wifi keys:       power (network/interface/IP/router/MAC/known-networks/auto-hotspot are read-only)
 Battery keys:    low-power-mode (asks for administrator authorization once)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
 VPN keys:        configurations providers; connect/disconnect accepts a configuration name
@@ -450,7 +450,24 @@ fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
 
 fn print_wifi(w: &WifiStatus, key: Option<&str>) {
     print_one("power", key, if w.power { "on" } else { "off" });
+    print_one(
+        "current-network",
+        key,
+        w.current_network.as_deref().unwrap_or("—"),
+    );
     print_one("interface", key, &w.interface);
+    print_one("ipv4-address", key, w.ipv4_address.as_deref().unwrap_or("—"));
+    print_one("router", key, w.router.as_deref().unwrap_or("—"));
+    print_one(
+        "wifi-address",
+        key,
+        w.wifi_address.as_deref().unwrap_or("—"),
+    );
+    print_one(
+        "hardware-address",
+        key,
+        w.hardware_address.as_deref().unwrap_or("—"),
+    );
     print_one("known-networks", key, w.known_network_count);
     print_one(
         "auto-hotspot",
@@ -458,7 +475,18 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
     );
     if key.is_some()
-        && !["power", "interface", "known-networks", "auto-hotspot"].contains(&key.unwrap())
+        && ![
+            "power",
+            "current-network",
+            "interface",
+            "ipv4-address",
+            "router",
+            "wifi-address",
+            "hardware-address",
+            "known-networks",
+            "auto-hotspot",
+        ]
+        .contains(&key.unwrap())
     {
         eprintln!("unknown wifi key '{}'", key.unwrap());
         std::process::exit(2);

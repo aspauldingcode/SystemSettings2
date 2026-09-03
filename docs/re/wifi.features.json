@@ -13,18 +13,55 @@
       "kind": "toggle",
       "sources": ["ax", "manual"],
       "store": "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist PowerEnabled; set via networksetup -setairportpower (confirmed same store as Settings toggle, no private XPC needed)",
-      "state": "trapped",
+      "state": "verified",
       "home": true,
-      "notes": "Live trap done both directions via networksetup + PlistBuddy 2026-09-03. agent-device AX click-through blocked by host Touch-ID 'Enable UI Automation' dialog this pass; re-run once cleared to promote to verified."
+      "notes": "Bidirectional live verification 2026-09-03: injected Settings AX changed on→off and crate read returned off; crate networksetup write restored on and a fresh Settings AX dump returned switch value 1."
     },
     {
       "id": "current-network-details",
       "label": "Current network details",
       "kind": "nav",
-      "sources": ["searchTerms:General_Details", "manual"],
+      "sources": ["searchTerms:General_Details", "ax:Details…", "manual"],
       "store": null,
       "state": "identified",
-      "notes": "Nested details view: security, auto-join, low-data mode and limit-IP-tracking controls."
+      "notes": "Injected AX press opened and dumped the live details sheet: current network, TCP/IP, DNS, WINS, 802.1X, Proxies, and Hardware."
+    },
+    {
+      "id": "current-network-auto-join",
+      "label": "Automatically join this network",
+      "kind": "toggle",
+      "sources": ["ax:Automatically join this network", "root-store:known-networks.plist"],
+      "store": "known network profile AutoJoinDisabled (absent means enabled), committed through private CoreWiFi XPC",
+      "state": "identified",
+      "home": true
+    },
+    {
+      "id": "current-network-private-address",
+      "label": "Private Wi-Fi address",
+      "kind": "enum",
+      "sources": ["ax:Private Wi-Fi address", "root-store:known-networks.plist"],
+      "store": "known network profile private-MAC fields, committed through private CoreWiFi XPC",
+      "state": "identified",
+      "home": "Fixed"
+    },
+    {
+      "id": "current-network-low-data",
+      "label": "Low data mode",
+      "kind": "toggle",
+      "sources": ["ax:Low data mode", "log:Toggled low data mode switch from detail page", "root-store:known-networks.plist"],
+      "store": "per-network profile LowDataMode in /Library/Preferences/com.apple.wifi.known-networks.plist; Settings commits through private CoreWiFi profile save",
+      "state": "trapped",
+      "home": false,
+      "notes": "Injected AX changed 0→1, OK committed LowDataMode=true, then a second Details/OK pass restored off. Because OK also materialized an unrelated implicit private-address default, the exact original Bubbles profile dictionary was restored from backup and airportd reloaded; equality was verified."
+    },
+    {
+      "id": "current-network-limit-ip-tracking",
+      "label": "Limit IP address tracking",
+      "kind": "toggle",
+      "sources": ["ax:Limit IP address tracking", "binary:Saving limit ip tracking"],
+      "store": "private CoreWiFi/profile service; exact message contract pending",
+      "state": "identified",
+      "home": true
     },
     {
       "id": "ask-to-join-networks",
@@ -46,10 +83,10 @@
       "id": "advanced",
       "label": "Advanced",
       "kind": "nav",
-      "sources": ["searchTerms:Advanced", "manual"],
+      "sources": ["searchTerms:Advanced", "ax:Advanced…", "manual"],
       "store": null,
       "state": "identified",
-      "notes": "Nested known-network manager: reorder/remove networks, copy passwords, per-network auto-join, legacy networks/options, administrator requirements and MAC address."
+      "notes": "Injected AX press opened and dumped the live sheet: two administrator switches, legacy-options switch, MAC address, and the complete known-network table with security and per-row menus."
     },
     {
       "id": "show-legacy-networks-options",
@@ -72,9 +109,9 @@
       "id": "wifi-mac-address",
       "label": "Wi-Fi MAC Address",
       "kind": "read",
-      "sources": ["searchTerms:Advanced"],
-      "store": null,
-      "state": "identified"
+      "sources": ["searchTerms:Advanced", "ax:Wi-Fi MAC address", "ifconfig:en0 ether"],
+      "store": "active Wi-Fi interface ether address from ifconfig; networksetup Wi-Fi ID separately exposes hardware address",
+      "state": "verified"
     },
     {
       "id": "remember_this_network",
@@ -181,10 +218,13 @@
       "label": "IP_ADDRESS",
       "kind": "read",
       "sources": [
-        "loctable:IP_ADDRESS"
+        "loctable:IP_ADDRESS",
+        "ax:IP address",
+        "log:CoreWiFi GET IPv4 ADDRS",
+        "networksetup:-getinfo"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "networksetup -getinfo <Wi-Fi service> IP address; Settings uses CoreWiFi internal XPC GET IPv4 ADDRS",
+      "state": "verified"
     },
     {
       "id": "join",
@@ -341,10 +381,13 @@
       "label": "NETWORK_NAME",
       "kind": "read",
       "sources": [
-        "loctable:NETWORK_NAME"
+        "loctable:NETWORK_NAME",
+        "ax:connected network name",
+        "networksetup:-getairportnetwork"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "networksetup -getairportnetwork <interface>",
+      "state": "slint",
+      "notes": "Wired with a best-effort public read, but Tahoe currently returns 'not associated' to the unentitled CLI while Settings shows the connected SSID; private CoreWiFi read remains required."
     },
     {
       "id": "none",
@@ -534,10 +577,13 @@
       "label": "ROUTER",
       "kind": "read",
       "sources": [
-        "loctable:ROUTER"
+        "loctable:ROUTER",
+        "ax:Router",
+        "log:CoreWiFi GET IPv4 ROUTER",
+        "networksetup:-getinfo"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "networksetup -getinfo <Wi-Fi service> Router; Settings uses CoreWiFi internal XPC GET IPv4 ROUTER",
+      "state": "verified"
     },
     {
       "id": "run_diagnostics",

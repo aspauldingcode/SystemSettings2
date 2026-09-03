@@ -11,7 +11,7 @@ slice; conditional Output controls, writes, and appex dynamic tracing remain.
 | 2 | `bluetooth` | Bluetooth | #6 | 157 | yes |
 | 2 | `network` | Network | #7 | 742 | yes |
 | 2 | `vpn` | VPN | #8 | 122 | yes |
-| 2 | `wifi` | Wi-Fi | #5 | 76 | yes |
+| 2 | `wifi` | Wi-Fi | #5 | 80 | yes |
 | 3 | `focus` | Focus | #12 | 26 | yes |
 | 3 | `notifications` | Notifications | #10 | 80 | yes |
 | 3 | `screen-time` | Screen Time | #13 | 949 | yes |

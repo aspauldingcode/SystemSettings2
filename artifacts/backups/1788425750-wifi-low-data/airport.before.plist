@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AirPortGlobalDebug</key>
+	<integer>0</integer>
+	<key>AirPortUserLandDebug</key>
+	<integer>0</integer>
+	<key>AutoHotspotMode</key>
+	<string>Automatic</string>
+	<key>AwdlDebugFlags</key>
+	<integer>0</integer>
+	<key>CoreCaptureDebugFlags</key>
+	<integer>0</integer>
+	<key>Counter</key>
+	<integer>4</integer>
+	<key>DeviceUUID</key>
+	<string>7D4B81F3-EB5E-4208-A52F-41441FED5E4B</string>
+	<key>PowerEnabled</key>
+	<true/>
+	<key>PreferredOrder</key>
+	<array/>
+	<key>PrivateMACAddressDeviceKey</key>
+	<data>
+	Lm/SaQxJ4bpMmH41NQaE4zMG48KA/DhLptqCgfsBtlM6nDhzZYy/PG67rJW/SFcgZX3B
+	AfAYp7wOA9mwoNd/3nQeaGaNdx5HGMkKCAbQbHh7QlB69VJEMERdUYmHpjuz69s5g/1h
+	ckG76at1CaXm67lwtjDVIP8se3cV3g3rNpK55QnA6/osHCSrXMNZdyvcDgMC36sB5pEB
+	ERm2iV1WUsLJdAR9uen+FN58Q+/gIqD0nPVWpOcnG0DCsdmynTw2wF156ISQVenEf/ae
+	72aYk9ZQXAHepK1AxDIoBS7eF3rc8Dsoeyu/lo/yfna93m3uNv051jIqv5PbOFk4+mPT
+	ag==
+	</data>
+	<key>PrivateMACAddressModeSystemSetting</key>
+	<integer>0</integer>
+	<key>PrivateMACAddressRotationKey</key>
+	<data>
+	VsS63mtp/WJ4MZ2GtojvMbd6O/e08uOrmf2iojITVrMap1r+NIHWQiTP1ZlLPbPyPuu0
+	Fr3VGJqyxhhRTxuZNYwVoqP34AGvd02hCYrCGCMpaOZTgBtG27mEkEx/4Ns6GT+NZ3L5
+	dIh9OCCad9+XP2OuRFen2aJuntjvP2E4lOD9K57ipR8/ZYeKkiNz4i0aKe4ANNS48He5
+	WX93SI8IqNwf+eMgpDAGFSFA+35mUxUfqpzEB1ZwP+pwl0YWbgNfdfwz9zkxFW9JF5D+
+	YYOLoeG729OKPewkYxFh7Up4Wl8nMzeVf6g8xVw29pYnHhqU+H2OSNpVEQM9399ueOTu
+	ZA==
+	</data>
+	<key>PrivateMACAddressRotationKeyTimestamp</key>
+	<date>2026-09-03T06:17:41Z</date>
+	<key>RememberJoinedNetworks</key>
+	<true/>
+	<key>RequireAdminIBSS</key>
+	<false/>
+	<key>RequireAdminNetworkChange</key>
+	<false/>
+	<key>RequireAdminPowerToggle</key>
+	<false/>
+	<key>Version</key>
+	<integer>7200</integer>
+</dict>
+</plist>

@@ -41,6 +41,11 @@ Store: `PowerEnabled` (bool) in
 `/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist` (root-owned,
 world-readable 0644).
 
+After repairing the injected observer, this was also verified through the
+actual Settings switch: injected AX changed on → off, the crate returned
+`power=off`, the crate restored on through `networksetup`, and
+`wifi-power-crate-restored-1788427030-swiftui.txt` reported AX switch value 1.
+
 Same file also carries, read-only in the crate so far:
 
 - `AutoHotspotMode` (string: `Automatic`/…) — Personal Hotspot Automatic/Never/Ask-to-Join.
@@ -54,29 +59,78 @@ store from the crate needs either running as root or the same
 `com.apple.private.corewifi.*` XPC path the appex uses; deferred, `known_network_count()`
 degrades to `Ok(0)` rather than failing the whole `get()`.
 
-## Blocked this pass
+## Injected nested views
 
-`agent-device` AX automation is blocked host-wide behind a one-time macOS "XCTest is
-trying to Enable UI Automation — Touch ID or enter your password" system dialog that
-only the signed-in user can approve (Touch ID/password, not scriptable, not something
-this session can or should click through blind). All `snapshot`/`screenshot`/`click`
-calls timed out identically until that dialog is answered. Live-trap verification for
-this section used direct CLI (`networksetup`) + prefs read instead — equally rigorous
-(same committed store, confirmed via entitlement/linkage RE above) but not yet an
-AX-driven click on the actual Settings toggle. Re-run the agent-device pass once the
-dialog is cleared to upgrade `power` from `trapped` to `verified`.
+The repaired arm64e Swift observer crossed the remote ExtensionKit surface and
+captured the top-level pane plus both nested sheets:
+
+- `artifacts/view-dumps/wifi-main-1788425606-swiftui.txt`
+- `artifacts/view-dumps/press-Advanced_-1788425665-swiftui.txt`
+- `artifacts/view-dumps/press-Details_-1788425693-swiftui.txt`
+
+The current-network sheet contains Summary, TCP/IP, DNS, WINS, 802.1X,
+Proxies, and Hardware pages. Summary exposed Auto-Join, Private Wi-Fi Address,
+Low Data Mode, Limit IP Address Tracking, the current IP address and router.
+Advanced exposed both administrator requirements, legacy networks/options,
+the Wi-Fi MAC address, and the complete known-network table and row menus.
+
+The observer now accepts narrowly scoped `press:<button description>` and
+`toggle:<adjacent label>` requests. This enabled nested navigation despite
+`agent-device` continuing to attach its macOS runner instead of System
+Settings.
+
+## Low Data Mode probe
+
+The injected action changed the live switch `0 → 1 → 0`. Unified logging
+recorded:
+
+`Toggled low data mode switch from detail page, new value: 1`
+
+Fresh AX capture
+`artifacts/view-dumps/wifi-low-data-restored-1788425809-swiftui.txt` confirmed
+the original off state after an uncommitted toggle. A subsequent probe pressed
+OK: the selected network dictionary in root-owned
+`com.apple.wifi.known-networks.plist` gained `LowDataMode = true`. Reopening
+Details, toggling off, and pressing OK wrote `LowDataMode = false`.
+
+OK also materialized `PrivateMACAddressModeUserSetting = static` although its
+previous fixed behavior was implicit. The restore therefore replaced only the
+selected network dictionary from the pre-probe backup, restarted `airportd`,
+and verified exact dictionary equality with both optional keys absent. Evidence
+is under `artifacts/backups/1788425750-wifi-low-data/`.
+
+The extension binary says it saves a modified network profile and imports
+`setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
+LLDB attached to both live Wi-Fi appex processes and resolved
+`-[CWNetworkProfile setLowDataMode:]` plus
+`-[CWFNetworkProfile setLowDataMode:]`. Neither breakpoint fired during a
+second restored probe, so the pane reaches the profile update through a
+stripped Swift path or an XPC-side copy rather than either public Objective-C
+setter entry point.
+
+The same log window proved that IP address and router reads use
+`com.apple.private.corewifi.internal-xpc` requests `GET IPv4 ADDRS` and
+`GET IPv4 ROUTER`.
+
+The crate's `networksetup -getinfo` values matched the live details sheet
+(`10.0.0.51`, router `10.0.0.1`), and `ifconfig en0` matched the sheet's
+active private Wi-Fi address. The separate `Wi-Fi ID` value is the hardware
+address. Current SSID remains partial: Tahoe's unentitled
+`networksetup -getairportnetwork` can return “not associated” while the
+interface is active and Settings shows the connected network.
 
 ## Crate
 
 `crates/system-settings-core/src/wifi.rs`: `power_get`/`power_set` (networksetup,
-zero C/ObjC/Swift), `auto_hotspot_mode`, `remember_joined_networks` (read-only),
-`known_network_count` (best-effort). Wired into `ss2 get/set wifi`, `ss2_apply("wifi", …)`
-C ABI, and the Slint proto page `04 wi-fi`.
+zero C/ObjC/Swift), current network, IPv4/router, active private Wi-Fi address,
+hardware address, `auto_hotspot_mode`, `remember_joined_networks` (read-only),
+and `known_network_count` (best-effort). Wired into `ss2 get/set wifi`,
+`ss2_apply("wifi", …)` C ABI, and the Slint proto page `04 wi-fi`.
 
 ## Still open
 
 - Networks list (scan/join/forget/password) — needs the private CoreWiFi XPC path or a
   root-context reader for `known-networks.plist`; Frida hook on `WiFiAgent` next pass.
-- IP_ADDRESS / ROUTER / security-type display fields — read from `SCDynamicStore`, not yet wired.
+- IP address / router are live-trapped through CoreWiFi and still need crate wiring.
 - Personal Hotspot config (STARTUP, AutoHotspotMode write) — read-only so far.
 - Private Wi-Fi Address rotation control — read-only so far.

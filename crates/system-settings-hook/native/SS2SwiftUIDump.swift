@@ -330,6 +330,83 @@ private enum SS2Dump {
     }
   }
 
+  static func pressAXButton(_ el: AXUIElement, matching target: String, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    if role == kAXButtonRole as String {
+      let values = [
+        axAttr(el, kAXTitleAttribute as CFString) as? String,
+        axAttr(el, kAXDescriptionAttribute as CFString) as? String,
+        axAttr(el, kAXIdentifierAttribute as CFString) as? String,
+      ].compactMap { $0 }
+      if values.contains(target) {
+        return AXUIElementPerformAction(el, kAXPressAction as CFString) == .success
+      }
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children where pressAXButton(child, matching: target, count: &count) {
+        return true
+      }
+    }
+    return false
+  }
+
+  static func toggleAXSwitch(afterLabel target: String, in el: AXUIElement, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    guard let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] else {
+      return false
+    }
+    let hasLabel = children.contains { child in
+      let values = [
+        axAttr(child, kAXTitleAttribute as CFString) as? String,
+        axAttr(child, kAXValueAttribute as CFString) as? String,
+        axAttr(child, kAXDescriptionAttribute as CFString) as? String,
+      ].compactMap { $0 }
+      return values.contains(target)
+    }
+    if hasLabel {
+      for child in children {
+        let role = axAttr(child, kAXRoleAttribute as CFString) as? String
+        let subrole = axAttr(child, kAXSubroleAttribute as CFString) as? String
+        if role == kAXCheckBoxRole as String, subrole == kAXSwitchSubrole as String {
+          return AXUIElementPerformAction(child, kAXPressAction as CFString) == .success
+        }
+      }
+    }
+    for child in children where toggleAXSwitch(afterLabel: target, in: child, count: &count) {
+      return true
+    }
+    return false
+  }
+
+  static func activateAXElement(_ el: AXUIElement, matching target: String, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let values = [
+      axAttr(el, kAXTitleAttribute as CFString) as? String,
+      axAttr(el, kAXValueAttribute as CFString) as? String,
+      axAttr(el, kAXDescriptionAttribute as CFString) as? String,
+    ].compactMap { $0 }
+    if values.contains(target) {
+      var candidate: AXUIElement? = el
+      for _ in 0..<4 {
+        guard let current = candidate else { break }
+        if AXUIElementPerformAction(current, kAXPressAction as CFString) == .success {
+          return true
+        }
+        candidate = axAttr(current, kAXParentAttribute as CFString) as! AXUIElement?
+      }
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children where activateAXElement(child, matching: target, count: &count) {
+        return true
+      }
+    }
+    return false
+  }
+
   static func startWatcher() {
     DispatchQueue.global(qos: .utility).async {
       Thread.sleep(forTimeInterval: 2.0)
@@ -341,8 +418,31 @@ private enum SS2Dump {
           let label = body.trimmingCharacters(in: .whitespacesAndNewlines)
           if !label.isEmpty, label != last {
             last = label
+            var dumpLabel = label
+            if label.hasPrefix("press:") {
+              let target = String(label.dropFirst("press:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let pressed = pressAXButton(app, matching: target, count: &count)
+              log("swiftui-dump press target=\(target) result=\(pressed ? "ok" : "not-found")")
+              dumpLabel = "press-\(target)"
+            } else if label.hasPrefix("toggle:") {
+              let target = String(label.dropFirst("toggle:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let toggled = toggleAXSwitch(afterLabel: target, in: app, count: &count)
+              log("swiftui-dump toggle target=\(target) result=\(toggled ? "ok" : "not-found")")
+              dumpLabel = "toggle-\(target)"
+            } else if label.hasPrefix("activate:") {
+              let target = String(label.dropFirst("activate:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let activated = activateAXElement(app, matching: target, count: &count)
+              log("swiftui-dump activate target=\(target) result=\(activated ? "ok" : "not-found")")
+              dumpLabel = "activate-\(target)"
+            }
             Thread.sleep(forTimeInterval: 0.85)
-            run(label: label)
+            run(label: dumpLabel)
             try? FileManager.default.removeItem(atPath: req)
           }
         }

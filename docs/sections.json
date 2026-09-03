@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 0,
-      "notes": "Power trapped+crate+slint (networksetup path; agent-device AX click-through blocked by host Touch ID automation dialog). Auto-hotspot + remember-joined read-only. Networks list needs private CoreWiFi XPC or root reader. See docs/re/wifi.md.",
+      "pct": 5,
+      "notes": "4/80 verified: power bidirectionally through injected Settings AX ↔ crate, plus IP/router/active Wi-Fi address reads matched the live Details sheet. Low Data Mode is trapped to the per-network profile with exact restore; private CoreWiFi commit contract and remaining nested controls are open. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

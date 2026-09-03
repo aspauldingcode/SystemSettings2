@@ -21,6 +21,11 @@ const KNOWN_NETWORKS_PLIST: &str = "/Library/Preferences/com.apple.wifi.known-ne
 pub struct WifiStatus {
     pub power: bool,
     pub interface: String,
+    pub current_network: Option<String>,
+    pub ipv4_address: Option<String>,
+    pub router: Option<String>,
+    pub wifi_address: Option<String>,
+    pub hardware_address: Option<String>,
     pub known_network_count: usize,
 }
 
@@ -28,12 +33,17 @@ fn networksetup() -> &'static str {
     "/usr/sbin/networksetup"
 }
 
+fn networksetup_output(args: &[&str]) -> Result<String> {
+    let output = Command::new(networksetup()).args(args).output()?;
+    if !output.status.success() {
+        return Err(Error::Unsupported("networksetup command failed"));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
 /// Parses `networksetup -listallhardwareports` for the Wi-Fi `Device:` line.
 fn wifi_interface() -> Result<String> {
-    let out = Command::new(networksetup())
-        .arg("-listallhardwareports")
-        .output()?;
-    let text = String::from_utf8_lossy(&out.stdout);
+    let text = networksetup_output(&["-listallhardwareports"])?;
     let mut lines = text.lines();
     while let Some(line) = lines.next() {
         if line.trim() == "Hardware Port: Wi-Fi" {
@@ -48,6 +58,61 @@ fn wifi_interface() -> Result<String> {
         }
     }
     Ok("en0".to_string())
+}
+
+fn wifi_service() -> Result<String> {
+    let text = networksetup_output(&["-listnetworkserviceorder"])?;
+    let mut previous = "";
+    for line in text.lines() {
+        if line.contains("Hardware Port: Wi-Fi") {
+            if let Some((_, service)) = previous.split_once(") ") {
+                return Ok(service.trim().to_owned());
+            }
+        }
+        previous = line;
+    }
+    Ok("Wi-Fi".to_owned())
+}
+
+fn current_network(interface: &str) -> Result<Option<String>> {
+    let text = networksetup_output(&["-getairportnetwork", interface])?;
+    Ok(text
+        .trim()
+        .strip_prefix("Current Wi-Fi Network: ")
+        .map(str::to_owned))
+}
+
+fn parse_service_details(text: &str) -> (Option<String>, Option<String>, Option<String>) {
+    let value = |prefix: &str| {
+        text.lines()
+            .find_map(|line| line.strip_prefix(prefix))
+            .map(str::trim)
+            .filter(|value| !value.is_empty() && *value != "none")
+            .map(str::to_owned)
+    };
+    (
+        value("IP address: "),
+        value("Router: "),
+        value("Wi-Fi ID: "),
+    )
+}
+
+fn service_details() -> Result<(Option<String>, Option<String>, Option<String>)> {
+    let service = wifi_service()?;
+    Ok(parse_service_details(&networksetup_output(&[
+        "-getinfo",
+        &service,
+    ])?))
+}
+
+fn current_wifi_address(interface: &str) -> Result<Option<String>> {
+    let output = Command::new("/sbin/ifconfig").arg(interface).output()?;
+    if !output.status.success() {
+        return Err(Error::Unsupported("ifconfig Wi-Fi interface failed"));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("ether ").map(str::to_owned)))
 }
 
 fn airport_dict() -> Result<plist::Dictionary> {
@@ -105,9 +170,17 @@ pub fn known_network_count() -> Result<usize> {
 }
 
 pub fn get() -> Result<WifiStatus> {
+    let interface = wifi_interface()?;
+    let (ipv4_address, router, hardware_address) = service_details()?;
+    let wifi_address = current_wifi_address(&interface)?;
     Ok(WifiStatus {
         power: power_get()?,
-        interface: wifi_interface()?,
+        current_network: current_network(&interface)?,
+        interface,
+        ipv4_address,
+        router,
+        wifi_address,
+        hardware_address,
         known_network_count: known_network_count().unwrap_or(0),
     })
 }
@@ -116,5 +189,20 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
         "power" => power_set(next == "on"),
         _ => Err(Error::Unsupported("wifi field")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_service_details;
+
+    #[test]
+    fn parses_networksetup_service_details() {
+        let details = parse_service_details(
+            "DHCP Configuration\nIP address: 10.0.0.51\nRouter: 10.0.0.1\nWi-Fi ID: aa:bb:cc:dd:ee:ff\n",
+        );
+        assert_eq!(details.0.as_deref(), Some("10.0.0.51"));
+        assert_eq!(details.1.as_deref(), Some("10.0.0.1"));
+        assert_eq!(details.2.as_deref(), Some("aa:bb:cc:dd:ee:ff"));
     }
 }

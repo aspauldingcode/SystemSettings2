@@ -562,6 +562,39 @@ fn wifi_fields() -> Vec<LiveField> {
             Kind::Fixed,
         ),
         live(
+            "current-network",
+            w.as_ref()
+                .and_then(|s| s.current_network.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "ipv4-address",
+            w.as_ref()
+                .and_then(|s| s.ipv4_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "router",
+            w.as_ref().and_then(|s| s.router.as_deref()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "wifi-address",
+            w.as_ref()
+                .and_then(|s| s.wifi_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "hardware-address",
+            w.as_ref()
+                .and_then(|s| s.hardware_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
             "known-networks",
             &w.as_ref()
                 .map(|s| s.known_network_count.to_string())

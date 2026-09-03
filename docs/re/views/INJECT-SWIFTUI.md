@@ -32,6 +32,21 @@ echo appearance > /tmp/ss2-dump.request
 
 Artifacts: `artifacts/view-dumps/<label>-<epoch>-swiftui.txt`
 
+The watcher can also navigate a uniquely named button or toggle a switch
+paired with an adjacent label, then dump the resulting state:
+
+```bash
+printf 'press:Advanced…\n' > /tmp/ss2-dump.request
+printf 'toggle:Low data mode\n' > /tmp/ss2-dump.request
+printf 'activate:Known Network Name\n' > /tmp/ss2-dump.request
+```
+
+Use toggle requests only inside the normal backup → one control → snapshot →
+restore loop. Button matching is exact and restricted to `AXButton`; toggle
+matching is exact and restricted to an `AXSwitch` sibling in the same group.
+`activate:` is a recovery/exploration fallback for rows represented as static
+text: it tries the matching element and then its nearest pressable ancestors.
+
 ## arm64e Swift linking
 
 The final dylib must be linked by `swiftc`, not by passing a compiled Swift
