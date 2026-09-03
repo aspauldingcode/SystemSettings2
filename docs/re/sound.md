@@ -86,8 +86,10 @@ Notifications include `com.apple.sound.inputDeviceChanged`,
 
 - GhidraVibe health succeeded, but its analysis endpoint at
   `127.0.0.1:8089` refused the connection. Static strings/imports were used.
-- The rebuilt Swift recursive observer crashes System Settings with an arm64e
-  PAC violation. The simpler native arm64e observer loaded and dumped AX.
+- The original Swift recursive observer build crashed System Settings with an
+  arm64e PAC violation because `clang` performed the final Swift object link.
+  Commit `5cf6072` moved the final link to `xcrun swiftc`; repeated injection
+  now loads successfully and emits recursive SwiftUI plus AX dumps.
 - agent-device opened the pane, but snapshot and semantic press requests timed
   out. No probe mutation was confirmed, so no preference value was changed.
 - The Sound appex is visible as a separate process. ExtensionKit/Frida attach
