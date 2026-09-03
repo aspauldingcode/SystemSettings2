@@ -13,8 +13,9 @@
       "kind": "nav",
       "sources": ["searchTerms:VPN", "manual"],
       "store": "NetworkExtension preferences + SystemConfiguration legacy VPN services",
-      "state": "identified",
-      "notes": "Configuration list and add/remove/detail flows for IKEv2, L2TP/IPSec, Cisco/IPSec and app-provided NetworkExtension VPNs."
+      "state": "slint",
+      "home": [],
+      "notes": "Configured service inventory is implemented through scutil --nc and live-verified empty on this host. Add/remove/detail flows remain identified."
     },
     {
       "id": "connection",
@@ -22,7 +23,8 @@
       "kind": "toggle",
       "sources": ["searchTerms:VPN"],
       "store": "NEVPNManager connection/XPC state",
-      "state": "identified"
+      "state": "crate",
+      "notes": "scutil --nc start/stop implemented; no disposable configured VPN exists on this host for live mutation."
     },
     {
       "id": "on-demand",
@@ -31,6 +33,15 @@
       "sources": ["searchTerms:VPN on Demand"],
       "store": "NetworkExtension on-demand rules",
       "state": "identified"
+    },
+    {
+      "id": "providers",
+      "label": "Installed NetworkExtension providers",
+      "kind": "read",
+      "sources": ["manual", "systemextensionsctl"],
+      "store": "system extension registry",
+      "state": "slint",
+      "home": ["com.paloaltonetworks.GlobalProtect.client.extension"]
     },
     {
       "id": "about-vpns-&-privacy\u2026",

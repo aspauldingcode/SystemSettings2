@@ -13,6 +13,7 @@ mod prefs;
 mod skylight;
 pub mod sip;
 pub mod wallpaper;
+pub mod vpn;
 pub mod wifi;
 
 pub use appearance::{
@@ -291,5 +292,16 @@ mod tests {
         assert!(!n.firewall_enabled);
         assert!(!n.firewall_stealth);
         assert!(n.services.iter().any(|service| service.name == "Wi-Fi"));
+    }
+
+    #[test]
+    fn vpn_inventory_matches_host() {
+        let vpn = vpn::get().expect("vpn status");
+        assert!(vpn.configurations.is_empty());
+        assert!(
+            vpn.providers
+                .iter()
+                .any(|provider| provider.contains("GlobalProtect"))
+        );
     }
 }

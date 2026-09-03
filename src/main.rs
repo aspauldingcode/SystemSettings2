@@ -8,6 +8,7 @@ use system_settings_core::battery;
 use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::wallpaper;
+use system_settings_core::vpn;
 use system_settings_core::wifi;
 
 slint::include_modules!();
@@ -206,7 +207,28 @@ fn seed() -> Vec<Page> {
         page("wifi", "04  wi-fi", wifi_fields()),
         page("battery", "05  battery", battery_fields()),
         page("network", "06  network", network_fields()),
+        page("vpn", "07  vpn", vpn_fields()),
     ]
+}
+
+fn vpn_fields() -> Vec<LiveField> {
+    let vpn = vpn::get().ok();
+    let configuration_count = vpn
+        .as_ref()
+        .map(|status| status.configurations.len())
+        .unwrap_or(0);
+    let provider_count = vpn
+        .as_ref()
+        .map(|status| status.providers.len())
+        .unwrap_or(0);
+    let mut fields = vec![
+        live("configurations", &configuration_count.to_string(), Kind::Fixed),
+        live("providers", &provider_count.to_string(), Kind::Fixed),
+    ];
+    if let Some(provider) = vpn.and_then(|status| status.providers.into_iter().next()) {
+        fields.push(live("provider", &provider, Kind::Fixed));
+    }
+    fields
 }
 
 fn network_fields() -> Vec<LiveField> {

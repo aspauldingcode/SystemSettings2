@@ -19,6 +19,7 @@ use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::sip;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
+use system_settings_core::vpn;
 use system_settings_core::wifi::{self, WifiStatus};
 
 fn usage() -> ! {
@@ -35,12 +36,14 @@ Usage:
   ss2 get wifi [key]
   ss2 get battery [key]
   ss2 get network [key]
+  ss2 get vpn [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
   ss2 set wifi <key> <value>
   ss2 set battery <key> <value>
   ss2 set network <key> <value>
+  ss2 set vpn connect|disconnect <configuration-name>
 
 Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
@@ -48,7 +51,8 @@ Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
 Wifi keys:       power (interface / known-networks / auto-hotspot are read-only)
 Battery keys:    low-power-mode (asks for administrator authorization once)
-Network keys:    firewall firewall-stealth (writes ask for administrator authorization)"
+Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
+VPN keys:        configurations providers; connect/disconnect accepts a configuration name"
     );
     std::process::exit(2);
 }
@@ -191,6 +195,29 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 }
             }
         }
+        "vpn" => {
+            let vpn = vpn::get().map_err(|e| e.to_string())?;
+            print_one("configurations", key, vpn.configurations.len());
+            print_one("providers", key, vpn.providers.len());
+            if key.is_none() {
+                for configuration in vpn.configurations {
+                    println!(
+                        "configuration.{}={}",
+                        configuration.name,
+                        if configuration.connected {
+                            "connected"
+                        } else if configuration.enabled {
+                            "enabled"
+                        } else {
+                            "disabled"
+                        }
+                    );
+                }
+                for provider in vpn.providers {
+                    println!("provider={provider}");
+                }
+            }
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -212,7 +239,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             }
         }
         _ => return Err(format!(
-            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network)"
+            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn)"
         )),
     }
     Ok(())
@@ -225,6 +252,7 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
         "wifi" => wifi::apply_field(key, value).map_err(|e| e.to_string())?,
         "battery" => battery::apply_field(key, value).map_err(|e| e.to_string())?,
         "network" => network::apply_field(key, value).map_err(|e| e.to_string())?,
+        "vpn" => vpn::apply_field(key, value).map_err(|e| e.to_string())?,
         _ => return Err(format!("cannot set page '{page}'")),
     }
     // Echo committed store.

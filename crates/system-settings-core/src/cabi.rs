@@ -12,6 +12,7 @@ use crate::battery;
 use crate::network;
 use crate::sip;
 use crate::wallpaper;
+use crate::vpn;
 use crate::wifi;
 
 static LAST_ERROR: Mutex<Option<CString>> = Mutex::new(None);
@@ -88,8 +89,9 @@ pub extern "C" fn ss2_apply(page: *const c_char, key: *const c_char, value: *con
         "wifi" => wifi::apply_field(&key, &value),
         "battery" => battery::apply_field(&key, &value),
         "network" => network::apply_field(&key, &value),
+        "vpn" => vpn::apply_field(&key, &value),
         _ => {
-            set_err("page must be appearance|wallpaper|wifi|battery|network");
+            set_err("page must be appearance|wallpaper|wifi|battery|network|vpn");
             return 1;
         }
     };

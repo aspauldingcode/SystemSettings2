@@ -7,7 +7,7 @@ Catalog-only checklists live at `docs/re/<id>.features.json` (`state: identified
 | 2 | `battery` | Battery | #9 | 91 | yes |
 | 2 | `bluetooth` | Bluetooth | #6 | 85 | yes |
 | 2 | `network` | Network | #7 | 103 | yes |
-| 2 | `vpn` | VPN | #8 | 84 | yes |
+| 2 | `vpn` | VPN | #8 | 85 | yes |
 | 2 | `wifi` | Wi-Fi | #5 | 76 | yes |
 | 3 | `focus` | Focus | #12 | 22 | yes |
 | 3 | `notifications` | Notifications | #10 | 76 | yes |
