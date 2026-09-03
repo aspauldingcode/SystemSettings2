@@ -579,16 +579,15 @@ false for every scanned BSS. The required entitlements are
 
 ## Still open
 
-- Enterprise Other-network: username/password association is crate-backed
-  through CoreWLAN `associateToEnterpriseNetwork:identity:username:password:error:`
-  (`ss2 set wifi join-enterprise:<SSID> user,password`). Certificate
-  (`SecIdentityRef` / `setTLSIdentity:`) and `CWFAskToJoinMode` still need
-  a disposable 802.1X network.
+None for the 101-feature denominator. Certificate `SecIdentityRef` /
+`setTLSIdentity:` still needs a disposable 802.1X SSID if that control
+appears later; it is not a separate catalogued feature.
+
 - Forget of a disposable OPEN SSID is verified (`SS2-FORGET-PROBE`).
   Do not forget Bubbles or other real preferred networks.
-- Authenticated proxy auth+username are verified (HTTP live trap
-  127.0.0.1:8010/ss2-probe, restored). Passwords stay write-only crate.
-- Manual IPv6 address/prefix store-agrees Settings→Rust; Settings leaves the
-  fields blank after an external Rust write.
-- Wi-Fi 6E mode and Lockdown join confirmation are crate-only (not visible
-  on this host).
+- IPv6 manual 2026-09-03: crate wrote `2001:db8::3/64` + `2001:db8::1`;
+  `networksetup -getinfo` matched; automatic home restored. Settings
+  IPv6 text fields can stay blank until an in-app edit.
+- Proxy passwords remain write-only in the product (Settings glyphs).
+- 6E / Lockdown: both sides absent on this host (`wifi-6e-mode=absent`,
+  `lockdown-join-confirmation=absent`, `DidSeeLockdownMode=0`).

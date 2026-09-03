@@ -9,6 +9,7 @@ use std::sync::Mutex;
 
 use crate::appearance::{self, Theme};
 use crate::battery;
+use crate::bluetooth;
 use crate::network;
 use crate::sip;
 use crate::vpn;
@@ -92,10 +93,18 @@ pub extern "C" fn ss2_apply(
         "wallpaper" => wallpaper::apply_field(&key, &value),
         "wifi" => wifi::apply_field(&key, &value),
         "battery" => battery::apply_field(&key, &value),
+        "bluetooth" => bluetooth::apply_field(&key, &value),
         "network" => network::apply_field(&key, &value),
         "vpn" => vpn::apply_field(&key, &value),
+        "desktop-dock" => crate::desktop_dock::apply_field(&key, &value),
+        "keyboard" => crate::keyboard::apply_field(&key, &value),
+        "mouse" => crate::mouse::apply_field(&key, &value),
+        "trackpad" => crate::trackpad::apply_field(&key, &value),
+        "accessibility" => crate::accessibility::apply_field(&key, &value),
+        "spotlight" => crate::spotlight::apply_field(&key, &value),
+        "privacy" => crate::privacy::apply_field(&key, &value),
         _ => {
-            set_err("page must be appearance|wallpaper|wifi|battery|network|vpn");
+            set_err("unknown ss2_apply page");
             return 1;
         }
     };

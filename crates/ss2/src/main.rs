@@ -16,8 +16,8 @@ use std::process::ExitCode;
 use system_settings_core::accessibility;
 use system_settings_core::account_panes;
 use system_settings_core::airdrop;
-use system_settings_core::apple_account;
 use system_settings_core::appearance::{self, Appearance};
+use system_settings_core::apple_account;
 use system_settings_core::battery;
 use system_settings_core::bluetooth;
 use system_settings_core::date_time;
@@ -33,8 +33,8 @@ use system_settings_core::menu_bar;
 use system_settings_core::mouse;
 use system_settings_core::network;
 use system_settings_core::notifications;
-use system_settings_core::privacy;
 use system_settings_core::printers;
+use system_settings_core::privacy;
 use system_settings_core::profiles;
 use system_settings_core::screen_time;
 use system_settings_core::sharing_pane;
@@ -76,6 +76,7 @@ Usage:
   ss2 get privacy [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
+  ss2 set wallpaper desktop|idle|import-photo <image-path>
   ss2 set wallpaper images <desktop> <idle> [placement]
   ss2 set wifi <key> <value>
   ss2 set bluetooth <key> <value>
@@ -84,11 +85,13 @@ Usage:
   ss2 set vpn connect|disconnect|remove <configuration-name>
   ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
+  ss2 set profiles install <mobileconfig-path>
   ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight <key> <value>
 
 Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
+                 desktop idle import-photo (native file path / PNG)
                  (all-spaces / clock-* are read-only here)
 Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  limit-ip-tracking:<SSID>, private-address:<SSID>,
@@ -256,8 +259,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     key,
                     if enabled { "on" } else { "off" },
                 );
-            } else if let Some(ssid) =
-                key.and_then(|value| value.strip_prefix("private-address:"))
+            } else if let Some(ssid) = key.and_then(|value| value.strip_prefix("private-address:"))
             {
                 let mode = wifi::private_address_mode_get(ssid)
                     .map_err(|e| e.to_string())?
@@ -276,16 +278,8 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 if status.discoverable { "on" } else { "off" },
             );
-            print_one(
-                "address",
-                key,
-                status.address.as_deref().unwrap_or("—"),
-            );
-            print_one(
-                "chipset",
-                key,
-                status.chipset.as_deref().unwrap_or("—"),
-            );
+            print_one("address", key, status.address.as_deref().unwrap_or("—"));
+            print_one("chipset", key, status.chipset.as_deref().unwrap_or("—"));
             print_one("devices", key, status.devices.len());
             if key.is_none() || key == Some("devices") {
                 for device in status.devices {
@@ -306,22 +300,27 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one(
                 "auto-seek-keyboard",
                 key,
-                if status.auto_seek_keyboard { "on" } else { "off" },
+                if status.auto_seek_keyboard {
+                    "on"
+                } else {
+                    "off"
+                },
             );
             print_one(
                 "auto-seek-pointing",
                 key,
-                if status.auto_seek_pointing { "on" } else { "off" },
+                if status.auto_seek_pointing {
+                    "on"
+                } else {
+                    "off"
+                },
             );
             if key == Some("nearby") {
                 match bluetooth::nearby_devices() {
                     Ok(devices) => {
                         print_one("nearby", key, devices.len());
                         for device in devices {
-                            println!(
-                                "nearby.{}={}|{}",
-                                device.address, device.name, device.kind
-                            );
+                            println!("nearby.{}={}|{}", device.address, device.name, device.kind);
                         }
                     }
                     Err(error) => return Err(error.to_string()),
@@ -340,11 +339,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 if status.on_ac_power { "on" } else { "off" },
             );
-            print_one(
-                "charging",
-                key,
-                if status.charging { "on" } else { "off" },
-            );
+            print_one("charging", key, if status.charging { "on" } else { "off" });
             print_one("charged", key, if status.charged { "on" } else { "off" });
             print_one(
                 "percent",
@@ -384,7 +379,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one(
                 "reduce-brightness",
                 key,
-                if status.reduce_brightness { "on" } else { "off" },
+                if status.reduce_brightness {
+                    "on"
+                } else {
+                    "off"
+                },
             );
             print_one(
                 "display-sleep",
@@ -434,13 +433,21 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 n.active_interface.as_deref().unwrap_or("—"),
             );
-            print_one("ipv4-address", key, n.ipv4_address.as_deref().unwrap_or("—"));
+            print_one(
+                "ipv4-address",
+                key,
+                n.ipv4_address.as_deref().unwrap_or("—"),
+            );
             print_one(
                 "default-gateway",
                 key,
                 n.default_gateway.as_deref().unwrap_or("—"),
             );
-            print_one("firewall", key, if n.firewall_enabled { "on" } else { "off" });
+            print_one(
+                "firewall",
+                key,
+                if n.firewall_enabled { "on" } else { "off" },
+            );
             print_one(
                 "firewall-stealth",
                 key,
@@ -471,7 +478,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     println!(
                         "firewall-app.{}={}",
                         app.path,
-                        if app.incoming_allowed { "allow" } else { "block" }
+                        if app.incoming_allowed {
+                            "allow"
+                        } else {
+                            "block"
+                        }
                     );
                 }
             }
@@ -522,10 +533,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "focus" => {
             let focus = focus::get().map_err(|e| e.to_string())?;
-            println!(
-                "active={}",
-                focus.active_mode.as_deref().unwrap_or("none")
-            );
+            println!("active={}", focus.active_mode.as_deref().unwrap_or("none"));
             for mode in focus.modes {
                 println!(
                     "mode.{}=active:{} visible:{} triggers:{} dim-lock:{} hide-badges:{} symbol:{}",
@@ -565,12 +573,20 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one(
                 "ui-effects",
                 key,
-                if status.play_ui_sound_effects { "on" } else { "off" },
+                if status.play_ui_sound_effects {
+                    "on"
+                } else {
+                    "off"
+                },
             );
             print_one(
                 "volume-feedback",
                 key,
-                if status.play_volume_feedback { "on" } else { "off" },
+                if status.play_volume_feedback {
+                    "on"
+                } else {
+                    "off"
+                },
             );
             print_one("output-volume", key, status.output_volume);
             print_one(
@@ -600,11 +616,23 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "screen-time" => {
             let status = screen_time::get().map_err(|e| e.to_string())?;
-            print_one("enabled", key, if status.screen_time_enabled { "on" } else { "off" });
+            print_one(
+                "enabled",
+                key,
+                if status.screen_time_enabled {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
             print_one(
                 "share-across-devices",
                 key,
-                if status.share_across_devices { "on" } else { "off" },
+                if status.share_across_devices {
+                    "on"
+                } else {
+                    "off"
+                },
             );
             print_one(
                 "lock-settings",
@@ -614,7 +642,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one(
                 "management",
                 key,
-                if status.management_enabled { "on" } else { "off" },
+                if status.management_enabled {
+                    "on"
+                } else {
+                    "off"
+                },
             );
         }
         "desktop-dock" => {
@@ -622,33 +654,89 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one("autohide", key, if status.autohide { "on" } else { "off" });
             print_one("tile-size", key, status.tile_size);
             print_one("orientation", key, status.orientation);
-            print_one("show-recents", key, if status.show_recents { "on" } else { "off" });
+            print_one(
+                "show-recents",
+                key,
+                if status.show_recents { "on" } else { "off" },
+            );
         }
         "displays" => {
             let status = displays::get().map_err(|e| e.to_string())?;
             print_one("name", key, status.name);
             print_one("resolution", key, status.resolution);
-            print_one("auto-brightness", key, if status.automatically_adjust_brightness { "on" } else { "off" });
+            print_one(
+                "auto-brightness",
+                key,
+                if status.automatically_adjust_brightness {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
         }
         "menu-bar" => {
             let status = menu_bar::get().map_err(|e| e.to_string())?;
             print_one("wifi", key, if status.wifi_visible { "on" } else { "off" });
-            print_one("battery", key, if status.battery_visible { "on" } else { "off" });
-            print_one("clock", key, if status.clock_visible { "on" } else { "off" });
+            print_one(
+                "battery",
+                key,
+                if status.battery_visible { "on" } else { "off" },
+            );
+            print_one(
+                "clock",
+                key,
+                if status.clock_visible { "on" } else { "off" },
+            );
         }
         "spotlight" => {
             let status = spotlight::get().map_err(|e| e.to_string())?;
-            print_one("indexing", key, if status.boot_volume_indexing { "on" } else { "off" });
+            print_one(
+                "indexing",
+                key,
+                if status.boot_volume_indexing {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
         }
         "accessibility" => {
             let status = accessibility::get().map_err(|e| e.to_string())?;
-            print_one("voiceover", key, if status.voiceover { "on" } else { "off" });
-            print_one("reduce-transparency", key, if status.reduce_transparency { "on" } else { "off" });
+            print_one(
+                "voiceover",
+                key,
+                if status.voiceover { "on" } else { "off" },
+            );
+            print_one(
+                "reduce-transparency",
+                key,
+                if status.reduce_transparency {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
         }
         "siri" => {
             let status = siri::get().map_err(|e| e.to_string())?;
-            print_one("assistant", key, if status.assistant_enabled { "on" } else { "off" });
-            print_one("dictation", key, if status.dictation_enabled { "on" } else { "off" });
+            print_one(
+                "assistant",
+                key,
+                if status.assistant_enabled {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            print_one(
+                "dictation",
+                key,
+                if status.dictation_enabled {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
         }
         "privacy" => {
             let status = privacy::get().map_err(|e| e.to_string())?;
@@ -691,11 +779,23 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "lock-screen" => {
             let status = lock_screen::get().map_err(|e| e.to_string())?;
-            print_one("guest", key, if status.guest_enabled { "on" } else { "off" });
+            print_one(
+                "guest",
+                key,
+                if status.guest_enabled { "on" } else { "off" },
+            );
         }
         "touch-id" => {
             let status = touch_id::get().map_err(|e| e.to_string())?;
-            print_one("available", key, if status.biometrics_available { "on" } else { "off" });
+            print_one(
+                "available",
+                key,
+                if status.biometrics_available {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
         }
         "users-groups" => {
             let status = users_groups::get().map_err(|e| e.to_string())?;
@@ -708,19 +808,34 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "keyboard" => {
             let status = keyboard::get().map_err(|e| e.to_string())?;
-            print_one("key-repeat", key, status.key_repeat.map(|v| v.to_string()).unwrap_or_else(|| "—".into()));
+            print_one(
+                "key-repeat",
+                key,
+                status
+                    .key_repeat
+                    .map(|v| v.to_string())
+                    .unwrap_or_else(|| "—".into()),
+            );
         }
         "mouse" => {
             let status = mouse::get().map_err(|e| e.to_string())?;
-            print_one("natural-scroll", key, match status.natural_scroll {
-                Some(true) => "on",
-                Some(false) => "off",
-                None => "—",
-            });
+            print_one(
+                "natural-scroll",
+                key,
+                match status.natural_scroll {
+                    Some(true) => "on",
+                    Some(false) => "off",
+                    None => "—",
+                },
+            );
         }
         "trackpad" => {
             let status = trackpad::get().map_err(|e| e.to_string())?;
-            print_one("tap-to-click", key, if status.tap_to_click { "on" } else { "off" });
+            print_one(
+                "tap-to-click",
+                key,
+                if status.tap_to_click { "on" } else { "off" },
+            );
             print_one("pinch", key, if status.pinch { "on" } else { "off" });
         }
         "printers" => {
@@ -758,11 +873,19 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "apple-account" => {
             let status = apple_account::get().map_err(|e| e.to_string())?;
-            print_one("configured", key, if status.configured { "on" } else { "off" });
+            print_one(
+                "configured",
+                key,
+                if status.configured { "on" } else { "off" },
+            );
         }
         "profiles" => {
             let status = profiles::get().map_err(|e| e.to_string())?;
-            print_one("installed", key, if status.installed { "on" } else { "off" });
+            print_one(
+                "installed",
+                key,
+                if status.installed { "on" } else { "off" },
+            );
         }
         "startup-disk" => {
             let status = startup_disk::get().map_err(|e| e.to_string())?;
@@ -774,25 +897,34 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "family" => print_presence(account_panes::family().map_err(|e| e.to_string())?, key),
         "passwords" => print_presence(account_panes::passwords().map_err(|e| e.to_string())?, key),
-        "internet-accounts" => {
-            print_presence(account_panes::internet_accounts().map_err(|e| e.to_string())?, key)
-        }
-        "game-center" => print_presence(account_panes::game_center().map_err(|e| e.to_string())?, key),
+        "internet-accounts" => print_presence(
+            account_panes::internet_accounts().map_err(|e| e.to_string())?,
+            key,
+        ),
+        "game-center" => print_presence(
+            account_panes::game_center().map_err(|e| e.to_string())?,
+            key,
+        ),
         "wallet" => print_presence(account_panes::wallet().map_err(|e| e.to_string())?, key),
-        "headphones" => print_presence(account_panes::headphones().map_err(|e| e.to_string())?, key),
-        "game-controllers" => {
-            print_presence(account_panes::game_controllers().map_err(|e| e.to_string())?, key)
+        "headphones" => {
+            print_presence(account_panes::headphones().map_err(|e| e.to_string())?, key)
         }
+        "game-controllers" => print_presence(
+            account_panes::game_controllers().map_err(|e| e.to_string())?,
+            key,
+        ),
         "cds-dvds" => print_presence(account_panes::cds_dvds().map_err(|e| e.to_string())?, key),
         "coverage" => print_presence(account_panes::coverage().map_err(|e| e.to_string())?, key),
-        "transfer-reset" => {
-            print_presence(account_panes::transfer_reset().map_err(|e| e.to_string())?, key)
-        }
+        "transfer-reset" => print_presence(
+            account_panes::transfer_reset().map_err(|e| e.to_string())?,
+            key,
+        ),
         "follow-up" => print_presence(account_panes::follow_up().map_err(|e| e.to_string())?, key),
         "classroom" => print_presence(account_panes::classroom().map_err(|e| e.to_string())?, key),
-        "class-progress" => {
-            print_presence(account_panes::class_progress().map_err(|e| e.to_string())?, key)
-        }
+        "class-progress" => print_presence(
+            account_panes::class_progress().map_err(|e| e.to_string())?,
+            key,
+        ),
         "home" => print_presence(account_panes::home().map_err(|e| e.to_string())?, key),
         "general" => {
             let g = general::get();
@@ -835,6 +967,7 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
         "accessibility" => accessibility::apply_field(key, value).map_err(|e| e.to_string())?,
         "spotlight" => spotlight::apply_field(key, value).map_err(|e| e.to_string())?,
         "privacy" => privacy::apply_field(key, value).map_err(|e| e.to_string())?,
+        "profiles" => profiles::apply_field(key, value).map_err(|e| e.to_string())?,
         _ => return Err(format!("cannot set page '{page}'")),
     }
     // Echo committed store.
@@ -1340,6 +1473,8 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             .unwrap_or_default()
             .join(","),
     );
+    print_one("wifi-6e-mode", key, wifi::wifi_6e_mode_get());
+    print_one("lockdown-join-confirmation", key, wifi::lockdown_join_get());
     print_one(
         "ipv6-config",
         key,
@@ -1418,6 +1553,8 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "run-diagnostics",
             "8021x-profiles",
             "managed-wifi-profiles",
+            "wifi-6e-mode",
+            "lockdown-join-confirmation",
             "ipv6-config",
             "ipv6-manual",
             "netbios-name",

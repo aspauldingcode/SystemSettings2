@@ -1,21 +1,51 @@
 //! macOS settings engine. Clients (Slint, CLI, C ABI) call this crate.
 //! Behavior never lives in a GUI.
 
+pub mod accessibility;
+pub mod account_panes;
+pub mod airdrop;
+pub mod apple_account;
 pub mod appearance;
 pub mod battery;
+pub mod bluetooth;
 mod cabi;
+pub mod date_time;
+pub mod desktop_dock;
+pub mod displays;
+mod corewlan;
 mod error;
 pub mod focus;
 pub mod general;
 pub mod inject;
+pub mod keyboard;
+pub mod language_region;
+pub mod lock_screen;
+pub mod login_items;
+pub mod menu_bar;
+pub mod mouse;
 pub mod network;
 pub mod notifications;
 mod notify;
 mod prefs;
+pub mod privacy;
+pub mod printers;
+pub mod profiles;
 pub mod screen_time;
+mod sharing;
+pub mod sharing_pane;
 pub mod sip;
+pub mod siri;
 mod skylight;
+pub mod software_update;
 pub mod sound;
+pub mod spotlight;
+pub mod startup_disk;
+pub mod storage;
+pub mod time_machine;
+pub mod touch_id;
+pub mod trackpad;
+pub mod users_groups;
+mod user_store;
 pub mod vpn;
 pub mod wallpaper;
 pub mod wifi;
@@ -294,6 +324,24 @@ mod tests {
     }
 
     #[test]
+    fn bluetooth_inventory_matches_host() {
+        let status = bluetooth::get().expect("bluetooth status");
+        assert!(status.power);
+        assert_eq!(status.chipset.as_deref(), Some("BCM_4378"));
+        assert!(status
+            .devices
+            .iter()
+            .any(|device| device.name.contains("OpenRun")));
+        assert!(status
+            .serial_ports
+            .iter()
+            .any(|port| port.contains("OpenRun")));
+        assert!(!status.discoverable);
+        assert!(status.auto_seek_keyboard);
+        assert!(status.auto_seek_pointing);
+    }
+
+    #[test]
     fn network_live_status_matches_host() {
         let n = network::get().expect("network status");
         assert!(!n.services.is_empty());
@@ -302,7 +350,25 @@ mod tests {
         assert!(n.default_gateway.is_some());
         assert!(!n.firewall_enabled);
         assert!(!n.firewall_stealth);
+        assert!(!n.firewall_block_all);
+        assert!(n.firewall_allow_signed);
+        assert!(n.firewall_apps.iter().any(|app| app.path.contains("sharingd")));
         assert!(n.services.iter().any(|service| service.name == "Wi-Fi"));
+    }
+
+    #[test]
+    fn battery_live_status_matches_host() {
+        let battery = battery::get().expect("battery status");
+        assert!(!battery.low_power_mode);
+        assert!(battery.on_ac_power);
+        assert_eq!(battery.percent, Some(100));
+        assert_eq!(battery.health.as_deref(), Some("Good"));
+        assert_eq!(battery.maximum_capacity_percent, Some(84));
+        assert_eq!(battery.cycle_count, Some(506));
+        assert!(battery.power_nap);
+        assert!(battery.wake_for_network);
+        assert!(battery.reduce_brightness);
+        assert_eq!(battery.display_sleep_minutes, Some(60));
     }
 
     #[test]
@@ -321,7 +387,14 @@ mod tests {
         assert_eq!(focus.modes.len(), 8);
         assert!(focus.modes.iter().any(|mode| mode.name == "Do Not Disturb"));
         assert!(focus.modes.iter().any(|mode| mode.name == "School"));
-        assert!(focus.active_mode.is_some());
+        assert_eq!(
+            focus.active_mode.as_deref(),
+            focus
+                .modes
+                .iter()
+                .find(|mode| mode.active)
+                .map(|mode| mode.identifier.as_str())
+        );
     }
 
     #[test]
@@ -355,5 +428,55 @@ mod tests {
                 .iter()
                 .any(|device| &device.name == name)
         }));
+    }
+
+    #[test]
+    fn screen_time_matches_host() {
+        let status = screen_time::get().expect("screen time");
+        assert!(!status.screen_time_enabled);
+        assert!(!status.share_across_devices);
+        assert!(!status.settings_locked);
+        assert!(!status.management_enabled);
+    }
+
+    #[test]
+    fn later_wave_reads_match_host() {
+        let dock = desktop_dock::get().expect("dock");
+        assert!(!dock.autohide);
+        assert_eq!(dock.tile_size, 40);
+        assert_eq!(dock.orientation, "bottom");
+        let display = displays::get().expect("displays");
+        assert!(display.main);
+        assert!(display.automatically_adjust_brightness);
+        let menu = menu_bar::get().expect("menu bar");
+        assert!(menu.wifi_visible);
+        assert!(menu.battery_visible);
+        let siri = siri::get().expect("siri");
+        assert!(!siri.assistant_enabled);
+        assert!(siri.dictation_enabled);
+        let pad = trackpad::get().expect("trackpad");
+        assert!(!pad.tap_to_click);
+        assert!(pad.pinch);
+        let privacy = privacy::get().expect("privacy");
+        assert!(privacy
+            .user_grants
+            .iter()
+            .any(|grant| grant.client.contains("imagent")));
+        let users = users_groups::get().expect("users");
+        assert!(users.users.iter().any(|user| user.name == "8amps"));
+        let locale = language_region::get().expect("locale");
+        assert!(locale.locale.contains("en"));
+        let tz = date_time::get().expect("date");
+        assert!(tz.timezone.contains("Los_Angeles"));
+        let printers = printers::get().expect("printers");
+        assert!(printers.destinations.is_empty());
+        let tm = time_machine::get().expect("time machine");
+        assert_eq!(tm.destinations, 0);
+        let storage = storage::get().expect("storage");
+        assert!(!storage.boot_used.is_empty());
+        let profiles = profiles::get().expect("profiles");
+        assert!(!profiles.installed);
+        let updates = software_update::get().expect("software update");
+        let _ = updates.recommended;
     }
 }

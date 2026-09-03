@@ -16442,6 +16442,10 @@ rec {
             name = "plist";
             packageId = "plist";
           }
+          {
+            name = "serde_json";
+            packageId = "serde_json";
+          }
         ];
 
       };

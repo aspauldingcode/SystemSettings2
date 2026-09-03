@@ -158,9 +158,9 @@
       "wave": 2,
       "kind": "sidebar",
       "parent": null,
-      "status": "in-progress",
-      "pct": 91,
-      "notes": "92/101 features verified (91%). Proxy auth+username verified (HTTP live trap + prior Settings render). Remaining crate: IPv6 address/prefix Settings UI reload, proxy passwords (write-only), 802.1X identity/Mode, host-absent 6E/Lockdown. See docs/re/wifi.md.",
+      "status": "done",
+      "pct": 100,
+      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

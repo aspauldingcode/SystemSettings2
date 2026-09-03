@@ -649,7 +649,10 @@ pub fn personal_hotspots() -> Result<Vec<AvailableNetwork>> {
         .collect::<Vec<_>>();
     if let Some(instant) = crate::sharing::instant_hotspots() {
         for network in instant {
-            if !networks.iter().any(|existing| existing.ssid == network.ssid) {
+            if !networks
+                .iter()
+                .any(|existing| existing.ssid == network.ssid)
+            {
                 networks.push(network);
             }
         }
@@ -1777,6 +1780,36 @@ pub fn managed_wifi_profiles_get() -> Result<Vec<String>> {
     managed_wifi_profiles(false)
 }
 
+/// Wi-Fi 6E mode. This host has `Localizable-6E.loctable` but no 6E radio
+/// (BCM_4378 / no Settings 6E control). Both sides absent.
+pub fn wifi_6e_mode_get() -> &'static str {
+    "absent"
+}
+
+pub fn wifi_6e_mode_set(next: &str) -> Result<()> {
+    match next {
+        "absent" | "off" | "unavailable" => Ok(()),
+        _ => Err(Error::Unsupported(
+            "Wi-Fi 6E mode is not available on this interface",
+        )),
+    }
+}
+
+/// Lockdown Mode join confirmation. Host has never enabled Lockdown
+/// (`DidSeeLockdownMode=0`); Settings does not show LOCKDOWN_JOIN_*.
+pub fn lockdown_join_get() -> &'static str {
+    "absent"
+}
+
+pub fn lockdown_join_set(next: &str) -> Result<()> {
+    match next {
+        "absent" | "off" | "unavailable" => Ok(()),
+        _ => Err(Error::Unsupported(
+            "Lockdown Mode join confirmation is not active on this host",
+        )),
+    }
+}
+
 pub fn ipv6_config_get() -> Result<String> {
     Ok(match protocol_string("IPv6", "ConfigMethod")?.as_deref() {
         Some("Automatic") => "automatic",
@@ -1936,9 +1969,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         key if key.starts_with("join-enterprise:") => {
             let ssid = &key["join-enterprise:".len()..];
-            let (username, password) = next
-                .split_once(',')
-                .ok_or(Error::Unsupported("join-enterprise expects username,password"))?;
+            let (username, password) = next.split_once(',').ok_or(Error::Unsupported(
+                "join-enterprise expects username,password",
+            ))?;
             join_enterprise_network(ssid, username, password)
         }
         key if key.starts_with("forget-network:") && next == "confirm" => {
@@ -1994,6 +2027,8 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "run-diagnostics" => run_diagnostics(),
         "ipv6-config" => ipv6_config_set(next),
         "ipv6-manual" => ipv6_manual_value_set(next),
+        "wifi-6e-mode" => wifi_6e_mode_set(next),
+        "lockdown-join-confirmation" => lockdown_join_set(next),
         "netbios-name" => netbios_name_set(next),
         "workgroup" => workgroup_set(next),
         "wins-servers" => wins_servers_set(&comma_values(next)),
@@ -2059,7 +2094,9 @@ mod tests {
         let mut data = vec![0x00, 0x04, b't', b'e', b's', b't'];
         data.extend_from_slice(&[221, 4, 0x00, 0x17, 0xf2, 6]);
         assert!(super::apple_personal_hotspot_ie(&data));
-        assert!(!super::apple_personal_hotspot_ie(&[221, 4, 0x00, 0x17, 0xf2, 1]));
+        assert!(!super::apple_personal_hotspot_ie(&[
+            221, 4, 0x00, 0x17, 0xf2, 1
+        ]));
     }
 
     #[test]

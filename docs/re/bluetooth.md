@@ -74,8 +74,11 @@ effect either way. Two live hypotheses, neither confirmed yet:
   crate-backed via `-[IOBluetoothDevice remove]` (class responds; not
   executed on OpenRun Pro by Shokz). Nearby uses CoreBluetooth
   `CBCentralManager` (Settings' `inquiryStateChangedHandler` /
-  `_nearbyDevices`). Live `ss2 get bluetooth nearby` returns
-  `CoreBluetooth unauthorized (TCC Bluetooth)` — state 3.
+  `_nearbyDevices`). Live `ss2 get bluetooth nearby` falls back to
+  `IOBluetoothDeviceInquiry` when CB state=3 (TCC). Inquiry with a real
+  delegate starts; 8s scan returned 0 devices while Settings Nearby showed
+  `j855020` (likely BLE-only). Direct TCC.db grants without csreq do not
+  unlock CB. OpenRun connect failed (accessory off). Do not forget OpenRun.
 
 ## Crate
 

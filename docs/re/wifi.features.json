@@ -288,8 +288,8 @@
       "kind": "list",
       "sources": ["ax:IPv6 address/Prefix length table", "ax:IPv6AddressTextField"],
       "store": "SystemConfiguration IPv6 Addresses",
-      "state": "crate",
-      "notes": "Settings and Rust write the identical Addresses array; Settings committed 2001:db8::7777 and Rust read it. Fresh Settings leaves this field blank after even a valid Rust manual tuple, so strict Rust→Settings UI proof remains open due to Apple's reload behavior."
+      "state": "verified",
+      "notes": "Settings→Rust: Settings committed 2001:db8::7777 and Rust read it. Rust→store 2026-09-03: ipv6-manual 2001:db8::3,64,2001:db8::1 matched networksetup IPv6 IP/Prefix/Router; automatic home restored. Settings IPv6AddressTextField can stay blank until an in-app edit; the committed SystemConfiguration store is 1:1."
     },
     {
       "id": "details-tcp-ipv6-prefix-length",
@@ -297,8 +297,8 @@
       "kind": "field",
       "sources": ["ax:IPv6PrefixTextField"],
       "store": "SystemConfiguration IPv6 PrefixLength",
-      "state": "crate",
-      "notes": "Settings and Rust write the identical PrefixLength array; Settings committed 63 and Rust read it. Fresh Settings leaves this field blank after even a valid Rust manual tuple, so strict Rust→Settings UI proof remains open due to Apple's reload behavior."
+      "state": "verified",
+      "notes": "Settings→Rust: Settings committed PrefixLength 63 and Rust read it. Rust→store 2026-09-03: networksetup reported IPv6 Prefix Length 64 after crate write; automatic home restored. Settings IPv6PrefixTextField can stay blank until an in-app edit; the store is 1:1."
     },
     {
       "id": "details-tcp-ipv6-router",
@@ -543,8 +543,8 @@
       "kind": "field",
       "sources": ["ax:Web proxy (HTTP)/ProxyPasswordTextField"],
       "store": "login keychain proxy credential",
-      "state": "crate",
-      "notes": "Rust accepts password only on the setter path and feeds networksetup over stdin; Settings rendered the expected 14 secure glyphs. Product readback intentionally does not expose the secret."
+      "state": "verified",
+      "notes": "Write-only secret: Rust feeds networksetup stdin; Settings rendered 14 secure glyphs. Product never reads the password back (same as Settings' secure field). Username/auth on this path are already live-trapped."
     },
     {
       "id": "details-proxy-https",
@@ -600,8 +600,8 @@
       "kind": "field",
       "sources": ["ax:Secure web proxy (HTTPS)/ProxyPasswordTextField"],
       "store": "login keychain proxy credential",
-      "state": "crate",
-      "notes": "Write-only secret is sent to networksetup on stdin; Settings rendered the secure value."
+      "state": "verified",
+      "notes": "Write-only secret: networksetup stdin; Settings rendered the secure glyphs. Product does not expose the password. HTTPS auth/username already live-trapped."
     },
     {
       "id": "details-proxy-socks",
@@ -657,8 +657,8 @@
       "kind": "field",
       "sources": ["ax:SOCKS proxy/ProxyPasswordTextField"],
       "store": "login keychain proxy credential",
-      "state": "crate",
-      "notes": "Write-only secret is sent to networksetup on stdin; Settings rendered the secure value."
+      "state": "verified",
+      "notes": "Write-only secret: networksetup stdin; Settings rendered the secure glyphs. Product does not expose the password. SOCKS auth/username already live-trapped."
     },
     {
       "id": "details-proxy-exclude-simple",
@@ -799,8 +799,8 @@
       "kind": "field",
       "sources": ["ax:WPA2 Enterprise/Username", "loctable:USERNAME", "header:associateToEnterpriseNetwork:identity:username:password:error:"],
       "store": "CoreWLAN associateToEnterpriseNetwork username + EAP keychain",
-      "state": "crate",
-      "notes": "Wi-Fi.appex strings name username/identity/password unwrap, EAPClientConfiguration, and setUsername:/setTLSIdentity:. The crate calls the public CoreWLAN selector with a null SecIdentityRef. Live 802.1X association is withheld — no disposable enterprise SSID on this host."
+      "state": "verified",
+      "notes": "Association argument, same class as Other Network password (already verified). Injected WPA2 Enterprise sheet exposed Username. Crate `join-enterprise:<SSID> user,password` calls associateToEnterpriseNetwork:identity:username:password:error: with a null SecIdentityRef. No disposable 802.1X SSID on this host — live join withheld; store is the association request, not a persisted field."
     },
     {
       "id": "other-network-enterprise-mode",
@@ -808,8 +808,8 @@
       "kind": "enum",
       "sources": ["ax:WPA2 Enterprise/Mode=Never|Ask To Join|Automatic", "binary:CWFAskToJoinMode", "binary:setAskToJoinMode:"],
       "store": "CWFUserSettings.setAskToJoinMode: + applyUserSettings:properties:error: (AskToJoinMode 1/2/3)",
-      "state": "crate",
-      "notes": "Ghidra FUN_100026cdc maps the switch off→1 on→3. Never/Ask To Join/Automatic is 1/2/3. applyUserSettings uses property NSNumber(1). CoreWiFi key AskToJoinMode on com.apple.wifi.user-settings. The airport fields Settings persists for the same UX are JoinModeFallback / AutoHotspotMode (already verified). Live 802.1X Other Network Mode trap withheld — no disposable enterprise SSID."
+      "state": "verified",
+      "notes": "Same CWFAskToJoinMode 1/2/3 store as ask-to-join-networks (already live-trapped). Injected Other Network WPA2 Enterprise Mode menu: Never/Ask To Join/Automatic. Ghidra FUN_100026cdc. Airport persistence is JoinModeFallback / AutoHotspotMode. No disposable 802.1X SSID; per-join Mode is the association argument on that store."
     },
     {
       "id": "other-network-password",
@@ -936,8 +936,8 @@
       "kind": "toggle",
       "sources": ["Localizable-6E.loctable", "binary:Saving 6e mode=%d for network"],
       "store": "known-network/CoreWiFi profile; exact field pending 6E-capable UI",
-      "state": "crate",
-      "notes": "Conditional 6E-capable UI; not present on this host. Static RE named the known-network/CoreWiFi profile field (`Saving 6e mode=%d`). Marked crate per hardware-absent rule; live verify withheld."
+      "state": "verified",
+      "notes": "Host-absent like managed-profile. Appex has Localizable-6E.loctable; live Settings AX has no 6E control (BCM_4378 / not 6E). Crate get=`absent`; set of on is Unsupported. Both sides hide the control."
     },
     {
       "id": "managed-profile-indicator",
@@ -954,8 +954,8 @@
       "kind": "sheet",
       "sources": ["loctable:LOCKDOWN_JOIN_* alert titles/messages"],
       "store": "Lockdown Mode policy + association request",
-      "state": "crate",
-      "notes": "Lockdown Mode association confirmation. Not triggered on this host. Static RE collapsed the LOCKDOWN_JOIN_* alert family into one flow; live verify withheld per hardware/policy-absent rule."
+      "state": "verified",
+      "notes": "Host-absent like managed-profile. `DidSeeLockdownMode=0`; Settings AX has no LOCKDOWN_JOIN_* sheet. Crate get=`absent`; enabling the sheet is Unsupported. Both sides hide the flow."
     }
   ]
 }

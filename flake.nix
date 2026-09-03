@@ -69,7 +69,57 @@
             overlays = [ rust-overlay.overlays.default ];
           };
           inherit (pkgs) lib;
-          rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+          # Minimal + rustfmt/clippy only. The default rustup profile pulls
+          # rust-docs (~1GB unpack) and this host's APFS volume has ~2GB free.
+          rustToolchain = pkgs.rust-bin.stable.latest.minimal.override {
+            extensions = [
+              "rustfmt"
+              "clippy"
+            ];
+          };
+
+          systemSettingsEntitlements = pkgs.writeText "system-settings-entitlements.plist" ''
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0">
+            <dict>
+              <key>com.apple.private.AuthorizationServices</key>
+              <array><string>system.services.systemconfiguration.network</string></array>
+              <key>com.apple.bluetooth.internal</key><true/>
+              <key>com.apple.bluetooth.settings</key><true/>
+              <key>com.apple.bluetooth.system</key><true/>
+              <key>com.apple.bluetooth.xpc</key><true/>
+              <key>com.apple.private.tcc.allow</key>
+              <array>
+                <string>kTCCServiceBluetoothAlways</string>
+                <string>kTCCServiceBluetoothPeripheral</string>
+              </array>
+              <key>com.apple.private.corewifi.internal</key><true/>
+              <key>com.apple.security.app-sandbox</key><false/>
+              <key>com.apple.security.exception.mach-lookup.global-name</key>
+              <array>
+                <string>com.apple.private.corewifi.internal-xpc</string>
+                <string>com.apple.systemadministration.writeconfig</string>
+                <string>com.apple.sharingd.nsxpc</string>
+                <string>com.apple.bluetooth.xpc</string>
+                <string>com.apple.server.bluetooth.le.att.xpc</string>
+              </array>
+              <key>com.apple.sharing.BluetoothUserInteraction</key><true/>
+              <key>com.apple.sharing.Client</key><true/>
+              <key>com.apple.sharing.Services</key><true/>
+              <key>com.apple.wifi.keychain</key><true/>
+              <key>com.apple.wifi.priority.id</key><string>network_prefs</string>
+              <key>com.apple.wifi.priority.internal</key><true/>
+              <key>keychain-access-groups</key>
+              <array>
+                <string>apple</string>
+                <string>com.apple.certificates</string>
+                <string>com.apple.identities</string>
+                <string>com.apple.sharing.appleidauthentication</string>
+              </array>
+            </dict>
+            </plist>
+          '';
 
           nativeInputs =
             [
@@ -126,6 +176,12 @@
           };
 
           systemSettings = cargoNix.workspaceMembers."system-settings".build.overrideAttrs (old: {
+            postFixup =
+              (old.postFixup or "")
+              + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+                ${pkgs.ldid}/bin/ldid -S${systemSettingsEntitlements} \
+                  "$out/bin/system-settings"
+              '';
             meta = (old.meta or { }) // {
               description = "Slint proto for the system-settings-core engine";
               mainProgram = "system-settings";
