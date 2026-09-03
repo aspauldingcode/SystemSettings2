@@ -297,8 +297,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
+      "notes": "Complete 949-key English loctable catalog plus injected top-level AX evidence. Core+CLI+Slint expose a read-only ScreenTimeAgent SQLite slice for enabled, sharing, lock and management state; nested surfaces and service-mediated writes remain. See docs/re/screen-time.md.",
       "github": {
         "issue": 13,
         "milestone": 4

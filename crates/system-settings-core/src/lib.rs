@@ -12,6 +12,7 @@ mod notify;
 pub mod network;
 pub mod notifications;
 mod prefs;
+pub mod screen_time;
 mod skylight;
 pub mod sip;
 pub mod sound;

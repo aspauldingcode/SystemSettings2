@@ -19,6 +19,7 @@ use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::notifications;
+use system_settings_core::screen_time;
 use system_settings_core::sip;
 use system_settings_core::sound;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
@@ -43,6 +44,7 @@ Usage:
   ss2 get focus
   ss2 get notifications
   ss2 get sound [key]
+  ss2 get screen-time [key]
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
@@ -60,7 +62,8 @@ Battery keys:    low-power-mode (asks for administrator authorization once)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
 VPN keys:        configurations providers; connect/disconnect accepts a configuration name
 Focus:           mode inventory and active assertion are read-only
-Sound:           alert/input/output state and device inventory are read-only"
+Sound:           alert/input/output state and device inventory are read-only
+Screen Time:     enabled, sharing, lock and management state are read-only"
     );
     std::process::exit(2);
 }
@@ -304,6 +307,25 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 }
             }
         }
+        "screen-time" => {
+            let status = screen_time::get().map_err(|e| e.to_string())?;
+            print_one("enabled", key, if status.screen_time_enabled { "on" } else { "off" });
+            print_one(
+                "share-across-devices",
+                key,
+                if status.share_across_devices { "on" } else { "off" },
+            );
+            print_one(
+                "lock-settings",
+                key,
+                if status.settings_locked { "on" } else { "off" },
+            );
+            print_one(
+                "management",
+                key,
+                if status.management_enabled { "on" } else { "off" },
+            );
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -325,7 +347,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             }
         }
         _ => return Err(format!(
-            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus|notifications|sound)"
+            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus|notifications|sound|screen-time)"
         )),
     }
     Ok(())

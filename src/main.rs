@@ -9,6 +9,7 @@ use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
 use system_settings_core::notifications;
+use system_settings_core::screen_time;
 use system_settings_core::sound;
 use system_settings_core::wallpaper;
 use system_settings_core::vpn;
@@ -214,6 +215,33 @@ fn seed() -> Vec<Page> {
         page("focus", "08  focus", focus_fields()),
         page("notifications", "09  notifications", notification_fields()),
         page("sound", "10  sound", sound_fields()),
+        page("screen-time", "11  screen time", screen_time_fields()),
+    ]
+}
+
+fn screen_time_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    vec![
+        live(
+            "enabled",
+            on_off(status.as_ref().map(|value| value.screen_time_enabled)),
+            Kind::Fixed,
+        ),
+        live(
+            "share-across-devices",
+            on_off(status.as_ref().map(|value| value.share_across_devices)),
+            Kind::Fixed,
+        ),
+        live(
+            "lock-settings",
+            on_off(status.as_ref().map(|value| value.settings_locked)),
+            Kind::Fixed,
+        ),
+        live(
+            "management",
+            on_off(status.as_ref().map(|value| value.management_enabled)),
+            Kind::Fixed,
+        ),
     ]
 }
 

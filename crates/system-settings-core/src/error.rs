@@ -5,6 +5,7 @@ pub enum Error {
     Prefs(&'static str),
     Io(std::io::Error),
     Plist(String),
+    Database(String),
     Wallpaper(String),
     Inject(String),
     Unsupported(&'static str),
@@ -17,7 +18,9 @@ impl fmt::Display for Error {
         match self {
             Self::Prefs(s) => write!(f, "preferences: {s}"),
             Self::Io(e) => write!(f, "{e}"),
-            Self::Plist(s) | Self::Wallpaper(s) | Self::Inject(s) => write!(f, "{s}"),
+            Self::Plist(s) | Self::Database(s) | Self::Wallpaper(s) | Self::Inject(s) => {
+                write!(f, "{s}")
+            }
             Self::Unsupported(s) => write!(f, "unsupported: {s}"),
         }
     }

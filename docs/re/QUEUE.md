@@ -14,7 +14,7 @@ slice; conditional Output controls, writes, and appex dynamic tracing remain.
 | 2 | `wifi` | Wi-Fi | #5 | 76 | yes |
 | 3 | `focus` | Focus | #12 | 26 | yes |
 | 3 | `notifications` | Notifications | #10 | 80 | yes |
-| 3 | `screen-time` | Screen Time | #13 | 81 | yes |
+| 3 | `screen-time` | Screen Time | #13 | 949 | yes |
 | 3 | `sound` | Sound | #11 | 93 | yes |
 | 4 | `accessibility` | Accessibility | #18 | 81 | yes |
 | 4 | `desktop-dock` | Desktop & Dock | #14 | 81 | yes |

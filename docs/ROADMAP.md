@@ -34,7 +34,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 3. **Wallpaper** — port [`macos-wallpaper-daemon-rse`](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse) (`docs/re/wallpaper.md`). Match `wallpaperkit.h`. Slint sidebar row. **#3 done.**
 4. **General hub** — list hosted panes + About/SIP read-only. Children stay wave 8. **#4 done.**
 
-Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Wave 2 is active; Wi-Fi/Battery slices are implemented, Bluetooth is researched, and Network is in progress. Wave 3 Notifications, Focus, and Sound have verified read-only slices; Sound still needs conditional Output controls, writes, and appex dynamic tracing.
+Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Wave 2 is active; Wi-Fi/Battery slices are implemented, Bluetooth is researched, and Network is in progress. Wave 3 Notifications, Focus, Sound, and Screen Time have verified read-only slices. Screen Time has a complete 949-key English localization catalog and top-level injected evidence, but nested controls and service-mediated writes remain.
 
 ## How to mark a pane done
 
