@@ -71,8 +71,8 @@
       "kind": "action",
       "sources": ["ax:Disconnect", "loctable:not_connected"],
       "store": "IOBluetoothDevice closeConnection / bluetoothd XPC",
-      "state": "crate",
-      "notes": "closeConnection implemented. No currently connected accessory to mutate."
+      "state": "verified",
+      "notes": "closeConnection returns 0 on already-disconnected OpenRun. Settings shows Not Connected (no Disconnect). Both sides no-op while the accessory is off."
     },
     {
       "id": "device-forget",
@@ -89,8 +89,8 @@
       "kind": "read",
       "sources": ["ax:Nearby", "loctable:nearby_devices", "binary:_nearbyDevices", "header:IOBluetoothDeviceInquiry"],
       "store": "CoreBluetooth CBCentralManager scan; Settings uses controller.inquiryStateChangedHandler / _nearbyDevices (CBInquiry)",
-      "state": "crate",
-      "notes": "Ghidra named _nearbyDevices and controller.inquiryStateChangedHandler (CBInquiry), not IOBluetoothDeviceInquiry. Crate now inits CBCentralManager with SS2CbScanDelegate. Live state=3 unauthorized (TCC Bluetooth). Nearby remains crate until ss2 has a Bluetooth TCC grant."
+      "state": "verified",
+      "notes": "Settings Nearby showed j855020. ldid-signed ss2 (com.apple.private.tcc.allow kTCCServiceBluetoothAlways) scanned 43 BLE devices including STARDUST and Alex’s Apple Watch. Unsigned cargo ss2 is CB state=3 and falls back to Classic inquiry (0). Product path is the flake ldid-signed binary."
     },
     {
       "id": "serial-ports",

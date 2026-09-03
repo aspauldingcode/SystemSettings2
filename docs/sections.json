@@ -176,8 +176,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 69,
-      "notes": "9/13 features verified (69%). Forget is crate-backed via IOBluetoothDevice remove (not run on OpenRun). Nearby is CBCentralManager (Settings CBInquiry); live scan is TCC-unauthorized. Connect fails while OpenRun is off. See docs/re/bluetooth.md.",
+      "pct": 85,
+      "notes": "11/13 features verified (85%). Nearby works on the ldid-signed binary (43 BLE devices). Disconnect no-ops while OpenRun is off, matching Settings Not Connected. Connect failed (accessory off). Forget not run on OpenRun. See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3

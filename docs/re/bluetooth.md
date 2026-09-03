@@ -74,11 +74,13 @@ effect either way. Two live hypotheses, neither confirmed yet:
   crate-backed via `-[IOBluetoothDevice remove]` (class responds; not
   executed on OpenRun Pro by Shokz). Nearby uses CoreBluetooth
   `CBCentralManager` (Settings' `inquiryStateChangedHandler` /
-  `_nearbyDevices`). Live `ss2 get bluetooth nearby` falls back to
-  `IOBluetoothDeviceInquiry` when CB state=3 (TCC). Inquiry with a real
-  delegate starts; 8s scan returned 0 devices while Settings Nearby showed
-  `j855020` (likely BLE-only). Direct TCC.db grants without csreq do not
-  unlock CB. OpenRun connect failed (accessory off). Do not forget OpenRun.
+  `_nearbyDevices`). Unsigned `cargo run -p ss2` is CB state=3 and falls
+  back to Classic inquiry (0 devices). An `ldid`-signed ss2 with
+  `com.apple.private.tcc.allow` / `kTCCServiceBluetoothAlways` scanned 43
+  BLE devices (STARDUST, Alex’s Apple Watch, Room A/C, …). Settings Nearby
+  showed `j855020` in the same session. OpenRun connect failed (accessory
+  off); disconnect of the already-disconnected address returned 0. Do not
+  forget OpenRun.
 
 ## Crate
 

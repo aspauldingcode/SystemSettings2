@@ -18,7 +18,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 | --- | --- | --- | --- |
 | 0 | [Foundation](https://github.com/aspauldingcode/SystemSettings2/milestone/1) | `system-settings-core`, C ABI, SIP, listener dylib, Slint proto calls the crate | [#1](https://github.com/aspauldingcode/SystemSettings2/issues/1) **done** |
 | 1 | [First panes](https://github.com/aspauldingcode/SystemSettings2/milestone/2) | Appearance, Wallpaper, General hub | [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) **done** [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) **done** [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) **done** |
-| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress (100/69/100/100/100); Wi-Fi #5, Network #7, VPN #8, Battery #9 done |
+| 2 | [Network](https://github.com/aspauldingcode/SystemSettings2/milestone/3) | Wi-Fi, Bluetooth, Network, VPN, Battery | in progress (100/85/100/100/100); Wi-Fi #5, Network #7, VPN #8, Battery #9 done |
 | 3 | [Attention](https://github.com/aspauldingcode/SystemSettings2/milestone/4) | Notifications, Sound, Focus, Screen Time | in progress (50/76/33/50) |
 | 4 | [Workspace](https://github.com/aspauldingcode/SystemSettings2/milestone/5) | Desktop & Dock, Displays, Menu Bar, Spotlight, Accessibility, Siri, Privacy | in progress |
 | 5 | [Lock & users](https://github.com/aspauldingcode/SystemSettings2/milestone/6) | Lock Screen, Touch ID, Users & Groups | in progress |
@@ -34,7 +34,7 @@ Host catalog: macOS Tahoe 26.5.1 (25F80), `Sidebar.plist` + General `hosted_bund
 3. **Wallpaper** — port [`macos-wallpaper-daemon-rse`](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse) (`docs/re/wallpaper.md`). Match `wallpaperkit.h`. Slint sidebar row. **#3 done.**
 4. **General hub** — list hosted panes + About/SIP read-only. Children stay wave 8. **#4 done.**
 
-Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Wave 2 is not done: Bluetooth 69% still has crate/hardware gaps (nearby TCC, OpenRun connect/forget — do not forget OpenRun). Wi-Fi is 100%. Do not start wave 3 until Bluetooth is `status: done`. Ghidra analysis HTTP is up (`127.0.0.1:8089`).
+Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Wave 2 is not done: Bluetooth 85% — connect needs OpenRun powered on; forget is not run on the daily-driver accessory. Do not start wave 3 until Bluetooth is `status: done`. Ghidra analysis HTTP is up (`127.0.0.1:8089`).
 
 ## How to mark a pane done
 
