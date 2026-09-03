@@ -358,7 +358,7 @@ private enum SS2Dump {
     guard let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] else {
       return false
     }
-    let hasLabel = children.contains { child in
+    let labelIndex = children.firstIndex { child in
       let values = [
         axAttr(child, kAXTitleAttribute as CFString) as? String,
         axAttr(child, kAXValueAttribute as CFString) as? String,
@@ -366,8 +366,8 @@ private enum SS2Dump {
       ].compactMap { $0 }
       return values.contains(target)
     }
-    if hasLabel {
-      for child in children {
+    if let labelIndex {
+      for child in children.dropFirst(labelIndex + 1) {
         let role = axAttr(child, kAXRoleAttribute as CFString) as? String
         let subrole = axAttr(child, kAXSubroleAttribute as CFString) as? String
         if role == kAXCheckBoxRole as String, subrole == kAXSwitchSubrole as String {

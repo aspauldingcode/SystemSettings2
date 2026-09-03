@@ -206,6 +206,15 @@ pub fn auto_join_get(ssid: &str) -> Result<bool> {
         .unwrap_or(false))
 }
 
+/// Missing means enabled; Settings writes `PrivacyProxyEnabled = false` when
+/// "Limit IP address tracking" is disabled for one network.
+pub fn limit_ip_tracking_get(ssid: &str) -> Result<bool> {
+    Ok(profile(&known_networks()?, ssid)?
+        .get("PrivacyProxyEnabled")
+        .and_then(plist::Value::as_boolean)
+        .unwrap_or(true))
+}
+
 fn set_profile_bool(
     networks: &mut plist::Dictionary,
     ssid: &str,
@@ -269,6 +278,24 @@ pub fn auto_join_set(ssid: &str, enabled: bool) -> Result<()> {
     reload_airportd()
 }
 
+pub fn limit_ip_tracking_set(ssid: &str, enabled: bool) -> Result<()> {
+    let mut networks = known_networks()?;
+    let profile = networks
+        .get_mut(&format!("wifi.network.ssid.{ssid}"))
+        .and_then(plist::Value::as_dictionary_mut)
+        .ok_or_else(|| Error::Plist(format!("known Wi-Fi network not found: {ssid}")))?;
+    if enabled {
+        profile.remove("PrivacyProxyEnabled");
+    } else {
+        profile.insert(
+            "PrivacyProxyEnabled".into(),
+            plist::Value::Boolean(false),
+        );
+    }
+    write_known_networks(networks)?;
+    reload_airportd()
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -293,6 +320,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         key if key.starts_with("auto-join:") => {
             auto_join_set(&key["auto-join:".len()..], next == "on")
+        }
+        key if key.starts_with("limit-ip-tracking:") => {
+            limit_ip_tracking_set(&key["limit-ip-tracking:".len()..], next == "on")
         }
         _ => Err(Error::Unsupported("wifi field")),
     }

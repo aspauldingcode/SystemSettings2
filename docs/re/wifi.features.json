@@ -60,9 +60,10 @@
       "label": "Limit IP address tracking",
       "kind": "toggle",
       "sources": ["ax:Limit IP address tracking", "binary:Saving limit ip tracking"],
-      "store": "private CoreWiFi/profile service; exact message contract pending",
-      "state": "identified",
-      "home": true
+      "store": "known network profile PrivacyProxyEnabled; absent means enabled, false means disabled",
+      "state": "crate",
+      "home": true,
+      "notes": "Precise injected toggle off+OK added PrivacyProxyEnabled=false. Privileged Rust removal restored enabled and a fresh Details dump returned AX value 1. Initial automation exposed an adjacent-switch targeting bug; observer now chooses the first switch after the exact label. All probe side effects were removed."
     },
     {
       "id": "ask-to-join-networks",

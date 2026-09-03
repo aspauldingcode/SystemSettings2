@@ -43,7 +43,8 @@ printf 'activate:Known Network Name\n' > /tmp/ss2-dump.request
 
 Use toggle requests only inside the normal backup → one control → snapshot →
 restore loop. Button matching is exact and restricted to `AXButton`; toggle
-matching is exact and restricted to an `AXSwitch` sibling in the same group.
+matching is exact and selects the first `AXSwitch` after that label in the
+same group, which matters when multiple switch/label pairs share one group.
 `activate:` is a recovery/exploration fallback for rows represented as static
 text: it tries the matching element and then its nearest pressable ancestors.
 

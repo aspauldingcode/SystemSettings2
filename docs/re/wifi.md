@@ -125,6 +125,16 @@ that inverse contract. Rust restore removed the key and
 value 1. As with the Low Data probe, Settings OK materialized unrelated private
 address defaults; those were removed during restoration.
 
+Per-network “Limit IP address tracking” follows a second inverse/absence
+contract. Settings off+OK added `PrivacyProxyEnabled = false`; enabled is
+represented by absence. `limit_ip_tracking_get/set(ssid)` and the
+`limit-ip-tracking:<SSID>` CLI/C ABI key implement that store. Rust removed
+the field to restore enabled, and
+`rust-limit-ip-restored-1788427842-swiftui.txt` showed the live switch at
+value 1. A first automation attempt selected the adjacent Low Data switch;
+the observer was corrected to select the first `AXSwitch` following the exact
+label, that bad probe was fully restored, and only the corrected trap counts.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved
