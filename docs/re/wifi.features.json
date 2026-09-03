@@ -50,9 +50,9 @@
       "kind": "toggle",
       "sources": ["ax:Low data mode", "log:Toggled low data mode switch from detail page", "root-store:known-networks.plist"],
       "store": "per-network profile LowDataMode in /Library/Preferences/com.apple.wifi.known-networks.plist; Settings commits through private CoreWiFi profile save",
-      "state": "trapped",
+      "state": "crate",
       "home": false,
-      "notes": "Injected AX changed 0→1, OK committed LowDataMode=true, then a second Details/OK pass restored off. Because OK also materialized an unrelated implicit private-address default, the exact original Bubbles profile dictionary was restored from backup and airportd reloaded; equality was verified."
+      "notes": "Settings trap: injected AX changed 0→1 and OK committed the field. Rust verification: privileged crate write produced Low Data Mode AX value 1 in a fresh Details sheet, then removal restored AX value 0 and connectivity. The direct writer preserves the profile and atomically replaces the root-owned store; only airportd-maintained timestamps changed during reload. Slint per-network UI remains open."
     },
     {
       "id": "current-network-limit-ip-tracking",

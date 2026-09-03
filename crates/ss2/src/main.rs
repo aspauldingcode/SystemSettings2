@@ -57,7 +57,8 @@ Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
                  (all-spaces / clock-* are read-only here)
-Wifi keys:       power (network/interface/IP/router/MAC/known-networks/auto-hotspot are read-only)
+Wifi keys:       power, low-data-mode:<SSID> (root); network/interface/IP/router/MAC
+                 /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
 Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
 VPN keys:        configurations providers; connect/disconnect accepts a configuration name
@@ -170,8 +171,17 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_wallpaper(&w, key);
         }
         "wifi" => {
-            let wf = wifi::get().map_err(|e| e.to_string())?;
-            print_wifi(&wf, key);
+            if let Some(ssid) = key.and_then(|value| value.strip_prefix("low-data-mode:")) {
+                let enabled = wifi::low_data_mode_get(ssid).map_err(|e| e.to_string())?;
+                print_one(
+                    &format!("low-data-mode:{ssid}"),
+                    key,
+                    if enabled { "on" } else { "off" },
+                );
+            } else {
+                let wf = wifi::get().map_err(|e| e.to_string())?;
+                print_wifi(&wf, key);
+            }
         }
         "battery" => {
             let lpm = battery::low_power_mode_get().map_err(|e| e.to_string())?;

@@ -99,6 +99,24 @@ selected network dictionary from the pre-probe backup, restarted `airportd`,
 and verified exact dictionary equality with both optional keys absent. Evidence
 is under `artifacts/backups/1788425750-wifi-low-data/`.
 
+The Rust crate now implements this same field without native product code:
+`low_data_mode_get(ssid)` reads the root-owned profile and
+`low_data_mode_set(ssid, enabled)` atomically updates `LowDataMode` (removing
+the key for false) while preserving the rest of the plist, then reloads
+`airportd`. It is available through
+`ss2 get/set wifi low-data-mode:<SSID> ...` and the generic C ABI key path;
+the process must run as root.
+
+Live crate → Settings proof:
+
+- privileged Rust write on: fresh Details dump
+  `rust-low-data-on-1788427303-swiftui.txt` reported Low data mode value 1;
+- privileged Rust restore off: fresh process/dump
+  `rust-low-data-off-fresh-1788427426-swiftui.txt` reported value 0;
+- the only post-restore semantic differences were daemon-maintained
+  `UpdatedAt` and `BrokenBackhaulStateUdatedAt` timestamps; connectivity and
+  the user-facing value were restored.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved

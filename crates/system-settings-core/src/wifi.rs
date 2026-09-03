@@ -8,6 +8,9 @@
 //! needed for this control; `networksetup` is Apple's own front door onto
 //! the same committed store.
 
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
 use std::process::Command;
 
 use crate::{Error, Result};
@@ -169,6 +172,88 @@ pub fn known_network_count() -> Result<usize> {
     Ok(v.into_dictionary().map(|d| d.len()).unwrap_or(0))
 }
 
+fn known_networks() -> Result<plist::Dictionary> {
+    plist::Value::from_file(KNOWN_NETWORKS_PLIST)
+        .map_err(|e| Error::Plist(e.to_string()))?
+        .into_dictionary()
+        .ok_or_else(|| Error::Plist("known-network preferences root not a dict".into()))
+}
+
+fn profile<'a>(
+    networks: &'a plist::Dictionary,
+    ssid: &str,
+) -> Result<&'a plist::Dictionary> {
+    networks
+        .get(&format!("wifi.network.ssid.{ssid}"))
+        .and_then(plist::Value::as_dictionary)
+        .ok_or_else(|| Error::Plist(format!("known Wi-Fi network not found: {ssid}")))
+}
+
+/// Per-network `LowDataMode` from the root-owned CoreWiFi profile store.
+/// This requires root or equivalent read access.
+pub fn low_data_mode_get(ssid: &str) -> Result<bool> {
+    Ok(profile(&known_networks()?, ssid)?
+        .get("LowDataMode")
+        .and_then(plist::Value::as_boolean)
+        .unwrap_or(false))
+}
+
+fn set_profile_bool(
+    networks: &mut plist::Dictionary,
+    ssid: &str,
+    key: &str,
+    enabled: bool,
+) -> Result<()> {
+    let profile = networks
+        .get_mut(&format!("wifi.network.ssid.{ssid}"))
+        .and_then(plist::Value::as_dictionary_mut)
+        .ok_or_else(|| Error::Plist(format!("known Wi-Fi network not found: {ssid}")))?;
+    if enabled {
+        profile.insert(key.into(), plist::Value::Boolean(true));
+    } else {
+        profile.remove(key);
+    }
+    Ok(())
+}
+
+fn write_known_networks(networks: plist::Dictionary) -> Result<()> {
+    let path = Path::new(KNOWN_NETWORKS_PLIST);
+    let metadata = fs::metadata(path)?;
+    let temp = path.with_extension(format!("ss2-{}.tmp", std::process::id()));
+    let value = plist::Value::Dictionary(networks);
+    let result = (|| {
+        value
+            .to_file_binary(&temp)
+            .map_err(|error| Error::Plist(error.to_string()))?;
+        fs::set_permissions(&temp, fs::Permissions::from_mode(metadata.permissions().mode()))?;
+        fs::rename(&temp, path)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temp);
+    }
+    result
+}
+
+fn reload_airportd() -> Result<()> {
+    let status = Command::new("/usr/bin/killall")
+        .args(["-HUP", "airportd"])
+        .status()?;
+    if !status.success() {
+        return Err(Error::Unsupported("reload airportd requires root"));
+    }
+    Ok(())
+}
+
+/// Writes the exact profile field observed from Settings. Run as root: the
+/// system store is mode 0600 and airportd must reload it after the atomic save.
+pub fn low_data_mode_set(ssid: &str, enabled: bool) -> Result<()> {
+    let mut networks = known_networks()?;
+    set_profile_bool(&mut networks, ssid, "LowDataMode", enabled)?;
+    write_known_networks(networks)?;
+    reload_airportd()
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -188,13 +273,16 @@ pub fn get() -> Result<WifiStatus> {
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
         "power" => power_set(next == "on"),
+        key if key.starts_with("low-data-mode:") => {
+            low_data_mode_set(&key["low-data-mode:".len()..], next == "on")
+        }
         _ => Err(Error::Unsupported("wifi field")),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::parse_service_details;
+    use super::{parse_service_details, set_profile_bool};
 
     #[test]
     fn parses_networksetup_service_details() {
@@ -204,5 +292,28 @@ mod tests {
         assert_eq!(details.0.as_deref(), Some("10.0.0.51"));
         assert_eq!(details.1.as_deref(), Some("10.0.0.1"));
         assert_eq!(details.2.as_deref(), Some("aa:bb:cc:dd:ee:ff"));
+    }
+
+    #[test]
+    fn profile_boolean_uses_absence_for_false() {
+        let mut networks = plist::Dictionary::new();
+        networks.insert(
+            "wifi.network.ssid.Test".into(),
+            plist::Value::Dictionary(plist::Dictionary::new()),
+        );
+        set_profile_bool(&mut networks, "Test", "LowDataMode", true).unwrap();
+        assert_eq!(
+            networks["wifi.network.ssid.Test"]
+                .as_dictionary()
+                .unwrap()["LowDataMode"]
+                .as_boolean(),
+            Some(true)
+        );
+        set_profile_bool(&mut networks, "Test", "LowDataMode", false).unwrap();
+        assert!(networks["wifi.network.ssid.Test"]
+            .as_dictionary()
+            .unwrap()
+            .get("LowDataMode")
+            .is_none());
     }
 }
