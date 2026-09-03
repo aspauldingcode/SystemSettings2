@@ -574,6 +574,17 @@ fn wifi_fields() -> Vec<LiveField> {
         .ok()
         .flatten()
         .unwrap_or_default();
+    let ipv6_config = wifi::ipv6_config_get().unwrap_or_else(|_| "unknown".into());
+    let ipv6_manual = format!(
+        "{},{},{}",
+        wifi::ipv6_address_get().ok().flatten().unwrap_or_default(),
+        wifi::ipv6_prefix_length_get()
+            .ok()
+            .flatten()
+            .map(|value| value.to_string())
+            .unwrap_or_default(),
+        wifi::ipv6_router_get().ok().flatten().unwrap_or_default()
+    );
     let mut fields = vec![
         live(
             "power",
@@ -796,6 +807,12 @@ fn wifi_fields() -> Vec<LiveField> {
         ),
         live("renew-dhcp-lease", "run", Kind::Action),
         live("dhcp-client-id", &dhcp_client_id, Kind::Text),
+        live(
+            "ipv6-config",
+            &ipv6_config,
+            Kind::Cycle(&["automatic", "manual", "link-local"]),
+        ),
+        live("ipv6-manual", &ipv6_manual, Kind::Text),
     ];
     if let Ok(networks) = wifi::known_networks() {
         for network in networks {

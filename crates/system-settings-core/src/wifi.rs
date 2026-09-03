@@ -985,6 +985,14 @@ fn protocol_first_string(protocol: &str, key: &str) -> Result<Option<String>> {
         .map(str::to_owned))
 }
 
+fn protocol_first_u64(protocol: &str, key: &str) -> Result<Option<u64>> {
+    Ok(wifi_protocol(protocol)?
+        .get(key)
+        .and_then(plist::Value::as_array)
+        .and_then(|values| values.first())
+        .and_then(plist::Value::as_unsigned_integer))
+}
+
 pub fn ipv4_config_get() -> Result<String> {
     Ok(match protocol_string("IPv4", "ConfigMethod")?.as_deref() {
         Some("DHCP") => "dhcp",
@@ -1064,6 +1072,75 @@ pub fn renew_dhcp_lease() -> Result<()> {
     Ok(())
 }
 
+pub fn ipv6_config_get() -> Result<String> {
+    Ok(match protocol_string("IPv6", "ConfigMethod")?.as_deref() {
+        Some("Automatic") => "automatic",
+        Some("Manual") => "manual",
+        Some("LinkLocal") => "link-local",
+        Some("Off") => "off",
+        _ => "unknown",
+    }
+    .into())
+}
+
+pub fn ipv6_address_get() -> Result<Option<String>> {
+    protocol_first_string("IPv6", "Addresses")
+}
+
+pub fn ipv6_prefix_length_get() -> Result<Option<u64>> {
+    protocol_first_u64("IPv6", "PrefixLength")
+}
+
+pub fn ipv6_router_get() -> Result<Option<String>> {
+    protocol_string("IPv6", "Router")
+}
+
+pub fn ipv6_manual_set(address: &str, prefix_length: u8, router: &str) -> Result<()> {
+    if address.is_empty() || router.is_empty() || prefix_length > 128 {
+        return Err(Error::Unsupported("invalid manual IPv6 configuration"));
+    }
+    let service = wifi_service()?;
+    networksetup_status(&[
+        "-setv6manual",
+        &service,
+        address,
+        &prefix_length.to_string(),
+        router,
+    ])
+}
+
+pub fn ipv6_config_set(method: &str) -> Result<()> {
+    let service = wifi_service()?;
+    match method {
+        "automatic" => networksetup_status(&["-setv6automatic", &service]),
+        "link-local" => networksetup_status(&["-setv6LinkLocal", &service]),
+        "off" => networksetup_status(&["-setv6off", &service]),
+        "manual" => {
+            let address = ipv6_address_get()?.ok_or(Error::Unsupported("IPv6 address is empty"))?;
+            let prefix = ipv6_prefix_length_get()?
+                .and_then(|value| u8::try_from(value).ok())
+                .ok_or(Error::Unsupported("IPv6 prefix length is empty"))?;
+            let router = ipv6_router_get()?.ok_or(Error::Unsupported("IPv6 router is empty"))?;
+            ipv6_manual_set(&address, prefix, &router)
+        }
+        _ => Err(Error::Unsupported("unknown IPv6 configuration method")),
+    }
+}
+
+fn ipv6_manual_value_set(value: &str) -> Result<()> {
+    let mut parts = value.splitn(3, ',').map(str::trim);
+    let address = parts.next().unwrap_or_default();
+    let prefix = parts
+        .next()
+        .ok_or(Error::Unsupported("manual IPv6 prefix is missing"))?
+        .parse()
+        .map_err(|_| Error::Unsupported("invalid IPv6 prefix length"))?;
+    let router = parts
+        .next()
+        .ok_or(Error::Unsupported("manual IPv6 router is missing"))?;
+    ipv6_manual_set(address, prefix, router)
+}
+
 pub fn get() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
     let (ipv4_address, router, hardware_address) = service_details()?;
@@ -1134,6 +1211,8 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "ipv4-config" => ipv4_config_set(next),
         "dhcp-client-id" => dhcp_client_id_set(next),
         "renew-dhcp-lease" => renew_dhcp_lease(),
+        "ipv6-config" => ipv6_config_set(next),
+        "ipv6-manual" => ipv6_manual_value_set(next),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }

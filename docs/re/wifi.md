@@ -301,6 +301,14 @@ argument. Clearing therefore uses `scutil --prefs` to remove
 `/NetworkServices/<Wi-Fi>/IPv4/DHCPClientID`, commit, and apply. A second Rust
 set/clear test confirmed the home empty value.
 
+IPv6 mode and atomic manual configuration are crate-backed through
+`networksetup -setv6*`. The identifier-targeted popup command avoids the
+unrelated hotspot popup that also reads "Automatically". Settings committed
+Link-Local Only and Rust read `ConfigMethod=LinkLocal`; Rust then restored
+Automatic, and fresh dump
+`verify-rust-ipv6-automatic-1788436467-swiftui.txt` rendered the exact picker
+value. Manual `address,prefix,router` remains implemented but unverified.
+
 ## Other Network sheet
 
 Injected `Other…` opened “Add a Wi-Fi Network Profile” and captured Network

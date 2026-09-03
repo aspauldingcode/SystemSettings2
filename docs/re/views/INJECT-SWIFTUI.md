@@ -43,6 +43,7 @@ printf 'activate:Known Network Name\n' > /tmp/ss2-dump.request
 printf 'select:TCP/IP\n' > /tmp/ss2-dump.request
 printf 'menu:Manually\n' > /tmp/ss2-dump.request
 printf 'field:ProxyServerTextField:0=127.0.0.1\n' > /tmp/ss2-dump.request
+printf 'popup-id:ConfigureIPv6Picker\n' > /tmp/ss2-dump.request
 ```
 
 Use toggle requests only inside the normal backup → one control → snapshot →
@@ -59,6 +60,8 @@ ascends to its `AXRow`, and sets `AXSelected=true` (falling back to `AXPress`).
 `field:<AXIdentifier>:<zero-based occurrence>=<value>` sets an exact
 `AXTextField` value. The occurrence disambiguates repeated proxy server/port
 fields; use it only inside the normal backup/restore probe loop.
+`popup-id:` opens the exact `AXPopUpButton` identifier when several controls
+share a current value such as "Automatically".
 
 ## arm64e Swift linking
 

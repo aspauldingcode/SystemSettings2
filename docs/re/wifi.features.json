@@ -231,7 +231,9 @@
       "kind": "enum",
       "sources": ["ax:Automatically|Manually|Link-Local Only"],
       "store": "SystemConfiguration IPv6 ConfigMethod",
-      "state": "identified"
+      "state": "slint",
+      "home": "Automatically",
+      "notes": "Settings Link-Local Only committed ConfigMethod=LinkLocal and Rust read it. Rust restored Automatic and fresh Settings matched. Manual mode is implemented through the combined ipv6-manual input but not live-verified."
     },
     {
       "id": "details-tcp-ipv6-addresses",
@@ -239,8 +241,8 @@
       "kind": "list",
       "sources": ["ax:IPv6 address/Prefix length table", "ax:IPv6AddressTextField"],
       "store": "SystemConfiguration IPv6 Addresses",
-      "state": "identified",
-      "notes": "Automatic mode shows a read-only table; manual mode exposes one address field."
+      "state": "crate",
+      "notes": "Automatic mode shows a read-only table; manual mode exposes one address field. Rust reads it and writes address,prefix,router atomically; exact Slint row and live manual commit remain open."
     },
     {
       "id": "details-tcp-ipv6-prefix-length",
@@ -248,7 +250,8 @@
       "kind": "field",
       "sources": ["ax:IPv6PrefixTextField"],
       "store": "SystemConfiguration IPv6 PrefixLength",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Implemented as part of atomic ipv6-manual input; exact Slint row and live manual commit remain open."
     },
     {
       "id": "details-tcp-ipv6-router",
@@ -256,7 +259,8 @@
       "kind": "field",
       "sources": ["ax:IPv6RouterTextField"],
       "store": "SystemConfiguration IPv6 Router",
-      "state": "identified"
+      "state": "crate",
+      "notes": "Implemented as part of atomic ipv6-manual input; exact Slint row and live manual commit remain open."
     },
     {
       "id": "details-dns",

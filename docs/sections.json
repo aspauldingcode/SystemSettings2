@@ -160,7 +160,7 @@
       "parent": null,
       "status": "in-progress",
       "pct": 24,
-      "notes": "24/97 actual controls/status outputs verified. Hardware Configure and MTU mode now have bidirectional proof: Rust 1499 rendered Manually/Custom, then Settings Automatically restored Standard 1500 and removed the explicit MTU key. Proxy/DNS probes remain restored. See docs/re/wifi.md.",
+      "notes": "24/97 actual controls/status outputs verified. IPv4/IPv6 mode APIs, atomic manual IPv6, DHCP renewal/ID, proxy endpoints, and DNS lists add crate/Slint coverage without inflating verified count. Link-Local Settings→Rust and Automatic Rust→Settings are proven; all probes are restored. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

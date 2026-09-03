@@ -65,7 +65,8 @@ Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  proxy-http/https/socks and matching -server/-port,
                  dns-servers, search-domains, proxy-bypass,
                  hardware-config, hardware-mtu, hardware-mtu-custom,
-                 ipv4-config, dhcp-client-id, renew-dhcp-lease (root);
+                 ipv4-config, dhcp-client-id, renew-dhcp-lease,
+                 ipv6-config, ipv6-manual=address,prefix,router (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -735,6 +736,22 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             .unwrap_or_default(),
     );
     print_one("renew-dhcp-lease", key, "action");
+    print_one(
+        "ipv6-config",
+        key,
+        wifi::ipv6_config_get().unwrap_or_else(|_| "unknown".into()),
+    );
+    let ipv6_manual = format!(
+        "{},{},{}",
+        wifi::ipv6_address_get().ok().flatten().unwrap_or_default(),
+        wifi::ipv6_prefix_length_get()
+            .ok()
+            .flatten()
+            .map(|value| value.to_string())
+            .unwrap_or_default(),
+        wifi::ipv6_router_get().ok().flatten().unwrap_or_default()
+    );
+    print_one("ipv6-manual", key, ipv6_manual);
     if key.is_some()
         && ![
             "power",
@@ -771,6 +788,8 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "ipv4-config",
             "dhcp-client-id",
             "renew-dhcp-lease",
+            "ipv6-config",
+            "ipv6-manual",
         ]
         .contains(&key.unwrap())
     {

@@ -560,6 +560,22 @@ private enum SS2Dump {
     return false
   }
 
+  static func openAXPopup(_ el: AXUIElement, identifier target: String, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    let identifier = axAttr(el, kAXIdentifierAttribute as CFString) as? String
+    if role == kAXPopUpButtonRole as String, identifier == target {
+      return AXUIElementPerformAction(el, kAXPressAction as CFString) == .success
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children where openAXPopup(child, identifier: target, count: &count) {
+        return true
+      }
+    }
+    return false
+  }
+
   static func startWatcher() {
     DispatchQueue.global(qos: .utility).async {
       Thread.sleep(forTimeInterval: 2.0)
@@ -630,6 +646,13 @@ private enum SS2Dump {
                 "swiftui-dump field id=\(identifier) occurrence=\(occurrence) result=\(changed ? "ok" : "not-found")"
               )
               dumpLabel = "field-\(identifier)-\(occurrence)"
+            } else if label.hasPrefix("popup-id:") {
+              let target = String(label.dropFirst("popup-id:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let opened = openAXPopup(app, identifier: target, count: &count)
+              log("swiftui-dump popup-id target=\(target) result=\(opened ? "ok" : "not-found")")
+              dumpLabel = "popup-id-\(target)"
             } else if label.hasPrefix("popup:") {
               let target = String(label.dropFirst("popup:".count))
               var count = 0
