@@ -11,7 +11,10 @@
       "id": "power",
       "label": "Bluetooth (master toggle, no distinct loctable string)",
       "kind": "toggle",
-      "sources": ["ax", "manual"],
+      "sources": [
+        "ax",
+        "manual"
+      ],
       "store": "IOBluetooth.framework IOBluetoothPreference{Get,Set}ControllerPowerState (dlopen/dlsym, zero C/ObjC/Swift) OR com.apple.bluetooth.xpc live state in bluetoothd — undetermined which",
       "state": "identified",
       "home": null,
@@ -21,7 +24,10 @@
       "id": "devices",
       "label": "Bluetooth devices",
       "kind": "nav",
-      "sources": ["searchTerms:Main", "manual"],
+      "sources": [
+        "searchTerms:Main",
+        "manual"
+      ],
       "store": null,
       "state": "identified",
       "notes": "Device discovery plus pair, connect, disconnect, forget/remove and per-device detail actions."
@@ -30,7 +36,9 @@
       "id": "serial-ports",
       "label": "Bluetooth serial ports",
       "kind": "nav",
-      "sources": ["searchTerms:Main"],
+      "sources": [
+        "searchTerms:Main"
+      ],
       "store": "/Library/Preferences/com.apple.Bluetooth.plist PersistentPorts",
       "state": "identified"
     },
@@ -38,7 +46,9 @@
       "id": "audio",
       "label": "Bluetooth audio",
       "kind": "nav",
-      "sources": ["searchTerms:Main"],
+      "sources": [
+        "searchTerms:Main"
+      ],
       "store": null,
       "state": "identified"
     },
@@ -46,7 +56,9 @@
       "id": "setup-assistant",
       "label": "Bluetooth Setup Assistant",
       "kind": "sheet",
-      "sources": ["searchTerms:Main"],
+      "sources": [
+        "searchTerms:Main"
+      ],
       "store": null,
       "state": "identified",
       "notes": "Nearby-device discovery/connection flow with AirDrop, AirPlay, Find My and Location Services dependencies."
@@ -842,15 +854,734 @@
       "state": "identified"
     },
     {
-      "id": "_truncated",
-      "label": "(loctable truncated at 80 keys)",
+      "id": "unknown",
+      "label": "?",
       "kind": "read",
       "sources": [
-        "loctable"
+        "loctable:?"
       ],
       "store": null,
-      "state": "identified",
-      "notes": "Full loctable larger; identify pass will expand."
+      "state": "identified"
+    },
+    {
+      "id": "mac",
+      "label": "mac",
+      "kind": "read",
+      "sources": [
+        "loctable:mac"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "microphone",
+      "label": "microphone",
+      "kind": "read",
+      "sources": [
+        "loctable:microphone"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mobilephone",
+      "label": "mobilephone",
+      "kind": "read",
+      "sources": [
+        "loctable:mobilephone"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "model-name",
+      "label": "model_name",
+      "kind": "enum",
+      "sources": [
+        "loctable:model_name"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "model-number",
+      "label": "model_number",
+      "kind": "enum",
+      "sources": [
+        "loctable:model_number"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "modem",
+      "label": "modem",
+      "kind": "enum",
+      "sources": [
+        "loctable:modem"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mouse",
+      "label": "mouse",
+      "kind": "read",
+      "sources": [
+        "loctable:mouse"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mouse-settings",
+      "label": "mouse_settings",
+      "kind": "read",
+      "sources": [
+        "loctable:mouse_settings"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "my-devices",
+      "label": "my_devices",
+      "kind": "read",
+      "sources": [
+        "loctable:my_devices"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "name",
+      "label": "name",
+      "kind": "read",
+      "sources": [
+        "loctable:name"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "nearby-devices",
+      "label": "nearby_devices",
+      "kind": "read",
+      "sources": [
+        "loctable:nearby_devices"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "no",
+      "label": "no",
+      "kind": "read",
+      "sources": [
+        "loctable:no"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "not-connected",
+      "label": "not_connected",
+      "kind": "read",
+      "sources": [
+        "loctable:not_connected"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "now-discoverable",
+      "label": "now_discoverable",
+      "kind": "read",
+      "sources": [
+        "loctable:now_discoverable"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "now-discoverable-as-appletv",
+      "label": "now_discoverable_as_appletv",
+      "kind": "read",
+      "sources": [
+        "loctable:now_discoverable_as_appletv"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "now-discoverable-as-applewatch",
+      "label": "now_discoverable_as_applewatch",
+      "kind": "read",
+      "sources": [
+        "loctable:now_discoverable_as_applewatch"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "now-discoverable-as-ipad",
+      "label": "now_discoverable_as_ipad",
+      "kind": "read",
+      "sources": [
+        "loctable:now_discoverable_as_ipad"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "now-discoverable-as-iphone",
+      "label": "now_discoverable_as_iphone",
+      "kind": "read",
+      "sources": [
+        "loctable:now_discoverable_as_iphone"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "now-discoverable-as-mac",
+      "label": "now_discoverable_as_mac",
+      "kind": "read",
+      "sources": [
+        "loctable:now_discoverable_as_mac"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "numeric-comparison-request-description",
+      "label": "numeric_comparison_request_description",
+      "kind": "read",
+      "sources": [
+        "loctable:numeric_comparison_request_description"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "numeric-comparison-request-title",
+      "label": "numeric_comparison_request_title",
+      "kind": "read",
+      "sources": [
+        "loctable:numeric_comparison_request_title"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "off",
+      "label": "off",
+      "kind": "read",
+      "sources": [
+        "loctable:off"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ok",
+      "label": "ok",
+      "kind": "read",
+      "sources": [
+        "loctable:ok"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "on",
+      "label": "on",
+      "kind": "read",
+      "sources": [
+        "loctable:on"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "pager",
+      "label": "pager",
+      "kind": "read",
+      "sources": [
+        "loctable:pager"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "paired",
+      "label": "paired",
+      "kind": "read",
+      "sources": [
+        "loctable:paired"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "passkey-pairing-request-description",
+      "label": "passkey_pairing_request_description",
+      "kind": "read",
+      "sources": [
+        "loctable:passkey_pairing_request_description"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "passkey-pairing-request-title",
+      "label": "passkey_pairing_request_title",
+      "kind": "read",
+      "sources": [
+        "loctable:passkey_pairing_request_title"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "pda",
+      "label": "pda",
+      "kind": "read",
+      "sources": [
+        "loctable:pda"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "pincode-pairing-request-title",
+      "label": "pincode_pairing_request_title",
+      "kind": "read",
+      "sources": [
+        "loctable:pincode_pairing_request_title"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "portableaudio",
+      "label": "portableaudio",
+      "kind": "read",
+      "sources": [
+        "loctable:portableaudio"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "printer",
+      "label": "printer",
+      "kind": "read",
+      "sources": [
+        "loctable:printer"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "printer-setup-description",
+      "label": "printer_setup_description",
+      "kind": "read",
+      "sources": [
+        "loctable:printer_setup_description"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "product-id",
+      "label": "product_id",
+      "kind": "read",
+      "sources": [
+        "loctable:product_id"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remotecontrol",
+      "label": "remotecontrol",
+      "kind": "read",
+      "sources": [
+        "loctable:remotecontrol"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove",
+      "label": "remove",
+      "kind": "sheet",
+      "sources": [
+        "loctable:remove"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove-description",
+      "label": "remove_description",
+      "kind": "sheet",
+      "sources": [
+        "loctable:remove_description"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "rename",
+      "label": "rename",
+      "kind": "read",
+      "sources": [
+        "loctable:rename"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "scanner",
+      "label": "scanner",
+      "kind": "read",
+      "sources": [
+        "loctable:scanner"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sensor",
+      "label": "sensor",
+      "kind": "read",
+      "sources": [
+        "loctable:sensor"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "serial-number",
+      "label": "serial_number",
+      "kind": "read",
+      "sources": [
+        "loctable:serial_number"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server",
+      "label": "server",
+      "kind": "read",
+      "sources": [
+        "loctable:server"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "services",
+      "label": "services",
+      "kind": "read",
+      "sources": [
+        "loctable:services"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "settopbox",
+      "label": "settopbox",
+      "kind": "read",
+      "sources": [
+        "loctable:settopbox"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "should-not-turn-off-bluetooth",
+      "label": "should_not_turn_off_bluetooth",
+      "kind": "read",
+      "sources": [
+        "loctable:should_not_turn_off_bluetooth"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "should-not-turn-off-bluetooth-description",
+      "label": "should_not_turn_off_bluetooth_description",
+      "kind": "read",
+      "sources": [
+        "loctable:should_not_turn_off_bluetooth_description"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "show-in-find-my",
+      "label": "show_in_find_my",
+      "kind": "toggle",
+      "sources": [
+        "loctable:show_in_find_my"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "smart-routing-automatically",
+      "label": "smart_routing_automatically",
+      "kind": "read",
+      "sources": [
+        "loctable:smart_routing_automatically"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "smart-routing-connect",
+      "label": "smart_routing_connect",
+      "kind": "read",
+      "sources": [
+        "loctable:smart_routing_connect"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "smart-routing-last-connected",
+      "label": "smart_routing_last_connected",
+      "kind": "read",
+      "sources": [
+        "loctable:smart_routing_last_connected"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "speaker",
+      "label": "speaker",
+      "kind": "read",
+      "sources": [
+        "loctable:speaker"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "speaker-settings",
+      "label": "speaker_settings",
+      "kind": "read",
+      "sources": [
+        "loctable:speaker_settings"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "state",
+      "label": "state",
+      "kind": "read",
+      "sources": [
+        "loctable:state"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tablet",
+      "label": "tablet",
+      "kind": "read",
+      "sources": [
+        "loctable:tablet"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "toycontroller",
+      "label": "toycontroller",
+      "kind": "read",
+      "sources": [
+        "loctable:toycontroller"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "trackpad-settings",
+      "label": "trackpad_settings",
+      "kind": "read",
+      "sources": [
+        "loctable:trackpad_settings"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "transport",
+      "label": "transport",
+      "kind": "read",
+      "sources": [
+        "loctable:transport"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "turn-off",
+      "label": "turn_off",
+      "kind": "read",
+      "sources": [
+        "loctable:turn_off"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "unable-to-turn-off-bluetooth",
+      "label": "unable_to_turn_off_bluetooth",
+      "kind": "read",
+      "sources": [
+        "loctable:unable_to_turn_off_bluetooth"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "unknown-2",
+      "label": "unknown",
+      "kind": "read",
+      "sources": [
+        "loctable:unknown"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "unpair-confirm",
+      "label": "unpair_confirm",
+      "kind": "sheet",
+      "sources": [
+        "loctable:unpair_confirm"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "unplug-to-disconnect",
+      "label": "unplug_to_disconnect",
+      "kind": "read",
+      "sources": [
+        "loctable:unplug_to_disconnect"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "unplug-to-forget",
+      "label": "unplug_to_forget",
+      "kind": "read",
+      "sources": [
+        "loctable:unplug_to_forget"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vcr",
+      "label": "vcr",
+      "kind": "read",
+      "sources": [
+        "loctable:vcr"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vendor-id",
+      "label": "vendor_id",
+      "kind": "read",
+      "sources": [
+        "loctable:vendor_id"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "version",
+      "label": "version",
+      "kind": "read",
+      "sources": [
+        "loctable:version"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "videocamera",
+      "label": "videocamera",
+      "kind": "read",
+      "sources": [
+        "loctable:videocamera"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "videoconferencing",
+      "label": "videoconferencing",
+      "kind": "read",
+      "sources": [
+        "loctable:videoconferencing"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "videodisplay",
+      "label": "videodisplay",
+      "kind": "read",
+      "sources": [
+        "loctable:videodisplay"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "watch",
+      "label": "watch",
+      "kind": "read",
+      "sources": [
+        "loctable:watch"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wearablecomputer",
+      "label": "wearablecomputer",
+      "kind": "read",
+      "sources": [
+        "loctable:wearablecomputer"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "yes",
+      "label": "yes",
+      "kind": "read",
+      "sources": [
+        "loctable:yes"
+      ],
+      "store": null,
+      "state": "identified"
     }
   ]
 }

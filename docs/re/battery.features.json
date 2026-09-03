@@ -5,13 +5,18 @@
   "wave": 2,
   "title": "Battery",
   "appex": "/System/Library/ExtensionKit/Extensions/PowerPreferences.appex",
-  "home": { "low_power_mode": false },
+  "home": {
+    "low_power_mode": false
+  },
   "features": [
     {
       "id": "low-power-mode",
       "label": "Low Power Mode (no distinct loctable string on this host)",
       "kind": "toggle",
-      "sources": ["ax", "manual"],
+      "sources": [
+        "ax",
+        "manual"
+      ],
       "store": "pmset -g / per-UUID com.apple.PowerManagement.<UUID>.plist LowPowerMode (AC Power + Battery Power dicts)",
       "state": "crate",
       "home": false,
@@ -21,7 +26,10 @@
       "id": "battery-health",
       "label": "Battery Health",
       "kind": "sheet",
-      "sources": ["searchTerms:batteryhealth", "manual"],
+      "sources": [
+        "searchTerms:batteryhealth",
+        "manual"
+      ],
       "store": "IOPowerSources/AppleSmartBattery + PowerUI smart-charging service",
       "state": "identified",
       "notes": "Condition, maximum capacity, service message and Optimized Battery Charging."
@@ -30,7 +38,9 @@
       "id": "battery-usage",
       "label": "Battery",
       "kind": "read",
-      "sources": ["searchTerms:currentSource"],
+      "sources": [
+        "searchTerms:currentSource"
+      ],
       "store": "PowerLog.framework",
       "state": "identified",
       "notes": "Battery-level and screen-on/energy-usage history charts."
@@ -39,7 +49,9 @@
       "id": "ups",
       "label": "UPS",
       "kind": "nav",
-      "sources": ["searchTerms:currentSource"],
+      "sources": [
+        "searchTerms:currentSource"
+      ],
       "store": "IOPowerSources UPS preferences",
       "state": "identified",
       "notes": "Desktop-only, hardware-dependent."
@@ -48,7 +60,9 @@
       "id": "power-nap",
       "label": "Power Nap",
       "kind": "toggle",
-      "sources": ["searchTerms:options"],
+      "sources": [
+        "searchTerms:options"
+      ],
       "store": "com.apple.PowerManagement DarkWakeBackgroundTasks",
       "state": "identified"
     },
@@ -56,7 +70,9 @@
       "id": "wake-for-network-access",
       "label": "Wake for network access",
       "kind": "enum",
-      "sources": ["searchTerms:options"],
+      "sources": [
+        "searchTerms:options"
+      ],
       "store": "com.apple.PowerManagement Wake On LAN",
       "state": "identified"
     },
@@ -64,7 +80,9 @@
       "id": "automatic-graphics-switching",
       "label": "Automatic Graphics Switching",
       "kind": "toggle",
-      "sources": ["searchTerms:options"],
+      "sources": [
+        "searchTerms:options"
+      ],
       "store": "AppleGraphicsControl preferences",
       "state": "identified",
       "notes": "Only shown on dual-GPU Macs."
@@ -73,7 +91,9 @@
       "id": "optimize-video-streaming",
       "label": "Optimize video streaming while on battery",
       "kind": "toggle",
-      "sources": ["searchTerms:options"],
+      "sources": [
+        "searchTerms:options"
+      ],
       "store": "com.apple.PowerManagement",
       "state": "identified"
     },
@@ -81,7 +101,9 @@
       "id": "slightly-dim-display",
       "label": "Slightly dim the display on battery",
       "kind": "toggle",
-      "sources": ["searchTerms:options"],
+      "sources": [
+        "searchTerms:options"
+      ],
       "store": "com.apple.PowerManagement ReduceBrightness",
       "state": "identified"
     },
@@ -89,7 +111,9 @@
       "id": "prevent-automatic-sleep",
       "label": "Prevent automatic sleeping on power adapter when the display is off",
       "kind": "toggle",
-      "sources": ["searchTerms:options"],
+      "sources": [
+        "searchTerms:options"
+      ],
       "store": "com.apple.PowerManagement SleepDisabled",
       "state": "identified"
     },
@@ -894,15 +918,734 @@
       "state": "identified"
     },
     {
-      "id": "_truncated",
-      "label": "(loctable truncated at 80 keys)",
+      "id": "fully-charged",
+      "label": "FULLY_CHARGED",
       "kind": "read",
       "sources": [
-        "loctable"
+        "loctable:FULLY_CHARGED"
       ],
       "store": null,
-      "state": "identified",
-      "notes": "Full loctable larger; identify pass will expand."
+      "state": "identified"
+    },
+    {
+      "id": "hdr-streaming",
+      "label": "HDR_STREAMING",
+      "kind": "read",
+      "sources": [
+        "loctable:HDR_STREAMING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "hourly-graph-title-fmt",
+      "label": "HOURLY_GRAPH_TITLE_FMT",
+      "kind": "read",
+      "sources": [
+        "loctable:HOURLY_GRAPH_TITLE_FMT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "last-charged-to-fmt",
+      "label": "LAST_CHARGED_TO_FMT",
+      "kind": "read",
+      "sources": [
+        "loctable:LAST_CHARGED_TO_FMT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "learn-more",
+      "label": "LEARN_MORE",
+      "kind": "read",
+      "sources": [
+        "loctable:LEARN_MORE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-desktop-mode-header",
+      "label": "MAC_CHARGE_DESKTOP_MODE_HEADER",
+      "kind": "enum",
+      "sources": [
+        "loctable:MAC_CHARGE_DESKTOP_MODE_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-desktop-mode-header-url",
+      "label": "MAC_CHARGE_DESKTOP_MODE_HEADER_URL",
+      "kind": "enum",
+      "sources": [
+        "loctable:MAC_CHARGE_DESKTOP_MODE_HEADER_URL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-limit-description",
+      "label": "MAC_CHARGE_LIMIT_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_CHARGE_LIMIT_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-limit-desktop-mode-description",
+      "label": "MAC_CHARGE_LIMIT_DESKTOP_MODE_DESCRIPTION",
+      "kind": "enum",
+      "sources": [
+        "loctable:MAC_CHARGE_LIMIT_DESKTOP_MODE_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-limit-override-description",
+      "label": "MAC_CHARGE_LIMIT_OVERRIDE_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_CHARGE_LIMIT_OVERRIDE_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-limit-to-full",
+      "label": "MAC_CHARGE_LIMIT_TO_FULL",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_CHARGE_LIMIT_TO_FULL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-charge-limit-to-full-alert-title",
+      "label": "MAC_CHARGE_LIMIT_TO_FULL_ALERT_TITLE",
+      "kind": "sheet",
+      "sources": [
+        "loctable:MAC_CHARGE_LIMIT_TO_FULL_ALERT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-gauging-mitigation-header",
+      "label": "MAC_GAUGING_MITIGATION_HEADER",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_GAUGING_MITIGATION_HEADER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-gauging-mitigation-header-url",
+      "label": "MAC_GAUGING_MITIGATION_HEADER_URL",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_GAUGING_MITIGATION_HEADER_URL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-slow-charger",
+      "label": "MAC_SLOW_CHARGER",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_SLOW_CHARGER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "mac-slow-charger-url",
+      "label": "MAC_SLOW_CHARGER_URL",
+      "kind": "read",
+      "sources": [
+        "loctable:MAC_SLOW_CHARGER_URL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "never",
+      "label": "NEVER",
+      "kind": "read",
+      "sources": [
+        "loctable:NEVER"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "never-sleep",
+      "label": "NEVER_SLEEP",
+      "kind": "read",
+      "sources": [
+        "loctable:NEVER_SLEEP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "obc",
+      "label": "OBC",
+      "kind": "read",
+      "sources": [
+        "loctable:OBC"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "obc-schedule-deadline",
+      "label": "OBC_SCHEDULE_DEADLINE",
+      "kind": "read",
+      "sources": [
+        "loctable:OBC_SCHEDULE_DEADLINE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "one-hour",
+      "label": "ONE_HOUR",
+      "kind": "read",
+      "sources": [
+        "loctable:ONE_HOUR"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "one-min",
+      "label": "ONE_MIN",
+      "kind": "read",
+      "sources": [
+        "loctable:ONE_MIN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-adapter-es",
+      "label": "POWER_ADAPTER_ES",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_ADAPTER_ES"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-adapter-title",
+      "label": "POWER_ADAPTER_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_ADAPTER_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-consumption-cancel",
+      "label": "POWER_CONSUMPTION_CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_CONSUMPTION_CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-consumption-info",
+      "label": "POWER_CONSUMPTION_INFO",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_CONSUMPTION_INFO"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-consumption-ok",
+      "label": "POWER_CONSUMPTION_OK",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_CONSUMPTION_OK"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-consumption-restore",
+      "label": "POWER_CONSUMPTION_RESTORE",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_CONSUMPTION_RESTORE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "power-consumption-warning",
+      "label": "POWER_CONSUMPTION_WARNING",
+      "kind": "read",
+      "sources": [
+        "loctable:POWER_CONSUMPTION_WARNING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "reduce-brightness-battery",
+      "label": "REDUCE_BRIGHTNESS_BATTERY",
+      "kind": "read",
+      "sources": [
+        "loctable:REDUCE_BRIGHTNESS_BATTERY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "reduce-brightness-ups",
+      "label": "REDUCE_BRIGHTNESS_UPS",
+      "kind": "read",
+      "sources": [
+        "loctable:REDUCE_BRIGHTNESS_UPS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "restart-on-hang",
+      "label": "RESTART_ON_HANG",
+      "kind": "read",
+      "sources": [
+        "loctable:RESTART_ON_HANG"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "restart-on-power-failure",
+      "label": "RESTART_ON_POWER_FAILURE",
+      "kind": "read",
+      "sources": [
+        "loctable:RESTART_ON_POWER_FAILURE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "restore-defaults",
+      "label": "RESTORE_DEFAULTS",
+      "kind": "read",
+      "sources": [
+        "loctable:RESTORE_DEFAULTS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-alert-title",
+      "label": "SC_ALERT_TITLE",
+      "kind": "sheet",
+      "sources": [
+        "loctable:SC_ALERT_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-cancel",
+      "label": "SC_CANCEL",
+      "kind": "read",
+      "sources": [
+        "loctable:SC_CANCEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-temp-disable",
+      "label": "SC_TEMP_DISABLE",
+      "kind": "toggle",
+      "sources": [
+        "loctable:SC_TEMP_DISABLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-temp-disable-text-fmt",
+      "label": "SC_TEMP_DISABLE_TEXT_FMT",
+      "kind": "toggle",
+      "sources": [
+        "loctable:SC_TEMP_DISABLE_TEXT_FMT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-text-fmt",
+      "label": "SC_TEXT_FMT",
+      "kind": "read",
+      "sources": [
+        "loctable:SC_TEXT_FMT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-title",
+      "label": "SC_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SC_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "sc-turn-off",
+      "label": "SC_TURN_OFF",
+      "kind": "read",
+      "sources": [
+        "loctable:SC_TURN_OFF"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-at-text",
+      "label": "SCHEDULE_AT_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_AT_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-cancel-text",
+      "label": "SCHEDULE_CANCEL_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_CANCEL_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-everyday",
+      "label": "SCHEDULE_EVERYDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_EVERYDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-friday",
+      "label": "SCHEDULE_FRIDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_FRIDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-monday",
+      "label": "SCHEDULE_MONDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_MONDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-ok-text",
+      "label": "SCHEDULE_OK_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_OK_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-restart",
+      "label": "SCHEDULE_RESTART",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_RESTART"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-saturday",
+      "label": "SCHEDULE_SATURDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_SATURDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-shutdown",
+      "label": "SCHEDULE_SHUTDOWN",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_SHUTDOWN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-sleep",
+      "label": "SCHEDULE_SLEEP",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_SLEEP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-startup-checkbox-string",
+      "label": "SCHEDULE_STARTUP_CHECKBOX_STRING",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_STARTUP_CHECKBOX_STRING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-sunday",
+      "label": "SCHEDULE_SUNDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_SUNDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-thursday",
+      "label": "SCHEDULE_THURSDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_THURSDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-title",
+      "label": "SCHEDULE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-tuesday",
+      "label": "SCHEDULE_TUESDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_TUESDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-warning",
+      "label": "SCHEDULE_WARNING",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_WARNING"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-wednesday",
+      "label": "SCHEDULE_WEDNESDAY",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_WEDNESDAY"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-weekdays",
+      "label": "SCHEDULE_WEEKDAYS",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_WEEKDAYS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "schedule-weekends",
+      "label": "SCHEDULE_WEEKENDS",
+      "kind": "read",
+      "sources": [
+        "loctable:SCHEDULE_WEEKENDS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "screen-on-usage-graph-title",
+      "label": "SCREEN_ON_USAGE_GRAPH_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:SCREEN_ON_USAGE_GRAPH_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "show-battery-status",
+      "label": "SHOW_BATTERY_STATUS",
+      "kind": "toggle",
+      "sources": [
+        "loctable:SHOW_BATTERY_STATUS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "show-ups-status",
+      "label": "SHOW_UPS_STATUS",
+      "kind": "toggle",
+      "sources": [
+        "loctable:SHOW_UPS_STATUS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "three-hours",
+      "label": "THREE_HOURS",
+      "kind": "read",
+      "sources": [
+        "loctable:THREE_HOURS"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "time-until-charged",
+      "label": "TIME_UNTIL_CHARGED",
+      "kind": "read",
+      "sources": [
+        "loctable:TIME_UNTIL_CHARGED"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ups-charge-text",
+      "label": "UPS_CHARGE_TEXT",
+      "kind": "read",
+      "sources": [
+        "loctable:UPS_CHARGE_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ups-level",
+      "label": "UPS_LEVEL",
+      "kind": "read",
+      "sources": [
+        "loctable:UPS_LEVEL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ups-model-text",
+      "label": "UPS_MODEL_TEXT",
+      "kind": "enum",
+      "sources": [
+        "loctable:UPS_MODEL_TEXT"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "ups-title",
+      "label": "UPS_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:UPS_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "usage-time",
+      "label": "USAGE_TIME",
+      "kind": "read",
+      "sources": [
+        "loctable:USAGE_TIME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "usage-title",
+      "label": "USAGE_TITLE",
+      "kind": "read",
+      "sources": [
+        "loctable:USAGE_TITLE"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wake-on-lan",
+      "label": "WAKE_ON_LAN",
+      "kind": "read",
+      "sources": [
+        "loctable:WAKE_ON_LAN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "wake-on-lan-description",
+      "label": "WAKE_ON_LAN_DESCRIPTION",
+      "kind": "read",
+      "sources": [
+        "loctable:WAKE_ON_LAN_DESCRIPTION"
+      ],
+      "store": null,
+      "state": "identified"
     }
   ]
 }

@@ -11,7 +11,10 @@
       "id": "configurations",
       "label": "VPN options",
       "kind": "nav",
-      "sources": ["searchTerms:VPN", "manual"],
+      "sources": [
+        "searchTerms:VPN",
+        "manual"
+      ],
       "store": "NetworkExtension preferences + SystemConfiguration legacy VPN services",
       "state": "slint",
       "home": [],
@@ -21,7 +24,9 @@
       "id": "connection",
       "label": "Connect or disconnect VPN",
       "kind": "toggle",
-      "sources": ["searchTerms:VPN"],
+      "sources": [
+        "searchTerms:VPN"
+      ],
       "store": "NEVPNManager connection/XPC state",
       "state": "crate",
       "notes": "scutil --nc start/stop implemented; no disposable configured VPN exists on this host for live mutation."
@@ -30,7 +35,9 @@
       "id": "on-demand",
       "label": "VPN on Demand",
       "kind": "nav",
-      "sources": ["searchTerms:VPN on Demand"],
+      "sources": [
+        "searchTerms:VPN on Demand"
+      ],
       "store": "NetworkExtension on-demand rules",
       "state": "identified"
     },
@@ -38,17 +45,22 @@
       "id": "providers",
       "label": "Installed NetworkExtension providers",
       "kind": "read",
-      "sources": ["manual", "systemextensionsctl"],
+      "sources": [
+        "manual",
+        "systemextensionsctl"
+      ],
       "store": "system extension registry",
       "state": "slint",
-      "home": ["com.paloaltonetworks.GlobalProtect.client.extension"]
+      "home": [
+        "com.paloaltonetworks.GlobalProtect.client.extension"
+      ]
     },
     {
-      "id": "about-vpns-&-privacy\u2026",
-      "label": "About VPNs & Privacy\u2026",
+      "id": "about-vpns-&-privacy…",
+      "label": "About VPNs & Privacy…",
       "kind": "read",
       "sources": [
-        "loctable:About VPNs & Privacy\u2026"
+        "loctable:About VPNs & Privacy…"
       ],
       "store": null,
       "state": "identified"
@@ -844,15 +856,384 @@
       "state": "identified"
     },
     {
-      "id": "_truncated",
-      "label": "(loctable truncated at 80 keys)",
+      "id": "plugin",
+      "label": "plugin",
       "kind": "read",
       "sources": [
-        "loctable"
+        "loctable:plugin"
       ],
       "store": null,
-      "state": "identified",
-      "notes": "Full loctable larger; identify pass will expand."
+      "state": "identified"
+    },
+    {
+      "id": "relay-server",
+      "label": "Relay server",
+      "kind": "read",
+      "sources": [
+        "loctable:Relay server"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remote-id",
+      "label": "Remote ID",
+      "kind": "read",
+      "sources": [
+        "loctable:Remote ID"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove",
+      "label": "Remove",
+      "kind": "sheet",
+      "sources": [
+        "loctable:Remove"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "remove-configuration",
+      "label": "Remove Configuration…",
+      "kind": "sheet",
+      "sources": [
+        "loctable:Remove Configuration…"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "rename-configuration",
+      "label": "Rename Configuration",
+      "kind": "read",
+      "sources": [
+        "loctable:Rename Configuration"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "required",
+      "label": "Required",
+      "kind": "read",
+      "sources": [
+        "loctable:Required"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "router",
+      "label": "Router",
+      "kind": "read",
+      "sources": [
+        "loctable:Router"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "rsa-securid",
+      "label": "RSA SecurID",
+      "kind": "read",
+      "sources": [
+        "loctable:RSA SecurID"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "search-domains",
+      "label": "Search Domains",
+      "kind": "read",
+      "sources": [
+        "loctable:Search Domains"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "secure-proxy-https",
+      "label": "Secure Proxy (HTTPS)",
+      "kind": "read",
+      "sources": [
+        "loctable:Secure Proxy (HTTPS)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "select",
+      "label": "Select",
+      "kind": "read",
+      "sources": [
+        "loctable:Select"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "select-your-machine-authentication-certificate",
+      "label": "Select your machine authentication certificate",
+      "kind": "read",
+      "sources": [
+        "loctable:Select your machine authentication certificate"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "select-your-user-authentication-certificate",
+      "label": "Select your user authentication certificate",
+      "kind": "read",
+      "sources": [
+        "loctable:Select your user authentication certificate"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "select-2",
+      "label": "Select…",
+      "kind": "read",
+      "sources": [
+        "loctable:Select…"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "send-all-traffic-over-vpn-connection",
+      "label": "Send all traffic over VPN connection",
+      "kind": "read",
+      "sources": [
+        "loctable:Send all traffic over VPN connection"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "kind": "read",
+      "sources": [
+        "loctable:Server"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "server-address",
+      "label": "Server address",
+      "kind": "read",
+      "sources": [
+        "loctable:Server address"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "shared-secret",
+      "label": "Shared Secret",
+      "kind": "read",
+      "sources": [
+        "loctable:Shared Secret"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "socks-proxy",
+      "label": "SOCKS Proxy",
+      "kind": "read",
+      "sources": [
+        "loctable:SOCKS Proxy"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "kind": "read",
+      "sources": [
+        "loctable:Status"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "status-time",
+      "label": "STATUS_TIME",
+      "kind": "read",
+      "sources": [
+        "loctable:STATUS_TIME"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "subnet-mask",
+      "label": "Subnet Mask",
+      "kind": "read",
+      "sources": [
+        "loctable:Subnet Mask"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "tcp-ip",
+      "label": "TCP/IP",
+      "kind": "read",
+      "sources": [
+        "loctable:TCP/IP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "this-action-cannot-be-undone",
+      "label": "This action cannot be undone.",
+      "kind": "read",
+      "sources": [
+        "loctable:This action cannot be undone."
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "transparent-proxy",
+      "label": "Transparent Proxy",
+      "kind": "read",
+      "sources": [
+        "loctable:Transparent Proxy"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "type",
+      "label": "Type",
+      "kind": "enum",
+      "sources": [
+        "loctable:Type"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "url",
+      "label": "URL",
+      "kind": "read",
+      "sources": [
+        "loctable:URL"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "url-filter",
+      "label": "URL Filter",
+      "kind": "read",
+      "sources": [
+        "loctable:URL Filter"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "use-verbose-logging",
+      "label": "Use verbose logging",
+      "kind": "read",
+      "sources": [
+        "loctable:Use verbose logging"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "user-authentication",
+      "label": "User Authentication",
+      "kind": "read",
+      "sources": [
+        "loctable:User Authentication"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "username",
+      "label": "Username",
+      "kind": "read",
+      "sources": [
+        "loctable:Username"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "using-ppp",
+      "label": "Using PPP",
+      "kind": "read",
+      "sources": [
+        "loctable:Using PPP"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vpn",
+      "label": "VPN",
+      "kind": "read",
+      "sources": [
+        "loctable:VPN"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vpn-relays",
+      "label": "VPN & Relays",
+      "kind": "read",
+      "sources": [
+        "loctable:VPN & Relays"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "vpntype-command",
+      "label": "VPNTYPE_COMMAND",
+      "kind": "enum",
+      "sources": [
+        "loctable:VPNTYPE_COMMAND"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "web-proxy-http",
+      "label": "Web Proxy (HTTP)",
+      "kind": "read",
+      "sources": [
+        "loctable:Web Proxy (HTTP)"
+      ],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "your-credentials-may-be-sent-unencrypted",
+      "label": "Your credentials may be sent unencrypted",
+      "kind": "read",
+      "sources": [
+        "loctable:Your credentials may be sent unencrypted"
+      ],
+      "store": null,
+      "state": "identified"
     }
   ]
 }
