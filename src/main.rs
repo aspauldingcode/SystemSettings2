@@ -26,7 +26,7 @@ enum Kind {
 
 #[derive(Clone)]
 struct LiveField {
-    key: &'static str,
+    key: String,
     value: String,
     kind: Kind,
 }
@@ -68,7 +68,7 @@ fn seed() -> Vec<Page> {
     for pane in general::hosted_panes() {
         // Hub rows: Apple title as key (matches Settings buttons).
         general_fields.push(LiveField {
-            key: pane.title,
+            key: pane.title.into(),
             value: "›".into(),
             kind: Kind::Fixed,
         });
@@ -319,12 +319,12 @@ fn sound_fields() -> Vec<LiveField> {
     ];
     if let Some(status) = status {
         fields.extend(status.output_devices.into_iter().map(|device| LiveField {
-            key: "output-device",
+            key: "output-device".into(),
             value: device.name,
             kind: Kind::Fixed,
         }));
         fields.extend(status.input_devices.into_iter().map(|device| LiveField {
-            key: "input-device",
+            key: "input-device".into(),
             value: device.name,
             kind: Kind::Fixed,
         }));
@@ -449,7 +449,7 @@ fn focus_fields() -> Vec<LiveField> {
     )];
     if let Some(status) = focus {
         fields.extend(status.modes.into_iter().map(|mode| LiveField {
-            key: "mode",
+            key: "mode".into(),
             value: format!(
                 "{}{} · {} triggers",
                 if mode.active { "● " } else { "" },
@@ -546,7 +546,7 @@ fn battery_fields() -> Vec<LiveField> {
 
 fn wifi_fields() -> Vec<LiveField> {
     let w = wifi::get().ok();
-    vec![
+    let mut fields = vec![
         live(
             "power",
             if w.as_ref().map(|s| s.power).unwrap_or(true) {
@@ -638,7 +638,32 @@ fn wifi_fields() -> Vec<LiveField> {
             },
             Kind::Toggle,
         ),
-    ]
+    ];
+    if let Ok(networks) = wifi::known_networks() {
+        for network in networks {
+            fields.push(live(
+                format!("auto-join:{}", network.ssid),
+                on_off(Some(network.auto_join)),
+                Kind::Toggle,
+            ));
+            fields.push(live(
+                format!("low-data-mode:{}", network.ssid),
+                on_off(Some(network.low_data_mode)),
+                Kind::Toggle,
+            ));
+            fields.push(live(
+                format!("limit-ip-tracking:{}", network.ssid),
+                on_off(Some(network.limit_ip_tracking)),
+                Kind::Toggle,
+            ));
+            fields.push(live(
+                format!("private-address:{}", network.ssid),
+                network.private_address_mode.as_deref().unwrap_or("default"),
+                Kind::Cycle(&["default", "fixed", "rotating", "off"]),
+            ));
+        }
+    }
+    fields
 }
 
 fn format_saver_delay(seconds: i32) -> String {
@@ -681,9 +706,9 @@ fn page(id: &'static str, label: &'static str, fields: Vec<LiveField>) -> Page {
     Page { id, label, fields }
 }
 
-fn live(key: &'static str, value: &str, kind: Kind) -> LiveField {
+fn live(key: impl Into<String>, value: &str, kind: Kind) -> LiveField {
     LiveField {
-        key,
+        key: key.into(),
         value: value.into(),
         kind,
     }
@@ -715,15 +740,15 @@ fn apply(page_id: &str, field: &LiveField) {
         return;
     }
     let result = if page_id == "appearance" {
-        appearance::apply_field(field.key, &field.value)
+        appearance::apply_field(&field.key, &field.value)
     } else if page_id == "wallpaper" {
-        wallpaper::apply_field(field.key, &field.value)
+        wallpaper::apply_field(&field.key, &field.value)
     } else if page_id == "wifi" {
-        wifi::apply_field(field.key, &field.value)
+        wifi::apply_field(&field.key, &field.value)
     } else if page_id == "battery" {
-        battery::apply_field(field.key, &field.value)
+        battery::apply_field(&field.key, &field.value)
     } else if page_id == "network" {
-        network::apply_field(field.key, &field.value)
+        network::apply_field(&field.key, &field.value)
     } else {
         Ok(())
     };
@@ -761,7 +786,7 @@ fn paint(ui: &AppWindow, state: &State) {
         .fields
         .iter()
         .map(|f| Field {
-            key: s(f.key),
+            key: s(&f.key),
             value: s(&f.value),
         })
         .collect::<Vec<_>>();

@@ -506,6 +506,40 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         w.hardware_address.as_deref().unwrap_or("—"),
     );
     print_one("known-networks", key, w.known_network_count);
+    if key == Some("known-networks") {
+        if let Ok(networks) = wifi::known_networks() {
+            for network in networks {
+                println!(
+                    "network.{}.auto-join={}",
+                    network.ssid,
+                    if network.auto_join { "on" } else { "off" }
+                );
+                println!(
+                    "network.{}.low-data-mode={}",
+                    network.ssid,
+                    if network.low_data_mode { "on" } else { "off" }
+                );
+                println!(
+                    "network.{}.limit-ip-tracking={}",
+                    network.ssid,
+                    if network.limit_ip_tracking {
+                        "on"
+                    } else {
+                        "off"
+                    }
+                );
+                println!(
+                    "network.{}.private-address={}",
+                    network.ssid,
+                    network.private_address_mode.as_deref().unwrap_or("default")
+                );
+                println!(
+                    "network.{}.security-types={:?}",
+                    network.ssid, network.security_types
+                );
+            }
+        }
+    }
     print_one(
         "ask-to-join-networks",
         key,

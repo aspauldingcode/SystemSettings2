@@ -32,7 +32,7 @@
       "kind": "toggle",
       "sources": ["ax:Automatically join this network", "root-store:known-networks.plist"],
       "store": "known network profile AutoJoinDisabled (absent means enabled), committed through private CoreWiFi XPC",
-      "state": "crate",
+      "state": "slint",
       "home": true,
       "notes": "Injected Settings off+OK created AutoJoinDisabled=true. Privileged Rust auto_join_set(true) removed the inverse key and a fresh Details dump returned AX value 1. The unrelated private-address defaults materialized by Settings OK were removed and connectivity was verified."
     },
@@ -42,7 +42,7 @@
       "kind": "enum",
       "sources": ["ax:Private Wi-Fi address", "root-store:known-networks.plist"],
       "store": "known network profile PrivateMACAddressModeUserSetting: static/fixed, rotating, off; absence uses system default",
-      "state": "crate",
+      "state": "slint",
       "home": "default (resolves to Fixed)",
       "notes": "Injected popup selection Fixed→Rotating plus OK added PrivateMACAddressModeUserSetting=rotating and its timestamp. Privileged Rust read matched rotating; Rust default removed both override fields, and a fresh Details dump resolved to Fixed with connectivity restored."
     },
@@ -52,9 +52,9 @@
       "kind": "toggle",
       "sources": ["ax:Low data mode", "log:Toggled low data mode switch from detail page", "root-store:known-networks.plist"],
       "store": "per-network profile LowDataMode in /Library/Preferences/com.apple.wifi.known-networks.plist; Settings commits through private CoreWiFi profile save",
-      "state": "crate",
+      "state": "slint",
       "home": false,
-      "notes": "Settings trap: injected AX changed 0→1 and OK committed the field. Rust verification: privileged crate write produced Low Data Mode AX value 1 in a fresh Details sheet, then removal restored AX value 0 and connectivity. The direct writer preserves the profile and atomically replaces the root-owned store; only airportd-maintained timestamps changed during reload. Slint per-network UI remains open."
+      "notes": "Settings trap: injected AX changed 0→1 and OK committed the field. Rust verification: privileged crate write produced Low Data Mode AX value 1 in a fresh Details sheet, then removal restored AX value 0 and connectivity. The direct writer preserves the profile and atomically replaces the root-owned store; only airportd-maintained timestamps changed during reload. Slint generates a toggle per root-readable known network."
     },
     {
       "id": "current-network-limit-ip-tracking",
@@ -62,7 +62,7 @@
       "kind": "toggle",
       "sources": ["ax:Limit IP address tracking", "binary:Saving limit ip tracking"],
       "store": "known network profile PrivacyProxyEnabled; absent means enabled, false means disabled",
-      "state": "crate",
+      "state": "slint",
       "home": true,
       "notes": "Precise injected toggle off+OK added PrivacyProxyEnabled=false. Privileged Rust removal restored enabled and a fresh Details dump returned AX value 1. Initial automation exposed an adjacent-switch targeting bug; observer now chooses the first switch after the exact label. All probe side effects were removed."
     },
@@ -92,8 +92,8 @@
       "kind": "nav",
       "sources": ["searchTerms:Advanced", "ax:Advanced…", "manual"],
       "store": null,
-      "state": "identified",
-      "notes": "Injected AX press opened and dumped the live sheet: two administrator switches, legacy-options switch, MAC address, and the complete known-network table with security and per-row menus."
+      "state": "slint",
+      "notes": "Injected AX press opened and dumped the live sheet: two administrator switches, legacy-options switch, MAC address, and the complete known-network table with security and per-row menus. Slint now represents these crate-backed controls and generates four editable rows per known network when run with root store access."
     },
     {
       "id": "show-legacy-networks-options",
@@ -453,10 +453,13 @@
       "label": "Networks",
       "kind": "read",
       "sources": [
-        "loctable:Networks"
+        "loctable:Networks",
+        "root-store:known-networks.plist",
+        "cli:ss2 get wifi known-networks"
       ],
-      "store": null,
-      "state": "identified"
+      "store": "/Library/Preferences/com.apple.wifi.known-networks.plist",
+      "state": "slint",
+      "notes": "Pure-Rust inventory decoded 41 profiles on this host with SSID, security types, auto-join, Low Data, IP tracking, and private-address mode. CLI and privileged Slint consume the same crate model."
     },
     {
       "id": "ok",

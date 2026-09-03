@@ -33,6 +33,16 @@ pub struct WifiStatus {
     pub known_network_count: usize,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct KnownNetwork {
+    pub ssid: String,
+    pub auto_join: bool,
+    pub low_data_mode: bool,
+    pub limit_ip_tracking: bool,
+    pub private_address_mode: Option<String>,
+    pub security_types: Vec<String>,
+}
+
 fn networksetup() -> &'static str {
     "/usr/sbin/networksetup"
 }
@@ -189,7 +199,7 @@ pub fn known_network_count() -> Result<usize> {
     Ok(v.into_dictionary().map(|d| d.len()).unwrap_or(0))
 }
 
-fn known_networks() -> Result<plist::Dictionary> {
+fn known_network_dictionary() -> Result<plist::Dictionary> {
     plist::Value::from_file(KNOWN_NETWORKS_PLIST)
         .map_err(|e| Error::Plist(e.to_string()))?
         .into_dictionary()
@@ -209,7 +219,7 @@ fn profile<'a>(
 /// Per-network `LowDataMode` from the root-owned CoreWiFi profile store.
 /// This requires root or equivalent read access.
 pub fn low_data_mode_get(ssid: &str) -> Result<bool> {
-    Ok(profile(&known_networks()?, ssid)?
+    Ok(profile(&known_network_dictionary()?, ssid)?
         .get("LowDataMode")
         .and_then(plist::Value::as_boolean)
         .unwrap_or(false))
@@ -217,7 +227,7 @@ pub fn low_data_mode_get(ssid: &str) -> Result<bool> {
 
 /// `AutoJoinDisabled` is inverse and absent when automatic joining is enabled.
 pub fn auto_join_get(ssid: &str) -> Result<bool> {
-    Ok(!profile(&known_networks()?, ssid)?
+    Ok(!profile(&known_network_dictionary()?, ssid)?
         .get("AutoJoinDisabled")
         .and_then(plist::Value::as_boolean)
         .unwrap_or(false))
@@ -226,7 +236,7 @@ pub fn auto_join_get(ssid: &str) -> Result<bool> {
 /// Missing means enabled; Settings writes `PrivacyProxyEnabled = false` when
 /// "Limit IP address tracking" is disabled for one network.
 pub fn limit_ip_tracking_get(ssid: &str) -> Result<bool> {
-    Ok(profile(&known_networks()?, ssid)?
+    Ok(profile(&known_network_dictionary()?, ssid)?
         .get("PrivacyProxyEnabled")
         .and_then(plist::Value::as_boolean)
         .unwrap_or(true))
@@ -235,13 +245,62 @@ pub fn limit_ip_tracking_get(ssid: &str) -> Result<bool> {
 /// Explicit per-network private-address override. `None` means the system
 /// default (Fixed on this host) applies.
 pub fn private_address_mode_get(ssid: &str) -> Result<Option<String>> {
-    Ok(profile(&known_networks()?, ssid)?
+    Ok(profile(&known_network_dictionary()?, ssid)?
         .get("PrivateMACAddressModeUserSetting")
         .and_then(plist::Value::as_string)
         .map(|value| match value {
             "static" => "fixed".to_owned(),
             other => other.to_owned(),
         }))
+}
+
+/// Root-readable inventory backing the Advanced known-network table.
+pub fn known_networks() -> Result<Vec<KnownNetwork>> {
+    let mut networks = known_network_dictionary()?
+        .into_iter()
+        .filter_map(|(key, value)| {
+            let ssid = key.strip_prefix("wifi.network.ssid.")?.to_owned();
+            let profile = value.into_dictionary()?;
+            let private_address_mode = profile
+                .get("PrivateMACAddressModeUserSetting")
+                .and_then(plist::Value::as_string)
+                .map(|value| match value {
+                    "static" => "fixed".to_owned(),
+                    other => other.to_owned(),
+                });
+            let security_types = profile
+                .get("SupportedSecurityTypes")
+                .map(|value| match value {
+                    plist::Value::String(value) => vec![value.clone()],
+                    plist::Value::Array(values) => values
+                        .iter()
+                        .filter_map(plist::Value::as_string)
+                        .map(str::to_owned)
+                        .collect(),
+                    _ => Vec::new(),
+                })
+                .unwrap_or_default();
+            Some(KnownNetwork {
+                ssid,
+                auto_join: !profile
+                    .get("AutoJoinDisabled")
+                    .and_then(plist::Value::as_boolean)
+                    .unwrap_or(false),
+                low_data_mode: profile
+                    .get("LowDataMode")
+                    .and_then(plist::Value::as_boolean)
+                    .unwrap_or(false),
+                limit_ip_tracking: profile
+                    .get("PrivacyProxyEnabled")
+                    .and_then(plist::Value::as_boolean)
+                    .unwrap_or(true),
+                private_address_mode,
+                security_types,
+            })
+        })
+        .collect::<Vec<_>>();
+    networks.sort_by(|left, right| left.ssid.cmp(&right.ssid));
+    Ok(networks)
 }
 
 fn set_profile_bool(
@@ -298,21 +357,21 @@ fn reload_airportd() -> Result<()> {
 /// Writes the exact profile field observed from Settings. Run as root: the
 /// system store is mode 0600 and airportd must reload it after the atomic save.
 pub fn low_data_mode_set(ssid: &str, enabled: bool) -> Result<()> {
-    let mut networks = known_networks()?;
+    let mut networks = known_network_dictionary()?;
     set_profile_bool(&mut networks, ssid, "LowDataMode", enabled)?;
     write_known_networks(networks)?;
     reload_airportd()
 }
 
 pub fn auto_join_set(ssid: &str, enabled: bool) -> Result<()> {
-    let mut networks = known_networks()?;
+    let mut networks = known_network_dictionary()?;
     set_profile_bool(&mut networks, ssid, "AutoJoinDisabled", !enabled)?;
     write_known_networks(networks)?;
     reload_airportd()
 }
 
 pub fn limit_ip_tracking_set(ssid: &str, enabled: bool) -> Result<()> {
-    let mut networks = known_networks()?;
+    let mut networks = known_network_dictionary()?;
     let profile = networks
         .get_mut(&format!("wifi.network.ssid.{ssid}"))
         .and_then(plist::Value::as_dictionary_mut)
@@ -337,7 +396,7 @@ pub fn private_address_mode_set(ssid: &str, mode: &str) -> Result<()> {
         "off" => Some("off"),
         _ => return Err(Error::Unsupported("private Wi-Fi address mode")),
     };
-    let mut networks = known_networks()?;
+    let mut networks = known_network_dictionary()?;
     let profile = networks
         .get_mut(&format!("wifi.network.ssid.{ssid}"))
         .and_then(plist::Value::as_dictionary_mut)

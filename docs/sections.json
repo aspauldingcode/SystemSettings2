@@ -160,7 +160,7 @@
       "parent": null,
       "status": "in-progress",
       "pct": 4,
-      "notes": "4/82 fully verified: power bidirectionally through injected Settings AX ↔ crate, plus IP/router/active Wi-Fi address reads matched live Details. Low Data, per-network Auto-Join, Limit IP Tracking, and private-address mode are root-store/CLI/C ABI crate slices awaiting per-network Slint. Join prompt enums and all three Advanced switches are live-trapped and wired through crate, CLI/C ABI, and Slint. See docs/re/wifi.md.",
+      "notes": "4/82 fully verified: power bidirectionally through injected Settings AX ↔ crate, plus IP/router/active Wi-Fi address reads matched live Details. All trapped per-network modes, join prompt enums, and Advanced switches are wired through crate, CLI/C ABI, and Slint; privileged Slint dynamically emits four controls for each of 41 decoded known networks. Remaining catalog entries and private current-SSID access are open. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

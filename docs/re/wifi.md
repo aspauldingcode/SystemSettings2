@@ -180,6 +180,14 @@ Rust restored the original false values; fresh Advanced dump
 `rust-admin-controls-restored-1788428990-swiftui.txt` reported all three
 switches at 0.
 
+The root-readable known-network store is now decoded into a pure-Rust
+`KnownNetwork` inventory: SSID, security types, Auto-Join, Low Data, IP
+tracking, and explicit private-address mode. The privileged CLI enumerated 41
+profiles on this host. Slint's field model now supports owned/dynamic keys and
+generates four editable crate-backed rows per profile when launched with
+access to the mode-0600 store; ordinary unprivileged launches still degrade to
+the public summary instead of inventing data.
+
 The extension binary says it saves a modified network profile and imports
 `setLowDataMode:`; the exact private CoreWiFi XPC message remains to be traced.
 LLDB attached to both live Wi-Fi appex processes and resolved
