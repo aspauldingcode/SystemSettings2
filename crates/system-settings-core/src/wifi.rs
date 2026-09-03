@@ -30,6 +30,8 @@ pub struct WifiStatus {
     pub power: bool,
     pub interface: String,
     pub current_network: Option<String>,
+    pub current_security: Option<String>,
+    pub signal_strength_dbm: Option<i64>,
     pub ipv4_address: Option<String>,
     pub router: Option<String>,
     pub wifi_address: Option<String>,
@@ -173,7 +175,7 @@ fn uid_index(value: &plist::Value) -> Option<usize> {
     }
 }
 
-fn ssid_from_scan_archive(bytes: &[u8]) -> Option<String> {
+fn scan_archive_value(bytes: &[u8], name: &str) -> Option<plist::Value> {
     let archive = plist::Value::from_reader(Cursor::new(bytes)).ok()?;
     let objects = archive.as_dictionary()?.get("$objects")?.as_array()?;
     let root = objects.get(1)?.as_dictionary()?;
@@ -181,17 +183,14 @@ fn ssid_from_scan_archive(bytes: &[u8]) -> Option<String> {
     let values = root.get("NS.objects")?.as_array()?;
     keys.iter().zip(values).find_map(|(key, value)| {
         let key = objects.get(uid_index(key)?)?.as_string()?;
-        if key != "SSID_STR" {
+        if key != name {
             return None;
         }
-        objects
-            .get(uid_index(value)?)?
-            .as_string()
-            .map(str::to_owned)
+        objects.get(uid_index(value)?).cloned()
     })
 }
 
-fn current_network_from_dynamic_store(interface: &str) -> Result<Option<String>> {
+fn current_scan_record(interface: &str) -> Result<Option<Vec<u8>>> {
     let mut child = Command::new("/usr/sbin/scutil")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -207,10 +206,47 @@ fn current_network_from_dynamic_store(interface: &str) -> Result<Option<String>>
     let hex = text
         .lines()
         .find_map(|line| line.trim().strip_prefix("CachedScanRecord : <data> 0x"));
-    Ok(hex
-        .and_then(decode_hex)
+    Ok(hex.and_then(decode_hex))
+}
+
+fn current_network_from_dynamic_store(interface: &str) -> Result<Option<String>> {
+    Ok(current_scan_record(interface)?
         .as_deref()
-        .and_then(ssid_from_scan_archive))
+        .and_then(|bytes| scan_archive_value(bytes, "SSID_STR"))
+        .as_ref()
+        .and_then(plist::Value::as_string)
+        .map(str::to_owned))
+}
+
+fn current_signal_strength(interface: &str) -> Result<Option<i64>> {
+    Ok(current_scan_record(interface)?
+        .as_deref()
+        .and_then(|bytes| scan_archive_value(bytes, "RSSI"))
+        .as_ref()
+        .and_then(plist::Value::as_signed_integer))
+}
+
+fn current_security(interface: &str) -> Result<Option<String>> {
+    let Some(record) = current_scan_record(interface)? else {
+        return Ok(None);
+    };
+    let flag = |key: &str| {
+        scan_archive_value(&record, key)
+            .as_ref()
+            .and_then(plist::Value::as_boolean)
+            .unwrap_or(false)
+    };
+    Ok(if flag("ALLOW_WPA3_SAE") {
+        Some("WPA3 Personal".into())
+    } else if flag("ALLOW_WPA2_PSK") {
+        Some("WPA2 Personal".into())
+    } else if flag("ALLOW_WPA2_EAP") || flag("ALLOW_WPA_EAP") {
+        Some("Enterprise".into())
+    } else if flag("WEP40") || flag("WEPOPENSYSTEM") {
+        Some("WEP".into())
+    } else {
+        Some("None".into())
+    })
 }
 
 fn parse_service_details(text: &str) -> (Option<String>, Option<String>, Option<String>) {
@@ -969,6 +1005,141 @@ fn clear_dhcp_client_id() -> Result<()> {
     Ok(())
 }
 
+fn valid_scutil_token(value: &str) -> bool {
+    value
+        .chars()
+        .all(|character| character.is_ascii_alphanumeric() || ".:-_".contains(character))
+}
+
+fn smb_values() -> (String, String, Vec<String>) {
+    let dictionary = wifi_protocol("SMB").unwrap_or_default();
+    let string = |key: &str| {
+        dictionary
+            .get(key)
+            .and_then(plist::Value::as_string)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let servers = dictionary
+        .get("WINSAddresses")
+        .and_then(plist::Value::as_array)
+        .map(|values| {
+            values
+                .iter()
+                .filter_map(plist::Value::as_string)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    (string("NetBIOSName"), string("Workgroup"), servers)
+}
+
+fn smb_values_set(name: &str, workgroup: &str, servers: &[String]) -> Result<()> {
+    if !valid_scutil_token(name)
+        || !valid_scutil_token(workgroup)
+        || !servers.iter().all(|server| valid_scutil_token(server))
+    {
+        return Err(Error::Unsupported("invalid WINS/NetBIOS value"));
+    }
+    let service_id = wifi_service_id()?;
+    let path = format!("/NetworkServices/{service_id}/SMB");
+    if name.is_empty() && workgroup.is_empty() && servers.is_empty() {
+        let script = format!("remove {path}\ncommit\napply\nquit\n");
+        let mut child = Command::new("/usr/sbin/scutil")
+            .arg("--prefs")
+            .stdin(Stdio::piped())
+            .spawn()?;
+        child
+            .stdin
+            .as_mut()
+            .ok_or(Error::Unsupported("scutil stdin"))?
+            .write_all(script.as_bytes())?;
+        if !child.wait()?.success() {
+            return Err(Error::Unsupported(
+                "scutil SMB removal failed; root is required",
+            ));
+        }
+        return Ok(());
+    }
+    let mut script = String::from("d.init\n");
+    if !name.is_empty() {
+        script.push_str(&format!("d.add NetBIOSName {name}\n"));
+    }
+    if !workgroup.is_empty() {
+        script.push_str(&format!("d.add Workgroup {workgroup}\n"));
+    }
+    if !servers.is_empty() {
+        script.push_str(&format!("d.add WINSAddresses * {}\n", servers.join(" ")));
+    }
+    script.push_str(&format!("set {path}\ncommit\napply\nquit\n"));
+    let mut child = Command::new("/usr/sbin/scutil")
+        .arg("--prefs")
+        .stdin(Stdio::piped())
+        .spawn()?;
+    child
+        .stdin
+        .as_mut()
+        .ok_or(Error::Unsupported("scutil stdin"))?
+        .write_all(script.as_bytes())?;
+    if !child.wait()?.success() {
+        return Err(Error::Unsupported(
+            "scutil SMB write failed; root is required",
+        ));
+    }
+    Ok(())
+}
+
+fn smb_key_set(key: &str, values: &[String]) -> Result<()> {
+    if !values.iter().all(|value| valid_scutil_token(value)) {
+        return Err(Error::Unsupported("invalid WINS/NetBIOS value"));
+    }
+    let service_id = wifi_service_id()?;
+    let path = format!("/NetworkServices/{service_id}/SMB");
+    let mut probe = Command::new("/usr/sbin/scutil")
+        .arg("--prefs")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    probe
+        .stdin
+        .as_mut()
+        .ok_or(Error::Unsupported("scutil stdin"))?
+        .write_all(format!("get {path}\nquit\n").as_bytes())?;
+    let output = probe.wait_with_output()?;
+    let exists = !String::from_utf8_lossy(&output.stdout).contains("No such key")
+        && !String::from_utf8_lossy(&output.stderr).contains("No such key");
+    let mut script = if exists {
+        format!("get {path}\nd.remove {key}\n")
+    } else {
+        String::from("d.init\n")
+    };
+    if !values.is_empty() {
+        let array = key == "WINSAddresses";
+        script.push_str(&format!(
+            "d.add {key} {}{}\n",
+            if array { "* " } else { "" },
+            values.join(" ")
+        ));
+    }
+    script.push_str(&format!("set {path}\ncommit\napply\nquit\n"));
+    let mut child = Command::new("/usr/sbin/scutil")
+        .arg("--prefs")
+        .stdin(Stdio::piped())
+        .spawn()?;
+    child
+        .stdin
+        .as_mut()
+        .ok_or(Error::Unsupported("scutil stdin"))?
+        .write_all(script.as_bytes())?;
+    if !child.wait()?.success() {
+        return Err(Error::Unsupported(
+            "scutil SMB update failed; root is required",
+        ));
+    }
+    Ok(())
+}
+
 fn protocol_string(protocol: &str, key: &str) -> Result<Option<String>> {
     Ok(wifi_protocol(protocol)?
         .get(key)
@@ -1127,6 +1298,53 @@ pub fn ipv6_config_set(method: &str) -> Result<()> {
     }
 }
 
+pub fn netbios_name_get() -> String {
+    let configured = smb_values().0;
+    if !configured.is_empty() {
+        return configured;
+    }
+    Command::new("/usr/sbin/scutil")
+        .args(["--get", "LocalHostName"])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .map(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .trim()
+                .to_ascii_uppercase()
+        })
+        .unwrap_or_default()
+}
+
+pub fn netbios_name_set(name: &str) -> Result<()> {
+    smb_key_set("NetBIOSName", &[name.to_owned()])
+}
+
+pub fn workgroup_get() -> String {
+    let configured = smb_values().1;
+    if configured.is_empty() {
+        "WORKGROUP".into()
+    } else {
+        configured
+    }
+}
+
+pub fn workgroup_set(workgroup: &str) -> Result<()> {
+    smb_key_set("Workgroup", &[workgroup.to_owned()])
+}
+
+pub fn wins_servers_get() -> Vec<String> {
+    smb_values().2
+}
+
+pub fn wins_servers_set(servers: &[String]) -> Result<()> {
+    smb_key_set("WINSAddresses", servers)
+}
+
+pub fn wins_reset() -> Result<()> {
+    smb_values_set("", "", &[])
+}
+
 fn ipv6_manual_value_set(value: &str) -> Result<()> {
     let mut parts = value.splitn(3, ',').map(str::trim);
     let address = parts.next().unwrap_or_default();
@@ -1148,6 +1366,8 @@ pub fn get() -> Result<WifiStatus> {
     Ok(WifiStatus {
         power: power_get()?,
         current_network: current_network(&interface)?,
+        current_security: current_security(&interface)?,
+        signal_strength_dbm: current_signal_strength(&interface)?,
         interface,
         ipv4_address,
         router,
@@ -1213,6 +1433,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "renew-dhcp-lease" => renew_dhcp_lease(),
         "ipv6-config" => ipv6_config_set(next),
         "ipv6-manual" => ipv6_manual_value_set(next),
+        "netbios-name" => netbios_name_set(next),
+        "workgroup" => workgroup_set(next),
+        "wins-servers" => wins_servers_set(&comma_values(next)),
+        "wins-reset" => wins_reset(),
         _ => Err(Error::Unsupported("wifi field")),
     }
 }

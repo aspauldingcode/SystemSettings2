@@ -43,6 +43,7 @@ printf 'activate:Known Network Name\n' > /tmp/ss2-dump.request
 printf 'select:TCP/IP\n' > /tmp/ss2-dump.request
 printf 'menu:Manually\n' > /tmp/ss2-dump.request
 printf 'field:ProxyServerTextField:0=127.0.0.1\n' > /tmp/ss2-dump.request
+printf 'focus:192.0.2.1\n' > /tmp/ss2-dump.request
 printf 'popup-id:ConfigureIPv6Picker\n' > /tmp/ss2-dump.request
 ```
 
@@ -60,6 +61,8 @@ ascends to its `AXRow`, and sets `AXSelected=true` (falling back to `AXPress`).
 `field:<AXIdentifier>:<zero-based occurrence>=<value>` sets an exact
 `AXTextField` value. The occurrence disambiguates repeated proxy server/port
 fields; use it only inside the normal backup/restore probe loop.
+`focus:` focuses an exact text-field identifier or current value so genuine
+keyboard events can exercise SwiftUI's edit binding.
 `popup-id:` opens the exact `AXPopUpButton` identifier when several controls
 share a current value such as "Automatically".
 

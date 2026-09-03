@@ -159,8 +159,8 @@
       "kind": "sidebar",
       "parent": null,
       "status": "in-progress",
-      "pct": 24,
-      "notes": "24/97 actual controls/status outputs verified. IPv4/IPv6 mode APIs, atomic manual IPv6, DHCP renewal/ID, proxy endpoints, and DNS lists add crate/Slint coverage without inflating verified count. Link-Local Settings→Rust and Automatic Rust→Settings are proven; all probes are restored. See docs/re/wifi.md.",
+      "pct": 27,
+      "notes": "27/97 controls verified. NetBIOS name, workgroup, and WINS servers now have genuine Settings keyboard edits→Rust plus Rust→fresh-Settings proof; the absent SMB path and effective MBA/WORKGROUP defaults were restored. IPv4/IPv6/proxy/DNS partial coverage remains honest. See docs/re/wifi.md.",
       "github": {
         "issue": 5,
         "milestone": 3

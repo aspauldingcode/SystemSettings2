@@ -66,7 +66,8 @@ Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  dns-servers, search-domains, proxy-bypass,
                  hardware-config, hardware-mtu, hardware-mtu-custom,
                  ipv4-config, dhcp-client-id, renew-dhcp-lease,
-                 ipv6-config, ipv6-manual=address,prefix,router (root);
+                 ipv6-config, ipv6-manual=address,prefix,router,
+                 netbios-name, workgroup, wins-servers (root);
                  network/interface/IP/router/MAC
                  /known-networks/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
@@ -498,6 +499,18 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         key,
         w.current_network.as_deref().unwrap_or("—"),
     );
+    print_one(
+        "current-security",
+        key,
+        w.current_security.as_deref().unwrap_or("—"),
+    );
+    print_one(
+        "signal-strength",
+        key,
+        w.signal_strength_dbm
+            .map(|value| format!("{value} dBm"))
+            .unwrap_or_else(|| "—".into()),
+    );
     print_one("interface", key, &w.interface);
     print_one(
         "ipv4-address",
@@ -752,10 +765,16 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
         wifi::ipv6_router_get().ok().flatten().unwrap_or_default()
     );
     print_one("ipv6-manual", key, ipv6_manual);
+    print_one("netbios-name", key, wifi::netbios_name_get());
+    print_one("workgroup", key, wifi::workgroup_get());
+    print_one("wins-servers", key, wifi::wins_servers_get().join(","));
+    print_one("wins-reset", key, "action");
     if key.is_some()
         && ![
             "power",
             "current-network",
+            "current-security",
+            "signal-strength",
             "interface",
             "ipv4-address",
             "router",
@@ -790,6 +809,10 @@ fn print_wifi(w: &WifiStatus, key: Option<&str>) {
             "renew-dhcp-lease",
             "ipv6-config",
             "ipv6-manual",
+            "netbios-name",
+            "workgroup",
+            "wins-servers",
+            "wins-reset",
         ]
         .contains(&key.unwrap())
     {

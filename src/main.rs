@@ -585,6 +585,9 @@ fn wifi_fields() -> Vec<LiveField> {
             .unwrap_or_default(),
         wifi::ipv6_router_get().ok().flatten().unwrap_or_default()
     );
+    let netbios_name = wifi::netbios_name_get();
+    let workgroup = wifi::workgroup_get();
+    let wins_servers = wifi::wins_servers_get().join(",");
     let mut fields = vec![
         live(
             "power",
@@ -605,6 +608,21 @@ fn wifi_fields() -> Vec<LiveField> {
             w.as_ref()
                 .and_then(|s| s.current_network.as_deref())
                 .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "current-security",
+            w.as_ref()
+                .and_then(|status| status.current_security.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "signal-strength",
+            &w.as_ref()
+                .and_then(|status| status.signal_strength_dbm)
+                .map(|value| format!("{value} dBm"))
+                .unwrap_or_else(|| "—".into()),
             Kind::Fixed,
         ),
         live(
@@ -813,6 +831,9 @@ fn wifi_fields() -> Vec<LiveField> {
             Kind::Cycle(&["automatic", "manual", "link-local"]),
         ),
         live("ipv6-manual", &ipv6_manual, Kind::Text),
+        live("netbios-name", &netbios_name, Kind::Text),
+        live("workgroup", &workgroup, Kind::Text),
+        live("wins-servers", &wins_servers, Kind::Text),
     ];
     if let Ok(networks) = wifi::known_networks() {
         for network in networks {

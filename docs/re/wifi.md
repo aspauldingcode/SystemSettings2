@@ -309,6 +309,15 @@ Automatic, and fresh dump
 `verify-rust-ipv6-automatic-1788436467-swiftui.txt` rendered the exact picker
 value. Manual `address,prefix,router` remains implemented but unverified.
 
+WINS lives at `/NetworkServices/<Wi-Fi service>/SMB` in raw
+SystemConfiguration preferences. `scutil d.add` without a type marker writes
+a string; `*` writes an array and is therefore used only for WINSAddresses.
+Rust `SS2MAC` / `SS2GROUP` / `192.0.2.1` appeared in fresh dump
+`verify-rust-wins-values2-1788437135-swiftui.txt`. Genuine keyboard edits in
+Settings committed `SS2MAC2`, `SS2GROUP2`, and `192.0.2.2`; Rust read all
+three. Reset removes the entire SMB path. With no explicit values, the UI's
+effective defaults are uppercased LocalHostName (`MBA`) and `WORKGROUP`.
+
 ## Other Network sheet
 
 Injected `Other…` opened “Add a Wi-Fi Network Profile” and captured Network
@@ -348,7 +357,9 @@ address. Tahoe's direct SSID fields are privacy-redacted and
 `State:/Network/Interface/<if>/AirPort` contains an unredacted binary
 `CachedScanRecord`. The crate decodes its NSKeyedArchive object table and
 resolves `SSID_STR`; it returned `Bubbles`, matching live Settings AX without
-root or native product code.
+root or native product code. The same record yields RSSI (`-41 dBm` while AX
+showed 3/3 bars) and security capability flags (`ALLOW_WPA2_PSK`, reported as
+WPA2 Personal). Exact Apple dBm-to-bars thresholds remain open.
 
 ## Crate
 

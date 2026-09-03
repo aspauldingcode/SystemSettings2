@@ -544,6 +544,31 @@ private enum SS2Dump {
     return false
   }
 
+  static func focusAXTextField(_ el: AXUIElement, matching target: String, count: inout Int) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    let values = [
+      axAttr(el, kAXIdentifierAttribute as CFString) as? String,
+      axAttr(el, kAXTitleAttribute as CFString) as? String,
+      axAttr(el, kAXValueAttribute as CFString) as? String,
+      axAttr(el, kAXDescriptionAttribute as CFString) as? String,
+    ].compactMap { $0 }
+    if role == kAXTextFieldRole as String, values.contains(target) {
+      return AXUIElementSetAttributeValue(
+        el,
+        kAXFocusedAttribute as CFString,
+        kCFBooleanTrue
+      ) == .success
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children where focusAXTextField(child, matching: target, count: &count) {
+        return true
+      }
+    }
+    return false
+  }
+
   static func openAXPopup(_ el: AXUIElement, value target: String, count: inout Int) -> Bool {
     guard count < maxNodes else { return false }
     count += 1
@@ -646,6 +671,13 @@ private enum SS2Dump {
                 "swiftui-dump field id=\(identifier) occurrence=\(occurrence) result=\(changed ? "ok" : "not-found")"
               )
               dumpLabel = "field-\(identifier)-\(occurrence)"
+            } else if label.hasPrefix("focus:") {
+              let target = String(label.dropFirst("focus:".count))
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let focused = focusAXTextField(app, matching: target, count: &count)
+              log("swiftui-dump focus target=\(target) result=\(focused ? "ok" : "not-found")")
+              dumpLabel = "focus-\(target)"
             } else if label.hasPrefix("popup-id:") {
               let target = String(label.dropFirst("popup-id:".count))
               var count = 0

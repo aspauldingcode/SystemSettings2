@@ -69,16 +69,18 @@
       "label": "Current network security",
       "kind": "read",
       "sources": ["ax:Secure Network", "loctable:SECURITY_TYPE"],
-      "store": "CoreWiFi current scan/profile record; exact unprivileged read pending",
-      "state": "identified"
+      "store": "CachedScanRecord security capability flags",
+      "state": "slint",
+      "notes": "Pure-Rust NSKeyedArchive decode returns WPA2 Personal for Bubbles; native AX confirms Secure Network but does not expose the exact protocol string."
     },
     {
       "id": "signal-strength",
       "label": "Signal strength",
       "kind": "read",
       "sources": ["ax:Signal Strength: 3 of 3 bars", "loctable:signal-strength:-%lld-of-3-bars"],
-      "store": "CoreWiFi current scan record; exact read pending",
-      "state": "identified"
+      "store": "CachedScanRecord RSSI",
+      "state": "slint",
+      "notes": "Pure-Rust NSKeyedArchive decode returned -41 dBm while native AX showed 3 of 3 bars. Apple's exact dBm-to-bars thresholds remain untrapped."
     },
     {
       "id": "current-network-details",
@@ -334,7 +336,9 @@
       "kind": "field",
       "sources": ["ax:NetBIOSNameTextField"],
       "store": "SystemConfiguration SMB NetBIOSName",
-      "state": "identified"
+      "state": "verified",
+      "home": "MBA",
+      "notes": "Rust SS2MAC rendered in fresh Settings; Settings changed it to SS2MAC2 and Rust read it. Home absence restored; effective default derives from uppercased LocalHostName."
     },
     {
       "id": "details-wins-workgroup",
@@ -342,7 +346,9 @@
       "kind": "field",
       "sources": ["ax:WorkgroupTextField"],
       "store": "SystemConfiguration SMB Workgroup",
-      "state": "identified"
+      "state": "verified",
+      "home": "WORKGROUP",
+      "notes": "Rust SS2GROUP rendered in Settings; Settings changed it to SS2GROUP2 and Rust read it. Home absence/default WORKGROUP restored."
     },
     {
       "id": "details-wins-servers",
@@ -350,7 +356,9 @@
       "kind": "list",
       "sources": ["ax:WINSServerList"],
       "store": "SystemConfiguration SMB WINSAddresses",
-      "state": "identified"
+      "state": "verified",
+      "home": [],
+      "notes": "Rust 192.0.2.1 rendered in Settings; genuine keyboard edit to 192.0.2.2 committed and Rust read it. Entire SMB path removed to restore home."
     },
     {
       "id": "details-wins-add-server",
