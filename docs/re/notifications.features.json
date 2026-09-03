@@ -5,8 +5,52 @@
   "wave": 3,
   "title": "Notifications",
   "appex": "/System/Library/ExtensionKit/Extensions/NotificationsSettings.appex",
-  "home": {},
+  "home": {
+    "apps": 95,
+    "allow_when_sleeping": false,
+    "allow_when_locked": true,
+    "allow_when_mirroring": false
+  },
   "features": [
+    {
+      "id": "application-inventory",
+      "label": "Application Notifications",
+      "kind": "nav",
+      "sources": ["inject:notifications-main", "manual"],
+      "store": "group.com.apple.usernoted.plist apps",
+      "state": "slint",
+      "home": 95
+    },
+    {
+      "id": "allow-when-sleeping",
+      "label": "Show notifications when display is sleeping",
+      "kind": "toggle",
+      "sources": ["inject:notifications-main", "manual"],
+      "store": "group.com.apple.usernoted.plist dnd_prefs.dndDisplaySleep (inverted)",
+      "state": "slint",
+      "home": false,
+      "notes": "Nested binary plist decoded; crate false matched AX switch value 0."
+    },
+    {
+      "id": "allow-when-locked",
+      "label": "Show notifications when screen is locked",
+      "kind": "toggle",
+      "sources": ["inject:notifications-main", "manual"],
+      "store": "group.com.apple.usernoted.plist dnd_prefs.dndDisplayLock (inverted)",
+      "state": "slint",
+      "home": true,
+      "notes": "Nested binary plist decoded; crate true matched AX switch value 1."
+    },
+    {
+      "id": "allow-when-mirroring",
+      "label": "Show notifications when mirroring or sharing the display",
+      "kind": "enum",
+      "sources": ["inject:notifications-main", "manual"],
+      "store": "group.com.apple.usernoted.plist dnd_prefs.dndMirrored (inverted)",
+      "state": "slint",
+      "home": false,
+      "notes": "Nested binary plist decoded; crate false matched AX Notifications Off."
+    },
     {
       "id": "alert-style",
       "label": "Alert Style",

@@ -246,8 +246,9 @@
       "wave": 3,
       "kind": "sidebar",
       "parent": null,
-      "status": "planned",
+      "status": "in-progress",
       "pct": 0,
+      "notes": "Injected pane matched crate reads for 95 app records and display-sleep/lock/mirroring policy decoded from the nested usernoted binary plist. Crate+CLI+Slint read path is implemented; private settings-vendor writes and app flag decoding remain. See docs/re/notifications.md.",
       "github": {
         "issue": 10,
         "milestone": 4

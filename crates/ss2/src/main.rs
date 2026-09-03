@@ -18,6 +18,7 @@ use system_settings_core::battery;
 use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
+use system_settings_core::notifications;
 use system_settings_core::sip;
 use system_settings_core::wallpaper::{self, WallpaperStatus};
 use system_settings_core::vpn;
@@ -39,6 +40,7 @@ Usage:
   ss2 get network [key]
   ss2 get vpn [key]
   ss2 get focus
+  ss2 get notifications
   ss2 set appearance <key> <value>
   ss2 set wallpaper <key> <value>
   ss2 set wallpaper images <desktop> <idle> [placement]
@@ -240,6 +242,20 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 );
             }
         }
+        "notifications" => {
+            let status = notifications::get().map_err(|e| e.to_string())?;
+            println!("apps={}", status.app_bundle_ids.len());
+            println!("content-visibility={}", status.content_visibility);
+            println!("sort-order={}", status.sort_order);
+            println!("summarize-previews={}", status.summarize_previews);
+            println!(
+                "forwarded-sounds={}",
+                status.play_forwarded_notification_sounds
+            );
+            println!("allow-when-sleeping={}", status.allow_when_display_sleeping);
+            println!("allow-when-locked={}", status.allow_when_locked);
+            println!("allow-when-mirroring={}", status.allow_when_mirroring);
+        }
         "general" => {
             let g = general::get();
             let a = &g.about;
@@ -261,7 +277,7 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             }
         }
         _ => return Err(format!(
-            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus)"
+            "unknown page '{page}' (appearance|wallpaper|general|wifi|battery|network|vpn|focus|notifications)"
         )),
     }
     Ok(())

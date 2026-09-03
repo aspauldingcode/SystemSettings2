@@ -10,6 +10,7 @@ pub mod general;
 pub mod inject;
 mod notify;
 pub mod network;
+pub mod notifications;
 mod prefs;
 mod skylight;
 pub mod sip;
@@ -313,5 +314,17 @@ mod tests {
         assert!(focus.modes.iter().any(|mode| mode.name == "Do Not Disturb"));
         assert!(focus.modes.iter().any(|mode| mode.name == "School"));
         assert!(focus.active_mode.is_some());
+    }
+
+    #[test]
+    fn notifications_inventory_matches_live_store() {
+        let notifications = notifications::get().expect("notifications status");
+        assert!(notifications.app_bundle_ids.len() > 20);
+        assert!(
+            notifications
+                .app_bundle_ids
+                .iter()
+                .any(|bundle| bundle == "com.apple.mail")
+        );
     }
 }

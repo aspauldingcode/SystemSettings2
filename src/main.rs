@@ -8,6 +8,7 @@ use system_settings_core::battery;
 use system_settings_core::focus;
 use system_settings_core::general;
 use system_settings_core::network;
+use system_settings_core::notifications;
 use system_settings_core::wallpaper;
 use system_settings_core::vpn;
 use system_settings_core::wifi;
@@ -210,6 +211,102 @@ fn seed() -> Vec<Page> {
         page("network", "06  network", network_fields()),
         page("vpn", "07  vpn", vpn_fields()),
         page("focus", "08  focus", focus_fields()),
+        page("notifications", "09  notifications", notification_fields()),
+    ]
+}
+
+fn notification_fields() -> Vec<LiveField> {
+    let status = notifications::get().ok();
+    vec![
+        live(
+            "apps",
+            &status
+                .as_ref()
+                .map(|value| value.app_bundle_ids.len().to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "show-previews",
+            &status
+                .as_ref()
+                .map(|value| value.content_visibility.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "sort-order",
+            &status
+                .as_ref()
+                .map(|value| value.sort_order.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "summarize-previews",
+            if status
+                .as_ref()
+                .map(|value| value.summarize_previews)
+                .unwrap_or(false)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Fixed,
+        ),
+        live(
+            "forwarded-sounds",
+            if status
+                .as_ref()
+                .map(|value| value.play_forwarded_notification_sounds)
+                .unwrap_or(false)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Fixed,
+        ),
+        live(
+            "allow-when-sleeping",
+            if status
+                .as_ref()
+                .map(|value| value.allow_when_display_sleeping)
+                .unwrap_or(false)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Fixed,
+        ),
+        live(
+            "allow-when-locked",
+            if status
+                .as_ref()
+                .map(|value| value.allow_when_locked)
+                .unwrap_or(false)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Fixed,
+        ),
+        live(
+            "allow-when-mirroring",
+            if status
+                .as_ref()
+                .map(|value| value.allow_when_mirroring)
+                .unwrap_or(false)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Fixed,
+        ),
     ]
 }
 
