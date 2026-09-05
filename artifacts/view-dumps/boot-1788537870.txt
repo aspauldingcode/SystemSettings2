@@ -1,0 +1,18 @@
+# ss2 recursive view dump
+# label=boot
+# pid=71631
+# time=2026-09-04 16:04:30 +0000
+
+## NSWindow count=1
+
+### WINDOW title=Choose a File class=NSOpenPanel visible=1 sheet=0
+  VIEW class=NSRemoteView frame=(0.0,0.0 880.0x448.0) hidden=0 ident=
+
+# view_nodes=1
+
+## Accessibility tree
+AX role=AXApplication title=osascript
+  AX role=AXWindow subrole=AXDialog title=Choose a File id=open-panel
+    AX role=AXSplitGroup
+
+# ax_nodes=3
