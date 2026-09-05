@@ -1,0 +1,123 @@
+# ss2 recursive view dump
+# label=icloud-keep
+# pid=4364
+# time=2026-09-04 19:03:19 +0000
+
+## NSWindow count=2
+
+### WINDOW title=settings class=WinitWindow visible=1 sheet=0
+  VIEW class=WinitView frame=(0.0,0.0 780.0x520.0) hidden=0 ident=
+
+### WINDOW title= class=TUINSWindow visible=0 sheet=0
+  VIEW class=NSView frame=(0.0,0.0 64.0x64.0) hidden=0 ident=
+    VIEW class=NSRemoteView frame=(0.0,0.0 64.0x64.0) hidden=0 ident=
+
+# view_nodes=3
+
+## Accessibility tree
+AX role=AXApplication title=system-settings
+  AX role=AXWindow subrole=AXStandardWindow title=settings
+    AX role=AXButton subrole=AXCloseButton
+    AX role=AXButton subrole=AXFullScreenButton
+      AX role=AXGroup
+        AX role=AXGroup
+    AX role=AXButton subrole=AXMinimizeButton
+    AX role=AXStaticText value=settings
+  AX role=AXMenuBar
+    AX role=AXMenuBarItem title=Apple
+      AX role=AXMenu
+        AX role=AXMenuItem title=About This Mac id=_aboutThisMacRequested:
+        AX role=AXMenuItem title=System Information id=_systemInformationRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=System Settings…, 1 update id=_systemSettingsRequested:
+        AX role=AXMenuItem title=App Store id=_appStoreRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Recent Items id=_recentsRequested:
+          AX role=AXMenu
+            AX role=AXMenuItem title=Applications
+            AX role=AXMenuItem title=AgentDeviceRunner id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “AgentDeviceRunner” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Finder” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Messages id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Messages” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Phone id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Phone” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Safari id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Safari” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=SF Symbols id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “SF Symbols” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=System Settings id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “System Settings” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Tips id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Tips” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Vesktop id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Vesktop” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Wireless Diagnostics id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Wireless Diagnostics” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Documents
+            AX role=AXMenuItem title=8amps id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “8amps” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=aspauldingcode id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “aspauldingcode” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=cscd_211 id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “cscd_211” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=engl_201 id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “engl_201” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=nix-darwin id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “nix-darwin” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=nixpkgs id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “nixpkgs” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=organism id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “organism” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=rust-swiftui id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “rust-swiftui” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=SystemSettings2 id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “SystemSettings2” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Wawona id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Wawona” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Servers
+            AX role=AXMenuItem title=Macintosh HD id=_recentItemRequested:
+            AX role=AXMenuItem title=OrbStack id=_recentItemRequested:
+            AX role=AXMenuItem title=OrbStack id=_recentItemRequested:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Clear Menu id=_clearRecentItemsRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Force Quit… id=_forceQuitPanelRequested:
+        AX role=AXMenuItem title=Force Quit system-settings id=_forceQuitRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Sleep id=_sleepRequested:
+        AX role=AXMenuItem title=Restart… id=_restartRequested:
+        AX role=AXMenuItem title=Restart id=_restartNowRequested:
+        AX role=AXMenuItem title=Shut Down… id=_shutDownRequested:
+        AX role=AXMenuItem title=Shut Down id=_shutDownNowRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Lock Screen id=_lockScreenRequested:
+        AX role=AXMenuItem title=Log Out 8amps… id=_logOutRequested:
+        AX role=AXMenuItem title=Log Out 8amps id=_logOutNowRequested:
+        AX role=AXMenuItem title=
+    AX role=AXMenuBarItem title=system-settings
+      AX role=AXMenu
+        AX role=AXMenuItem title=About system-settings id=fireMenuItemAction:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Services
+          AX role=AXMenu
+            AX role=AXMenuItem title=Activity Monitor id=_processRequest:
+            AX role=AXMenuItem title=Allocations & Leaks id=_processRequest:
+            AX role=AXMenuItem title=File Activity id=_processRequest:
+            AX role=AXMenuItem title=System Trace id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Active Application id=_processRequest:
+            AX role=AXMenuItem title=Time Profile App Under Mouse id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Entire System id=_processRequest:
+            AX role=AXMenuItem title=Toggle Instruments Recording id=_processRequest:
+            AX role=AXMenuItem title=Services Settings… id=_configureServicesMenu:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Hide system-settings id=hide:
+        AX role=AXMenuItem title=Hide Others id=hideOtherApplications:
+        AX role=AXMenuItem title=Show All id=unhideAllApplications:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Quit system-settings id=terminate:
+
+# ax_nodes=104
