@@ -5,79 +5,145 @@
   "wave": 4,
   "title": "Desktop & Dock",
   "appex": "/System/Library/ExtensionKit/Extensions/DesktopSettings.appex",
-  "home": {},
+  "home": {
+    "size": "small",
+    "tile-size": 40,
+    "magnification": "off",
+    "orientation": "bottom",
+    "minimize-effect": "genie",
+    "title-bar-double-click": "zoom",
+    "minimize-to-application": "on",
+    "autohide": "off",
+    "animate-opening": "on",
+    "show-process-indicators": "on",
+    "show-recents": "off"
+  },
+  "catalog_notes": "Dock group + 5 Windows/MC writes proven 2026-09-04. Stage Manager, Widgets, remaining Windows/MC, Hot Corners still open.",
   "features": [
     {
-      "id": "autohide",
-      "label": "autohide",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
+      "id": "size",
+      "label": "Size",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock tilesize",
+      "state": "verified",
+      "notes": "Public small/medium/large → 32/64/96. Slider t: tilesize=16+t*(128-16). Host 40 reads small."
     },
     {
-      "id": "tile-size",
-      "label": "tile-size",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
+      "id": "magnification",
+      "label": "Magnification",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock magnification + largesize",
+      "state": "verified",
+      "notes": "off writes magnification false. small/large write true + largesize 64/128."
     },
     {
       "id": "orientation",
-      "label": "orientation",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "label": "Dock position on screen",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock orientation",
+      "state": "verified",
+      "notes": "ss2 left → AX id=position Left; restored bottom."
+    },
+    {
+      "id": "minimize-effect",
+      "label": "Minimized window animation",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock mineffect",
       "state": "verified"
     },
     {
-      "id": "show-recents",
-      "label": "show-recents",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "title-bar-double-click",
+      "label": "Window title bar double-click action",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "NSGlobalDomain AppleActionOnDoubleClick",
+      "state": "verified",
+      "notes": "minimize/zoom/fill → Minimize/Maximize/Fill."
+    },
+    {
+      "id": "minimize-to-application",
+      "label": "Minimize windows into application icon",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock minimize-to-application",
+      "state": "verified"
+    },
+    {
+      "id": "autohide",
+      "label": "Automatically hide and show the Dock",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock autohide",
+      "state": "verified",
+      "notes": "ss2 on → AX id=auto-hide-dock 1; restored off."
+    },
+    {
+      "id": "animate-opening",
+      "label": "Animate opening applications",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock launchanim",
       "state": "verified"
     },
     {
       "id": "show-process-indicators",
-      "label": "show-process-indicators",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "label": "Show indicators for open applications",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock show-process-indicators",
       "state": "verified"
     },
     {
-      "id": "magnification",
-      "label": "magnification",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "id": "show-recents",
+      "label": "Show suggested and recent apps in Dock",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock show-recents",
+      "state": "verified"
     },
     {
-      "id": "minimize-to-application",
-      "label": "minimize-to-application",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "tile-margins",
+      "label": "Tiled windows have margins",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.WindowManager EnableTiledWindowMargins",
+      "state": "verified"
+    },
+    {
+      "id": "tile-option-accelerator",
+      "label": "Hold ⌥ key while dragging windows to tile",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.WindowManager EnableTilingOptionAccelerator",
+      "state": "verified"
+    },
+    {
+      "id": "ask-to-keep-changes",
+      "label": "Ask to keep changes when closing documents",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "NSGlobalDomain NSCloseAlwaysConfirmsChanges",
+      "state": "verified"
+    },
+    {
+      "id": "close-windows-when-quitting",
+      "label": "Close windows when quitting an application",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "NSGlobalDomain NSQuitAlwaysKeepsWindows (inverted)",
+      "state": "verified"
+    },
+    {
+      "id": "rearrange-spaces",
+      "label": "Automatically rearrange Spaces based on most recent use",
+      "kind": "write",
+      "sources": ["ax", "plist", "crate"],
+      "store": "com.apple.dock mru-spaces",
       "state": "verified"
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

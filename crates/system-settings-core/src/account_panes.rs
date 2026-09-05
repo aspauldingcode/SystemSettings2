@@ -1,6 +1,6 @@
 //! Account- and hardware-dependent panes with inventory-only surfaces.
 //!
-//! Family, Passwords, Internet Accounts, Game Center, Wallet, Headphones,
+//! Family, iCloud, Passwords, Internet Accounts, Game Center, Wallet, Headphones,
 //! Game Controllers, CDs, Coverage, Transfer or Reset, Follow-up, Classroom,
 //! Class Progress, and Home have no second account/device on this host.
 //! The crate exposes a present/absent read so Slint can bind; mutation is
@@ -22,27 +22,55 @@ fn presence(present: bool, detail: &str) -> Presence {
 }
 
 pub fn family() -> Result<Presence> {
-    Ok(presence(false, "no second Apple ID for Family on this host"))
+    Ok(presence(
+        false,
+        "no second Apple ID for Family on this host",
+    ))
 }
 
 pub fn passwords() -> Result<Presence> {
-    Ok(presence(true, "Passwords.app / iCloud Keychain is account-mediated"))
+    Ok(presence(
+        true,
+        "Passwords.app / iCloud Keychain is account-mediated",
+    ))
+}
+
+pub fn icloud() -> Result<Presence> {
+    let signed_in = crate::apple_account::get()
+        .map(|account| account.configured)
+        .unwrap_or(false);
+    Ok(presence(
+        signed_in,
+        "Apple Account → iCloud (com.apple.systempreferences.AppleIDSettings:icloud)",
+    ))
 }
 
 pub fn internet_accounts() -> Result<Presence> {
-    Ok(presence(true, "Internet Accounts store is Accounts.framework"))
+    Ok(presence(
+        true,
+        "Internet Accounts store is Accounts.framework",
+    ))
 }
 
 pub fn game_center() -> Result<Presence> {
-    Ok(presence(false, "Game Center identity not enumerated unattended"))
+    Ok(presence(
+        false,
+        "Game Center identity not enumerated unattended",
+    ))
 }
 
 pub fn wallet() -> Result<Presence> {
-    Ok(presence(false, "Apple Pay cards are Secure Element / passd"))
+    Ok(presence(
+        false,
+        "Apple Pay cards are Secure Element / passd",
+    ))
 }
 
 pub fn headphones() -> Result<Presence> {
-    Ok(presence(false, "no AirPods/Beats pane payload on this host"))
+    Ok(presence(
+        false,
+        "no AirPods/Beats pane payload on this host",
+    ))
 }
 
 pub fn game_controllers() -> Result<Presence> {
@@ -66,7 +94,10 @@ pub fn follow_up() -> Result<Presence> {
 }
 
 pub fn classroom() -> Result<Presence> {
-    Ok(presence(false, "Classroom is MDM/education hardware-absent"))
+    Ok(presence(
+        false,
+        "Classroom is MDM/education hardware-absent",
+    ))
 }
 
 pub fn class_progress() -> Result<Presence> {

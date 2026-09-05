@@ -23,7 +23,11 @@ Host catalog: `/System/Applications/System Settings.app/Contents/Resources/Sideb
 - Path: UI string → `*Model` / `*Row` → setter → `CFPreferences` / XPC / agent.
 - Write facts to `docs/re/<id>.md`.
 
-If Ghidra cannot prompt for a JDK (headless TTY), record the failure and continue with `.tbd` Swift ABI + strings, then retry.
+This host's HotSpot 21 SIGBUS on Ghidra start. Use IBM Semeru/OpenJ9 21
+(`scripts/ghidra-vibe-headless.sh`). Headless `import_file` / `open_program`
+remap to `POST /load_program` and `POST /load_program_from_project`; fat
+Mach-O is thinned to arm64e before import. If analysis HTTP is still down,
+continue with `.tbd` / strings / Malimite and retry.
 
 Ghidra alone does not replace live inject.
 

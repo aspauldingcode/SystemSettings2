@@ -5,48 +5,187 @@
   "wave": 7,
   "title": "Trackpad",
   "appex": "/System/Library/ExtensionKit/Extensions/TrackpadExtension.appex",
-  "home": {},
+  "home": {
+    "tracking-speed": "medium",
+    "click": "medium",
+    "quiet-click": "off",
+    "force-click": "on",
+    "look-up": "force-click-with-one-finger",
+    "secondary-click": "click-with-two-fingers",
+    "tap-to-click": "off",
+    "three-finger-drag": "off",
+    "natural-scrolling": "on",
+    "zoom-in-or-out": "on",
+    "smart-zoom": "on",
+    "rotate": "on",
+    "swipe-between-pages": "scroll-left-or-right-with-two-fingers",
+    "swipe-between-full-screen-applications": "swipe-left-or-right-with-four-fingers",
+    "notification-center": "on",
+    "mission-control": "swipe-up-with-four-fingers",
+    "app-expose": "swipe-down-with-four-fingers",
+    "launchpad": "on",
+    "show-desktop": "on"
+  },
   "features": [
     {
-      "id": "tap-to-click",
-      "label": "tap-to-click",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "tracking-speed",
+      "label": "Tracking speed",
+      "kind": "cycle",
+      "sources": ["loctable", "hid", "crate"],
+      "store": "NSGlobalDomain com.apple.trackpad.scaling",
       "state": "verified"
     },
     {
-      "id": "pinch",
-      "label": "pinch",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "click",
+      "label": "Click",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "FirstClickThreshold SecondClickThreshold",
       "state": "verified"
+    },
+    {
+      "id": "quiet-click",
+      "label": "Quiet Click",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "plist", "crate"],
+      "store": "ActuationStrength",
+      "state": "verified",
+      "notes": "Inject toggle Quiet Click on wrote ActuationStrength=0 (was unset)."
+    },
+    {
+      "id": "force-click",
+      "label": "Force Click and haptic feedback",
+      "kind": "toggle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "ForceSuppressed + com.apple.trackpad.forceClick",
+      "state": "verified"
+    },
+    {
+      "id": "look-up",
+      "label": "Look up & data detectors",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadThreeFingerTapGesture",
+      "state": "verified",
+      "demo": "LookUp_DataDetector-1F / LookUp_DataDetector-3F"
+    },
+    {
+      "id": "secondary-click",
+      "label": "Secondary click",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadRightClick + TrackpadCornerSecondaryClick",
+      "state": "verified",
+      "demo": "SecondaryClick-2F / 1F-L / 1F-R"
+    },
+    {
+      "id": "tap-to-click",
+      "label": "Tap to click",
+      "kind": "toggle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "Clicking + com.apple.mouse.tapBehavior",
+      "state": "verified",
+      "demo": "TapToClick"
+    },
+    {
+      "id": "natural-scrolling",
+      "label": "Natural scrolling",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "plist", "crate"],
+      "store": "NSGlobalDomain com.apple.swipescrolldirection",
+      "state": "verified",
+      "demo": "Scroll-Natural / Scroll"
+    },
+    {
+      "id": "zoom-in-or-out",
+      "label": "Zoom in or out",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "plist", "crate"],
+      "store": "TrackpadPinch",
+      "state": "verified",
+      "demo": "ZoomIn_Out"
+    },
+    {
+      "id": "smart-zoom",
+      "label": "Smart zoom",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "plist", "crate"],
+      "store": "TrackpadTwoFingerDoubleTapGesture",
+      "state": "verified",
+      "demo": "SmartZoom"
     },
     {
       "id": "rotate",
-      "label": "rotate",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
+      "label": "Rotate",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "plist", "crate"],
+      "store": "TrackpadRotate",
+      "state": "verified",
+      "demo": "Rotate"
     },
     {
-      "id": "momentum-scroll",
-      "label": "momentum-scroll",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
+      "id": "swipe-between-pages",
+      "label": "Swipe between pages",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "AppleEnableSwipeNavigateWithScrolls + TrackpadThreeFingerHorizSwipeGesture",
+      "state": "verified",
+      "demo": "SwipeBetweenPages-2F / -3F (+ Natural)"
+    },
+    {
+      "id": "swipe-between-full-screen-applications",
+      "label": "Swipe between full-screen applications",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadThreeFingerHorizSwipeGesture + TrackpadFourFingerHorizSwipeGesture",
+      "state": "verified",
+      "demo": "SwipeBetweenFullScreen-3F / -4F (+ Natural)"
+    },
+    {
+      "id": "notification-center",
+      "label": "Notification Center",
+      "kind": "toggle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadTwoFingerFromRightEdgeSwipeGesture",
+      "state": "verified",
+      "demo": "NotificationCenter"
+    },
+    {
+      "id": "mission-control",
+      "label": "Mission Control",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadThreeFingerVertSwipeGesture + TrackpadFourFingerVertSwipeGesture",
+      "state": "verified",
+      "demo": "MissionControl-3F / -4F"
+    },
+    {
+      "id": "app-expose",
+      "label": "App Exposé",
+      "kind": "cycle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadThreeFingerVertSwipeGesture + TrackpadFourFingerVertSwipeGesture",
+      "state": "verified",
+      "demo": "Exposé-3F / Exposé-4F"
+    },
+    {
+      "id": "launchpad",
+      "label": "Launchpad",
+      "kind": "toggle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadFiveFingerPinchGesture",
+      "state": "verified",
+      "demo": "Launchpad"
+    },
+    {
+      "id": "show-desktop",
+      "label": "Show Desktop",
+      "kind": "toggle",
+      "sources": ["loctable", "plist", "crate"],
+      "store": "TrackpadFourFingerPinchGesture",
+      "state": "verified",
+      "demo": "ShowDesktop"
     }
   ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  "catalog_notes": "18 live pane controls. Demo is 25 chapters of Trackpad.mov, not per-row GIFs. Quiet Click = ActuationStrength. Three finger drag not on this pane."
 }

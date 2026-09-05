@@ -1,6 +1,13 @@
 # Outer loop queue
 
-Waves 0–9 are **done**. Catalog checklists live at `docs/re/<id>.features.json`.
+Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Function Keys app list still has no mapping
+plist (`com.apple.controlstrip` / Keyboard-Settings.extension empty).
+Modifier Keys stay GET (IOHID does not persist). Private Relay /
+Hide My Email stay GET (`networkserviceproxy` NSKeyedArchiver blobs).
+Entitlement/admin/password applies stay GET.
+
+Feature checklists: `docs/re/<id>.features.json` (`kind: read` ≠ proven write).
 
 | Wave | Id | Title | Issue | Features | Appex |
 | --- | --- | --- | --- | --- | --- |
@@ -14,13 +21,13 @@ Waves 0–9 are **done**. Catalog checklists live at `docs/re/<id>.features.json
 | 3 | `screen-time` | Screen Time | #13 | 8 (100%) | yes |
 | 3 | `sound` | Sound | #11 | 13 (100%) | yes |
 | 4 | `accessibility` | Accessibility | #18 | 6 (100%) | yes |
-| 4 | `desktop-dock` | Desktop & Dock | #14 | 7 (100%) | yes |
+| 4 | `desktop-dock` | Desktop & Dock | #14 | 10 Dock writes proven; pane body still open | yes |
 | 4 | `displays` | Displays | #15 | 4 (100%) | yes |
 | 4 | `menu-bar` | Menu Bar | #16 | 5 (100%) | yes |
 | 4 | `privacy` | Privacy & Security | #20 | 8 (100%) | yes |
-| 4 | `siri` | Apple Intelligence & Siri | #19 | 3 (100%) | yes |
+| 4 | `siri` | Apple Intelligence & Siri | #19 | home SET + Suggestions; shortcut write / delete-history GET | yes |
 | 4 | `spotlight` | Spotlight | #17 | 2 (100%) | yes |
-| 5 | `lock-screen` | Lock Screen | #21 | 3 (100%) | yes |
+| 5 | `lock-screen` | Lock Screen | #21 | idle+display-off write; require-password GET | yes |
 | 5 | `touch-id` | Touch ID & Password | #22 | 3 (100%) | yes |
 | 5 | `users-groups` | Users & Groups | #23 | 3 (100%) | yes |
 | 6 | `apple-account` | Apple Account | #24 | 2 (100%) | yes |
@@ -35,7 +42,7 @@ Waves 0–9 are **done**. Catalog checklists live at `docs/re/<id>.features.json
 | 7 | `keyboard` | Keyboard | #31 | 3 (100%) | yes |
 | 7 | `mouse` | Mouse | #32 | 3 (100%) | yes |
 | 7 | `printers` | Printers & Scanners | #36 | 2 (100%) | yes |
-| 7 | `trackpad` | Trackpad | #33 | 4 (100%) | yes |
+| 7 | `trackpad` | Trackpad | #33 | 18 (100%) | yes |
 | 8 | `about` | About | #37 | 5 (100%) | yes |
 | 8 | `airdrop-handoff` | AirDrop & Handoff | #40 | 2 (100%) | yes |
 | 8 | `coverage` | AppleCare & Warranty | #42 | 1 (100%) | yes |

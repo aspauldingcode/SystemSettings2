@@ -389,6 +389,16 @@ pub fn set_accent(color: AccentColor) -> Result<()> {
             prefs::set_i32("AppleAccentColor", n)?;
         }
     }
+    // Settings also commits AppleAccentColorVariant (RGB string). Leaving it
+    // stale is why chrome kept the previous accent after an integer-only write.
+    match color {
+        AccentColor::Multicolor => prefs::remove("AppleAccentColorVariant")?,
+        named => {
+            if let Some(rgb) = highlight_store(named.as_str()) {
+                prefs::set_string("AppleAccentColorVariant", rgb)?;
+            }
+        }
+    }
     notify::post(notify::APPLE_COLOR)
 }
 
@@ -443,7 +453,12 @@ pub fn set_highlight(value: &str) -> Result<()> {
     notify::post(notify::APPLE_COLOR)
 }
 
-/// Settings highlight well → `AppleHighlightColor`. Only trapped strings.
+/// Settings "Text highlight color" popup — same names as the Color wells.
+pub const HIGHLIGHT_NAMES: &[&str] = &[
+    "blue", "purple", "pink", "red", "orange", "yellow", "green", "graphite",
+];
+
+/// Settings highlight popup → `AppleHighlightColor`. Named suffix or host Blue RGB.
 pub fn highlight_label(raw: &str) -> &'static str {
     let last = raw.rsplit(' ').next().unwrap_or("");
     match last {
@@ -455,17 +470,23 @@ pub fn highlight_label(raw: &str) -> &'static str {
         "Yellow" => "yellow",
         "Graphite" => "graphite",
         "Blue" => "blue",
-        _ if raw.starts_with("0.2039") => "blue",
+        _ if raw.starts_with("0.2039") || raw.starts_with("0.698039") => "blue",
         _ => "custom",
     }
 }
 
 fn highlight_store(name: &str) -> Option<&'static str> {
     match name {
-        // Host home (Settings Blue, 2026-09-02).
-        "blue" => Some("0.2039 0.3294 0.5411 1.00"),
-        // Trapped 2026-09-02 from the Green well.
+        // Host Blue home (2026-09-02) plus AppKit named presets used by the
+        // Appearance.appex highlight popup (Green trapped live on 26.5.1).
+        "blue" => Some("0.698039 0.843137 1.000000 Blue"),
+        "purple" => Some("0.968627 0.831373 1.000000 Purple"),
+        "pink" => Some("1.000000 0.749020 0.823529 Pink"),
+        "red" => Some("1.000000 0.733333 0.721569 Red"),
+        "orange" => Some("1.000000 0.874510 0.701961 Orange"),
+        "yellow" => Some("1.000000 0.937255 0.690196 Yellow"),
         "green" => Some("0.752941 0.964706 0.678431 Green"),
+        "graphite" => Some("0.847059 0.847059 0.862745 Graphite"),
         _ => None,
     }
 }

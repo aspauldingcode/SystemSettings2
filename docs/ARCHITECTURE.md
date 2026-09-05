@@ -21,10 +21,12 @@
 ## Crate surface (target)
 
 ```text
+system_settings_core::catalog::{all, find, apply, Access}
+  // section / subsection / key + SET vs GET + sensitive
 system_settings_core::sip::status() -> SipStatus
 system_settings_core::appearance::{get, set_theme, set_glass, …}
 system_settings_core::wallpaper::{status, apply_all_spaces, …}
-system_settings_core::general::{about, hosted_panes}
+system_settings_core::general::{about, hosted_panes, apply_field}
 system_settings_core::inject::{can_inject, launch_settings_with_hook}
 ```
 
@@ -50,7 +52,7 @@ No Swift package dependency. Port proven store contracts into Rust.
 
 ## Slint proto
 
-`ui/app.slint` + `src/main.rs` call the crate. Sidebar = crate-backed sections only. First wave: General, Appearance, Wallpaper.
+`ui/app.slint` + `src/main.rs` call the crate. Sidebar = crate-backed sections. Each row shows a SET/GET chip from `catalog`. Sensitive values (serial) render as `••••••••` until the eye toggle. `ss2 catalog [section]` prints the same table.
 
 ## Nix
 

@@ -8,8 +8,12 @@ alwaysApply: false
 
 `ui/app.slint` is a lab surface for the Rust crate. It is not the product.
 
-- Sidebar = sections with crate API only. First wave: General, Appearance, Wallpaper.
+- Sidebar = every `sidebar::SIDEBAR` row in live System Settings order and spelling (Sidebar124.plist + AX). Nested General children stay off the sidebar.
 - Every row is crate get/set. No mock values after a field is reversed.
+- After any crate RE slice, proto rows must match the new crate/`ss2` surface before that slice is done (`clients-sync.mdc`).
 - Keep proto chrome (acid yellow / black / cream, monospace). No Cupertino.
 - One window, `backend-winit` + `renderer-software`.
+- Proto file picker is `NSOpenPanel`, not `osascript`.
 - Narrow master/detail + Back stays. Do not split Slint files unless the crate surface requires it.
+- Labels match live Settings spelling. Values are crate tokens only (`on`/`off`, named Cycle lists — never `0`/`1`/`Enabled`). See `readability.mdc`.
+- Cycle pickers show every token (chip strip). Do not cycle-on-click as the only UI. Settings popup / Hot Corner / long lists use Slint `ContextMenuArea` + `MenuItem` (real context menu, check the current token).

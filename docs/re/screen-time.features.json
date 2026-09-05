@@ -4,78 +4,101 @@
   "url": "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
   "wave": 3,
   "title": "Screen Time",
-  "appex": "/System/Library/ExtensionKit/Extensions/ScreenTimeSettings.appex",
-  "home": {},
-  "catalog_notes": "The 949-key loctable is a source index. Denominator is the top-level pane controls.",
+  "appex": "/System/Library/ExtensionKit/Extensions/ScreenTimePreferencesExtension.appex",
+  "home": {
+    "app-website-activity": "off",
+    "share-across-devices": "off",
+    "lock-settings": "off",
+    "screen-distance": "off"
+  },
+  "catalog_notes": "Live Tahoe pane has no master Screen Time switch. Writes go through STManagementState (ss2-stmgmt), not SQLite.",
   "features": [
     {
-      "id": "screen-time-enabled",
-      "label": "Screen Time",
+      "id": "app-website-activity",
+      "label": "App & Website Activity",
       "kind": "toggle",
-      "sources": ["sqlite:RMAdminStore-Local"],
-      "store": "ScreenTimeAgent RMAdminStore-Local.sqlite",
+      "sources": ["STManagementState setScreenTimeEnabled:error:", "sqlite:ZSCREENTIMEENABLED"],
+      "store": "ScreenTimeAgent via STManagementState",
       "state": "verified",
-      "notes": "Read via libsqlite3.dylib. Writes stay on ScreenTimeAgent XPC."
+      "notes": "Live trap 2026-09-04. Enabling also turns ZCLOUDSYNCENABLED on. Restored off."
     },
     {
       "id": "share-across-devices",
       "label": "Share across devices",
       "kind": "toggle",
-      "sources": ["sqlite:RMAdminStore-Local"],
-      "store": "ScreenTimeAgent RMAdminStore-Local.sqlite",
-      "state": "verified"
+      "sources": ["STManagementState setScreenTimeSyncingEnabled:completionHandler:", "sqlite:ZCLOUDSYNCENABLED"],
+      "store": "ScreenTimeAgent via STManagementState",
+      "state": "verified",
+      "notes": "Works while App & Website Activity is off. Restored off."
     },
     {
-      "id": "settings-locked",
-      "label": "Use Screen Time Passcode / Lock Screen Time settings",
+      "id": "lock-settings",
+      "label": "Lock Screen Time Settings",
       "kind": "toggle",
-      "sources": ["sqlite:RMAdminStore-Local"],
-      "store": "ScreenTimeAgent settings_locked",
-      "state": "verified"
+      "sources": ["setRestrictionsPasscode:completionHandler:", "clearRestrictionsPasscodeWithError:"],
+      "store": "ZCOREORGANIZATIONSETTINGS.ZPASSCODE*",
+      "state": "verified",
+      "notes": "On requires a 4-digit lock-passcode. Home is unlocked. Passcode set was not left on this host."
     },
     {
-      "id": "management-enabled",
-      "label": "Family / managed Screen Time",
-      "kind": "read",
-      "sources": ["sqlite:RMAdminStore-Local"],
-      "store": "ScreenTimeAgent management_enabled",
-      "state": "verified"
+      "id": "screen-distance",
+      "label": "Screen Distance",
+      "kind": "nav",
+      "sources": ["sqlite:ZISEYERELIEFENABLED"],
+      "store": "local ZCOREORGANIZATIONSETTINGS",
+      "state": "read",
+      "notes": "No STManagementState setter. MOEyeReliefSettingsGroup is a client ManagedSettings store, not Settings."
+    },
+    {
+      "id": "communication-limits",
+      "label": "Communication Limits",
+      "kind": "nav",
+      "sources": ["communicationPoliciesWithError:", "sqlite:ZCOMMUNICATIONPOLICY"],
+      "store": "ScreenTimeAgent org settings",
+      "state": "read",
+      "notes": "Host policy key 0 (everyone). Setter not trapped."
+    },
+    {
+      "id": "communication-safety",
+      "label": "Communication Safety",
+      "kind": "nav",
+      "sources": ["STCommunicationClient", "sqlite:ZISCOMMUNICATIONSAFETY*"],
+      "store": "ScreenTimeAgent org settings",
+      "state": "read"
+    },
+    {
+      "id": "content-privacy",
+      "label": "Content & Privacy",
+      "kind": "nav",
+      "sources": ["sqlite:ZBLUEPRINT"],
+      "store": "ScreenTimeAgent blueprints",
+      "state": "read",
+      "notes": "ZBLUEPRINT count=0 on this host."
     },
     {
       "id": "app-limits",
       "label": "App Limits",
       "kind": "nav",
-      "sources": ["searchTerms:App Limits"],
+      "sources": ["sqlite:ZBLUEPRINTUSAGELIMIT"],
       "store": "ScreenTimeAgent limits tables",
-      "state": "verified",
-      "notes": "ZBLUEPRINTUSAGELIMIT count=0. Screen Time master toggle is off; Settings has no active limits."
+      "state": "read",
+      "notes": "Visible after App & Website Activity is on. Count=0."
     },
     {
       "id": "downtime",
       "label": "Downtime",
       "kind": "nav",
-      "sources": ["searchTerms:Downtime"],
+      "sources": ["sqlite:ZDOWNTIME"],
       "store": "ScreenTimeAgent downtime schedule",
-      "state": "verified",
-      "notes": "ZDOWNTIME count=0 matches Screen Time off / no schedule."
-    },
-    {
-      "id": "content-privacy",
-      "label": "Content & Privacy Restrictions",
-      "kind": "nav",
-      "sources": ["searchTerms:Content"],
-      "store": "ScreenTimeAgent restrictions",
-      "state": "verified",
-      "notes": "ZBLUEPRINT count=0. No Content & Privacy Restrictions configured."
+      "state": "read"
     },
     {
       "id": "always-allowed",
       "label": "Always Allowed",
       "kind": "nav",
-      "sources": ["searchTerms:Always Allowed"],
+      "sources": ["sqlite:ZAPPEXCEPTION"],
       "store": "ScreenTimeAgent always-allowed bundle list",
-      "state": "verified",
-      "notes": "ZAPPEXCEPTION count=0. No Always Allowed apps while Screen Time is off."
+      "state": "read"
     }
   ]
 }

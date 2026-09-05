@@ -16,7 +16,7 @@
       ],
       "store": null,
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "launchctl print system/com.openssh.sshd. Do not flip; admin-gated."
     },
     {
       "id": "service-toggle",
@@ -26,8 +26,8 @@
         "crate"
       ],
       "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "state": "identified",
+      "notes": "Sharing service flips need SFAuthorization system.preferences. Not shipped — would leave services on."
     }
   ],
   "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."

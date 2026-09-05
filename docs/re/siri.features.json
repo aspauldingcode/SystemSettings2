@@ -5,39 +5,99 @@
   "wave": 4,
   "title": "Apple Intelligence & Siri",
   "appex": "/System/Library/ExtensionKit/Extensions/SiriPreferenceExtension.appex",
-  "home": {},
+  "home": {
+    "assistant-enabled": "off"
+  },
   "features": [
     {
+      "id": "apple-intelligence",
+      "label": "Turn on Apple Intelligence",
+      "kind": "nav",
+      "sources": ["ax:gm_turn_on_button", "strings:GMSettingsView"],
+      "store": "com.apple.Siri GMSignedUp; CloudSubscriptionFeatures.optIn",
+      "state": "crate",
+      "notes": "Host opted_out_buddy=1. ChatGPT extension unavailable=1."
+    },
+    {
       "id": "assistant-enabled",
-      "label": "assistant-enabled",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
-    },
-    {
-      "id": "dictation-enabled",
-      "label": "dictation-enabled",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
-    },
-    {
-      "id": "explicit-content",
-      "label": "explicit-content",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "label": "Siri",
+      "kind": "toggle",
+      "sources": ["ax:AXSwitch", "crate", "plist:com.apple.assistant.support"],
+      "store": "com.apple.assistant.support Assistant Enabled",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "home": "off",
+      "notes": "Crate write on/off matches Settings AX after relaunch. Restored off."
+    },
+    {
+      "id": "listen-for",
+      "label": "Listen for",
+      "kind": "enum",
+      "sources": ["ax:listen-for-picker", "strings:VOICE_ACTIVATION_PHRASE_*"],
+      "store": "com.apple.voicetrigger UserPreferredVoiceTriggerPhraseType 0/1/2 = off/hey-siri/siri",
+      "state": "crate"
+    },
+    {
+      "id": "keyboard-shortcut",
+      "label": "Keyboard shortcut",
+      "kind": "enum",
+      "sources": ["ax:keyboard-shortcut-picker", "strings:HOLD_* GLOBE_SPACE"],
+      "store": "SiriUIHotKeyUtilities HOLD_MICROPHONE_SYMBOL default; write is setKeyboardShortcutDictionary:saeEnabled:",
+      "state": "identified",
+      "notes": "GET hold-microphone. Other tokens named; write still gated."
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "kind": "enum",
+      "sources": ["ax:language-picker"],
+      "store": "com.apple.assistant.backedup Session Language",
+      "state": "crate",
+      "home": "en-US"
+    },
+    {
+      "id": "voice",
+      "label": "Voice",
+      "kind": "sheet",
+      "sources": ["ax:Select…", "strings:LanguageVoiceVarietyView"],
+      "store": "com.apple.assistant.backedup Output Voice",
+      "state": "crate",
+      "notes": "AX American (Voice 1); store Name=aaron Language=en-US."
+    },
+    {
+      "id": "delete-history",
+      "label": "Delete Siri & Dictation History…",
+      "kind": "nav",
+      "sources": ["ax", "strings:DELETE_HISTORY_*"],
+      "store": null,
+      "state": "identified"
+    },
+    {
+      "id": "siri-responses",
+      "label": "Siri responses",
+      "kind": "enum",
+      "sources": ["ax:siri-response-picker", "strings:VOICE_FEEDBACK_*"],
+      "store": "com.apple.assistant.support Voice Feedback 0/1/2",
+      "state": "crate",
+      "home": "Prefer Silent Responses"
+    },
+    {
+      "id": "suggestions-privacy",
+      "label": "Siri Suggestions & Privacy…",
+      "kind": "sheet",
+      "sources": ["ax:sheet", "strings:SuggestionsSettingsView"],
+      "store": "com.apple.suggestions SiriCanLearnFromAppBlacklist + AppCanShowSiriSuggestionsBlacklist",
+      "state": "verified",
+      "notes": "learn-from:<bundle> / show-suggestions:<bundle> on/off. Empty blacklist = all on."
+    },
+    {
+      "id": "chatgpt-extensions",
+      "label": "Extended Apple Intelligence / ChatGPT",
+      "kind": "nav",
+      "sources": ["searchTerms:GenerativeAssistantSettingsView", "framework:GenerativeAssistantSettings"],
+      "store": "com.apple.generativepartnerservicesettings AllLLMUISettings",
+      "state": "identified",
+      "notes": "Not on home pane while Intelligence is off / ChatGPT unavailable."
     }
   ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  "catalog_notes": "Home SET + Suggestions verified writes. Keyboard shortcut write and delete-history stay GET. Dictation is Keyboard. Allow Explicit Content is not a home-pane row."
 }

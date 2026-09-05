@@ -30,7 +30,12 @@ sleep 1.5
 echo appearance > /tmp/ss2-dump.request
 ```
 
-Artifacts: `artifacts/view-dumps/<label>-<epoch>-swiftui.txt`
+Artifacts: `artifacts/view-dumps/<label>-<epoch>-<pid>-swiftui.txt`
+
+Helpers with no visible windows skip consume/dump so they cannot overwrite
+the Settings dump or swallow a `toggle:` request. Window visibility is
+read on the main thread. Action labels (`toggle:`, `press:`, …) may
+repeat; dump filenames include the pid.
 
 The watcher can also navigate a uniquely named button or toggle a switch
 paired with an adjacent label, then dump the resulting state:

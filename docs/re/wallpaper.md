@@ -96,17 +96,17 @@ Crate write of `idleTime` updates ByHost immediately; an **open** sheet stayed o
 
 Tahoe Day selected in the Custom gallery is the Screen Saver preview (`SelectedScreenSaver: Tahoe Day`); Idle/lock remains the dendritic imageFile until Automatic links them.
 
-### Clock Appearance (catalog + read)
+### Clock Appearance
 
-Popover `ClockAppearanceView` / `SHOW_LARGE_CLOCK`. AX 2026-09-02:
+Popover `ClockAppearanceView` / `ClockAppearanceViewModel`. Live stores trapped 2026-09-04 (inject host dump + DSC `LUIClockSettings` + Wallpaper.appex AllCases). Same controls on Lock Screen (`ClockDisplayOption`).
 
-| UI | Notes |
+| UI | Store |
 | --- | --- |
-| Show large clock | Popup. Current **On Lock Screen**. Menu: On Screen Saver and Lock Screen / **On Lock Screen** / Never. `_showLargeClock` not in user defaults. Crate write `Unsupported`. |
-| Six `12` font tiles | `ClockFont` / `ClockFontIdentifier`. System `/Library/Preferences/com.apple.loginwindow` **`ClockFontIdentifier=soft`** |
-| Weight slider | `ClockFontWeight=361`. Writes authenticate (`Failed to authenticate while changing clock font`). Crate read-only. |
+| Six `12` font tiles | `soft` `rounded` `stencil` `newYork` `slab` `rail`. System `/Library/Preferences/com.apple.loginwindow` **`ClockFontIdentifier`**. Per-user `/var/db/Wallpapers/<GeneratedUID>/ClockSettings.plist` **`FontIdentifier`**. `SAWriteClockSettings:toURL:reply:` / writeconfig. |
+| Weight slider | loginwindow **`ClockFontWeight`** (int, home **361**). ClockSettings **`FontWeight`** (real, alex file `361.607…`). Range 0…1000 (`_normalizedFontWeight`). Auth: Settings proceeds without SFAuthorization on failure. |
+| Show large clock | `ClockDisplayOption` = **`ShowsBigClock`** (ClockSettings, default true) **+** ScreenSaverDefaults **`showClock`** (ByHost `com.apple.screensaver`, `_SSDShowClock`). Home **On Lock Screen** (`ShowsBigClock` implicit true, `showClock` absent/false). **On Screen Saver and Lock Screen** sets `showClock`. **Never** clears `ShowsBigClock`. |
 
-Full Lock Screen pane is wave 5 (`com.apple.Lock-Screen-Settings.extension`). Do not write loginwindow from the crate until that wave traps `_showLargeClock`.
+Writes of loginwindow + `/var/db/Wallpapers/…/ClockSettings.plist` need administrator (Wallpaper.appex has `com.apple.private.admin.writeconfig`). `showClock` is a user ByHost write. Notify `com.apple.loginwindow` / `com.apple.screensaver` / `com.apple.wallpaper`. Restore home `soft` / `361` / `on-lock-screen` after probes.
 
 ## C ABI to preserve
 
@@ -116,6 +116,53 @@ const char *wallpaperkit_last_error(void);
 ```
 
 `also_idle` copies the same image into Idle (lock). Export the same symbols from `system-settings-core` (or a thin alias) so dendritic can `dlopen` this crate instead of `libWallpaperKit.dylib`.
+
+## Gallery (live catalog, 2026-09-04)
+
+Settings English sections, assembled from Desktop Pictures + aerials `entries.json` + Solid Colors. Crate `wallpaper::gallery()` / `ss2 get wallpaper gallery`. Apply: `ss2 set wallpaper selection <id>`.
+
+| Section | Count | Source |
+| --- | --- | --- |
+| Dynamic Wallpapers | host | Tahoe / Sequoia / Macintosh / Sonoma (extension providers) + every `isDynamic` Desktop Picture (Ventura, Monterey, Catalina, Big Sur, The Lake, Solar Gradients, …) |
+| Your Photos | host | `ChoiceRequests.ImageFiles` |
+| Landscape | 79 | aerials `AerialCategoryLandscapes` |
+| Cityscape | 30 | `AerialCategoryCities` |
+| Underwater | 21 | `AerialCategoryUnderwater` |
+| Earth | 22 | `AerialCategorySpace` (UI **Earth**) |
+| Mac | 4 local HEIC + 4 aerial | Desktop Pictures + `AerialCategoryMac` |
+| Shuffle Aerials | 5 | Shuffle All / Landscape / Cityscape / Underwater / Earth |
+| Pictures | ordered `.heic` / `.madesktop` | `/System/Library/Desktop Pictures` |
+| Colors | 19 presets + Colors (shuffle) + Custom Color + Random | Solid Colors + `choice.color` |
+
+**Previews:** aerial thumbs are already PNG (`~/…/aerials/thumbnails/<uuid>.png`). HEIC thumbs rasterize via `sips` into `~/Library/Caches/ss2-wallpaper/`. Undownloaded tiles still have a preview.
+
+**Download + set:** selecting a remote aerial `curl`s `url-4K-SDR-240FPS` into `aerials/videos/`. `.madesktop` stubs download MobileAsset `com.apple.MobileAsset.DesktopPicture` zips into `~/Library/Application Support/com.apple.mobileAssetDesktop/`. WallpaperAgent loads the **flat** file `mobileAssetDesktop/<DesktopPictureID>.heic` (not `AssetData/` inside the zip). The crate copies the unpacked HEIC there. Apply is `choice.dynamic` + `systemDesktopPicture` → the `.madesktop` URL. Extra config keys make the dynamic extension throw and the desktop falls back to Tahoe Day.
+
+**Colors:** public tokens `black` … `yellow` (19), `shuffle` (Settings Colors tile, `{type=shuffle}`), `custom` / `#rrggbb`, `random`. **Random** writes a different preset into each Mission Control space (`com.apple.spaces` UUIDs) and ignores Show on all Spaces.
+
+**Colors shuffle extras** (only when selection is `color:shuffle`; otherwise `—`):
+
+| Settings English | Public key | Tokens |
+| --- | --- | --- |
+| Shuffle | `shuffle-interval` | `every-5-seconds` `every-1-minute` `every-5-minutes` `every-15-minutes` `every-30-minutes` `every-1-hour` `every-1-day` `on-login` `on-wakeup` |
+| Randomly | `shuffle-randomly` | `on` / `off` |
+| Gradient | `gradient` | `on` / `off` |
+
+Store: `EncodedOptionValues.values.shuffleFrequency.picker._0.id` (`thirtyMinutes`, …) plus `shuffleRandomly` / `shouldGenerateGradient` as `toggle._0`. Crate write 2026-09-04 (`every-5-minutes` + Gradient on) survived WallpaperAgent notify; `Content.ShuffleFrequency` is not persisted. Settings default: Every 30 Minutes, Randomly on, Gradient off. Applying any extras key selects the Colors tile first if needed. `color:random` is **not** the Randomly checkbox. Desktop/idle restored to dendritic tokyo/lake after the probe.
+
+**Dynamic style:** `automatic` / `light` / `dark`. Apply uses the same WallpaperAgent providers Settings writes — not a still HEIC (that falls back to Tahoe default):
+
+| Tile | Provider |
+| --- | --- |
+| Tahoe | NeptuneOne `TahoeLight.heic` / `TahoeDark.heic` (`choice.image` / `systemDesktopPicture`) |
+| Sequoia | `com.apple.wallpaper.choice.sequoia` + `appearance` |
+| Sonoma | `com.apple.wallpaper.choice.sonoma` + `appearance` (movie set under Desktop Pictures/.wallpapers/Sonoma) |
+| Macintosh | `com.apple.wallpaper.choice.macintosh` + `appearanceMode` |
+| Ventura | `com.apple.wallpaper.choice.ventura` (petal renderer) |
+| Monterey | `com.apple.wallpaper.choice.monterey` (canyon renderer) |
+| Catalina / Big Sur / Solar Gradients / The Lake / other `isDynamic` | `com.apple.wallpaper.choice.dynamic` + downloaded HEIC URL + `appearance` / `dynamicStyle` |
+
+**Show on all Spaces** is unchanged (ON = `allDisplays`). Gallery apply of a single tile still uses `allDisplays` except `color:random`.
 
 ## Binaries
 

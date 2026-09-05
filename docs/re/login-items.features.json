@@ -5,29 +5,35 @@
   "wave": 8,
   "title": "Login Items & Extensions",
   "appex": "/System/Library/ExtensionKit/Extensions/LoginItems.appex",
-  "home": {},
+  "home": {
+    "open-at-login": "Beeper Desktop"
+  },
   "features": [
     {
-      "id": "inventory",
-      "label": "inventory",
+      "id": "open-at-login",
+      "label": "Open at Login",
       "kind": "read",
       "sources": [
-        "crate"
+        "btm:BackgroundItems-v16.btm",
+        "ax:open-at-login-item-Beeper Desktop-icon"
       ],
-      "store": null,
+      "store": "ItemRecord type=2 disposition=11",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "home": "Beeper Desktop",
+      "notes": "Add/Remove is entitled BTMManager XPC."
     },
     {
-      "id": "add-item",
-      "label": "add-item",
+      "id": "background",
+      "label": "App Background Activity",
       "kind": "read",
       "sources": [
-        "crate"
+        "btm:BackgroundItems-v16.btm",
+        "ax:background-switch-*"
       ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "store": "ItemRecord type 2/4/32/65544",
+      "state": "identified",
+      "home": "on",
+      "notes": "GET. Unsigned BTMManager connection fails. Do not flip host agents."
     }
   ],
   "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."

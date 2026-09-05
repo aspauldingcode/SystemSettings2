@@ -5,29 +5,44 @@
   "wave": 8,
   "title": "Date & Time",
   "appex": "/System/Library/ExtensionKit/Extensions/DateAndTime Extension.appex",
-  "home": {},
+  "home": {
+    "24-hour-time": "off",
+    "timezone": "America/Los_Angeles",
+    "set-time-automatically": "on",
+    "set-timezone-automatically": "on"
+  },
   "features": [
     {
-      "id": "timezone",
-      "label": "timezone",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "24-hour-time",
+      "label": "24-hour time",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "plist"],
+      "store": "AppleICUForce24HourTime",
       "state": "verified"
     },
     {
-      "id": "set-timezone",
-      "label": "set-timezone",
+      "id": "timezone",
+      "label": "Time zone",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "sources": ["inject", "crate"],
+      "store": "/etc/localtime",
+      "state": "verified"
+    },
+    {
+      "id": "set-time-automatically",
+      "label": "Set time and date automatically",
+      "kind": "read",
+      "sources": ["inject", "ax"],
+      "store": "admin timed",
+      "state": "verified"
+    },
+    {
+      "id": "set-timezone-automatically",
+      "label": "Set time zone automatically using your current location",
+      "kind": "read",
+      "sources": ["inject", "ax"],
+      "store": "admin location",
+      "state": "verified"
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

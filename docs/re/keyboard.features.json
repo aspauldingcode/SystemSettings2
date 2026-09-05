@@ -5,41 +5,200 @@
   "wave": 7,
   "title": "Keyboard",
   "appex": "/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex",
-  "home": {},
+  "home": {
+    "key-repeat-rate": "faster",
+    "delay-until-repeat": "short",
+    "adjust-keyboard-brightness-in-low-light": "off",
+    "backlight-off-after-inactivity": "never",
+    "press-globe-key-to": "show-emoji-and-symbols",
+    "keyboard-navigation": "off",
+    "dictation": "on",
+    "dictation-languages": "English (United States)",
+    "dictation-shortcut": "press-microphone",
+    "microphone-source": "automatic"
+  },
   "features": [
     {
-      "id": "key-repeat",
-      "label": "Key Repeat",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
+      "id": "key-repeat-rate",
+      "label": "Key repeat rate",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "crate"],
       "store": "NSGlobalDomain KeyRepeat",
-      "state": "verified",
-      "notes": "Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "state": "verified"
     },
     {
       "id": "delay-until-repeat",
-      "label": "Delay Until Repeat",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
+      "label": "Delay until repeat",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "crate"],
       "store": "NSGlobalDomain InitialKeyRepeat",
-      "state": "verified",
-      "notes": "Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "state": "verified"
     },
     {
-      "id": "fn-keys",
-      "label": "Use F1, F2, etc. as standard function keys",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": "com.apple.keyboard.fnState",
+      "id": "keyboard-brightness",
+      "label": "Keyboard brightness",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "corebrightness"],
+      "store": "KeyboardBrightnessClient setBrightness:forKeyboard:",
       "state": "verified",
-      "notes": "Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Live AX 0.315 maps to low (0.32)"
+    },
+    {
+      "id": "adjust-keyboard-brightness-in-low-light",
+      "label": "Adjust keyboard brightness in low light",
+      "kind": "toggle",
+      "sources": ["ax", "corebrightness"],
+      "store": "CBALCSetKeyboardAutoBrightnessEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "backlight-off-after-inactivity",
+      "label": "Turn keyboard backlight off after inactivity",
+      "kind": "cycle",
+      "sources": ["ax", "corebrightness"],
+      "store": "CBALCSetKeyboardDimTime",
+      "state": "verified"
+    },
+    {
+      "id": "press-globe-key-to",
+      "label": "Press 🌐︎ key to",
+      "kind": "cycle",
+      "sources": ["ax", "dfr"],
+      "store": "DFRPresentationModeGetFNBehavior",
+      "state": "verified",
+      "notes": "Live this host: Show Emoji & Symbols (1)"
+    },
+    {
+      "id": "keyboard-navigation",
+      "label": "Keyboard navigation",
+      "kind": "toggle",
+      "sources": ["ax", "crate"],
+      "store": "AppleKeyboardUIMode",
+      "state": "verified"
+    },
+    {
+      "id": "fn-state",
+      "label": "Use F1, F2, etc. keys as standard function keys",
+      "kind": "toggle",
+      "sources": ["loctable", "crate"],
+      "store": "com.apple.keyboard.fnState",
+      "state": "verified"
+    },
+    {
+      "id": "correct-spelling-automatically",
+      "label": "Correct spelling automatically",
+      "kind": "toggle",
+      "sources": ["loctable", "plist"],
+      "store": "NSAutomaticSpellingCorrectionEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "capitalize-words-automatically",
+      "label": "Capitalize words automatically",
+      "kind": "toggle",
+      "sources": ["loctable", "plist"],
+      "store": "NSAutomaticCapitalizationEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "add-period-with-double-space",
+      "label": "Add period with double-space",
+      "kind": "toggle",
+      "sources": ["loctable", "plist"],
+      "store": "NSAutomaticPeriodSubstitutionEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "use-smart-quotes-and-dashes",
+      "label": "Use smart quotes and dashes",
+      "kind": "toggle",
+      "sources": ["loctable", "plist"],
+      "store": "NSAutomaticQuoteSubstitutionEnabled + NSAutomaticDashSubstitutionEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "show-inline-predictive-text",
+      "label": "Show inline predictive text",
+      "kind": "toggle",
+      "sources": ["loctable", "plist"],
+      "store": "NSAutomaticInlinePredictionEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "show-input-menu-in-menu-bar",
+      "label": "Show Input menu in menu bar",
+      "kind": "toggle",
+      "sources": ["loctable", "plist"],
+      "store": "com.apple.TextInputMenu visible",
+      "state": "verified"
+    },
+    {
+      "id": "automatically-switch-to-documents-input-source",
+      "label": "Automatically switch to a document’s input source",
+      "kind": "toggle",
+      "sources": ["loctable", "hitoolbox"],
+      "store": "AppleGlobalTextInputProperties.TextInputGlobal_PerDocumentInputSource",
+      "state": "verified"
+    },
+    {
+      "id": "dictation",
+      "label": "Dictation",
+      "kind": "toggle",
+      "sources": ["ax", "plist"],
+      "store": "com.apple.assistant.support Dictation Enabled",
+      "state": "verified"
+    },
+    {
+      "id": "dictation-languages",
+      "label": "Languages",
+      "kind": "read",
+      "sources": ["ax", "plist"],
+      "store": "DictationIMPreferredLanguageIdentifiers",
+      "state": "verified"
+    },
+    {
+      "id": "dictation-shortcut",
+      "label": "Shortcut",
+      "kind": "cycle",
+      "sources": ["ax"],
+      "store": "DictationIMHotKeyIdentifier",
+      "state": "verified"
+    },
+    {
+      "id": "microphone-source",
+      "label": "Microphone source",
+      "kind": "read",
+      "sources": ["ax"],
+      "store": "system default input",
+      "state": "verified"
+    },
+    {
+      "id": "shortcuts",
+      "label": "Keyboard Shortcuts…",
+      "kind": "nested",
+      "sources": ["inject", "ax", "plist"],
+      "store": "AppleSymbolicHotKeys.<id>.enabled",
+      "state": "verified",
+      "notes": "Sheet groups match DefaultShortcutsTable.xml plus Function Keys / Modifier Keys. Combo remap + restore-defaults shipped. Function Keys app list empty (Touch Bar Add picker); no mapping plist."
+    },
+    {
+      "id": "modifier-caps-lock",
+      "label": "Caps Lock (⇪) key",
+      "kind": "read",
+      "sources": ["inject", "ax", "iohid"],
+      "store": "HIDKeyboardModifierMappingPairs empty = identity",
+      "state": "verified",
+      "notes": "IOHID hidutil set does not persist; GET identity."
+    },
+    {
+      "id": "combo",
+      "label": "Shortcut combo",
+      "kind": "text",
+      "sources": ["plist", "DefaultShortcutsTable"],
+      "store": "AppleSymbolicHotKeys.<id>.value.parameters",
+      "state": "verified",
+      "notes": "Dock hide default option-command-d. restore-defaults run clears value dicts."
     }
   ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate / host-absent controls count."
+  "catalog_notes": "Live KeyboardSettings.appex on this MBA. Modifier Keys GET identity. Touch Bar nested body absent."
 }

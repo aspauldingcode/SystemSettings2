@@ -5,29 +5,81 @@
   "wave": 8,
   "title": "Language & Region",
   "appex": "/System/Library/ExtensionKit/Extensions/Localization.appex",
-  "home": {},
+  "home": {
+    "temperature": "fahrenheit",
+    "measurement": "us",
+    "first-day-of-week": "sunday",
+    "live-text": "on",
+    "locale": "en_US",
+    "date-format": "m-d-yy",
+    "number-format": "comma-dot"
+  },
   "features": [
     {
+      "id": "temperature",
+      "label": "Temperature",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "plist"],
+      "store": "AppleTemperatureUnit",
+      "state": "verified"
+    },
+    {
+      "id": "measurement",
+      "label": "Measurement system",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "plist"],
+      "store": "AppleMetricUnits + AppleMeasurementUnits",
+      "state": "verified"
+    },
+    {
+      "id": "first-day-of-week",
+      "label": "First day of week",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "plist"],
+      "store": "AppleFirstWeekday.gregorian",
+      "state": "verified"
+    },
+    {
+      "id": "live-text",
+      "label": "Live Text",
+      "kind": "toggle",
+      "sources": ["inject", "ax", "binary"],
+      "store": "AppleLiveTextEnabled",
+      "state": "verified"
+    },
+    {
       "id": "locale",
-      "label": "locale",
+      "label": "Region",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "sources": ["inject", "ax"],
+      "store": "AppleLocale",
       "state": "verified"
     },
     {
       "id": "languages",
-      "label": "languages",
+      "label": "Preferred Languages",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "sources": ["inject", "ax"],
+      "store": "AppleLanguages",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Mutation withheld — relaunches the session."
+    },
+    {
+      "id": "date-format",
+      "label": "Date format",
+      "kind": "cycle",
+      "sources": ["inject", "ax", "plist"],
+      "store": "AppleICUDateFormatStrings.1",
+      "state": "verified"
+    },
+    {
+      "id": "number-format",
+      "label": "Number format",
+      "kind": "cycle",
+      "sources": ["ax", "plist", "IPNumberFormat"],
+      "store": "AppleICUNumberSymbols 0/1/10/17",
+      "state": "verified",
+      "notes": "IPNumberFormat.setFormat: writes the dict. Unset = comma-dot. Space grouping is U+202F."
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

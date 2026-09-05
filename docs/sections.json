@@ -3,8 +3,8 @@
     "product": "macOS",
     "version": "26.5.1",
     "build": "25F80",
-    "sidebar": "/System/Applications/System Settings.app/Contents/Resources/Sidebar.plist",
-    "note": "Live AX order can follow Sidebar124.plist; this catalog uses Sidebar.plist groups plus General hosted_bundles and catch-all panes present on the host."
+    "sidebar": "/System/Applications/System Settings.app/Contents/Resources/Sidebar124.plist",
+    "note": "Live sidebar is Sidebar124.plist: ordered_content in plist order; sortable_content alphabetized by Settings English (AX 2026-09-04). General hosted_bundles plus AutoFill & Passwords stay off the sidebar."
   },
   "definition_of_done": [
     "Every control labeled in Localizable.loctable / searchTerms is in the crate API",
@@ -94,59 +94,54 @@
       }
     },
     {
-      "id": "appearance",
-      "title": "Appearance",
-      "bundle": "com.apple.Appearance-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Appearance-Settings.extension",
-      "appex": "/System/Library/ExtensionKit/Extensions/Appearance.appex",
-      "legacy": "com.apple.preference.general",
-      "group": "look",
-      "wave": 1,
+      "id": "apple-account",
+      "title": "Apple Account",
+      "bundle": "com.apple.systempreferences.AppleIDSettings",
+      "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
+      "group": "accounts",
+      "wave": 6,
       "kind": "sidebar",
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "All pane controls trapped + crate get/set + Slint live rows. A\u2013D 2026-09-02. See docs/re/appearance.md",
       "github": {
-        "issue": 2,
-        "milestone": 2
-      }
+        "issue": 24,
+        "milestone": 7
+      },
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "wallpaper",
-      "title": "Wallpaper",
-      "bundle": "com.apple.Wallpaper-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension",
-      "appex": "/System/Library/ExtensionKit/Extensions/Wallpaper.appex",
-      "legacy": "com.apple.preference.desktopscreeneffect",
-      "group": "desktop",
-      "wave": 1,
+      "id": "family",
+      "title": "Family",
+      "bundle": "com.apple.Family-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Family-Settings.extension",
+      "group": "accounts",
+      "wave": 6,
       "kind": "sidebar",
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A\u2013D 2026-09-02. See docs/re/wallpaper.md",
       "github": {
-        "issue": 3,
-        "milestone": 2
-      }
+        "issue": 25,
+        "milestone": 7
+      },
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "general",
-      "title": "General",
-      "bundle": "com.apple.systempreferences.GeneralSettings",
-      "url": "x-apple.systempreferences:com.apple.systempreferences.GeneralSettings",
-      "appex": "/System/Applications/System Settings.app/Contents/PlugIns/GeneralSettings.appex",
-      "group": "look",
-      "wave": 1,
+      "id": "follow-up",
+      "title": "Follow-up",
+      "bundle": "com.apple.FollowUpSettings.FollowUpSettingsExtension",
+      "url": "x-apple.systempreferences:com.apple.FollowUpSettings.FollowUpSettingsExtension",
+      "group": "others",
+      "wave": 9,
       "kind": "sidebar",
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
       "github": {
-        "issue": 4,
-        "milestone": 2
+        "issue": 50,
+        "milestone": 10
       }
     },
     {
@@ -177,7 +172,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% \u2194 Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md.",
+      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md.",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -239,141 +234,56 @@
       }
     },
     {
-      "id": "notifications",
-      "title": "Notifications",
-      "bundle": "com.apple.Notifications-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
-      "group": "attention",
-      "wave": 3,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "notes": "8/8 features verified. Show previews When Unlocked (content_visibility=2). Per-app inventory 95. summarize/sort-order usernoted keys + apply_field. See docs/re/notifications.features.json.",
-      "github": {
-        "issue": 10,
-        "milestone": 4
-      }
-    },
-    {
-      "id": "sound",
-      "title": "Sound",
-      "bundle": "com.apple.Sound-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Sound-Settings.extension",
-      "group": "attention",
-      "wave": 3,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "notes": "13/13 features verified. Play sound effects through = Selected Sound Output Device. Balance center 50. Ambient noise reduction host-absent. See docs/re/sound.features.json.",
-      "github": {
-        "issue": 11,
-        "milestone": 4
-      }
-    },
-    {
-      "id": "focus",
-      "title": "Focus",
-      "bundle": "com.apple.Focus-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Focus-Settings.extension",
-      "group": "attention",
-      "wave": 3,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "notes": "6/6 features verified. Six visible modes match Settings. Share across devices on via SyncEngineMetadata accountstatus. Add Focus\u2026 present. Allowed apps 0. See docs/re/focus.features.json.",
-      "github": {
-        "issue": 12,
-        "milestone": 4
-      }
-    },
-    {
-      "id": "screen-time",
-      "title": "Screen Time",
-      "bundle": "com.apple.Screen-Time-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
-      "group": "attention",
-      "wave": 3,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "notes": "8/8 features verified. Master switches off. Nested ZBLUEPRINTUSAGELIMIT/ZDOWNTIME/ZAPPEXCEPTION/ZBLUEPRINT counts are 0. See docs/re/screen-time.features.json.",
-      "github": {
-        "issue": 13,
-        "milestone": 4
-      }
-    },
-    {
-      "id": "desktop-dock",
-      "title": "Desktop & Dock",
-      "bundle": "com.apple.Desktop-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Desktop-Settings.extension",
-      "legacy": "com.apple.preference.dock",
-      "group": "workspace",
-      "wave": 4,
+      "id": "class-progress",
+      "title": "Class Progress",
+      "bundle": "com.apple.ClassKit-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.ClassKit-Settings.extension",
+      "group": "others",
+      "wave": 9,
       "kind": "sidebar",
       "parent": null,
       "status": "done",
       "pct": 100,
       "github": {
-        "issue": 14,
-        "milestone": 5
+        "issue": 52,
+        "milestone": 10
       },
-      "notes": "7/7 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "displays",
-      "title": "Displays",
-      "bundle": "com.apple.Displays-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Displays-Settings.extension",
-      "group": "workspace",
-      "wave": 4,
+      "id": "classroom",
+      "title": "Classroom",
+      "bundle": "com.apple.Classroom-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Classroom-Settings.extension",
+      "group": "others",
+      "wave": 9,
       "kind": "sidebar",
       "parent": null,
       "status": "done",
       "pct": 100,
       "github": {
-        "issue": 15,
-        "milestone": 5
+        "issue": 51,
+        "milestone": 10
       },
-      "notes": "4/4 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "menu-bar",
-      "title": "Menu Bar",
-      "bundle": "com.apple.ControlCenter-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension",
-      "group": "workspace",
-      "wave": 4,
+      "id": "general",
+      "title": "General",
+      "bundle": "com.apple.systempreferences.GeneralSettings",
+      "url": "x-apple.systempreferences:com.apple.systempreferences.GeneralSettings",
+      "appex": "/System/Applications/System Settings.app/Contents/PlugIns/GeneralSettings.appex",
+      "group": "look",
+      "wave": 1,
       "kind": "sidebar",
       "parent": null,
       "status": "done",
       "pct": 100,
+      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md",
       "github": {
-        "issue": 16,
-        "milestone": 5
-      },
-      "notes": "5/5 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "spotlight",
-      "title": "Spotlight",
-      "bundle": "com.apple.Spotlight-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Spotlight-Settings.extension",
-      "group": "workspace",
-      "wave": 4,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 17,
-        "milestone": 5
-      },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+        "issue": 4,
+        "milestone": 2
+      }
     },
     {
       "id": "accessibility",
@@ -387,10 +297,29 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "6/6 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "Display / Zoom / VoiceOver tree writes (invert, grayscale, zoom factor, cursor size, hover text). See docs/re/accessibility.md.",
       "github": {
         "issue": 18,
         "milestone": 5
+      }
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "bundle": "com.apple.Appearance-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Appearance-Settings.extension",
+      "appex": "/System/Library/ExtensionKit/Extensions/Appearance.appex",
+      "legacy": "com.apple.preference.general",
+      "group": "look",
+      "wave": 1,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md",
+      "github": {
+        "issue": 2,
+        "milestone": 2
       }
     },
     {
@@ -408,7 +337,180 @@
         "issue": 19,
         "milestone": 5
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md"
+    },
+    {
+      "id": "desktop-dock",
+      "title": "Desktop & Dock",
+      "bundle": "com.apple.Desktop-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Desktop-Settings.extension",
+      "legacy": "com.apple.preference.dock",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 14,
+        "milestone": 5
+      },
+      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts… action. Restore SM off. See docs/re/desktop-dock.md."
+    },
+    {
+      "id": "displays",
+      "title": "Displays",
+      "bundle": "com.apple.Displays-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Displays-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 15,
+        "milestone": 5
+      },
+      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md."
+    },
+    {
+      "id": "menu-bar",
+      "title": "Menu Bar",
+      "bundle": "com.apple.ControlCenter-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 16,
+        "milestone": 5
+      },
+      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md."
+    },
+    {
+      "id": "spotlight",
+      "title": "Spotlight",
+      "bundle": "com.apple.Spotlight-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Spotlight-Settings.extension",
+      "group": "workspace",
+      "wave": 4,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 17,
+        "milestone": 5
+      },
+      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md."
+    },
+    {
+      "id": "wallpaper",
+      "title": "Wallpaper",
+      "bundle": "com.apple.Wallpaper-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension",
+      "appex": "/System/Library/ExtensionKit/Extensions/Wallpaper.appex",
+      "legacy": "com.apple.preference.desktopscreeneffect",
+      "group": "desktop",
+      "wave": 1,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md",
+      "github": {
+        "issue": 3,
+        "milestone": 2
+      }
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "bundle": "com.apple.Notifications-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md.",
+      "github": {
+        "issue": 10,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "bundle": "com.apple.Sound-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Sound-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md.",
+      "github": {
+        "issue": 11,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "focus",
+      "title": "Focus",
+      "bundle": "com.apple.Focus-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Focus-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md.",
+      "github": {
+        "issue": 12,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "screen-time",
+      "title": "Screen Time",
+      "bundle": "com.apple.Screen-Time-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Screen-Time-Settings.extension",
+      "group": "attention",
+      "wave": 3,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Live pane has no master switch. App & Website Activity + Share across devices write via STManagementState (ss2-stmgmt). Lock passcode API wired. Nested limits/downtime/privacy/distance are sqlite reads. Home all off. See docs/re/screen-time.md.",
+      "github": {
+        "issue": 13,
+        "milestone": 4
+      }
+    },
+    {
+      "id": "lock-screen",
+      "title": "Lock Screen",
+      "bundle": "com.apple.Lock-Screen-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension",
+      "group": "lock",
+      "wave": 5,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md.",
+      "github": {
+        "issue": 21,
+        "milestone": 6
+      }
     },
     {
       "id": "privacy",
@@ -426,24 +528,7 @@
         "issue": 20,
         "milestone": 5
       },
-      "notes": "8/8 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "lock-screen",
-      "title": "Lock Screen",
-      "bundle": "com.apple.Lock-Screen-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension",
-      "group": "lock",
-      "wave": 5,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
-      "github": {
-        "issue": 21,
-        "milestone": 6
-      }
+      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md."
     },
     {
       "id": "touch-id",
@@ -460,7 +545,7 @@
         "issue": 22,
         "milestone": 6
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md."
     },
     {
       "id": "users-groups",
@@ -477,58 +562,7 @@
         "issue": 23,
         "milestone": 6
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "apple-account",
-      "title": "Apple Account",
-      "bundle": "com.apple.systempreferences.AppleIDSettings",
-      "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
-      "group": "accounts",
-      "wave": 6,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 24,
-        "milestone": 7
-      },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "family",
-      "title": "Family",
-      "bundle": "com.apple.Family-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Family-Settings.extension",
-      "group": "accounts",
-      "wave": 6,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 25,
-        "milestone": 7
-      },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "passwords",
-      "title": "Passwords",
-      "bundle": "com.apple.Passwords-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Passwords-Settings.extension",
-      "group": "accounts",
-      "wave": 6,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 26,
-        "milestone": 7
-      },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg."
     },
     {
       "id": "internet-accounts",
@@ -565,6 +599,23 @@
       "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
+      "id": "icloud",
+      "title": "iCloud",
+      "bundle": "com.apple.systempreferences.AppleIDSettings",
+      "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings:icloud",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "notes": "Sidebar124 AppleIDSettings:icloud. Same Apple Account inventory. See docs/re/icloud.md",
+      "github": {
+        "issue": 24,
+        "milestone": 7
+      }
+    },
+    {
       "id": "wallet",
       "title": "Wallet & Apple Pay",
       "bundle": "com.apple.WalletSettingsExtension",
@@ -577,6 +628,23 @@
       "pct": 100,
       "github": {
         "issue": 29,
+        "milestone": 7
+      },
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+    },
+    {
+      "id": "passwords",
+      "title": "Passwords",
+      "bundle": "com.apple.Passwords-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Passwords-Settings.extension",
+      "group": "accounts",
+      "wave": 6,
+      "kind": "sidebar",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 26,
         "milestone": 7
       },
       "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
@@ -613,7 +681,7 @@
         "issue": 31,
         "milestone": 8
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md."
     },
     {
       "id": "mouse",
@@ -647,7 +715,7 @@
         "issue": 33,
         "milestone": 8
       },
-      "notes": "4/4 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength."
     },
     {
       "id": "game-controllers",
@@ -697,6 +765,23 @@
       "github": {
         "issue": 36,
         "milestone": 8
+      },
+      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it."
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "bundle": "com.apple.Home.PrivacySettingsExtension",
+      "url": "x-apple.systempreferences:com.apple.Home.PrivacySettingsExtension",
+      "group": "others",
+      "wave": 9,
+      "kind": "catch-all",
+      "parent": null,
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 53,
+        "milestone": 10
       },
       "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
@@ -752,40 +837,6 @@
       "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "airdrop-handoff",
-      "title": "AirDrop & Handoff",
-      "bundle": "com.apple.AirDrop-Handoff-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.AirDrop-Handoff-Settings.extension",
-      "group": "general-hosted",
-      "wave": 8,
-      "kind": "hosted",
-      "parent": "general",
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 40,
-        "milestone": 9
-      },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "login-items",
-      "title": "Login Items & Extensions",
-      "bundle": "com.apple.LoginItems-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.LoginItems-Settings.extension",
-      "group": "general-hosted",
-      "wave": 8,
-      "kind": "hosted",
-      "parent": "general",
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 41,
-        "milestone": 9
-      },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
       "id": "coverage",
       "title": "AppleCare & Warranty",
       "bundle": "com.apple.Coverage-Settings.extension",
@@ -803,10 +854,10 @@
       "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "language-region",
-      "title": "Language & Region",
-      "bundle": "com.apple.Localization-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Localization-Settings.extension",
+      "id": "airdrop-handoff",
+      "title": "AirDrop & Handoff",
+      "bundle": "com.apple.AirDrop-Handoff-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.AirDrop-Handoff-Settings.extension",
       "group": "general-hosted",
       "wave": 8,
       "kind": "hosted",
@@ -814,10 +865,10 @@
       "status": "done",
       "pct": 100,
       "github": {
-        "issue": 43,
+        "issue": 40,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md."
     },
     {
       "id": "date-time",
@@ -837,6 +888,40 @@
       "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
+      "id": "language-region",
+      "title": "Language & Region",
+      "bundle": "com.apple.Localization-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Localization-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 43,
+        "milestone": 9
+      },
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+    },
+    {
+      "id": "login-items",
+      "title": "Login Items & Extensions",
+      "bundle": "com.apple.LoginItems-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.LoginItems-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 41,
+        "milestone": 9
+      },
+      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md."
+    },
+    {
       "id": "sharing",
       "title": "Sharing",
       "bundle": "com.apple.Sharing-Settings.extension",
@@ -849,6 +934,23 @@
       "pct": 100,
       "github": {
         "issue": 45,
+        "milestone": 9
+      },
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+    },
+    {
+      "id": "startup-disk",
+      "title": "Startup Disk",
+      "bundle": "com.apple.Startup-Disk-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Startup-Disk-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
+      "status": "done",
+      "pct": 100,
+      "github": {
+        "issue": 48,
         "milestone": 9
       },
       "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
@@ -871,40 +973,6 @@
       "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     },
     {
-      "id": "transfer-reset",
-      "title": "Transfer or Reset",
-      "bundle": "com.apple.Transfer-Reset-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Transfer-Reset-Settings.extension",
-      "group": "general-hosted",
-      "wave": 8,
-      "kind": "hosted",
-      "parent": "general",
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 47,
-        "milestone": 9
-      },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "startup-disk",
-      "title": "Startup Disk",
-      "bundle": "com.apple.Startup-Disk-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Startup-Disk-Settings.extension",
-      "group": "general-hosted",
-      "wave": 8,
-      "kind": "hosted",
-      "parent": "general",
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 48,
-        "milestone": 9
-      },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
       "id": "profiles",
       "title": "Device Management",
       "bundle": "com.apple.Profiles-Settings.extension",
@@ -922,72 +990,21 @@
       "notes": "profiles list is empty; crate matches no configuration profiles."
     },
     {
-      "id": "follow-up",
-      "title": "Follow-up",
-      "bundle": "com.apple.FollowUpSettings.FollowUpSettingsExtension",
-      "url": "x-apple.systempreferences:com.apple.FollowUpSettings.FollowUpSettingsExtension",
-      "group": "others",
-      "wave": 9,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
-      "github": {
-        "issue": 50,
-        "milestone": 10
-      }
-    },
-    {
-      "id": "classroom",
-      "title": "Classroom",
-      "bundle": "com.apple.Classroom-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.Classroom-Settings.extension",
-      "group": "others",
-      "wave": 9,
-      "kind": "sidebar",
-      "parent": null,
+      "id": "transfer-reset",
+      "title": "Transfer or Reset",
+      "bundle": "com.apple.Transfer-Reset-Settings.extension",
+      "url": "x-apple.systempreferences:com.apple.Transfer-Reset-Settings.extension",
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
       "status": "done",
       "pct": 100,
       "github": {
-        "issue": 51,
-        "milestone": 10
+        "issue": 47,
+        "milestone": 9
       },
       "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "class-progress",
-      "title": "Class Progress",
-      "bundle": "com.apple.ClassKit-Settings.extension",
-      "url": "x-apple.systempreferences:com.apple.ClassKit-Settings.extension",
-      "group": "others",
-      "wave": 9,
-      "kind": "sidebar",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 52,
-        "milestone": 10
-      },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
-    },
-    {
-      "id": "home",
-      "title": "Home",
-      "bundle": "com.apple.Home.PrivacySettingsExtension",
-      "url": "x-apple.systempreferences:com.apple.Home.PrivacySettingsExtension",
-      "group": "others",
-      "wave": 9,
-      "kind": "catch-all",
-      "parent": null,
-      "status": "done",
-      "pct": 100,
-      "github": {
-        "issue": 53,
-        "milestone": 10
-      },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
     }
   ]
 }

@@ -58,18 +58,23 @@ captured with `sqlite3`; it is not used for active mode state.
 assertion. `ss2 get focus` returned eight modes and active Sleep, matching
 the injected pane. Slint page `08 focus` is crate-backed.
 
-Writes are deliberately not direct JSON edits. The entitlement map shows
-that writes are mediated by `com.apple.donotdisturb.service`; mutating
-files behind the daemon would bypass assertions, CloudKit sync and
-notifications. Activation/configuration setters remain open until the
-DoNotDisturb XPC contract is observed in process.
+Mode visibility, lock-screen dimming, badge hiding, and existing
+`DNDModeConfigurationScheduleTrigger.enabledSetting` writes go to
+`ModeConfigurations.json` (`visible:` / `dims-lock-screen:` /
+`hide-badges:` / `schedule:<mode-id>` `on`/`off`). Store ints are 0/2
+(or visibility 0=shown, 1=hidden). Share-across-devices stays GET
+(CloudKit `accountStatus`).
 
 ## Still open
 
-- Activate/deactivate mode through the DoNotDisturb service
+- Activate/deactivate mode through `DNDModeAssertionService`
+  (`takeModeAssertionWithDetails:error:` /
+  `invalidateActiveModeAssertionWithError:`). Unsigned client gets
+  `BSServiceConnectionErrorDomain` Code=3 (XPC). Settings client id
+  `com.apple.Focus-Settings.extension` is entitlement-gated. No assertion
+  was left behind after the probe.
 - Add/delete/customize modes
 - People/apps allow/silence lists and breakthrough urgency
-- Schedule, location, app, game-controller, sleep and smart triggers
-- Share Across Devices store
+- Creating new schedule triggers (enable existing ones is shipped)
 - Focus Status per-app permission store
 - Focus Filters encoded Core Data actions

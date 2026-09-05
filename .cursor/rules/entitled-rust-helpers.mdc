@@ -1,0 +1,35 @@
+---
+description: Privileged Settings writes are entitled Rust twins — not new ObjC/Swift helpers
+alwaysApply: true
+---
+
+# Entitled Rust helpers
+
+`system-settings-core` is Rust. When AMFI requires a **signed process** (BiometricKit, Screen Time, ADMUser, Apple Account), that process is also Rust.
+
+Do not add a new `native/*.m` / `*.swift` Settings helper. Port the Settings class (`objc_msgSend` / `dlopen`) into `native/<name>.rs`, reuse `native/objc_rt.rs`, keep the same CLI the crate `exec`s, and ad-hoc sign with the existing `.entitlements`. `build.rs` + flake `ss2Helpers` compile with **`rustc`**, then `codesign` / `ldid`.
+
+```text
+// BAD — new privileged apply in ObjC
+native/foo.m + clang -fobjc-arc
+
+// BAD — mash every entitlement onto ss2 / the Slint proto
+codesign ss2 --entitlements tidmgmt+stmgmt+aamgmt
+
+// GOOD — store in the crate when Settings commits a plist / CFPreferences / sqlite
+appearance::apply_field  /  wifi.rs dlopen
+
+// GOOD — entitled Rust sidecar when the daemon checks the caller
+native/tidmgmt.rs  +  tidmgmt.entitlements  +  ss2-tidmgmt.app
+```
+
+| Layer | Does | Does not |
+| --- | --- | --- |
+| Crate | Public `on`/`off` + kebab; `exec` the sidecar | Own the private entitlement |
+| `native/*.rs` | Same classes Settings uses; live user via `ADMUser` / `NSUserName` | Hardcode this Mac; invent AKS packs |
+| `appkit_abi.m` | CGRect HFA, clang blocks, Trackpad.mov JPEG raster | New Settings write paths |
+| RE inject | `crates/system-settings-hook/native/` C/ObjC dylibs | Product apply |
+
+Prefer **no helper**: trap the store and write it from Rust (`wifi.rs` style). A helper is only when an unsigned `ss2` / proto process is refused (4097, empty identities, `NotPrivileged`).
+
+Do not add `objc` / `objc2` to `system-settings-core`. Do not ship SwiftUI/AppKit Settings UI. Proto Trackpad frames are `native/trackpad-demo.rs` (unsigned).

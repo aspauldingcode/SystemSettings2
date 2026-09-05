@@ -12,6 +12,14 @@ Working **settings engine** for macOS. Not an Apple chrome clone.
 - **Other clients:** C ABI / `dlopen`. Behavior never lives in Slint, SwiftUI, or AppKit.
 - **Host:** macOS Tahoe 26.5.x. SIP off required for inject; crate must detect SIP.
 - **Catalog:** `docs/sections.json` is the section list. Every sidebar pane goes to 100%.
-- **Done:** every control trapped (incl. nested), every backend implemented, **inject/dylib (+ Frida as needed) observed**, agent-device agrees 1:1. Open→snapshot alone is not 100%.
+- **Done:** every control trapped (incl. nested), every backend implemented, **inject/dylib (+ Frida as needed) observed**, agent-device agrees 1:1, and **crate ↔ `ss2` ↔ Slint** show the same public surface (`clients-sync.mdc`). Open→snapshot alone is not 100%.
 
 Do not guess a control. Reverse it first (`re-mcp`: inject + dump + traps + Ghidra + agent-device). Import wallpaper notes from `macos-wallpaper-daemon-rse` — do not redo that pane from zero.
+
+Public API wording is crate-wide: `on`/`off` and named kebab options at the edge; store ordinals only inside apply. See `readability.mdc`.
+
+Product path is portable: never hardcode this Mac (`8amps`, uid, `$HOME`, Finger/Watch UUIDs, resolution). Resolve the live user and device. See `no-host-assumptions.mdc`.
+
+Product Rust never calls `osascript`. AppleScript is only for RE against live System Settings.
+
+Privileged writes that need AMFI are **entitled Rust twins** (`native/*.rs` + `.entitlements`), not new ObjC/Swift helpers. See `entitled-rust-helpers.mdc`.

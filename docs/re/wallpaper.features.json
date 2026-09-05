@@ -39,10 +39,70 @@
       "label": "Desktop image (current / gallery apply)",
       "kind": "gallery",
       "sources": ["loctable:WALLPAPERS", "ax:Dynamic Wallpapers"],
-      "store": "Index.plist Desktop Choice imageFile url; provider com.apple.wallpaper.choice.image",
+      "store": "Index.plist Desktop Choice imageFile or systemDesktopPicture url; provider com.apple.wallpaper.choice.image",
       "state": "verified",
       "home": "current cache png",
-      "notes": "apply_all_spaces / apply_desktop_and_idle write the store. Did not leave a probe gallery tile applied."
+      "notes": "apply_all_spaces / apply_desktop_and_idle / apply_selection write the store. Gallery lists every Settings section. Restore home after probes."
+    },
+    {
+      "id": "selection",
+      "label": "Wallpaper",
+      "kind": "gallery",
+      "sources": ["ax:Wallpapers", "entries.json", "Desktop Pictures"],
+      "store": "Index Choice Provider + Configuration; aerials videos/; MobileAsset DesktopPicture",
+      "state": "verified",
+      "home": null,
+      "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles."
+    },
+    {
+      "id": "color",
+      "label": "Background color",
+      "kind": "enum",
+      "sources": ["loctable:BLACK..YELLOW", "loctable:CUSTOM_COLOR", "ax:Colors"],
+      "store": "Provider com.apple.wallpaper.choice.color; type=shuffle or type=color + RGB; random writes per-space",
+      "state": "verified",
+      "home": null,
+      "notes": "19 Solid Colors presets + shuffle + custom #rrggbb + random (different color per Space, ignores all-spaces). Teal probe 2026-09-04 wrote choice.color RGB then restored dendritic light.png."
+    },
+    {
+      "id": "shuffle-interval",
+      "label": "Shuffle",
+      "kind": "enum",
+      "sources": ["loctable:Every 30 Minutes", "WallpaperTypes.ShuffleFrequency"],
+      "store": "EncodedOptionValues values.shuffleFrequency.picker._0.id",
+      "state": "verified",
+      "home": "every-30-minutes",
+      "notes": "Visible only on Colors shuffle tile. Cases: fiveSeconds oneMinute fiveMinutes fifteenMinutes thirtyMinutes oneHour oneDay onLogin onWakeup. Crate wrote fiveMinutes; Agent kept EOV."
+    },
+    {
+      "id": "shuffle-randomly",
+      "label": "Randomly",
+      "kind": "toggle",
+      "sources": ["ax:Randomly", "WallpaperChoiceOptionValues.shuffleRandomly"],
+      "store": "EncodedOptionValues values.shuffleRandomly.toggle._0",
+      "state": "verified",
+      "home": "on",
+      "notes": "Settings Randomly checkbox on Colors shuffle. Not color:random per-space. Agent kept toggle._0 after crate write."
+    },
+    {
+      "id": "gradient",
+      "label": "Gradient",
+      "kind": "toggle",
+      "sources": ["ax:Gradient", "ColorOptionID.shouldGenerateGradient"],
+      "store": "EncodedOptionValues values.shouldGenerateGradient.toggle._0",
+      "state": "verified",
+      "home": "off",
+      "notes": "WallpaperGradientExtension shouldGenerateGradient. Crate wrote on; Agent kept EOV. Restored tokyo/lake after probe."
+    },
+    {
+      "id": "dynamic-style",
+      "label": "Automatic / Light / Dark",
+      "kind": "enum",
+      "sources": ["loctable:AUTOMATIC", "loctable:LIGHT_STILL", "loctable:DARK_STILL"],
+      "store": "TahoeLight/TahoeDark HEIC; Sequoia appearance; cache ss2-wallpaper/dynamic-style",
+      "state": "verified",
+      "home": "automatic",
+      "notes": "Applies on next dynamic tile set."
     },
     {
       "id": "idle-image",
@@ -98,21 +158,31 @@
       "id": "clock-large",
       "label": "Show large clock",
       "kind": "enum",
-      "sources": ["loctable:SHOW_LARGE_CLOCK", "ax"],
-      "store": null,
+      "sources": ["loctable:SHOW_LARGE_CLOCK", "ax", "dsc:LUIClockSettings", "appex:ClockDisplayOption"],
+      "store": "/var/db/Wallpapers/<guid>/ClockSettings.plist ShowsBigClock + ByHost com.apple.screensaver showClock",
       "state": "verified",
       "home": "on-lock-screen",
-      "notes": "AX home On Lock Screen. _showLargeClock not in user defaults. Crate write Unsupported."
+      "notes": "On Lock Screen = ShowsBigClock default true + showClock absent. Saver+lock writes showClock. Never writes ShowsBigClock=false (admin)."
     },
     {
       "id": "clock-font",
-      "label": "Clock font + weight",
+      "label": "Clock font",
+      "kind": "enum",
+      "sources": ["appex:ClockFont AllCases", "ax"],
+      "store": "loginwindow ClockFontIdentifier + ClockSettings.plist FontIdentifier",
+      "state": "verified",
+      "home": "soft",
+      "notes": "Tiles: soft rounded stencil newYork slab rail. Privileged write."
+    },
+    {
+      "id": "clock-weight",
+      "label": "Weight",
       "kind": "slider",
       "sources": ["loctable:WEIGHT", "ax"],
-      "store": "/Library/Preferences/com.apple.loginwindow ClockFontIdentifier + ClockFontWeight",
+      "store": "loginwindow ClockFontWeight + ClockSettings.plist FontWeight",
       "state": "verified",
-      "home": "soft/361",
-      "notes": "Crate read-only. Writes authenticate."
+      "home": 361,
+      "notes": "0–1000. Home 361. Privileged write; Settings proceeds without auth on failure."
     }
   ]
 }

@@ -13,8 +13,31 @@ use crate::{Error, Result};
 
 const SCREENSAVER_APP: &str = "com.apple.screensaver";
 const SCREENSAVER_IDLE_TIME: &str = "idleTime";
+const SCREENSAVER_SHOW_CLOCK: &str = "showClock";
+const LOGINWINDOW_PLIST: &str = "/Library/Preferences/com.apple.loginwindow.plist";
+const LOGINWINDOW_NOTIFY: &str = "com.apple.loginwindow";
+const WALLPAPERS_DB: &str = "/var/db/Wallpapers";
 
-const PROVIDER_IMAGE: &str = "com.apple.wallpaper.choice.image";
+/// Wallpaper `ClockFont` / `ClockAppearanceView` AllCases.
+pub const CLOCK_FONTS: &[&str] = &["soft", "rounded", "stencil", "newYork", "slab", "rail"];
+/// Weight slider is 0…1000 (`ClockSettings.plist` `FontWeight` is a real).
+pub const CLOCK_WEIGHTS: &[&str] = &["200", "300", "361", "400", "500", "700"];
+
+mod gallery;
+pub use gallery::{
+    apply_custom_color, apply_selection, gallery, preview_png, set_dynamic_style, ColorShuffle,
+    GalleryItem, GalleryKind, GallerySection, COLOR_PRESETS, DYNAMIC_STYLES, SHUFFLE_INTERVALS,
+    SHUFFLE_INTERVAL_TOKENS,
+};
+
+pub(crate) const PROVIDER_IMAGE: &str = "com.apple.wallpaper.choice.image";
+pub(crate) const PROVIDER_COLOR: &str = "com.apple.wallpaper.choice.color";
+pub(crate) const PROVIDER_DYNAMIC: &str = "com.apple.wallpaper.choice.dynamic";
+pub(crate) const PROVIDER_SEQUOIA: &str = "com.apple.wallpaper.choice.sequoia";
+pub(crate) const PROVIDER_SONOMA: &str = "com.apple.wallpaper.choice.sonoma";
+pub(crate) const PROVIDER_MACINTOSH: &str = "com.apple.wallpaper.choice.macintosh";
+pub(crate) const PROVIDER_VENTURA: &str = "com.apple.wallpaper.choice.ventura";
+pub(crate) const PROVIDER_MONTEREY: &str = "com.apple.wallpaper.choice.monterey";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScreenSaverMode {
@@ -40,10 +63,50 @@ impl ScreenSaverMode {
     }
 }
 
+/// Settings → Clock Appearance… → Show large clock.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LargeClock {
+    /// `ON_SCREEN_SAVER_AND_LOCK_SCREEN` — `ShowsBigClock` + screensaver `showClock`.
+    ScreenSaverAndLock,
+    /// `ON_LOCK_SCREEN` — `ShowsBigClock` only. Home default.
+    LockScreen,
+    /// `SHOW_CLOCK_NEVER`.
+    Never,
+}
+
+impl LargeClock {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::ScreenSaverAndLock => "on-saver-and-lock",
+            Self::LockScreen => "on-lock-screen",
+            Self::Never => "never",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        match raw.to_ascii_lowercase().as_str() {
+            "on-saver-and-lock" | "screensaver-and-lock" | "on screen saver and lock screen" => {
+                Self::ScreenSaverAndLock
+            }
+            "never" | "off" | "hidden" => Self::Never,
+            _ => Self::LockScreen,
+        }
+    }
+
+    fn shows_big_clock(self) -> bool {
+        !matches!(self, Self::Never)
+    }
+
+    fn show_on_screen_saver(self) -> bool {
+        matches!(self, Self::ScreenSaverAndLock)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClockAppearance {
     pub font: String,
     pub weight: i32,
+    pub large: LargeClock,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,19 +159,31 @@ pub struct WallpaperStatus {
     pub screen_saver_idle_seconds: i32,
     pub screen_saver_mode: ScreenSaverMode,
     pub clock: ClockAppearance,
+    /// Public gallery token (`color:black`, `dynamic:tahoe`, `picture:mac-blue`, …).
+    pub selection: String,
+    /// Slint-readable PNG/JPEG of the current desktop.
+    pub preview: Option<String>,
+    /// `automatic` / `light` / `dark` for dynamic tiles.
+    pub dynamic_style: String,
+    /// Colors shuffle interval. `—` when Colors shuffle is not selected.
+    pub shuffle_interval: String,
+    /// Settings → Randomly. `on` / `off` / `—`.
+    pub shuffle_randomly: String,
+    /// Settings → Gradient. `on` / `off` / `—`.
+    pub gradient: String,
 }
 
-fn index_path() -> PathBuf {
+pub(crate) fn index_path() -> PathBuf {
     dirs_home().join("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
 }
 
-fn dirs_home() -> PathBuf {
+pub(crate) fn dirs_home() -> PathBuf {
     std::env::var_os("HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/"))
 }
 
-fn load_index() -> Result<Dictionary> {
+pub(crate) fn load_index() -> Result<Dictionary> {
     let path = index_path();
     if !path.exists() {
         return Err(Error::Wallpaper(format!(
@@ -122,7 +197,7 @@ fn load_index() -> Result<Dictionary> {
     }
 }
 
-fn save_index(root: &Dictionary) -> Result<()> {
+pub(crate) fn save_index(root: &Dictionary) -> Result<()> {
     let path = index_path();
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
@@ -135,7 +210,7 @@ fn save_index(root: &Dictionary) -> Result<()> {
     Ok(())
 }
 
-fn decode_nested(data: &[u8]) -> Result<Dictionary> {
+pub(crate) fn decode_nested(data: &[u8]) -> Result<Dictionary> {
     match Value::from_reader(std::io::Cursor::new(data)).map_err(|e| Error::Plist(e.to_string()))? {
         Value::Dictionary(d) => Ok(d),
         _ => Err(Error::Plist("nested bplist is not a dictionary".into())),
@@ -200,9 +275,13 @@ pub fn status() -> Result<WallpaperStatus> {
         .map(|a| a.contains_key("Desktop") || a.contains_key("Linked"))
         .unwrap_or(false);
     let node = all.and_then(content_node);
+    let desktop = node.and_then(image_url_from_desktop);
+    let selection = gallery::selection_from_index(&root);
+    let preview = gallery::preview_for_status(&selection, desktop.as_deref());
+    let shuffle = gallery::color_shuffle_from_index(&root, &selection);
     Ok(WallpaperStatus {
         show_on_all_spaces: has_content && empty_spaces,
-        desktop: node.and_then(image_url_from_desktop),
+        desktop,
         idle: all
             .and_then(|a| a.get("Idle"))
             .and_then(Value::as_dictionary)
@@ -215,42 +294,242 @@ pub fn status() -> Result<WallpaperStatus> {
             ScreenSaverMode::Custom
         },
         clock: clock_appearance(),
+        selection: selection.clone(),
+        preview,
+        dynamic_style: gallery::dynamic_style_from_index(&root),
+        shuffle_interval: shuffle.interval,
+        shuffle_randomly: shuffle.randomly,
+        gradient: shuffle.gradient,
     })
 }
 
-/// `/Library/Preferences/com.apple.loginwindow` — read-only (writes authenticate).
+/// LoginUIKit `LUIClockSettings` + loginwindow `ClockFont*` + screensaver `showClock`.
 pub fn clock_appearance() -> ClockAppearance {
-    let path = Path::new("/Library/Preferences/com.apple.loginwindow.plist");
-    let Ok(Value::Dictionary(root)) = Value::from_file(path) else {
-        return ClockAppearance {
-            font: String::new(),
-            weight: 0,
-        };
-    };
+    let login = loginwindow_clock();
+    let file = user_clock_settings();
+    let font = file
+        .as_ref()
+        .and_then(|d| d.font.clone())
+        .filter(|s| !s.is_empty())
+        .or(login.font)
+        .unwrap_or_else(|| "soft".into());
+    let weight = file
+        .as_ref()
+        .and_then(|d| d.weight)
+        .or(login.weight)
+        .unwrap_or(361);
+    let shows_big = file
+        .as_ref()
+        .and_then(|d| d.shows_big_clock)
+        .unwrap_or(true);
+    let show_saver = screensaver_show_clock();
     ClockAppearance {
-        font: root
-            .get("ClockFontIdentifier")
-            .and_then(Value::as_string)
-            .unwrap_or_default()
-            .to_string(),
-        weight: root
-            .get("ClockFontWeight")
-            .and_then(Value::as_signed_integer)
-            .unwrap_or(0) as i32,
+        font,
+        weight,
+        large: if !shows_big {
+            LargeClock::Never
+        } else if show_saver {
+            LargeClock::ScreenSaverAndLock
+        } else {
+            LargeClock::LockScreen
+        },
     }
 }
 
-/// `_showLargeClock` is not in user defaults. Font writes need auth.
-pub fn set_clock_appearance(_font: &str, _weight: i32) -> Result<()> {
-    Err(Error::Unsupported(
-        "Clock Appearance writes authenticate via loginwindow — Lock Screen wave 5",
-    ))
+/// `ClockFontIdentifier` / `ClockFontWeight` plus `/var/db/Wallpapers/<guid>/ClockSettings.plist`.
+pub fn set_clock_appearance(font: &str, weight: i32) -> Result<()> {
+    let font = parse_clock_font(font)?;
+    let weight = weight.clamp(0, 1000);
+    let current = clock_appearance();
+    write_clock_stores(font, weight, current.large.shows_big_clock(), None)?;
+    notify_clock()
 }
 
-pub fn set_large_clock(_choice: &str) -> Result<()> {
-    Err(Error::Unsupported(
-        "_showLargeClock store not in user defaults; use Settings (auth)",
-    ))
+pub fn set_large_clock(choice: &str) -> Result<()> {
+    let large = LargeClock::parse(choice);
+    let current = clock_appearance();
+    prefs::set_bool_app_current_host(
+        SCREENSAVER_APP,
+        SCREENSAVER_SHOW_CLOCK,
+        large.show_on_screen_saver(),
+    )?;
+    if current.large.shows_big_clock() != large.shows_big_clock() {
+        write_clock_stores(&current.font, current.weight, large.shows_big_clock(), None)?;
+    }
+    notify_clock()
+}
+
+fn parse_clock_font(font: &str) -> Result<&'static str> {
+    CLOCK_FONTS
+        .iter()
+        .copied()
+        .find(|id| id.eq_ignore_ascii_case(font))
+        .ok_or(Error::Unsupported("clock font"))
+}
+
+struct LoginwindowClock {
+    font: Option<String>,
+    weight: Option<i32>,
+}
+
+fn loginwindow_clock() -> LoginwindowClock {
+    let Ok(Value::Dictionary(root)) = Value::from_file(LOGINWINDOW_PLIST) else {
+        return LoginwindowClock {
+            font: None,
+            weight: None,
+        };
+    };
+    LoginwindowClock {
+        font: root
+            .get("ClockFontIdentifier")
+            .and_then(Value::as_string)
+            .map(str::to_string)
+            .filter(|s| !s.is_empty()),
+        weight: plist_i32(root.get("ClockFontWeight")),
+    }
+}
+
+struct ClockSettingsFile {
+    font: Option<String>,
+    weight: Option<i32>,
+    shows_big_clock: Option<bool>,
+    numbering: Option<String>,
+    shows_24h: Option<bool>,
+}
+
+fn user_clock_settings() -> Option<ClockSettingsFile> {
+    let path = clock_settings_path()?;
+    let Value::Dictionary(root) = Value::from_file(&path).ok()? else {
+        return None;
+    };
+    Some(ClockSettingsFile {
+        font: root
+            .get("FontIdentifier")
+            .and_then(Value::as_string)
+            .map(str::to_string)
+            .filter(|s| !s.is_empty()),
+        weight: plist_i32(root.get("FontWeight")),
+        shows_big_clock: root.get("ShowsBigClock").and_then(plist_bool),
+        numbering: root
+            .get("NumberingSystem")
+            .and_then(Value::as_string)
+            .map(str::to_string),
+        shows_24h: root.get("shows24HourTime").and_then(plist_bool),
+    })
+}
+
+fn clock_settings_path() -> Option<PathBuf> {
+    Some(
+        PathBuf::from(WALLPAPERS_DB)
+            .join(user_guid()?)
+            .join("ClockSettings.plist"),
+    )
+}
+
+fn user_guid() -> Option<String> {
+    let user = std::env::var("USER").ok()?;
+    let out = Command::new("/usr/bin/dscl")
+        .args([".", "-read", &format!("/Users/{user}"), "GeneratedUID"])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    String::from_utf8(out.stdout)
+        .ok()?
+        .split_whitespace()
+        .nth(1)
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+fn plist_i32(value: Option<&Value>) -> Option<i32> {
+    let value = value?;
+    value
+        .as_signed_integer()
+        .map(|n| n as i32)
+        .or_else(|| value.as_real().map(|f| f as i32))
+}
+
+fn plist_bool(value: &Value) -> Option<bool> {
+    value.as_boolean().or_else(|| {
+        value
+            .as_signed_integer()
+            .map(|n| n != 0)
+            .or_else(|| value.as_real().map(|f| f != 0.0))
+    })
+}
+
+fn screensaver_show_clock() -> bool {
+    prefs::get_bool_app_current_host(SCREENSAVER_APP, SCREENSAVER_SHOW_CLOCK)
+        .ok()
+        .flatten()
+        .unwrap_or(false)
+}
+
+fn write_clock_stores(
+    font: &str,
+    weight: i32,
+    shows_big: bool,
+    file: Option<ClockSettingsFile>,
+) -> Result<()> {
+    let existing = file.or_else(user_clock_settings);
+    let numbering = existing
+        .as_ref()
+        .and_then(|d| d.numbering.clone())
+        .unwrap_or_else(|| "latn".into());
+    let shows_24h = existing.as_ref().and_then(|d| d.shows_24h).unwrap_or(false);
+    let guid = user_guid().ok_or(Error::Unsupported("clock settings user GUID"))?;
+    let dest = PathBuf::from(WALLPAPERS_DB)
+        .join(&guid)
+        .join("ClockSettings.plist");
+    let tmp = std::env::temp_dir().join(format!("ss2-clock-settings-{guid}.plist"));
+    write_clock_settings_plist(&tmp, font, weight, shows_big, &numbering, shows_24h)?;
+    let dest_s = dest.display().to_string();
+    let tmp_s = tmp.display().to_string();
+    let dir_s = dest
+        .parent()
+        .ok_or(Error::Unsupported("clock settings path"))?
+        .display()
+        .to_string();
+    let script = format!(
+        "/usr/bin/defaults write /Library/Preferences/com.apple.loginwindow ClockFontIdentifier -string {font} && \
+         /usr/bin/defaults write /Library/Preferences/com.apple.loginwindow ClockFontWeight -int {weight} && \
+         /bin/mkdir -p {dir_s} && \
+         /bin/cp {tmp_s} {dest_s} && \
+         /usr/sbin/chown root:wheel {dest_s} && \
+         /bin/chmod 644 {dest_s}"
+    );
+    privileged_shell(&script)
+}
+
+fn write_clock_settings_plist(
+    path: &Path,
+    font: &str,
+    weight: i32,
+    shows_big: bool,
+    numbering: &str,
+    shows_24h: bool,
+) -> Result<()> {
+    let mut root = Dictionary::new();
+    root.insert("FontIdentifier".into(), Value::String(font.into()));
+    root.insert("FontWeight".into(), Value::Real(weight as f64));
+    root.insert("NumberingSystem".into(), Value::String(numbering.into()));
+    root.insert("ShowsBigClock".into(), Value::Boolean(shows_big));
+    root.insert("shows24HourTime".into(), Value::Boolean(shows_24h));
+    Value::Dictionary(root)
+        .to_file_xml(path)
+        .map_err(|e| Error::Plist(e.to_string()))
+}
+
+fn privileged_shell(command: &str) -> Result<()> {
+    crate::privileged::sh(command)
+}
+
+fn notify_clock() -> Result<()> {
+    notify::post(LOGINWINDOW_NOTIFY)?;
+    notify::post(notify::SCREENSAVER)?;
+    notify::post(notify::WALLPAPER)
 }
 
 /// Settings writes this via `ScreenSaverDefaults.setDelay:` into ByHost `com.apple.screensaver`.
@@ -263,16 +542,11 @@ pub fn set_screen_saver_idle_seconds(seconds: i32) -> Result<()> {
     notify::post(notify::SCREENSAVER)
 }
 
-fn now_plist() -> Value {
+pub(crate) fn now_plist() -> Value {
     Value::Date(plist::Date::from(SystemTime::now()))
 }
 
-fn encode_configuration(file_url: &str) -> Result<Value> {
-    let mut url = Dictionary::new();
-    url.insert("relative".into(), Value::String(file_url.to_string()));
-    let mut obj = Dictionary::new();
-    obj.insert("type".into(), Value::String("imageFile".into()));
-    obj.insert("url".into(), Value::Dictionary(url));
+pub(crate) fn encode_bplist(obj: Dictionary) -> Result<Value> {
     let mut buf = Vec::new();
     Value::Dictionary(obj)
         .to_writer_binary(&mut buf)
@@ -280,13 +554,67 @@ fn encode_configuration(file_url: &str) -> Result<Value> {
     Ok(Value::Data(buf))
 }
 
-fn encode_options(placement: Placement) -> Result<Value> {
-    let mut id = Dictionary::new();
-    id.insert("id".into(), Value::String(placement.picker_id().into()));
-    let mut picker0 = Dictionary::new();
-    picker0.insert("_0".into(), Value::Dictionary(id));
-    let mut picker = Dictionary::new();
-    picker.insert("picker".into(), Value::Dictionary(picker0));
+fn encode_configuration(file_url: &str) -> Result<Value> {
+    encode_typed_file("imageFile", file_url)
+}
+
+pub(crate) fn encode_typed_file(kind: &str, file_url: &str) -> Result<Value> {
+    let mut url = Dictionary::new();
+    url.insert("relative".into(), Value::String(file_url.to_string()));
+    let mut obj = Dictionary::new();
+    obj.insert("type".into(), Value::String(kind.into()));
+    obj.insert("url".into(), Value::Dictionary(url));
+    encode_bplist(obj)
+}
+
+pub(crate) fn choice_node(
+    provider: &str,
+    configuration: Value,
+    placement: Placement,
+) -> Result<Dictionary> {
+    choice_node_with_options(provider, configuration, placement, None)
+}
+
+/// `extras`: store frequency id (`thirtyMinutes`), randomly, gradient.
+pub(crate) fn choice_node_with_options(
+    provider: &str,
+    configuration: Value,
+    placement: Placement,
+    extras: Option<(&str, bool, bool)>,
+) -> Result<Dictionary> {
+    let mut choice = Dictionary::new();
+    choice.insert("Provider".into(), Value::String(provider.into()));
+    choice.insert("Files".into(), Value::Array(vec![]));
+    choice.insert("Configuration".into(), configuration);
+
+    let mut content = Dictionary::new();
+    content.insert(
+        "Choices".into(),
+        Value::Array(vec![Value::Dictionary(choice)]),
+    );
+    content.insert("Shuffle".into(), Value::String("$null".into()));
+    content.insert(
+        "EncodedOptionValues".into(),
+        encode_options_full(placement, extras)?,
+    );
+
+    let mut node = Dictionary::new();
+    node.insert("LastSet".into(), now_plist());
+    node.insert("LastUse".into(), now_plist());
+    node.insert("Content".into(), Value::Dictionary(content));
+    Ok(node)
+}
+
+pub(crate) fn encode_options(placement: Placement) -> Result<Value> {
+    encode_options_full(placement, None)
+}
+
+/// `extras`: store frequency id (`thirtyMinutes`), randomly, gradient.
+pub(crate) fn encode_options_full(
+    placement: Placement,
+    extras: Option<(&str, bool, bool)>,
+) -> Result<Value> {
+    let picker = encode_picker(placement.picker_id());
 
     let mut color_inner = Dictionary::new();
     color_inner.insert(
@@ -312,6 +640,20 @@ fn encode_options(placement: Placement) -> Result<Value> {
     let mut values = Dictionary::new();
     values.insert("color".into(), Value::Dictionary(color));
     values.insert("placement".into(), Value::Dictionary(picker));
+    if let Some((frequency, randomly, gradient)) = extras {
+        values.insert(
+            "shuffleFrequency".into(),
+            Value::Dictionary(encode_picker(frequency)),
+        );
+        values.insert(
+            "shuffleRandomly".into(),
+            Value::Dictionary(encode_toggle(randomly)),
+        );
+        values.insert(
+            "shouldGenerateGradient".into(),
+            Value::Dictionary(encode_toggle(gradient)),
+        );
+    }
     let mut root = Dictionary::new();
     root.insert("values".into(), Value::Dictionary(values));
     let mut buf = Vec::new();
@@ -321,7 +663,25 @@ fn encode_options(placement: Placement) -> Result<Value> {
     Ok(Value::Data(buf))
 }
 
-fn image_node(file_url: &str, placement: Placement) -> Result<Dictionary> {
+fn encode_picker(id: &str) -> Dictionary {
+    let mut ident = Dictionary::new();
+    ident.insert("id".into(), Value::String(id.into()));
+    let mut picker0 = Dictionary::new();
+    picker0.insert("_0".into(), Value::Dictionary(ident));
+    let mut picker = Dictionary::new();
+    picker.insert("picker".into(), Value::Dictionary(picker0));
+    picker
+}
+
+fn encode_toggle(on: bool) -> Dictionary {
+    let mut inner = Dictionary::new();
+    inner.insert("_0".into(), Value::Boolean(on));
+    let mut toggle = Dictionary::new();
+    toggle.insert("toggle".into(), Value::Dictionary(inner));
+    toggle
+}
+
+pub(crate) fn image_node(file_url: &str, placement: Placement) -> Result<Dictionary> {
     let mut choice = Dictionary::new();
     choice.insert("Provider".into(), Value::String(PROVIDER_IMAGE.into()));
     choice.insert("Files".into(), Value::Array(vec![]));
@@ -342,7 +702,7 @@ fn image_node(file_url: &str, placement: Placement) -> Result<Dictionary> {
     Ok(node)
 }
 
-fn enable_all_displays(root: &mut Dictionary, desktop: Dictionary, idle: Option<Dictionary>) {
+pub(crate) fn enable_all_displays(root: &mut Dictionary, desktop: Dictionary, idle: Option<Dictionary>) {
     let idle = idle.unwrap_or_else(|| desktop.clone());
     let mut all = Dictionary::new();
     all.insert("Type".into(), Value::String("individual".into()));
@@ -379,14 +739,14 @@ fn clone_content_node(root: &Dictionary) -> Option<Dictionary> {
     content_node(all).cloned()
 }
 
-fn clone_idle_node(root: &Dictionary) -> Option<Dictionary> {
+pub(crate) fn clone_idle_node(root: &Dictionary) -> Option<Dictionary> {
     all_spaces(root)?
         .get("Idle")
         .and_then(Value::as_dictionary)
         .cloned()
 }
 
-fn notify_agent() -> Result<()> {
+pub(crate) fn notify_agent() -> Result<()> {
     notify::post(notify::WALLPAPER)?;
     let uid = unsafe { libc::getuid() };
     let status = Command::new("/bin/launchctl")
@@ -574,6 +934,7 @@ pub fn import_photo(src: &Path) -> Result<PathBuf> {
         ext
     ));
     std::fs::copy(&src, &copy)?;
+    let _ = gallery::preview_png(&copy);
     let copy_url = format!("file://{}", copy.display());
 
     let mut rec = Dictionary::new();
@@ -648,9 +1009,53 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "placement" => set_placement(Placement::parse(next)),
         "saver-delay" => set_screen_saver_idle_seconds(parse_idle_seconds(next)),
         "saver-mode" | "use-screen-saver" => set_screen_saver_mode(ScreenSaverMode::parse(next)),
-        "clock-large" | "clock-font" => set_large_clock(next),
+        "clock-large" => set_large_clock(next),
+        "clock-font" => {
+            let weight = clock_appearance().weight;
+            set_clock_appearance(next, weight)
+        }
+        "clock-weight" => {
+            let font = clock_appearance().font;
+            let weight = next.parse::<i32>().unwrap_or(361).clamp(0, 1000);
+            set_clock_appearance(&font, weight)
+        }
+        "desktop" | "idle" | "import-photo" => apply_picked_image(key, Path::new(next)),
+        "selection" | "gallery" => apply_selection(next),
+        "color" => apply_selection(&gallery::color_token(next)),
+        "custom-color" => apply_custom_color(next),
+        "dynamic-style" => set_dynamic_style(next),
+        "shuffle-interval" => gallery::set_shuffle_interval(next),
+        "shuffle-randomly" => gallery::set_shuffle_randomly(next),
+        "gradient" => gallery::set_gradient(next),
         _ => Err(Error::Unsupported("wallpaper field")),
     }
+}
+
+/// Settings → Add Photo… / Choose File… then apply as Desktop or Idle.
+fn apply_picked_image(key: &str, src: &Path) -> Result<()> {
+    let imported = import_photo(src)?;
+    if key == "import-photo" {
+        return Ok(());
+    }
+    let snap = status()?;
+    let scale = snap.placement.as_str();
+    let imported_s = imported.to_string_lossy().into_owned();
+    match key {
+        "desktop" => match existing_image_path(snap.idle.as_deref()) {
+            Some(idle) => apply_images(&imported_s, &idle, scale),
+            None => apply_all_spaces(&imported, scale, true),
+        },
+        "idle" => match existing_image_path(snap.desktop.as_deref()) {
+            Some(desktop) => apply_images(&desktop, &imported_s, scale),
+            None => apply_all_spaces(&imported, scale, true),
+        },
+        _ => Ok(()),
+    }
+}
+
+fn existing_image_path(url: Option<&str>) -> Option<String> {
+    let path = strip_file_url(url?);
+    Path::new(&path).is_file().then_some(path)
 }
 
 /// Apply desktop + idle image paths (file URLs or absolute paths) with placement.
@@ -662,4 +1067,68 @@ pub fn apply_images(desktop: &str, idle: &str, scale: &str) -> Result<()> {
 
 fn strip_file_url(s: &str) -> String {
     s.strip_prefix("file://").unwrap_or(s).to_string()
+}
+
+#[cfg(test)]
+mod clock_parse_tests {
+    use super::{parse_clock_font, LargeClock};
+
+    #[test]
+    fn large_clock_parse_matches_settings_labels() {
+        assert_eq!(
+            LargeClock::parse("On Screen Saver and Lock Screen"),
+            LargeClock::ScreenSaverAndLock
+        );
+        assert_eq!(LargeClock::parse("on-lock-screen"), LargeClock::LockScreen);
+        assert_eq!(LargeClock::parse("Never"), LargeClock::Never);
+        assert_eq!(LargeClock::LockScreen.as_str(), "on-lock-screen");
+    }
+
+    #[test]
+    fn clock_fonts_are_the_six_tiles() {
+        assert_eq!(parse_clock_font("soft").unwrap(), "soft");
+        assert_eq!(parse_clock_font("NewYork").unwrap(), "newYork");
+        assert!(parse_clock_font("comic-sans").is_err());
+    }
+
+    #[test]
+    fn color_shuffle_options_roundtrip_in_eov() {
+        let data = super::encode_options_full(
+            super::Placement::Crop,
+            Some(("thirtyMinutes", true, false)),
+        )
+        .expect("eov");
+        let bytes = data.as_data().expect("data");
+        let eov = super::decode_nested(bytes).expect("decode");
+        let values = eov
+            .get("values")
+            .and_then(plist::Value::as_dictionary)
+            .expect("values");
+        let freq = values
+            .get("shuffleFrequency")
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("picker"))
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("_0"))
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("id"))
+            .and_then(plist::Value::as_string);
+        assert_eq!(freq, Some("thirtyMinutes"));
+        let randomly = values
+            .get("shuffleRandomly")
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("toggle"))
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("_0"))
+            .and_then(plist::Value::as_boolean);
+        assert_eq!(randomly, Some(true));
+        let gradient = values
+            .get("shouldGenerateGradient")
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("toggle"))
+            .and_then(plist::Value::as_dictionary)
+            .and_then(|d| d.get("_0"))
+            .and_then(plist::Value::as_boolean);
+        assert_eq!(gradient, Some(false));
+    }
 }

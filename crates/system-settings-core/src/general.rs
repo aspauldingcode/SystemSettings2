@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use crate::sip;
 
@@ -169,7 +170,33 @@ fn format_memory_gb() -> String {
     format!("{gb} GB")
 }
 
+fn computer_name_cache() -> &'static Mutex<Option<(Instant, String)>> {
+    static NAME: OnceLock<Mutex<Option<(Instant, String)>>> = OnceLock::new();
+    NAME.get_or_init(|| Mutex::new(None))
+}
+
 fn computer_name() -> String {
+    if let Ok(guard) = computer_name_cache().lock() {
+        if let Some((at, name)) = guard.as_ref() {
+            if at.elapsed() < Duration::from_millis(800) {
+                return name.clone();
+            }
+        }
+    }
+    let name = computer_name_uncached();
+    if let Ok(mut guard) = computer_name_cache().lock() {
+        *guard = Some((Instant::now(), name.clone()));
+    }
+    name
+}
+
+fn invalidate_computer_name() {
+    if let Ok(mut guard) = computer_name_cache().lock() {
+        *guard = None;
+    }
+}
+
+fn computer_name_uncached() -> String {
     Command::new("scutil")
         .args(["--get", "ComputerName"])
         .output()
@@ -366,4 +393,23 @@ pub fn get() -> General {
 
 pub fn hosted_panes() -> &'static [HostedPane] {
     HOSTED
+}
+
+pub fn apply_field(key: &str, next: &str) -> Result<(), crate::Error> {
+    match key {
+        "name" => {
+            let status = Command::new("/usr/sbin/scutil")
+                .args(["--set", "ComputerName", next])
+                .status()
+                .map_err(crate::Error::from)?;
+            if !status.success() {
+                return Err(crate::Error::Unsupported(
+                    "scutil --set ComputerName failed",
+                ));
+            }
+            invalidate_computer_name();
+            Ok(())
+        }
+        _ => Err(crate::Error::Unsupported("general field is report-only")),
+    }
 }

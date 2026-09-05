@@ -44,7 +44,7 @@ Hub order (crate `HOSTED` matches this, not Info.plist order):
 13. Device Management
 14. Transfer or Reset
 
-Tapping a child is wave 8. Crate + Slint list only.
+Slint General is the hub: each row opens that hosted child and shows its options. Back / Escape returns to this list.
 
 ## About (read)
 

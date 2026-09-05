@@ -152,21 +152,7 @@ pub fn firewall_apps() -> Result<Vec<FirewallApp>> {
 }
 
 fn privileged_firewall(flag: &str, on: bool) -> Result<()> {
-    let script = format!(
-        "do shell script \\\"{} {} {}\\\" with administrator privileges",
-        FIREWALL,
-        flag,
-        if on { "on" } else { "off" }
-    );
-    let status = Command::new("/usr/bin/osascript")
-        .args(["-e", &script])
-        .status()?;
-    if !status.success() {
-        return Err(Error::Unsupported(
-            "administrator authorization required/declined for firewall",
-        ));
-    }
-    Ok(())
+    crate::privileged::run(FIREWALL, &[flag, if on { "on" } else { "off" }])
 }
 
 pub fn set_firewall_enabled(on: bool) -> Result<()> {
@@ -194,18 +180,59 @@ pub fn set_service_enabled(name: &str, on: bool) -> Result<()> {
 }
 
 pub fn get() -> Result<NetworkStatus> {
-    let (active_interface, ipv4_address) = active_ipv4()?;
+    let (
+        ipv4,
+        services,
+        gateway,
+        firewall_enabled,
+        firewall_stealth,
+        firewall_block_all,
+        firewall_allow_signed,
+        firewall_allow_signed_app,
+        firewall_apps,
+    ) = std::thread::scope(|scope| {
+        let ipv4 = scope.spawn(active_ipv4);
+        let services = scope.spawn(services);
+        let gateway = scope.spawn(default_gateway);
+        let firewall_enabled = scope.spawn(firewall_enabled);
+        let firewall_stealth = scope.spawn(firewall_stealth);
+        let firewall_block_all = scope.spawn(firewall_block_all);
+        let firewall_allow_signed = scope.spawn(firewall_allow_signed);
+        let firewall_allow_signed_app = scope.spawn(firewall_allow_signed_app);
+        let firewall_apps = scope.spawn(firewall_apps);
+        (
+            ipv4.join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("network ipv4"))),
+            services
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("network services"))),
+            gateway
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("network gateway"))),
+            firewall_enabled
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("firewall"))),
+            firewall_stealth
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("firewall stealth"))),
+            firewall_block_all.join().unwrap_or(Ok(false)),
+            firewall_allow_signed.join().unwrap_or(Ok(false)),
+            firewall_allow_signed_app.join().unwrap_or(Ok(false)),
+            firewall_apps.join().unwrap_or(Ok(Vec::new())),
+        )
+    });
+    let (active_interface, ipv4_address) = ipv4?;
     Ok(NetworkStatus {
-        services: services()?,
+        services: services?,
         active_interface,
         ipv4_address,
-        default_gateway: default_gateway()?,
-        firewall_enabled: firewall_enabled()?,
-        firewall_stealth: firewall_stealth()?,
-        firewall_block_all: firewall_block_all().unwrap_or(false),
-        firewall_allow_signed: firewall_allow_signed().unwrap_or(false),
-        firewall_allow_signed_app: firewall_allow_signed_app().unwrap_or(false),
-        firewall_apps: firewall_apps().unwrap_or_default(),
+        default_gateway: gateway?,
+        firewall_enabled: firewall_enabled?,
+        firewall_stealth: firewall_stealth?,
+        firewall_block_all: firewall_block_all.unwrap_or(false),
+        firewall_allow_signed: firewall_allow_signed.unwrap_or(false),
+        firewall_allow_signed_app: firewall_allow_signed_app.unwrap_or(false),
+        firewall_apps: firewall_apps.unwrap_or_default(),
     })
 }
 

@@ -1,0 +1,61 @@
+---
+description: Crate-wide public value and label wording — on/off, named options, Settings spelling
+alwaysApply: true
+---
+
+# Public wording (crate + Slint + ss2)
+
+`system-settings-core` owns **two layers**. Clients never see the store layer.
+
+1. **Public** — section ids, catalog labels, `get` / `apply_field` / `ss2` / Slint `value`.
+2. **Store** — plist ints, CF enums, sqlite, XPC. Map here only, next to the RE note.
+
+Guessing a token without a trapped Settings meaning is forbidden. Reversing the int/enum is not enough until the **named** public token exists.
+
+## Values (every get, set, Cycle, Toggle)
+
+| Kind | Public token only | Never on the public surface |
+| --- | --- | --- |
+| Boolean | `on` / `off` | `On`, `OFF`, `Enabled`, `true`, `1`, `0`, `yes` |
+| Enum / picker | kebab-case words | raw store `0` `1` `2` `3`, `NSInteger` names |
+| Action | `run` / `add` / `remove` | empty, `1` |
+| Absent / unknown | `—` (em dash) | `None`, `null`, `?` |
+
+One spelling crate-wide. `ss2 get` and Slint must print the **same** token the crate `apply_field` accepts. After RE, those three surfaces must land together (`clients-sync.mdc`).
+
+```text
+// BAD — leak the dock magnification enum
+apply_field("magnification", "2");
+value = "1";
+
+// GOOD — named token; crate writes 0/1/2/3
+pub const MAGNIFICATION: &[(&str, i64)] = &[
+    ("off", 0),
+    ("small", 1),
+    ("default", 2),
+    ("large", 3),
+];
+apply_field("magnification", "default"); // → store 2
+get().magnification == "default"         // not 2
+```
+
+If Settings has no English word yet, file the mapping in `docs/re/<id>.md` and still pick a kebab token from the trapped meaning (`never`, `automatic`, `on-lock-screen`). Do not ship the int “until we name it.”
+
+## Labels and section titles
+
+- **Catalog / Slint row label:** live Settings English (loctable / AX), same spelling and capitals as the pane.
+- **Section id / `ss2` keys:** kebab-case (`share-across-devices`, `app-website-activity`).
+- **Sidebar proto title:** same words as `docs/sections.json` `title` (Settings spelling). Do not mix `Wi-Fi` and `wi-fi` across crate and UI.
+- Do not mix `Enabled` on one row and `on` on the next. The **value** is `on`/`off`; the **label** is the Settings sentence.
+
+## Slint
+
+- `Kind::Toggle` values are only `on` / `off` (via `on_off()`).
+- `Kind::Cycle` options **are** the crate’s public token list, not store ordinals.
+- `Kind::Fixed` still uses the same tokens so a read-only row matches `ss2 get`.
+- Proto must not format (`if n == 1 { "Enabled" }`) — call the crate.
+
+## ss2 / catalog
+
+- `ss2 get` prints `key=on` / `key=default`, never `key=1`.
+- `ss2 set` accepts those tokens only. Catalog `label` matches Settings; `key` is kebab.

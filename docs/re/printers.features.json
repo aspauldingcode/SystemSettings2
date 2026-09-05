@@ -5,29 +5,50 @@
   "wave": 7,
   "title": "Printers & Scanners",
   "appex": "/System/Library/ExtensionKit/Extensions/PrinterScannerSettings.appex",
-  "home": {},
+  "home": {
+    "default": "—",
+    "sharing": "off"
+  },
   "features": [
     {
-      "id": "destinations",
-      "label": "destinations",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
+      "id": "default",
+      "label": "Default printer",
+      "kind": "enum",
+      "sources": ["loctable:DEFAULT_PRINTER"],
+      "store": "lpadmin -d",
+      "state": "slint"
     },
     {
-      "id": "add-printer",
-      "label": "add-printer",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "id": "sharing",
+      "label": "Printer sharing",
+      "kind": "toggle",
+      "sources": ["loctable:PRINTER_SHARING_STATUS_OFF", "cupsctl"],
+      "store": "cupsctl --share-printers",
+      "state": "slint"
+    },
+    {
+      "id": "add",
+      "label": "Add Printer, Scanner, or Fax…",
+      "kind": "sheet",
+      "sources": ["loctable:ADD_PRINTER_ETC"],
+      "store": "lpadmin -p -E -v",
+      "state": "slint"
+    },
+    {
+      "id": "remove",
+      "label": "Remove Printer…",
+      "kind": "sheet",
+      "sources": ["loctable:DELETE_PRINTER"],
+      "store": "lpadmin -x",
+      "state": "slint"
+    },
+    {
+      "id": "share",
+      "label": "Share this printer on the network",
+      "kind": "toggle",
+      "sources": ["loctable:Share this printer on the network"],
+      "store": "lpadmin -o printer-is-shared",
+      "state": "slint"
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

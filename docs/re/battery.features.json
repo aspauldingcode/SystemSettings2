@@ -21,12 +21,12 @@
     {
       "id": "low-power-mode",
       "label": "Low Power Mode",
-      "kind": "toggle",
-      "sources": ["pmset:lowpowermode", "manual"],
-      "store": "pmset -g / com.apple.PowerManagement.<UUID>.plist LowPowerMode",
+      "kind": "picker",
+      "sources": ["pmset:lowpowermode", "LowPowerModePickerView"],
+      "store": "pmset -g custom AC/Battery lowpowermode",
       "state": "verified",
-      "home": false,
-      "notes": "Read live-verified off. Write needs root (osascript admin fallback); not mutated this pass."
+      "home": "never",
+      "notes": "Public never / only-on-battery / always. Host both sides 0 = never."
     },
     {
       "id": "charge-status",
@@ -57,24 +57,50 @@
       "notes": "Read live-verified on. Write is privileged pmset."
     },
     {
-      "id": "wake-for-network",
-      "label": "Wake for network access",
-      "kind": "toggle",
-      "sources": ["searchTerms:options", "pmset:womp"],
-      "store": "pmset womp / Wake On LAN",
-      "state": "verified",
-      "home": true,
-      "notes": "Read live-verified on. Write is privileged pmset."
-    },
-    {
-      "id": "reduce-brightness",
+      "id": "slightly-dim-display-on-battery",
       "label": "Slightly dim the display on battery",
       "kind": "toggle",
-      "sources": ["searchTerms:options", "profiler:ReduceBrightness"],
-      "store": "PowerManagement ReduceBrightness",
+      "sources": ["ax:Options", "pmset:lessbright"],
+      "store": "pmset -b lessbright / ReduceBrightness",
       "state": "verified",
-      "home": true,
-      "notes": "SPPowerDataType Battery Power ReduceBrightness = Yes."
+      "home": "on"
+    },
+    {
+      "id": "prevent-sleep-on-power-adapter",
+      "label": "Prevent automatic sleeping on power adapter when the display is off",
+      "kind": "toggle",
+      "sources": ["ax:Options", "pmset:sleep"],
+      "store": "pmset -c sleep 0/1",
+      "state": "verified",
+      "home": "off"
+    },
+    {
+      "id": "put-hard-disks-to-sleep",
+      "label": "Put hard disks to sleep when possible",
+      "kind": "picker",
+      "sources": ["ax:Options", "pmset:disksleep"],
+      "store": "pmset disksleep AC+Battery",
+      "state": "verified",
+      "home": "always"
+    },
+    {
+      "id": "wake-for-network-access",
+      "label": "Wake for network access",
+      "kind": "picker",
+      "sources": ["ax:Options", "pmset:womp"],
+      "store": "pmset womp AC+Battery",
+      "state": "verified",
+      "home": "only-on-power-adapter"
+    },
+    {
+      "id": "optimize-video-streaming-on-battery",
+      "label": "Optimize video streaming while on battery",
+      "kind": "toggle",
+      "sources": ["ax:Options", "setHDRLowPowerEnabled:"],
+      "store": null,
+      "state": "observed",
+      "home": "off",
+      "notes": "Live sheet off. Setter named; CF/IOPM key not trapped."
     },
     {
       "id": "display-sleep",
@@ -111,7 +137,7 @@
       "sources": ["searchTerms:currentSource"],
       "store": "/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL",
       "state": "verified",
-      "notes": "Chart chrome over PowerLog. Crate reports battery-usage=on when CurrentPowerlog.PLSQL exists; live host has the file."
+      "notes": "PLBatteryAgent_EventBackward_BatteryUI + PLDisplayAgent_Aggregate_ScreenOn. ss2 get battery battery-level / screen-on. Slint Last 24 Hours / Last 10 Days."
     },
     {
       "id": "ups",

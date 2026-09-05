@@ -6,7 +6,6 @@
 //! See `docs/re/bluetooth.md`.
 
 use std::io::Cursor;
-use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 
 use crate::{Error, Result};
@@ -34,13 +33,9 @@ pub struct BluetoothStatus {
 }
 
 fn profiler_root() -> Result<plist::Dictionary> {
-    let output = Command::new("/usr/sbin/system_profiler")
-        .args(["SPBluetoothDataType", "-xml"])
-        .output()?;
-    if !output.status.success() {
-        return Err(Error::Unsupported("system_profiler Bluetooth failed"));
-    }
-    let root = plist::Value::from_reader(Cursor::new(output.stdout))
+    let stdout = crate::user_store::system_profiler_xml("SPBluetoothDataType")
+        .ok_or(Error::Unsupported("system_profiler Bluetooth failed"))?;
+    let root = plist::Value::from_reader(Cursor::new(stdout))
         .map_err(|_| Error::Unsupported("invalid Bluetooth profiler plist"))?;
     root.as_array()
         .and_then(|values| values.first())
@@ -144,6 +139,26 @@ fn controller_power_set(on: bool) -> Result<()> {
     Ok(())
 }
 
+fn controller_discoverable_state() -> Option<bool> {
+    unsafe {
+        type GetDiscoverable = unsafe extern "C" fn() -> i32;
+        let get: GetDiscoverable =
+            iobluetooth_symbol(c"IOBluetoothPreferenceGetDiscoverableState")?;
+        Some(get() != 0)
+    }
+}
+
+fn controller_discoverable_set(on: bool) -> Result<()> {
+    unsafe {
+        type SetDiscoverable = unsafe extern "C" fn(i32);
+        let set: SetDiscoverable =
+            iobluetooth_symbol(c"IOBluetoothPreferenceSetDiscoverableState")
+                .ok_or(Error::Unsupported("IOBluetooth discoverable setter unavailable"))?;
+        set(i32::from(on));
+    }
+    Ok(())
+}
+
 pub fn get() -> Result<BluetoothStatus> {
     let root = profiler_root()?;
     let controller = root
@@ -175,7 +190,8 @@ pub fn get() -> Result<BluetoothStatus> {
             .then_some(true)
             .or_else(controller_power_state)
             .unwrap_or(false),
-        discoverable: attrib_on(controller.and_then(|value| value.get("controller_discoverable"))),
+        discoverable: attrib_on(controller.and_then(|value| value.get("controller_discoverable")))
+            || controller_discoverable_state().unwrap_or(false),
         address: controller
             .and_then(|value| value.get("controller_address"))
             .and_then(plist::Value::as_string)
@@ -294,8 +310,8 @@ pub fn forget(address: &str) -> Result<()> {
             "refusing to forget OpenRun Pro by Shokz (daily-driver accessory)",
         ));
     }
-    let address = std::ffi::CString::new(normalized)
-        .map_err(|_| Error::Unsupported("Bluetooth address"))?;
+    let address =
+        std::ffi::CString::new(normalized).map_err(|_| Error::Unsupported("Bluetooth address"))?;
     if address.as_bytes().is_empty() {
         return Err(Error::Unsupported("Bluetooth address is empty"));
     }
@@ -881,6 +897,11 @@ pub fn nearby_devices() -> Result<Vec<BluetoothDevice>> {
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
         "power" => power_set(next == "on"),
+        "discoverable" => match next {
+            "on" => controller_discoverable_set(true),
+            "off" => controller_discoverable_set(false),
+            _ => Err(Error::Unsupported("on/off")),
+        },
         "connect" => connect(next),
         "disconnect" => disconnect(next),
         "forget" => forget(next),

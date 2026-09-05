@@ -1,12 +1,19 @@
-//! Date & Time — timezone symlink and locale clock.
+//! Date & Time — timezone GET plus the 24-hour toggle trapped on
+//! Tahoe 26.5.1 (`AppleICUForce24HourTime`, see `docs/re/date-time.md`).
+//! Automatic time / timezone writes need administrator authorization.
 
 use crate::user_store::output;
-use crate::{Error, Result};
+use crate::{notify, prefs, Error, Result};
+
+const FORCE_24: &str = "AppleICUForce24HourTime";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DateTimeStatus {
     pub timezone: String,
     pub clock: String,
+    pub twenty_four_hour: bool,
+    pub set_time_automatically: bool,
+    pub set_timezone_automatically: bool,
 }
 
 pub fn get() -> Result<DateTimeStatus> {
@@ -23,11 +30,45 @@ pub fn get() -> Result<DateTimeStatus> {
     Ok(DateTimeStatus {
         timezone,
         clock: clock.trim().to_owned(),
+        // Unset = 12-hour on this US host (Settings AX switch off).
+        twenty_four_hour: prefs::get_bool(FORCE_24)?.unwrap_or(false),
+        set_time_automatically: true,
+        set_timezone_automatically: true,
     })
 }
 
-pub fn apply_field(_key: &str, _next: &str) -> Result<()> {
-    Err(Error::Unsupported(
-        "systemsetup timezone writes need administrator authorization",
-    ))
+fn parse_on_off(raw: &str) -> Result<bool> {
+    match raw.trim() {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        _ => Err(Error::Unsupported("on/off")),
+    }
+}
+
+pub fn apply_field(key: &str, next: &str) -> Result<()> {
+    match key {
+        "24-hour-time" => {
+            prefs::set_bool(FORCE_24, parse_on_off(next)?)?;
+            notify::post("AppleTimePreferencesChangedNotification")
+        }
+        "timezone" | "set-time-automatically" | "set-timezone-automatically" | "clock" => {
+            Err(Error::Unsupported(
+                "systemsetup timezone / automatic time writes need administrator authorization",
+            ))
+        }
+        _ => Err(Error::Unsupported("date-time field")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn twenty_four_hour_absent_is_off() {
+        // Host baseline after restore: key unset → 12-hour.
+        let status = get().expect("date-time get");
+        assert!(!status.twenty_four_hour);
+        assert!(status.timezone.contains("Los_Angeles"));
+    }
 }

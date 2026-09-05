@@ -177,14 +177,8 @@ fn client_class(runtime: &Runtime) -> Option<Class> {
     }
     let sel = unsafe { selector(runtime, "session:updatedFoundDevices:") }?;
     let types = c"v@:@@";
-    if unsafe {
-        (runtime.add_method)(
-            class,
-            sel,
-            collect_devices as *const c_void,
-            types.as_ptr(),
-        )
-    } == 0
+    if unsafe { (runtime.add_method)(class, sel, collect_devices as *const c_void, types.as_ptr()) }
+        == 0
     {
         return None;
     }

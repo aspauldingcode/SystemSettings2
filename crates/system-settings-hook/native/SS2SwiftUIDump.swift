@@ -43,10 +43,30 @@ private enum SS2Dump {
     }.prefix(80))
   }
 
+  static func hasVisibleWindows() -> Bool {
+    let check = { NSApplication.shared.windows.contains { $0.isVisible } }
+    if Thread.isMainThread {
+      return check()
+    }
+    var visible = false
+    DispatchQueue.main.sync {
+      visible = check()
+    }
+    return visible
+  }
+
+  static func isAction(_ label: String) -> Bool {
+    [
+      "press-button:", "press:", "toggle-id:", "toggle:", "activate:", "select:",
+      "menu:", "field:", "focus:", "popup-id:", "popup:",
+    ].contains { label.hasPrefix($0) }
+  }
+
   static func run(label: String) {
     let work = {
       let stamp = Int(Date().timeIntervalSince1970)
-      let path = dumpDir().appendingPathComponent("\(safeName(label))-\(stamp)-swiftui.txt")
+      let pid = ProcessInfo.processInfo.processIdentifier
+      let path = dumpDir().appendingPathComponent("\(safeName(label))-\(stamp)-\(pid)-swiftui.txt")
       FileManager.default.createFile(atPath: path.path, contents: nil)
       guard let out = FileHandle(forWritingAtPath: path.path) else {
         log("swiftui-dump failed open \(path.path)")
@@ -352,6 +372,34 @@ private enum SS2Dump {
     return false
   }
 
+  static func pressAXButton(
+    _ el: AXUIElement,
+    identifier: String,
+    description: String,
+    count: inout Int
+  ) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    let id = axAttr(el, kAXIdentifierAttribute as CFString) as? String
+    let desc = axAttr(el, kAXDescriptionAttribute as CFString) as? String
+    if role == kAXButtonRole as String, id == identifier, desc == description {
+      return AXUIElementPerformAction(el, kAXPressAction as CFString) == .success
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children
+      where pressAXButton(
+        child,
+        identifier: identifier,
+        description: description,
+        count: &count
+      ) {
+        return true
+      }
+    }
+    return false
+  }
+
   static func toggleAXSwitch(afterLabel target: String, in el: AXUIElement, count: inout Int) -> Bool {
     guard count < maxNodes else { return false }
     count += 1
@@ -377,6 +425,41 @@ private enum SS2Dump {
     }
     for child in children where toggleAXSwitch(afterLabel: target, in: child, count: &count) {
       return true
+    }
+    return false
+  }
+
+  static func toggleAXSwitch(
+    _ el: AXUIElement,
+    identifier: String,
+    occurrence: Int,
+    seen: inout Int,
+    count: inout Int
+  ) -> Bool {
+    guard count < maxNodes else { return false }
+    count += 1
+    let role = axAttr(el, kAXRoleAttribute as CFString) as? String
+    let subrole = axAttr(el, kAXSubroleAttribute as CFString) as? String
+    let id = axAttr(el, kAXIdentifierAttribute as CFString) as? String
+    if role == kAXCheckBoxRole as String, subrole == kAXSwitchSubrole as String,
+      id == identifier
+    {
+      if seen == occurrence {
+        return AXUIElementPerformAction(el, kAXPressAction as CFString) == .success
+      }
+      seen += 1
+    }
+    if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+      for child in children
+      where toggleAXSwitch(
+        child,
+        identifier: identifier,
+        occurrence: occurrence,
+        seen: &seen,
+        count: &count
+      ) {
+        return true
+      }
     }
     return false
   }
@@ -481,6 +564,8 @@ private enum SS2Dump {
         )
         guard focused == .success else { return false }
         let current = (axAttr(el, kAXValueAttribute as CFString) as? String) ?? ""
+        var targetPID = pid_t(ProcessInfo.processInfo.processIdentifier)
+        _ = AXUIElementGetPid(el, &targetPID)
         var range = CFRange(location: 0, length: current.utf16.count)
         if let selection = AXValueCreate(.cfRange, &range) {
           _ = AXUIElementSetAttributeValue(
@@ -504,8 +589,8 @@ private enum SS2Dump {
               unicodeString: base
             )
           }
-          down.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
-          up.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
+          down.postToPid(targetPID)
+          up.postToPid(targetPID)
         } else {
           return false
         }
@@ -520,8 +605,8 @@ private enum SS2Dump {
             keyDown: false
           )
         {
-          tabDown.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
-          tabUp.postToPid(pid_t(ProcessInfo.processInfo.processIdentifier))
+          tabDown.postToPid(targetPID)
+          tabUp.postToPid(targetPID)
         }
         Thread.sleep(forTimeInterval: 0.15)
         return (axAttr(el, kAXValueAttribute as CFString) as? String) == value
@@ -604,22 +689,70 @@ private enum SS2Dump {
   static func startWatcher() {
     DispatchQueue.global(qos: .utility).async {
       Thread.sleep(forTimeInterval: 2.0)
-      run(label: "boot")
+      if hasVisibleWindows() {
+        run(label: "boot")
+      } else {
+        log(
+          "swiftui-dump skip empty-window pid=\(ProcessInfo.processInfo.processIdentifier)"
+        )
+      }
       let req = requestPath()
       var last = ""
       while true {
+        if !hasVisibleWindows() {
+          Thread.sleep(forTimeInterval: 0.25)
+          continue
+        }
         if let body = try? String(contentsOfFile: req, encoding: .utf8) {
           let label = body.trimmingCharacters(in: .whitespacesAndNewlines)
-          if !label.isEmpty, label != last {
-            last = label
+          if !label.isEmpty, isAction(label) || label != last {
+            if !isAction(label) {
+              last = label
+            }
             var dumpLabel = label
-            if label.hasPrefix("press:") {
+            if label.hasPrefix("press-button:") {
+              let spec = String(label.dropFirst("press-button:".count))
+              let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
+              let identifier = parts.first ?? ""
+              let description = parts.count == 2 ? parts[1] : ""
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let pressed = pressAXButton(
+                app,
+                identifier: identifier,
+                description: description,
+                count: &count
+              )
+              log(
+                "swiftui-dump press-button id=\(identifier) description=\(description) result=\(pressed ? "ok" : "not-found")"
+              )
+              dumpLabel = "press-button-\(identifier)-\(description)"
+            } else if label.hasPrefix("press:") {
               let target = String(label.dropFirst("press:".count))
               var count = 0
               let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
               let pressed = pressAXButton(app, matching: target, count: &count)
               log("swiftui-dump press target=\(target) result=\(pressed ? "ok" : "not-found")")
               dumpLabel = "press-\(target)"
+            } else if label.hasPrefix("toggle-id:") {
+              let spec = String(label.dropFirst("toggle-id:".count))
+              let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
+              let identifier = parts.first ?? ""
+              let occurrence = parts.count == 2 ? Int(parts[1]) ?? 0 : 0
+              var seen = 0
+              var count = 0
+              let app = AXUIElementCreateApplication(pid_t(ProcessInfo.processInfo.processIdentifier))
+              let toggled = toggleAXSwitch(
+                app,
+                identifier: identifier,
+                occurrence: occurrence,
+                seen: &seen,
+                count: &count
+              )
+              log(
+                "swiftui-dump toggle-id id=\(identifier) occurrence=\(occurrence) result=\(toggled ? "ok" : "not-found")"
+              )
+              dumpLabel = "toggle-id-\(identifier)-\(occurrence)"
             } else if label.hasPrefix("toggle:") {
               let target = String(label.dropFirst("toggle:".count))
               var count = 0

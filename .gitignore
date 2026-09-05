@@ -5,3 +5,9 @@
 .direnv
 .DS_Store
 *.swp
+*.log
+hs_err_pid*
+replay_pid*
+*.app/
+*TCC*.db
+*.bmp

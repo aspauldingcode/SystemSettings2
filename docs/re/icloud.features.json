@@ -1,0 +1,18 @@
+{
+  "id": "icloud",
+  "bundle": "com.apple.systempreferences.AppleIDSettings",
+  "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings:icloud",
+  "home": {},
+  "features": [
+    {
+      "id": "configured",
+      "label": "iCloud",
+      "kind": "read",
+      "sources": ["ax:iCloud", "Sidebar124.plist"],
+      "store": "AppleIDSettings:icloud — same MobileMeAccounts inventory as Apple Account",
+      "state": "verified",
+      "home": null,
+      "notes": "Sidebar row only. Writes stay on the Apple Account pane."
+    }
+  ]
+}

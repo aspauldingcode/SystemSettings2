@@ -35,10 +35,19 @@ func dump(_ el: AXUIElement, depth: Int, file: FileHandle, count: inout Int) {
   }
 }
 
-let outPath = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "/tmp/ss2-ax.txt"
+// Swift 6.3 `swift script.swift args` puts compiler flags in CommandLine.arguments
+// and the real operands after `--`.
+let userArgs: [String] = {
+  let argv = CommandLine.arguments
+  if let dash = argv.lastIndex(of: "--") {
+    return Array(argv[(dash + 1)...])
+  }
+  return Array(argv.dropFirst())
+}()
+let outPath = userArgs.first ?? "/tmp/ss2-ax.txt"
 var pid: pid_t = 0
-if CommandLine.arguments.count > 2 {
-  pid = pid_t(CommandLine.arguments[2]) ?? 0
+if userArgs.count > 1 {
+  pid = pid_t(userArgs[1]) ?? 0
 } else {
   let task = Process()
   task.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")

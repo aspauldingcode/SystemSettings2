@@ -17,9 +17,18 @@
       "id": "alert-sound",
       "label": "Alert sound",
       "kind": "enum",
-      "sources": ["ax:AlertSoundPicker"],
+      "sources": ["ax:AlertSoundPicker", "AudioServicesPlayAlertSound"],
       "store": "NSGlobalDomain com.apple.sound.beep.sound (absent = Boop)",
-      "state": "verified"
+      "state": "implemented",
+      "notes": "14 live AlertSoundPicker names from AlertSounds.loctable en (Tink=Boop … Submarine=Submerge). Boop deletes the key. Other names write /System/Library/Sounds/<classic>.aiff. Selection/Play sound preview via AudioServicesPlayAlertSound."
+    },
+    {
+      "id": "play-alert",
+      "label": "Play sound",
+      "kind": "action",
+      "sources": ["ax:PLAY_SOUND", "AudioServicesPlayAlertSound"],
+      "store": "preview current com.apple.sound.beep.sound / UserPreferredAlert",
+      "state": "implemented"
     },
     {
       "id": "alert-volume",
@@ -57,9 +66,10 @@
       "id": "output-device",
       "label": "Output device",
       "kind": "enum",
-      "sources": ["coreaudio:default output"],
-      "store": "CoreAudio default output device",
-      "state": "verified"
+      "sources": ["ax:InputOutputTab:Output", "coreaudio:kAudioHardwarePropertyDefaultOutputDevice"],
+      "store": "CoreAudio kAudioHardwarePropertyDefaultOutputDevice (dOut)",
+      "state": "implemented",
+      "notes": "Settings Output tab is a Name/Type table. Crate set_default_output writes AudioObjectSetPropertyData. Proto: Sound → Output."
     },
     {
       "id": "output-volume",
@@ -81,9 +91,10 @@
       "id": "input-device",
       "label": "Input device",
       "kind": "enum",
-      "sources": ["coreaudio:default input"],
-      "store": "CoreAudio default input device",
-      "state": "verified"
+      "sources": ["ax:InputOutputTab:Input", "coreaudio:kAudioHardwarePropertyDefaultInputDevice"],
+      "store": "CoreAudio kAudioHardwarePropertyDefaultInputDevice (dIn )",
+      "state": "implemented",
+      "notes": "Settings Input tab is a Name/Type table (Built-in, Continuity Camera). Crate set_default_input writes AudioObjectSetPropertyData. Proto: Sound → Input."
     },
     {
       "id": "input-volume",

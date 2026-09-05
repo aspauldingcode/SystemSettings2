@@ -5,29 +5,64 @@
   "wave": 8,
   "title": "AirDrop & Handoff",
   "appex": "/System/Library/ExtensionKit/Extensions/AirDropHandoffExtension.appex",
-  "home": {},
+  "home": {
+    "discoverable": "off",
+    "handoff": "on",
+    "iphone-widgets": "on",
+    "airplay-receiver": "on"
+  },
   "features": [
     {
-      "id": "discoverable-mode",
-      "label": "discoverable-mode",
-      "kind": "read",
+      "id": "discoverable",
+      "label": "AirDrop",
+      "kind": "enum",
       "sources": [
-        "crate"
+        "appex:SFAirDropDiscoveryController",
+        "ax:No One"
       ],
-      "store": null,
+      "store": "SFAirDropDiscoveryController.discoverableMode 0=off 1=contacts-only 2=everyone",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "home": "off",
+      "notes": "Tahoe popup English is No One. Unsigned setDiscoverableMode is a no-op. sharingd DiscoverableMode plist can lag."
     },
     {
       "id": "handoff",
-      "label": "handoff",
-      "kind": "read",
+      "label": "Allow Handoff between this Mac and your iCloud devices",
+      "kind": "toggle",
       "sources": [
-        "crate"
+        "appex:APHContinuityDomain",
+        "plist:com.apple.coreservices.useractivityd"
       ],
-      "store": null,
+      "store": "ByHost com.apple.coreservices.useractivityd ActivityAdvertisingAllowed + ActivityReceivingAllowed",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "home": "on",
+      "notes": "Absent keys default on. Host restore on."
+    },
+    {
+      "id": "iphone-widgets",
+      "label": "iPhone Widgets",
+      "kind": "toggle",
+      "sources": [
+        "ax:use-iphone-widgets",
+        "plist:com.apple.chronod"
+      ],
+      "store": "com.apple.chronod remoteWidgetsEnabled",
+      "state": "identified",
+      "home": "on",
+      "notes": "GET from CFPreferences. Entitled Chrono toggle is Code=3 unsigned. Crate write does not move Settings AX."
+    },
+    {
+      "id": "airplay-receiver",
+      "label": "AirPlay Receiver",
+      "kind": "toggle",
+      "sources": [
+        "appex:APHReceiver.receiverDisabledKey",
+        "ax:AirPlay Receiver"
+      ],
+      "store": "com.apple.airplay.security ReceiverDisabled (absent = on)",
+      "state": "identified",
+      "home": "on",
+      "notes": "GET only. Write presents system.preferences auth sheet. Allow AirPlay for / Require password not trapped."
     }
   ],
   "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."

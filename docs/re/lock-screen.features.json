@@ -8,37 +8,72 @@
   "home": {},
   "features": [
     {
-      "id": "guest-enabled",
-      "label": "guest-enabled",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "start-screen-saver",
+      "label": "Start Screen Saver when inactive",
+      "kind": "write",
+      "sources": ["inject", "trap", "crate"],
+      "store": "ByHost com.apple.screensaver idleTime (seconds)",
+      "state": "verified",
+      "notes": "Host 1200 = 20-minutes. Same CFPreferences write as wallpaper saver-delay."
+    },
+    {
+      "id": "display-off-on-battery",
+      "label": "Turn display off on battery when inactive",
+      "kind": "write",
+      "sources": ["inject", "trap", "crate"],
+      "store": "pmset -b displaysleep / IOPM Display Sleep Timer minutes",
+      "state": "verified",
+      "notes": "Live AX For 1 hour = 60. Menu listed in popup-For_1_hour dump."
+    },
+    {
+      "id": "display-off-on-power-adapter",
+      "label": "Turn display off on power adapter when inactive",
+      "kind": "write",
+      "sources": ["inject", "trap", "crate"],
+      "store": "pmset -c displaysleep",
       "state": "verified"
     },
     {
       "id": "require-password",
-      "label": "require-password",
+      "label": "Require password after screen saver begins or display is turned off",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "sources": ["inject", "sysadminctl"],
+      "store": "sysadminctl -screenLock status",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Host immediate. Write needs -password; crate apply is gated."
     },
     {
-      "id": "idle-time",
-      "label": "idle-time",
+      "id": "guest-enabled",
+      "label": "Allow guests",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "sources": ["crate"],
+      "store": "/Library/Preferences/com.apple.loginwindow.plist GuestEnabled",
+      "state": "verified"
+    },
+    {
+      "id": "clock-font",
+      "label": "Clock font",
+      "kind": "write",
+      "sources": ["crate"],
+      "store": "loginwindow / ClockSettings.plist via wallpaper",
+      "state": "verified"
+    },
+    {
+      "id": "clock-weight",
+      "label": "Weight",
+      "kind": "write",
+      "sources": ["crate"],
+      "store": "loginwindow / ClockSettings.plist via wallpaper",
+      "state": "verified"
+    },
+    {
+      "id": "clock-large",
+      "label": "Show large clock",
+      "kind": "write",
+      "sources": ["crate"],
+      "store": "ByHost com.apple.screensaver showClock + LUIClockSettings",
+      "state": "verified"
     }
   ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  "catalog_notes": "Password hints, lock message, login-window radio, power buttons identified on AX; stores not trapped this slice."
 }

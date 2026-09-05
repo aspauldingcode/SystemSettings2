@@ -5,40 +5,109 @@
   "wave": 5,
   "title": "Users & Groups",
   "appex": "/System/Library/ExtensionKit/Extensions/UsersGroups.appex",
-  "home": {},
+  "home": {
+    "guest": "off",
+    "guest-shared-folders": "off",
+    "automatic-login": "off"
+  },
   "features": [
     {
-      "id": "local-users",
-      "label": "local-users",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified"
+      "id": "guest",
+      "label": "Allow guests to log in to this computer",
+      "kind": "toggle",
+      "sources": ["loctable:Allow guests to log in to this computer", "ADMGuestUserConfig"],
+      "store": "ADMGuestUserConfig setGuestEnabled:",
+      "state": "slint"
     },
     {
-      "id": "create-user",
-      "label": "create-user",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "id": "guest-shared-folders",
+      "label": "Allow guest users to connect to shared folders",
+      "kind": "toggle",
+      "sources": ["loctable:Allow guest users to connect to shared folders"],
+      "store": "sysadminctl -smbGuestAccess / -afpGuestAccess",
+      "state": "slint"
     },
     {
-      "id": "delete-user",
-      "label": "delete-user",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "id": "automatic-login",
+      "label": "Automatically log in as",
+      "kind": "enum",
+      "sources": ["loctable:Automatically log in as", "ADMLoginPrefs"],
+      "store": "ADMLoginPrefs setAutomaticLoginUser:password:",
+      "state": "slint",
+      "notes": "FileVault blocks on this host."
+    },
+    {
+      "id": "allow-admin",
+      "label": "Allow this user to administer this computer",
+      "kind": "toggle",
+      "sources": ["loctable:Allow this user to administer this computer", "ADMUser"],
+      "store": "ADMUser setAdministrator:",
+      "state": "slint"
+    },
+    {
+      "id": "full-name",
+      "label": "Full name",
+      "kind": "sheet",
+      "sources": ["ADMUser fullName"],
+      "store": "ADMUser setFullName:",
+      "state": "slint"
+    },
+    {
+      "id": "add",
+      "label": "Add User…",
+      "kind": "sheet",
+      "sources": ["loctable:Add User…", "ADMUser newUser"],
+      "store": "ADMUser newUser / commitChanges",
+      "state": "slint"
+    },
+    {
+      "id": "remove",
+      "label": "Delete User…",
+      "kind": "sheet",
+      "sources": ["loctable:Delete User…", "ADMUser deleteUser"],
+      "store": "ADMUser deleteUser",
+      "state": "slint",
+      "notes": "Refuses the logged-in user and the last administrator."
+    },
+    {
+      "id": "picture-suggestion",
+      "label": "Suggestions",
+      "kind": "gallery",
+      "sources": ["loctable:CN_PHOTO_SUGGESTIONS", "CNAvatarViewController"],
+      "store": "ADMUser setPicturePath: /Library/User Pictures",
+      "state": "slint"
+    },
+    {
+      "id": "picture-emoji",
+      "label": "Emoji",
+      "kind": "gallery",
+      "sources": ["loctable:CN_PHOTO_EMOJI"],
+      "store": "rasterize + ADMUser setPicture:",
+      "state": "slint"
+    },
+    {
+      "id": "picture-monogram",
+      "label": "Monogram",
+      "kind": "gallery",
+      "sources": ["loctable:CN_PHOTO_MONOGRAM"],
+      "store": "rasterize + ADMUser setPicture:",
+      "state": "slint"
+    },
+    {
+      "id": "picture-photos",
+      "label": "Photos",
+      "kind": "gallery",
+      "sources": ["loctable:CN_PHOTO_PHOTOS"],
+      "store": "ADMUser setPicturePath:",
+      "state": "slint"
+    },
+    {
+      "id": "picture-memoji",
+      "label": "Memoji",
+      "kind": "gallery",
+      "sources": ["loctable:CN_PHOTO_MEMOJI", "AVTAnimoji animojiNames"],
+      "store": "AVTStickerGenerator (render not committed yet)",
+      "state": "crate"
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

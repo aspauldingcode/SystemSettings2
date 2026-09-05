@@ -8,26 +8,78 @@ export struct NavItem {
 export struct Field {
     key: string,
     value: string,
+    group: string,
+    hint: string,
+    writable: bool,
+    sensitive: bool,
+    revealed: bool,
     editable: bool,
+    show-group: bool,
+    // "" = toggle/fixed/text; "chips" = all tokens visible; "menu" = ContextMenuArea
+    picker: string,
+    options: [string],
+}
+
+export struct WallpaperTile {
+    id: string,
+    label: string,
+    section: string,
+    preview: image,
+    selected: bool,
+    downloaded: bool,
+}
+
+export struct BatteryBar {
+    value: int,
+    charging: bool,
 }
 
 export component AppWindow inherits Window {
     title: "settings";
     min-width: 1px;
     min-height: 1px;
-    preferred-width: 640px;
-    preferred-height: 420px;
+    preferred-width: 780px;
+    preferred-height: 520px;
     background: #0e0e0e;
     default-font-size: root.unit;
     default-font-family: "monospace";
 
     in-out property <[NavItem]> nav;
     in-out property <[Field]> fields;
+    in-out property <[WallpaperTile]> wallpaper-tiles;
+    in-out property <image> wallpaper-preview;
+    in-out property <bool> show-wallpaper: false;
+    in-out property <image> trackpad-demo;
+    in-out property <bool> show-trackpad: false;
+    in-out property <bool> show-battery: false;
+    in-out property <bool> show-enroll: false;
+    in-out property <bool> enroll-window-key: true;
+    in-out property <int> enroll-percent: 0;
+    in-out property <string> enroll-phase: "";
+    in-out property <string> enroll-prompt: "";
+    in-out property <string> enroll-detail: "";
+    in-out property <string> enroll-password: "";
+    in-out property <string> enroll-user: "";
+    property <bool> enroll-auth: show-enroll && (enroll-phase == "" || enroll-phase == "auth");
+
+    changed enroll-window-key => {
+        if !root.enroll-window-key && root.show-enroll && !root.enroll-auth {
+            root.enroll-unfocused();
+        }
+    }
+    in-out property <[BatteryBar]> battery-level-bars;
+    in-out property <[BatteryBar]> screen-on-bars;
+    in-out property <int> screen-on-max: 60;
+    in-out property <string> battery-axis: "";
+    in-out property <string> battery-status-line: "";
+    in-out property <string> screen-on-top: "60m";
     in-out property <string> selected-id: "network";
     in-out property <string> page-title: "network";
+    in-out property <string> parent-title: "";
     in-out property <int> nav-index: 0;
     in-out property <int> field-index: 0;
     in-out property <bool> drill: false;
+    in-out property <bool> nested: false;
 
     callback move-nav(int);
     callback move-field(int);
@@ -35,6 +87,11 @@ export component AppWindow inherits Window {
     callback pick-nav(int);
     callback pick-field(int);
     callback commit-field(int, string);
+    callback toggle-reveal(int);
+    callback leave-section();
+    callback enroll-unfocused();
+    callback run-enroll(string);
+    callback pick-wallpaper(string);
 
     property <color> ink: #0e0e0e;
     property <color> paper: #e8e4d4;
@@ -56,7 +113,11 @@ export component AppWindow inherits Window {
     }
 
     function go-back() {
-        root.drill = false;
+        if root.nested {
+            root.leave-section();
+        } else {
+            root.drill = false;
+        }
         keys.focus();
     }
 
@@ -67,7 +128,14 @@ export component AppWindow inherits Window {
         height: 100%;
 
         key-pressed(event) => {
-            if root.page-view && (event.text == Key.Escape || event.text == Key.Backspace) {
+            if root.enroll-auth {
+                if event.text == Key.Escape {
+                    root.go-back();
+                    accept
+                } else {
+                    reject
+                }
+            } else if (root.page-view || root.nested) && (event.text == Key.Escape || event.text == Key.Backspace) {
                 root.go-back();
                 accept
             } else if root.list-view && (event.text == Key.DownArrow || event.text == "j" || event.text == "J") {
@@ -140,7 +208,7 @@ export component AppWindow inherits Window {
                 background: mark;
                 vertical-stretch: 0;
 
-                if page-view: TouchArea {
+                if page-view || nested: TouchArea {
                     clicked => {
                         root.go-back();
                     }
@@ -149,7 +217,7 @@ export component AppWindow inherits Window {
                         padding-right: unit * 0.7;
                         spacing: unit * 0.6;
                         Text {
-                            text: "< BACK";
+                            text: nested && parent-title != "" ? "< " + parent-title : "< BACK";
                             color: ink;
                             font-weight: 700;
                             font-size: unit;
@@ -166,32 +234,15 @@ export component AppWindow inherits Window {
                     }
                 }
 
-                if !page-view: HorizontalLayout {
+                if !page-view && !nested: HorizontalLayout {
                     padding-left: unit * 0.7;
                     padding-right: unit * 0.7;
                     spacing: unit * 0.6;
                     Text {
-                        text: "SETTINGS";
+                        text: "Settings";
                         color: ink;
                         font-weight: 700;
                         font-size: unit;
-                        vertical-alignment: center;
-                        letter-spacing: 1px;
-                        overflow: elide;
-                    }
-                    if !narrow: Text {
-                        text: "click applies   jk field   hl value";
-                        color: ink;
-                        font-size: unit * 0.78;
-                        horizontal-alignment: right;
-                        vertical-alignment: center;
-                        overflow: elide;
-                    }
-                    if list-view: Text {
-                        text: "jk  enter";
-                        color: ink;
-                        font-size: unit * 0.78;
-                        horizontal-alignment: right;
                         vertical-alignment: center;
                         overflow: elide;
                     }
@@ -350,22 +401,242 @@ export component AppWindow inherits Window {
                                 if !page-view: Text {
                                     text: root.page-title;
                                     color: ink;
-                                    font-size: unit * 1.55;
+                                    font-size: unit * 1.45;
                                     font-weight: 700;
-                                    letter-spacing: 1px;
                                     overflow: elide;
                                 }
 
-                                for field[i] in fields: TouchArea {
-                                    height: row-h;
+                                if show-wallpaper: Rectangle {
+                                    height: unit * 9.2;
+                                    background: ink;
+                                    Image {
+                                        x: unit * 0.2;
+                                        y: unit * 0.2;
+                                        width: parent.width - unit * 0.4;
+                                        height: parent.height - unit * 0.4;
+                                        source: root.wallpaper-preview;
+                                        image-fit: cover;
+                                    }
+                                }
+
+                                if show-trackpad: Rectangle {
+                                    height: unit * 11.2;
+                                    background: ink;
+                                    Image {
+                                        x: unit * 0.2;
+                                        y: unit * 0.2;
+                                        width: parent.width - unit * 0.4;
+                                        height: parent.height - unit * 0.4;
+                                        source: root.trackpad-demo;
+                                        image-fit: contain;
+                                    }
+                                }
+
+                                if show-enroll: Rectangle {
+                                    height: root.enroll-auth ? unit * 9.4 : unit * 14.2;
+                                    background: ink;
+                                    // Mesa-style sensor: ink well, mark ring fills with phase %.
+                                    if !root.enroll-auth: Rectangle {
+                                        x: (parent.width - unit * 8.4) / 2;
+                                        y: unit * 0.55;
+                                        width: unit * 8.4;
+                                        height: unit * 8.4;
+                                        background: #1a1a1a;
+                                        Rectangle {
+                                            x: unit * 0.35;
+                                            y: unit * 0.35;
+                                            width: parent.width - unit * 0.7;
+                                            height: parent.height - unit * 0.7;
+                                            background: mark;
+                                            opacity: max(0.12, min(1.0, enroll-percent / 100));
+                                        }
+                                        Rectangle {
+                                            x: unit * 1.55;
+                                            y: unit * 1.55;
+                                            width: parent.width - unit * 3.1;
+                                            height: parent.height - unit * 3.1;
+                                            background: ink;
+                                        }
+                                        Text {
+                                            width: 100%;
+                                            height: 100%;
+                                            text: enroll-percent > 0 ? enroll-percent + "%" : "ID";
+                                            color: mark;
+                                            font-size: unit * 1.15;
+                                            font-weight: 700;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    Text {
+                                        y: root.enroll-auth ? unit * 0.55 : unit * 9.2;
+                                        width: parent.width - unit * 1.2;
+                                        x: unit * 0.6;
+                                        text: enroll-prompt;
+                                        color: paper;
+                                        font-size: unit * 0.95;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        wrap: word-wrap;
+                                    }
+                                    Text {
+                                        visible: root.enroll-auth;
+                                        y: unit * 2.55;
+                                        width: parent.width - unit * 1.2;
+                                        x: unit * 0.6;
+                                        text: enroll-user;
+                                        color: mute;
+                                        font-size: unit * 0.72;
+                                        horizontal-alignment: center;
+                                    }
+                                    enroll-auth-edit := LineEdit {
+                                        visible: root.enroll-auth;
+                                        x: unit;
+                                        y: unit * 3.35;
+                                        width: parent.width - unit * 2;
+                                        height: unit * 2.1;
+                                        font-size: unit * 0.9;
+                                        input-type: password;
+                                        placeholder-text: "Password";
+                                        text <=> enroll-password;
+                                        init => {
+                                            self.focus();
+                                        }
+                                        changed visible => {
+                                            if self.visible {
+                                                self.focus();
+                                            }
+                                        }
+                                        accepted(text) => {
+                                            root.run-enroll(text);
+                                        }
+                                    }
+                                    if root.enroll-auth: TouchArea {
+                                        x: unit;
+                                        y: unit * 5.5;
+                                        width: parent.width - unit * 2;
+                                        height: unit * 1.7;
+                                        clicked => {
+                                            root.run-enroll(enroll-password);
+                                        }
+                                        Rectangle {
+                                            background: mark;
+                                            Text {
+                                                width: 100%;
+                                                height: 100%;
+                                                text: "Continue";
+                                                color: ink;
+                                                font-weight: 700;
+                                                font-size: unit * 0.85;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        y: root.enroll-auth ? unit * 7.4 : unit * 10.5;
+                                        width: parent.width - unit * 1.2;
+                                        x: unit * 0.6;
+                                        text: enroll-detail;
+                                        color: mute;
+                                        font-size: unit * 0.68;
+                                        horizontal-alignment: center;
+                                        wrap: word-wrap;
+                                    }
+                                    if !root.enroll-auth: Text {
+                                        y: unit * 12.6;
+                                        width: 100%;
+                                        text: enroll-phase;
+                                        color: mark;
+                                        font-size: unit * 0.62;
+                                        horizontal-alignment: center;
+                                    }
+                                }
+
+                                if show-wallpaper: VerticalLayout {
+                                    spacing: unit * 0.2;
+                                    for tile[ti] in wallpaper-tiles: TouchArea {
+                                        height: tile.section == "" ? unit * 4.6 : unit * 6.1;
+                                        clicked => {
+                                            root.pick-wallpaper(tile.id);
+                                            keys.focus();
+                                        }
+                                        VerticalLayout {
+                                            spacing: unit * 0.08;
+                                            if tile.section != "": Text {
+                                                text: tile.section;
+                                                color: ink;
+                                                font-size: unit * 0.88;
+                                                font-weight: 700;
+                                                overflow: elide;
+                                            }
+                                            Rectangle {
+                                                height: unit * 4.4;
+                                                background: tile.selected ? mark : ink;
+                                                HorizontalLayout {
+                                                    padding: unit * 0.12;
+                                                    spacing: unit * 0.35;
+                                                    Image {
+                                                        width: unit * 4.1;
+                                                        height: unit * 4.1;
+                                                        source: tile.preview;
+                                                        image-fit: cover;
+                                                        horizontal-stretch: 0;
+                                                    }
+                                                    VerticalLayout {
+                                                        alignment: center;
+                                                        Text {
+                                                            text: tile.label;
+                                                            color: tile.selected ? ink : paper;
+                                                            font-size: unit * 0.82;
+                                                            overflow: elide;
+                                                        }
+                                                        Text {
+                                                            text: tile.downloaded ? "on disk" : "download";
+                                                            color: tile.selected ? ink : mute;
+                                                            font-size: unit * 0.62;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if !root.enroll-auth: VerticalLayout {
+                                for field[i] in fields: cmenu := ContextMenuArea {
+                                    enabled: field.picker == "menu";
+                                    Menu {
+                                        for opt in field.options: MenuItem {
+                                            title: opt;
+                                            enabled: field.writable;
+                                            checkable: true;
+                                            checked: opt == field.value;
+                                            activated => {
+                                                root.pick-field(i);
+                                                root.commit-field(i, opt);
+                                                keys.focus();
+                                            }
+                                        }
+                                    }
+
+                                field-hit := TouchArea {
+                                    enabled: !field.editable;
+                                    height: show-battery && field.group == "Usage History"
+                                        ? row-h + unit * 20.5 + (field.show-group ? unit * 2.2 : 0px) + (field.picker == "chips" ? unit * 1.7 : 0px)
+                                        : (field.show-group ? row-h + unit * (field.hint == "" ? 1.35 : 2.15) : row-h) + (field.picker == "chips" ? unit * 1.7 : 0px);
                                     clicked => {
                                         root.pick-field(i);
-                                        root.nudge-value(1);
+                                        if field.picker == "menu" {
+                                            cmenu.show({x: self.mouse-x, y: self.mouse-y});
+                                        } else if field.writable && field.picker == "" {
+                                            root.nudge-value(1);
+                                        }
                                         keys.focus();
                                     }
                                     scroll-event(event) => {
                                         root.pick-field(i);
-                                        if event.delta-x != 0 || event.delta-y != 0 {
+                                        if field.picker == "" && field.writable && (event.delta-x != 0 || event.delta-y != 0) {
                                             root.nudge-value((event.delta-x + event.delta-y) > 0 ? 1 : -1);
                                             accept
                                         } else {
@@ -373,45 +644,235 @@ export component AppWindow inherits Window {
                                         }
                                     }
 
-                                    Rectangle {
-                                        background: i == root.field-index ? mark : transparent;
-                                        HorizontalLayout {
-                                            padding-left: unit * 0.5;
-                                            padding-right: unit * 0.5;
-                                            spacing: unit * 0.6;
-
+                                    VerticalLayout {
+                                        spacing: 0;
+                                        if field.show-group && field.group != "": VerticalLayout {
+                                            spacing: unit * 0.08;
+                                            padding-top: unit * 0.15;
                                             Text {
-                                                text: field.key;
-                                                color: i == root.field-index ? ink : mute;
-                                                font-size: unit * 0.95;
-                                                vertical-alignment: center;
-                                                horizontal-stretch: 1;
-                                                overflow: elide;
-                                            }
-
-                                            if field.editable: LineEdit {
-                                                text: field.value;
-                                                font-family: "monospace";
-                                                font-size: unit * 0.9;
-                                                horizontal-stretch: 1;
-                                                accepted(text) => {
-                                                    root.pick-field(i);
-                                                    root.commit-field(i, text);
-                                                    keys.focus();
-                                                }
-                                            }
-
-                                            if !field.editable: Text {
-                                                text: field.value;
+                                                text: field.group;
                                                 color: ink;
-                                                font-size: unit * 0.95;
+                                                font-size: unit * 0.98;
                                                 font-weight: 700;
                                                 vertical-alignment: center;
-                                                horizontal-stretch: 0;
+                                                overflow: elide;
+                                            }
+                                            if field.hint != "": Text {
+                                                text: field.hint;
+                                                color: mute;
+                                                font-size: unit * 0.68;
                                                 overflow: elide;
                                             }
                                         }
+                                        Rectangle {
+                                            height: row-h;
+                                            background: i == root.field-index ? mark : transparent;
+                                            HorizontalLayout {
+                                                padding-left: unit * 0.5;
+                                                padding-right: unit * 0.4;
+                                                spacing: unit * 0.45;
+
+                                                Text {
+                                                    text: field.key;
+                                                    color: i == root.field-index ? ink : mute;
+                                                    font-size: unit * 0.92;
+                                                    vertical-alignment: center;
+                                                    horizontal-stretch: 1;
+                                                    overflow: elide;
+                                                }
+
+                                                if field.editable: LineEdit {
+                                                    text: field.value;
+                                                    font-family: "monospace";
+                                                    font-size: unit * 0.88;
+                                                    horizontal-stretch: 1;
+                                                    input-type: field.sensitive && !field.revealed ? password : text;
+                                                    edited(text) => {
+                                                        root.pick-field(i);
+                                                        root.commit-field(i, text);
+                                                    }
+                                                    accepted(text) => {
+                                                        root.pick-field(i);
+                                                        root.commit-field(i, text);
+                                                        keys.focus();
+                                                    }
+                                                }
+
+                                                if !field.editable && field.picker != "chips": Text {
+                                                    text: field.picker == "menu" ? field.value + " ▾" : field.value;
+                                                    color: i == root.field-index ? ink : (field.writable ? ink : mute);
+                                                    font-size: unit * 0.92;
+                                                    font-weight: field.writable ? 700 : 500;
+                                                    vertical-alignment: center;
+                                                    horizontal-stretch: 0;
+                                                    overflow: elide;
+                                                }
+
+                                                if field.sensitive: TouchArea {
+                                                    clicked => {
+                                                        root.toggle-reveal(i);
+                                                    }
+                                                    Text {
+                                                        text: field.revealed ? "hide" : "show";
+                                                        color: i == root.field-index ? ink : mute;
+                                                        font-size: unit * 0.72;
+                                                        horizontal-alignment: right;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if field.picker == "chips": Flickable {
+                                            height: unit * 1.55;
+                                            viewport-height: self.height;
+                                            HorizontalLayout {
+                                                padding-left: unit * 0.4;
+                                                padding-right: unit * 0.3;
+                                                spacing: unit * 0.22;
+                                                alignment: start;
+                                                for opt in field.options: TouchArea {
+                                                    clicked => {
+                                                        root.pick-field(i);
+                                                        if field.writable {
+                                                            root.commit-field(i, opt);
+                                                        }
+                                                        keys.focus();
+                                                    }
+                                                    Rectangle {
+                                                        background: opt == field.value ? (i == root.field-index ? ink : mark) : transparent;
+                                                        HorizontalLayout {
+                                                            padding-left: unit * 0.28;
+                                                            padding-right: unit * 0.28;
+                                                            Text {
+                                                                text: opt;
+                                                                color: opt == field.value ? (i == root.field-index ? paper : ink) : mute;
+                                                                font-size: unit * 0.62;
+                                                                font-weight: opt == field.value ? 700 : 500;
+                                                                vertical-alignment: center;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if show-battery && field.group == "Usage History": VerticalLayout {
+                                            spacing: unit * 0.2;
+                                            padding-top: unit * 0.25;
+                                            padding-bottom: unit * 0.2;
+                                            Text {
+                                                text: root.battery-status-line;
+                                                color: mute;
+                                                font-size: unit * 0.68;
+                                            }
+                                            Text {
+                                                text: "Battery Level";
+                                                color: ink;
+                                                font-size: unit * 0.88;
+                                                font-weight: 700;
+                                            }
+                                            Rectangle {
+                                                height: unit * 7.4;
+                                                background: #d8d4c4;
+                                                HorizontalLayout {
+                                                    padding: unit * 0.15;
+                                                    padding-right: unit * 2.4;
+                                                    spacing: 0;
+                                                    alignment: stretch;
+                                                    for bar in battery-level-bars: VerticalLayout {
+                                                        alignment: end;
+                                                        Rectangle {
+                                                            height: max(1px, unit * 6.8 * bar.value / 100);
+                                                            background: bar.charging ? #34c759 : #248a3d;
+                                                        }
+                                                    }
+                                                }
+                                                VerticalLayout {
+                                                    x: parent.width - unit * 2.3;
+                                                    y: unit * 0.1;
+                                                    width: unit * 2.2;
+                                                    height: parent.height - unit * 0.2;
+                                                    Text {
+                                                        text: "100%";
+                                                        color: mute;
+                                                        font-size: unit * 0.55;
+                                                        horizontal-alignment: right;
+                                                    }
+                                                    Text {
+                                                        text: "50%";
+                                                        color: mute;
+                                                        font-size: unit * 0.55;
+                                                        horizontal-alignment: right;
+                                                        vertical-stretch: 1;
+                                                        vertical-alignment: center;
+                                                    }
+                                                    Text {
+                                                        text: "0%";
+                                                        color: mute;
+                                                        font-size: unit * 0.55;
+                                                        horizontal-alignment: right;
+                                                        vertical-alignment: bottom;
+                                                    }
+                                                }
+                                            }
+                                            Text {
+                                                text: "Screen On Usage";
+                                                color: ink;
+                                                font-size: unit * 0.88;
+                                                font-weight: 700;
+                                            }
+                                            Rectangle {
+                                                height: unit * 7.4;
+                                                background: #d8d4c4;
+                                                HorizontalLayout {
+                                                    padding: unit * 0.15;
+                                                    padding-right: unit * 2.4;
+                                                    spacing: 1px;
+                                                    alignment: stretch;
+                                                    for bar in screen-on-bars: VerticalLayout {
+                                                        alignment: end;
+                                                        Rectangle {
+                                                            height: max(1px, unit * 6.8 * bar.value / 100);
+                                                            background: #0a84ff;
+                                                        }
+                                                    }
+                                                }
+                                                VerticalLayout {
+                                                    x: parent.width - unit * 2.3;
+                                                    y: unit * 0.1;
+                                                    width: unit * 2.2;
+                                                    height: parent.height - unit * 0.2;
+                                                    Text {
+                                                        text: root.screen-on-top;
+                                                        color: mute;
+                                                        font-size: unit * 0.55;
+                                                        horizontal-alignment: right;
+                                                    }
+                                                    Text {
+                                                        text: " ";
+                                                        color: mute;
+                                                        font-size: unit * 0.55;
+                                                        vertical-stretch: 1;
+                                                    }
+                                                    Text {
+                                                        text: "0m";
+                                                        color: mute;
+                                                        font-size: unit * 0.55;
+                                                        horizontal-alignment: right;
+                                                        vertical-alignment: bottom;
+                                                    }
+                                                }
+                                            }
+                                            Text {
+                                                text: root.battery-axis;
+                                                color: mute;
+                                                font-size: unit * 0.55;
+                                            }
+                                        }
                                     }
+                                }
+                                }
                                 }
                             }
                         }

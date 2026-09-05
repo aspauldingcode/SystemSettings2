@@ -8,12 +8,40 @@
 //! needed for this control; `networksetup` is Apple's own front door onto
 //! the same committed store.
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::{Cursor, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::time::SystemTime;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant, SystemTime};
+
+static SCAN_CACHE: Mutex<Option<(Instant, Vec<AvailableNetwork>)>> = Mutex::new(None);
+static GET_CACHE: Mutex<Option<(Instant, WifiStatus)>> = Mutex::new(None);
+static SCUTIL_CACHE: Mutex<Option<(Instant, String, Option<Vec<u8>>)>> = Mutex::new(None);
+const SCAN_TTL: Duration = Duration::from_millis(1500);
+const GET_TTL: Duration = Duration::from_millis(400);
+
+fn ns_cache() -> &'static Mutex<HashMap<String, (Instant, String)>> {
+    static CACHE: OnceLock<Mutex<HashMap<String, (Instant, String)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn invalidate_caches() {
+    if let Ok(mut guard) = SCAN_CACHE.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = GET_CACHE.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = SCUTIL_CACHE.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = ns_cache().lock() {
+        guard.clear();
+    }
+}
 
 use crate::{Error, Result};
 
@@ -75,11 +103,142 @@ fn networksetup() -> &'static str {
 }
 
 fn networksetup_output(args: &[&str]) -> Result<String> {
+    let key = args.join("\0");
+    if let Ok(guard) = ns_cache().lock() {
+        if let Some((at, text)) = guard.get(&key) {
+            if at.elapsed() < GET_TTL {
+                return Ok(text.clone());
+            }
+        }
+    }
     let output = Command::new(networksetup()).args(args).output()?;
     if !output.status.success() {
         return Err(Error::Unsupported("networksetup command failed"));
     }
-    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    let text = String::from_utf8_lossy(&output.stdout).into_owned();
+    if let Ok(mut guard) = ns_cache().lock() {
+        guard.insert(key, (Instant::now(), text.clone()));
+    }
+    Ok(text)
+}
+
+/// Warm the pane extras (`networksetup` / scutil / plist) in parallel so
+/// `ss2 get wifi` and the proto page pay one wall-clock round instead of
+/// dozens of sequential helper spawns.
+pub fn prefetch_details() {
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let _ = ask_join_networks_mode();
+        });
+        scope.spawn(|| {
+            let _ = require_admin_network_change_get();
+        });
+        scope.spawn(|| {
+            let _ = require_admin_power_toggle_get();
+        });
+        scope.spawn(|| {
+            let _ = legacy_networks_get();
+        });
+        scope.spawn(|| {
+            let _ = auto_hotspot_mode();
+        });
+        scope.spawn(|| {
+            let _ = proxy_auto_discovery_get();
+        });
+        scope.spawn(|| {
+            let _ = proxy_auto_config_get();
+        });
+        scope.spawn(|| {
+            let _ = proxy_auto_config_url_get();
+        });
+        scope.spawn(|| {
+            let _ = web_proxy_get();
+        });
+        scope.spawn(|| {
+            let _ = web_proxy_endpoint_get();
+        });
+        scope.spawn(|| {
+            let _ = web_proxy_username_get();
+        });
+        scope.spawn(|| {
+            let _ = secure_web_proxy_get();
+        });
+        scope.spawn(|| {
+            let _ = secure_web_proxy_endpoint_get();
+        });
+        scope.spawn(|| {
+            let _ = secure_web_proxy_username_get();
+        });
+        scope.spawn(|| {
+            let _ = socks_proxy_get();
+        });
+        scope.spawn(|| {
+            let _ = socks_proxy_endpoint_get();
+        });
+        scope.spawn(|| {
+            let _ = socks_proxy_username_get();
+        });
+        scope.spawn(|| {
+            let _ = dns_servers_get();
+        });
+        scope.spawn(|| {
+            let _ = search_domains_get();
+        });
+        scope.spawn(|| {
+            let _ = proxy_bypass_domains_get();
+        });
+        scope.spawn(|| {
+            let _ = proxy_exclude_simple_get();
+        });
+        scope.spawn(|| {
+            let _ = hardware_manual_get();
+        });
+        scope.spawn(|| {
+            let _ = hardware_mtu_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv4_config_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv4_address_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv4_subnet_mask_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv4_router_get();
+        });
+        scope.spawn(|| {
+            let _ = dhcp_client_id_get();
+        });
+        scope.spawn(|| {
+            let _ = profiles_8021x_get();
+        });
+        scope.spawn(|| {
+            let _ = managed_wifi_profiles_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv6_config_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv6_address_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv6_prefix_length_get();
+        });
+        scope.spawn(|| {
+            let _ = ipv6_router_get();
+        });
+        scope.spawn(|| {
+            let _ = netbios_name_get();
+        });
+        scope.spawn(|| {
+            let _ = workgroup_get();
+        });
+        scope.spawn(|| {
+            let _ = wins_servers_get();
+        });
+    });
 }
 
 fn networksetup_status(args: &[&str]) -> Result<()> {
@@ -142,6 +301,16 @@ fn comma_values(value: &str) -> Vec<String> {
 
 /// Parses `networksetup -listallhardwareports` for the Wi-Fi `Device:` line.
 fn wifi_interface() -> Result<String> {
+    static IFACE: OnceLock<String> = OnceLock::new();
+    if let Some(iface) = IFACE.get() {
+        return Ok(iface.clone());
+    }
+    let found = wifi_interface_lookup()?;
+    let _ = IFACE.set(found.clone());
+    Ok(found)
+}
+
+fn wifi_interface_lookup() -> Result<String> {
     let text = networksetup_output(&["-listallhardwareports"])?;
     let mut lines = text.lines();
     while let Some(line) = lines.next() {
@@ -160,6 +329,19 @@ fn wifi_interface() -> Result<String> {
 }
 
 fn wifi_service() -> Result<String> {
+    static SERVICE: OnceLock<String> = OnceLock::new();
+    if let Some(name) = SERVICE.get() {
+        return Ok(name.clone());
+    }
+    let found = wifi_service_lookup()?;
+    let _ = SERVICE.set(found.clone());
+    Ok(found)
+}
+
+fn wifi_service_lookup() -> Result<String> {
+    if let Ok(name) = wifi_service_name_from_prefs() {
+        return Ok(name);
+    }
     let text = networksetup_output(&["-listnetworkserviceorder"])?;
     let mut previous = "";
     for line in text.lines() {
@@ -171,6 +353,33 @@ fn wifi_service() -> Result<String> {
         previous = line;
     }
     Ok("Wi-Fi".to_owned())
+}
+
+fn wifi_service_name_from_prefs() -> Result<String> {
+    let value = plist::Value::from_file(NETWORK_PREFERENCES_PLIST)
+        .map_err(|_| Error::Unsupported("unable to read network preferences"))?;
+    value
+        .as_dictionary()
+        .and_then(|root| root.get("NetworkServices"))
+        .and_then(plist::Value::as_dictionary)
+        .and_then(|services| {
+            services.values().find_map(|service| {
+                let dict = service.as_dictionary()?;
+                let wifi = dict
+                    .get("Interface")
+                    .and_then(plist::Value::as_dictionary)
+                    .and_then(|iface| iface.get("Type"))
+                    .and_then(plist::Value::as_string)
+                    == Some("IEEE80211");
+                wifi.then(|| {
+                    dict.get("UserDefinedName")
+                        .and_then(plist::Value::as_string)
+                        .unwrap_or("Wi-Fi")
+                        .to_owned()
+                })
+            })
+        })
+        .ok_or(Error::Unsupported("Wi-Fi service name"))
 }
 
 fn current_network(interface: &str) -> Result<Option<String>> {
@@ -215,6 +424,21 @@ fn scan_archive_value(bytes: &[u8], name: &str) -> Option<plist::Value> {
 }
 
 fn current_scan_record(interface: &str) -> Result<Option<Vec<u8>>> {
+    if let Ok(guard) = SCUTIL_CACHE.lock() {
+        if let Some((at, iface, record)) = &*guard {
+            if iface == interface && at.elapsed() < GET_TTL {
+                return Ok(record.clone());
+            }
+        }
+    }
+    let record = current_scan_record_uncached(interface)?;
+    if let Ok(mut guard) = SCUTIL_CACHE.lock() {
+        *guard = Some((Instant::now(), interface.to_string(), record.clone()));
+    }
+    Ok(record)
+}
+
+fn current_scan_record_uncached(interface: &str) -> Result<Option<Vec<u8>>> {
     let mut child = Command::new("/usr/sbin/scutil")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -242,35 +466,31 @@ fn current_network_from_dynamic_store(interface: &str) -> Result<Option<String>>
         .map(str::to_owned))
 }
 
-fn current_signal_strength(interface: &str) -> Result<Option<i64>> {
-    Ok(current_scan_record(interface)?
-        .as_deref()
-        .and_then(|bytes| scan_archive_value(bytes, "RSSI"))
-        .as_ref()
-        .and_then(plist::Value::as_signed_integer))
-}
-
-fn current_security(interface: &str) -> Result<Option<String>> {
-    let Some(record) = current_scan_record(interface)? else {
-        return Ok(None);
-    };
+fn security_from_record(record: &[u8]) -> Option<String> {
     let flag = |key: &str| {
-        scan_archive_value(&record, key)
+        scan_archive_value(record, key)
             .as_ref()
             .and_then(plist::Value::as_boolean)
             .unwrap_or(false)
     };
-    Ok(if flag("ALLOW_WPA3_SAE") {
-        Some("WPA3 Personal".into())
+    Some(if flag("ALLOW_WPA3_SAE") {
+        "WPA3 Personal".into()
     } else if flag("ALLOW_WPA2_PSK") {
-        Some("WPA2 Personal".into())
+        "WPA2 Personal".into()
     } else if flag("ALLOW_WPA2_EAP") || flag("ALLOW_WPA_EAP") {
-        Some("Enterprise".into())
+        "Enterprise".into()
     } else if flag("WEP40") || flag("WEPOPENSYSTEM") {
-        Some("WEP".into())
+        "WEP".into()
     } else {
-        Some("None".into())
+        "None".into()
     })
+}
+
+fn ssid_from_record(record: &[u8]) -> Option<String> {
+    scan_archive_value(record, "SSID_STR")
+        .as_ref()
+        .and_then(plist::Value::as_string)
+        .map(str::to_owned)
 }
 
 fn parse_service_details(text: &str) -> (Option<String>, Option<String>, Option<String>) {
@@ -567,8 +787,50 @@ pub fn apple_personal_hotspot_ie(data: &[u8]) -> bool {
 /// process. Tahoe redacts SSIDs to `<redacted>` unless the caller has Location
 /// authorization; that marker is preserved instead of pretending the name is
 /// available.
+/// Last CoreWLAN scan, if one already finished. Does not start a radio scan.
+pub fn cached_scan() -> Option<Vec<AvailableNetwork>> {
+    SCAN_CACHE
+        .lock()
+        .ok()
+        .and_then(|guard| guard.as_ref().map(|(_, networks)| networks.clone()))
+}
+
+/// Fill the scan cache on a worker so Slint / `ss2 get` stay off the radio.
+pub fn request_scan() {
+    if let Ok(guard) = SCAN_CACHE.lock() {
+        if let Some((at, _)) = &*guard {
+            if at.elapsed() < SCAN_TTL {
+                return;
+            }
+        }
+    }
+    std::thread::Builder::new()
+        .name("ss2-wifi-scan".into())
+        .spawn(|| {
+            let _ = scanned_networks();
+        })
+        .ok();
+}
+
 fn scanned_networks() -> Result<Vec<AvailableNetwork>> {
-    if let Some(networks) = crate::corewlan::scan().filter(|networks| !networks.is_empty()) {
+    if let Ok(guard) = SCAN_CACHE.lock() {
+        if let Some((at, networks)) = &*guard {
+            if at.elapsed() < SCAN_TTL {
+                return Ok(networks.clone());
+            }
+        }
+    }
+    let networks = scanned_networks_uncached()?;
+    if let Ok(mut guard) = SCAN_CACHE.lock() {
+        *guard = Some((Instant::now(), networks.clone()));
+    }
+    Ok(networks)
+}
+
+fn scanned_networks_uncached() -> Result<Vec<AvailableNetwork>> {
+    // Empty CoreWLAN is a real result (no BSS / Location redacted). Do not
+    // fall through to system_profiler — that blocks the proto for tens of seconds.
+    if let Some(networks) = crate::corewlan::scan() {
         return Ok(normalize_available_networks(networks));
     }
     let output = Command::new("/usr/sbin/system_profiler")
@@ -1927,24 +2189,71 @@ fn ipv6_manual_value_set(value: &str) -> Result<()> {
 }
 
 pub fn get() -> Result<WifiStatus> {
+    if let Ok(guard) = GET_CACHE.lock() {
+        if let Some((at, status)) = &*guard {
+            if at.elapsed() < GET_TTL {
+                return Ok(status.clone());
+            }
+        }
+    }
+    let status = get_uncached()?;
+    if let Ok(mut guard) = GET_CACHE.lock() {
+        *guard = Some((Instant::now(), status.clone()));
+    }
+    Ok(status)
+}
+
+fn get_uncached() -> Result<WifiStatus> {
     let interface = wifi_interface()?;
-    let (ipv4_address, router, hardware_address) = service_details()?;
-    let wifi_address = current_wifi_address(&interface)?;
+    let iface = interface.clone();
+    let (details, wifi_address, power, record, known) = std::thread::scope(|scope| {
+        let details = scope.spawn(service_details);
+        let wifi_address = scope.spawn(|| current_wifi_address(&iface));
+        let power = scope.spawn(power_get);
+        let record = scope.spawn(|| current_scan_record(&iface));
+        let known = scope.spawn(known_network_count);
+        (
+            details
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("wifi details"))),
+            wifi_address
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("wifi address"))),
+            power
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("wifi power"))),
+            record
+                .join()
+                .unwrap_or_else(|_| Err(Error::Unsupported("wifi scan record"))),
+            known.join().unwrap_or(Ok(0)),
+        )
+    });
+    let (ipv4_address, router, hardware_address) = details?;
+    let record = record.ok().flatten();
+    let current_network = match record.as_deref().and_then(ssid_from_record) {
+        Some(ssid) => Some(ssid),
+        None => current_network(&interface).ok().flatten(),
+    };
     Ok(WifiStatus {
-        power: power_get()?,
-        current_network: current_network(&interface)?,
-        current_security: current_security(&interface)?,
-        signal_strength_dbm: current_signal_strength(&interface)?,
+        power: power?,
+        current_network,
+        current_security: record.as_deref().and_then(security_from_record),
+        signal_strength_dbm: record.as_deref().and_then(|bytes| {
+            scan_archive_value(bytes, "RSSI")
+                .as_ref()
+                .and_then(plist::Value::as_signed_integer)
+        }),
         interface,
         ipv4_address,
         router,
-        wifi_address,
+        wifi_address: wifi_address?,
         hardware_address,
-        known_network_count: known_network_count().unwrap_or(0),
+        known_network_count: known.unwrap_or(0),
     })
 }
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
+    invalidate_caches();
     match key {
         "power" => power_set(next == "on"),
         key if key.starts_with("low-data-mode:") => {

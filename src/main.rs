@@ -1,9 +1,10 @@
 use std::cell::RefCell;
-use std::process::Command;
+use std::collections::HashMap;
+use std::ffi::{CStr, CString};
+use std::os::raw::{c_char, c_void};
 use std::rc::Rc;
-use std::time::Duration;
 
-use slint::{ModelRc, SharedString, VecModel};
+use slint::{Model, ModelRc, SharedString, Timer, VecModel};
 use system_settings_core::accessibility;
 use system_settings_core::account_panes;
 use system_settings_core::airdrop;
@@ -11,6 +12,7 @@ use system_settings_core::appearance::{self, Appearance};
 use system_settings_core::apple_account;
 use system_settings_core::battery;
 use system_settings_core::bluetooth;
+use system_settings_core::catalog::{self, Access};
 use system_settings_core::date_time;
 use system_settings_core::desktop_dock;
 use system_settings_core::displays;
@@ -29,6 +31,7 @@ use system_settings_core::privacy;
 use system_settings_core::profiles;
 use system_settings_core::screen_time;
 use system_settings_core::sharing_pane;
+use system_settings_core::sidebar;
 use system_settings_core::siri;
 use system_settings_core::software_update;
 use system_settings_core::sound;
@@ -36,7 +39,7 @@ use system_settings_core::spotlight;
 use system_settings_core::startup_disk;
 use system_settings_core::storage;
 use system_settings_core::time_machine;
-use system_settings_core::touch_id;
+use system_settings_core::touch_id::{self, EnrollFocusHost};
 use system_settings_core::trackpad;
 use system_settings_core::users_groups;
 use system_settings_core::vpn;
@@ -44,6 +47,18 @@ use system_settings_core::wallpaper;
 use system_settings_core::wifi;
 
 slint::include_modules!();
+
+struct SlintEnrollHost;
+
+impl touch_id::EnrollFocusHost for SlintEnrollHost {
+    const INTERRUPTS_ENROLL_ON_UNFOCUS: bool = true;
+
+    fn report_unfocused() {
+        touch_id::enroll_unfocused();
+    }
+}
+
+const _: () = touch_id::require_enroll_focus::<SlintEnrollHost>();
 
 #[derive(Clone, Copy)]
 enum FileFilter {
@@ -60,6 +75,7 @@ enum Kind {
     Text,
     Action,
     File(FileFilter),
+    Enter,
     Fixed,
 }
 
@@ -68,73 +84,170 @@ struct LiveField {
     key: String,
     value: String,
     kind: Kind,
+    revealed: bool,
+    label: String,
+    group: String,
+    hint: String,
 }
 
 #[derive(Clone)]
 struct Page {
     id: &'static str,
     label: &'static str,
+    store: &'static str,
+    parent: Option<&'static str>,
     fields: Vec<LiveField>,
 }
 
 struct State {
     pages: Vec<Page>,
+    sidebar: Vec<usize>,
     nav: usize,
     field: usize,
+    child: Option<usize>,
+    touch_id_print: String,
+    users_groups_user: String,
 }
 
 fn s(text: &str) -> SharedString {
     SharedString::from(text)
 }
 
-fn seed() -> Vec<Page> {
-    let g = general::get();
-    let a_info = &g.about;
-    let mut general_fields = vec![
-        live("name", &a_info.name, Kind::Fixed),
-        live("model", &a_info.model_name, Kind::Fixed),
-    ];
-    if !a_info.model_year.is_empty() {
-        general_fields.push(live("config", &a_info.model_year, Kind::Fixed));
+fn hosted_page_id(pane_id: &str) -> &str {
+    match pane_id {
+        "autofill-passwords" => "passwords",
+        other => other,
     }
-    general_fields.extend([
-        live("chip", &a_info.chip, Kind::Fixed),
-        live("memory", &a_info.memory, Kind::Fixed),
-        live("serial", &a_info.serial, Kind::Fixed),
-        live("macos", &a_info.os_name, Kind::Fixed),
+}
+
+fn general_hub() -> Vec<LiveField> {
+    general::hosted_panes()
+        .iter()
+        .map(|pane| {
+            row(
+                "",
+                pane.title,
+                hosted_page_id(pane.id),
+                "›",
+                Kind::Enter,
+                "",
+            )
+        })
+        .collect()
+}
+
+fn about_fields() -> Vec<LiveField> {
+    let about = general::get().about;
+    let mut fields = vec![
+        live("name", &about.name, Kind::Text),
+        live("model", &about.model_name, Kind::Fixed),
+    ];
+    if !about.model_year.is_empty() {
+        fields.push(live("config", &about.model_year, Kind::Fixed));
+    }
+    fields.extend([
+        live("chip", &about.chip, Kind::Fixed),
+        live("memory", &about.memory, Kind::Fixed),
+        live("serial", &about.serial, Kind::Fixed),
+        live("macos", &about.os_name, Kind::Fixed),
         live(
             "version",
-            &format!("Version {}", a_info.os_version),
+            &format!("Version {}", about.os_version),
             Kind::Fixed,
         ),
     ]);
-    for pane in general::hosted_panes() {
-        // Hub rows: Apple title as key (matches Settings buttons).
-        general_fields.push(LiveField {
-            key: pane.title.into(),
-            value: "›".into(),
-            kind: Kind::Fixed,
-        });
-    }
-    // Inject gate — not an Apple General row.
-    general_fields.push(live("sip", &g.sip, Kind::Fixed));
+    fields
+}
 
-    let a = appearance::get().unwrap_or(Appearance {
-        theme: appearance::Theme::Light,
-        glass: appearance::GlassStyle::Clear,
-        accent: appearance::AccentColor::Blue,
-        highlight: String::new(),
-        icon_style: appearance::IconStyle::Tinted,
-        icon_theme: appearance::IconTheme::Auto,
-        icon_tint: "Other".into(),
-        sidebar: appearance::SidebarIconSize::Medium,
-        wallpaper_tint: true,
-        scroll_bars: appearance::ScrollBars::Automatic,
-        scroll_click: appearance::ScrollBarClick::NextPage,
-    });
-
+fn wallpaper_fields() -> Vec<LiveField> {
     let w = wallpaper::status().ok();
-    let wall_fields = vec![
+    vec![
+        live(
+            "selection",
+            w.as_ref().map(|s| s.selection.as_str()).unwrap_or("—"),
+            Kind::Text,
+        ),
+        live(
+            "color",
+            w.as_ref()
+                .map(|s| {
+                    s.selection.strip_prefix("color:").unwrap_or(
+                        if s.selection.starts_with("color:") {
+                            s.selection.as_str()
+                        } else {
+                            "—"
+                        },
+                    )
+                })
+                .unwrap_or("—"),
+            Kind::Cycle(&[
+                "black",
+                "blue-violet",
+                "cyan",
+                "dusty-rose",
+                "electric-blue",
+                "gold",
+                "gold-2",
+                "ocher",
+                "plum",
+                "red-orange",
+                "rose-gold",
+                "silver",
+                "soft-pink",
+                "space-gray",
+                "space-gray-pro",
+                "stone",
+                "teal",
+                "turquoise-green",
+                "yellow",
+                "shuffle",
+                "random",
+            ]),
+        ),
+        live("custom-color", "#808080", Kind::Text),
+        live(
+            "dynamic-style",
+            w.as_ref()
+                .map(|s| s.dynamic_style.as_str())
+                .unwrap_or("automatic"),
+            Kind::Cycle(wallpaper::DYNAMIC_STYLES),
+        ),
+        live(
+            "shuffle-interval",
+            w.as_ref()
+                .map(|s| s.shuffle_interval.as_str())
+                .unwrap_or("—"),
+            if w.as_ref().is_some_and(|s| s.selection == "color:shuffle") {
+                Kind::Cycle(wallpaper::SHUFFLE_INTERVAL_TOKENS)
+            } else {
+                Kind::Fixed
+            },
+        ),
+        live(
+            "shuffle-randomly",
+            w.as_ref()
+                .map(|s| s.shuffle_randomly.as_str())
+                .unwrap_or("—"),
+            if w.as_ref().is_some_and(|s| s.selection == "color:shuffle") {
+                Kind::Toggle
+            } else {
+                Kind::Fixed
+            },
+        ),
+        live(
+            "gradient",
+            w.as_ref().map(|s| s.gradient.as_str()).unwrap_or("—"),
+            if w.as_ref().is_some_and(|s| s.selection == "color:shuffle") {
+                Kind::Toggle
+            } else {
+                Kind::Fixed
+            },
+        ),
+        live(
+            "placement",
+            w.as_ref().map(|s| s.placement.as_str()).unwrap_or("?"),
+            Kind::Cycle(&["crop", "fit", "stretch", "center"]),
+        ),
         live(
             "all-spaces",
             if w.as_ref().map(|s| s.show_on_all_spaces).unwrap_or(false) {
@@ -143,11 +256,6 @@ fn seed() -> Vec<Page> {
                 "off"
             },
             Kind::Fixed,
-        ),
-        live(
-            "placement",
-            w.as_ref().map(|s| s.placement.as_str()).unwrap_or("?"),
-            Kind::Cycle(&["crop", "fit", "stretch", "center"]),
         ),
         live(
             "desktop",
@@ -174,189 +282,705 @@ fn seed() -> Vec<Page> {
         ),
         live(
             "clock-font",
+            w.as_ref().map(|s| s.clock.font.as_str()).unwrap_or("soft"),
+            Kind::Cycle(wallpaper::CLOCK_FONTS),
+        ),
+        live(
+            "clock-weight",
             &w.as_ref()
-                .map(|s| format!("{}/{}", s.clock.font, s.clock.weight))
-                .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
+                .map(|s| s.clock.weight.to_string())
+                .unwrap_or_else(|| "361".into()),
+            Kind::Cycle(wallpaper::CLOCK_WEIGHTS),
         ),
-        live("clock-large", "on-lock-screen", Kind::Fixed),
-    ];
+        live(
+            "clock-large",
+            w.as_ref()
+                .map(|s| s.clock.large.as_str())
+                .unwrap_or("on-lock-screen"),
+            Kind::Cycle(&["on-saver-and-lock", "on-lock-screen", "never"]),
+        ),
+    ]
+}
 
-    vec![
-        page("general", "01  general", general_fields),
-        page(
-            "appearance",
-            "02  appearance",
-            vec![
-                live(
-                    "theme",
-                    a.theme.as_str(),
-                    Kind::Cycle(&["light", "dark", "auto"]),
-                ),
-                live(
-                    "liquid-glass",
-                    a.glass.as_str(),
-                    Kind::Cycle(&["clear", "tinted"]),
-                ),
-                live(
-                    "accent",
-                    a.accent.as_str(),
-                    Kind::Cycle(&[
-                        "multicolor",
-                        "blue",
-                        "purple",
-                        "pink",
-                        "red",
-                        "orange",
-                        "yellow",
-                        "green",
-                        "graphite",
-                    ]),
-                ),
-                live(
-                    "highlight",
-                    appearance::highlight_label(&a.highlight),
-                    Kind::Cycle(&["blue", "green"]),
-                ),
-                live(
-                    "icon-tint",
-                    &a.icon_tint,
-                    Kind::Cycle(&[
-                        "Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink",
-                        "Graphite",
-                    ]),
-                ),
-                live(
-                    "icon-style",
-                    a.icon_style.as_str(),
-                    Kind::Cycle(&["default", "dark", "clear", "tinted"]),
-                ),
-                live(
-                    "icon-theme",
-                    a.icon_theme.as_str(),
-                    Kind::Cycle(&["light", "dark", "auto"]),
-                ),
-                live(
-                    "sidebar",
-                    a.sidebar.as_str(),
-                    Kind::Cycle(&["small", "medium", "large"]),
-                ),
-                live(
-                    "wallpaper-tint",
-                    if a.wallpaper_tint { "on" } else { "off" },
-                    Kind::Toggle,
-                ),
-                live(
-                    "scroll-bars",
-                    a.scroll_bars.as_str(),
-                    Kind::Cycle(&["automatic", "when-scrolling", "always"]),
-                ),
-                live(
-                    "scroll-click",
-                    a.scroll_click.as_str(),
-                    Kind::Cycle(&["next-page", "jump"]),
-                ),
-            ],
+fn settings_page(id: &'static str, fields: Vec<LiveField>) -> Page {
+    page(id, sidebar::title(id), fields)
+}
+
+fn settings_shell(id: &'static str) -> Page {
+    settings_page(id, Vec::new())
+}
+
+fn nested_shell(
+    id: &'static str,
+    label: &'static str,
+    store: &'static str,
+    parent: &'static str,
+) -> Page {
+    Page {
+        id,
+        label,
+        store,
+        parent: Some(parent),
+        fields: Vec::new(),
+    }
+}
+
+fn seed() -> Vec<Page> {
+    // Shells only — crate get() / scans run in refresh() for the visible page.
+    let pages = vec![
+        settings_shell("apple-account"),
+        settings_shell("family"),
+        settings_shell("follow-up"),
+        settings_shell("wifi"),
+        nested_shell("wifi-details", "Details", "wifi", "wifi"),
+        settings_shell("bluetooth"),
+        settings_shell("network"),
+        settings_shell("vpn"),
+        settings_shell("battery"),
+        nested_shell("battery-options", "Options", "battery", "battery"),
+        settings_shell("class-progress"),
+        settings_shell("classroom"),
+        settings_shell("general"),
+        settings_shell("accessibility"),
+        settings_shell("appearance"),
+        settings_shell("siri"),
+        settings_shell("desktop-dock"),
+        settings_shell("displays"),
+        settings_shell("menu-bar"),
+        settings_shell("spotlight"),
+        settings_shell("wallpaper"),
+        settings_shell("notifications"),
+        settings_shell("sound"),
+        nested_shell("sound-output", "Output", "sound", "sound"),
+        nested_shell("sound-input", "Input", "sound", "sound"),
+        settings_shell("focus"),
+        settings_shell("screen-time"),
+        nested_shell(
+            "screen-time-activity",
+            "App & Website Activity",
+            "screen-time",
+            "screen-time",
         ),
-        page("wallpaper", "03  wallpaper", wall_fields),
-        page("wifi", "04  wi-fi", wifi_fields()),
-        page("bluetooth", "04b bluetooth", bluetooth_fields()),
-        page("battery", "05  battery", battery_fields()),
-        page("network", "06  network", network_fields()),
-        page("vpn", "07  vpn", vpn_fields()),
-        page("focus", "08  focus", focus_fields()),
-        page("notifications", "09  notifications", notification_fields()),
-        page("sound", "10  sound", sound_fields()),
-        page("screen-time", "11  screen time", screen_time_fields()),
-        page("desktop-dock", "12  dock", dock_fields()),
-        page("displays", "13  displays", display_fields()),
-        page("siri", "14  siri", siri_fields()),
-        page("trackpad", "15  trackpad", trackpad_fields()),
-        page("privacy", "16  privacy", privacy_fields()),
-        page("accessibility", "17  access", accessibility_fields()),
-        page("menu-bar", "18  menu bar", menu_bar_fields()),
-        page("spotlight", "19  spotlight", spotlight_fields()),
-        page("lock-screen", "20  lock", lock_screen_fields()),
-        page("touch-id", "21  touch id", touch_id_fields()),
-        page("users-groups", "22  users", users_fields()),
-        page("keyboard", "23  keyboard", keyboard_fields()),
-        page("mouse", "24  mouse", mouse_fields()),
-        page("printers", "25  printers", printer_fields()),
-        page("date-time", "26  date", date_time_fields()),
-        page("language-region", "27  language", language_fields()),
-        page("software-update", "28  updates", software_update_fields()),
-        page("time-machine", "29  time machine", time_machine_fields()),
-        page("storage", "30  storage", storage_fields()),
-        page("airdrop-handoff", "31  airdrop", airdrop_fields()),
-        page("login-items", "32  login items", login_item_fields()),
-        page("apple-account", "33  apple account", apple_account_fields()),
-        page("profiles", "34  profiles", profiles_fields()),
-        page("startup-disk", "35  startup disk", startup_disk_fields()),
-        page("sharing", "36  sharing", sharing_fields()),
-        presence_page("family", "37  family", account_panes::family()),
-        presence_page("passwords", "38  passwords", account_panes::passwords()),
-        presence_page(
-            "internet-accounts",
-            "39  accounts",
-            account_panes::internet_accounts(),
+        nested_shell(
+            "screen-time-distance",
+            "Screen Distance",
+            "screen-time",
+            "screen-time",
         ),
-        presence_page(
-            "game-center",
-            "40  game center",
-            account_panes::game_center(),
+        nested_shell(
+            "screen-time-communication",
+            "Communication Limits",
+            "screen-time",
+            "screen-time",
         ),
-        presence_page("wallet", "41  wallet", account_panes::wallet()),
-        presence_page("headphones", "42  headphones", account_panes::headphones()),
-        presence_page(
-            "game-controllers",
-            "43  controllers",
-            account_panes::game_controllers(),
+        nested_shell(
+            "screen-time-safety",
+            "Communication Safety",
+            "screen-time",
+            "screen-time",
         ),
-        presence_page("cds-dvds", "44  optical", account_panes::cds_dvds()),
-        presence_page("coverage", "45  coverage", account_panes::coverage()),
-        presence_page(
+        nested_shell(
+            "screen-time-privacy",
+            "Content & Privacy",
+            "screen-time",
+            "screen-time",
+        ),
+        nested_shell(
+            "screen-time-limits",
+            "App Limits",
+            "screen-time",
+            "screen-time",
+        ),
+        nested_shell(
+            "screen-time-downtime",
+            "Downtime",
+            "screen-time",
+            "screen-time",
+        ),
+        nested_shell(
+            "screen-time-allowed",
+            "Always Allowed",
+            "screen-time",
+            "screen-time",
+        ),
+        settings_shell("lock-screen"),
+        settings_shell("privacy"),
+        settings_shell("touch-id"),
+        nested_shell("touch-id-password", "Password", "touch-id", "touch-id"),
+        nested_shell("touch-id-print", "Fingerprint", "touch-id", "touch-id"),
+        nested_shell("touch-id-enroll", "Add Fingerprint", "touch-id", "touch-id"),
+        settings_shell("users-groups"),
+        nested_shell("users-groups-user", "User", "users-groups", "users-groups"),
+        nested_shell(
+            "users-groups-add",
+            "Add User",
+            "users-groups",
+            "users-groups",
+        ),
+        nested_shell(
+            "users-groups-picture",
+            "Edit Picture",
+            "users-groups",
+            "users-groups-user",
+        ),
+        settings_shell("internet-accounts"),
+        settings_shell("game-center"),
+        settings_shell("icloud"),
+        settings_shell("wallet"),
+        settings_shell("passwords"),
+        settings_shell("headphones"),
+        settings_shell("keyboard"),
+        nested_shell("keyboard-text-input", "Text Input", "keyboard", "keyboard"),
+        nested_shell(
+            "keyboard-input-sources",
+            "Input Sources",
+            "keyboard",
+            "keyboard",
+        ),
+        nested_shell(
+            "keyboard-shortcuts",
+            "Keyboard Shortcuts",
+            "keyboard",
+            "keyboard",
+        ),
+        settings_shell("mouse"),
+        settings_shell("trackpad"),
+        settings_shell("game-controllers"),
+        settings_shell("cds-dvds"),
+        settings_shell("printers"),
+        settings_shell("home"),
+        hosted("about", "About", "general", Vec::new()),
+        hosted(
+            "software-update",
+            "Software Update",
+            "software-update",
+            Vec::new(),
+        ),
+        hosted("storage", "Storage", "storage", Vec::new()),
+        hosted("coverage", "AppleCare & Warranty", "coverage", Vec::new()),
+        hosted(
+            "airdrop-handoff",
+            "AirDrop & Continuity",
+            "airdrop-handoff",
+            Vec::new(),
+        ),
+        hosted("date-time", "Date & Time", "date-time", Vec::new()),
+        hosted(
+            "language-region",
+            "Language & Region",
+            "language-region",
+            Vec::new(),
+        ),
+        hosted(
+            "login-items",
+            "Login Items & Extensions",
+            "login-items",
+            Vec::new(),
+        ),
+        hosted("sharing", "Sharing", "sharing", Vec::new()),
+        hosted("startup-disk", "Startup Disk", "startup-disk", Vec::new()),
+        hosted("time-machine", "Time Machine", "time-machine", Vec::new()),
+        hosted("profiles", "Device Management", "profiles", Vec::new()),
+        hosted(
             "transfer-reset",
-            "46  transfer",
-            account_panes::transfer_reset(),
+            "Transfer or Reset",
+            "transfer-reset",
+            Vec::new(),
         ),
-        presence_page("follow-up", "47  follow-up", account_panes::follow_up()),
-        presence_page("classroom", "48  classroom", account_panes::classroom()),
-        presence_page(
-            "class-progress",
-            "49  class progress",
-            account_panes::class_progress(),
+    ];
+    debug_assert_eq!(
+        pages
+            .iter()
+            .filter(|page| page.parent.is_none())
+            .map(|page| page.id)
+            .collect::<Vec<_>>(),
+        sidebar::SIDEBAR
+            .iter()
+            .map(|pane| pane.id)
+            .collect::<Vec<_>>()
+    );
+    pages
+}
+
+fn appearance_fields() -> Vec<LiveField> {
+    let a = appearance::get().unwrap_or(Appearance {
+        theme: appearance::Theme::Light,
+        glass: appearance::GlassStyle::Clear,
+        accent: appearance::AccentColor::Blue,
+        highlight: String::new(),
+        icon_style: appearance::IconStyle::Tinted,
+        icon_theme: appearance::IconTheme::Auto,
+        icon_tint: "Other".into(),
+        sidebar: appearance::SidebarIconSize::Medium,
+        wallpaper_tint: true,
+        scroll_bars: appearance::ScrollBars::Automatic,
+        scroll_click: appearance::ScrollBarClick::NextPage,
+    });
+    vec![
+        live(
+            "theme",
+            a.theme.as_str(),
+            Kind::Cycle(&["light", "dark", "auto"]),
         ),
-        presence_page("home", "50  home", account_panes::home()),
+        live(
+            "liquid-glass",
+            a.glass.as_str(),
+            Kind::Cycle(&["clear", "tinted"]),
+        ),
+        live(
+            "accent",
+            a.accent.as_str(),
+            Kind::Cycle(&[
+                "multicolor",
+                "blue",
+                "purple",
+                "pink",
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "graphite",
+            ]),
+        ),
+        live(
+            "highlight",
+            appearance::highlight_label(&a.highlight),
+            Kind::Cycle(appearance::HIGHLIGHT_NAMES),
+        ),
+        live(
+            "icon-style",
+            a.icon_style.as_str(),
+            Kind::Cycle(&["default", "dark", "clear", "tinted"]),
+        ),
+        live(
+            "icon-theme",
+            a.icon_theme.as_str(),
+            Kind::Cycle(&["light", "dark", "auto"]),
+        ),
+        live(
+            "icon-tint",
+            &a.icon_tint,
+            Kind::Cycle(&[
+                "Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite",
+            ]),
+        ),
+        live(
+            "sidebar",
+            a.sidebar.as_str(),
+            Kind::Cycle(&["small", "medium", "large"]),
+        ),
+        live(
+            "wallpaper-tint",
+            if a.wallpaper_tint { "on" } else { "off" },
+            Kind::Toggle,
+        ),
+        live(
+            "scroll-bars",
+            a.scroll_bars.as_str(),
+            Kind::Cycle(&["automatic", "when-scrolling", "always"]),
+        ),
+        live(
+            "scroll-click",
+            a.scroll_click.as_str(),
+            Kind::Cycle(&["next-page", "jump"]),
+        ),
     ]
 }
 
 fn dock_fields() -> Vec<LiveField> {
     let status = desktop_dock::get().ok();
+    let on = |flag: bool| if flag { "on" } else { "off" };
     vec![
-        live(
-            "autohide",
-            if status.as_ref().is_some_and(|dock| dock.autohide) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
+        row(
+            "Dock",
+            "Size",
+            "size",
+            status.as_ref().map(|d| d.size.as_str()).unwrap_or("medium"),
+            Kind::Cycle(&["small", "medium", "large"]),
+            "",
         ),
-        live(
+        row(
+            "Dock",
+            "Magnification",
+            "magnification",
+            status
+                .as_ref()
+                .map(|d| d.magnification.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&["off", "small", "large"]),
+            "",
+        ),
+        row(
+            "Dock",
+            "Dock position on screen",
             "orientation",
             status
                 .as_ref()
-                .map(|dock| dock.orientation.as_str())
+                .map(|d| d.orientation.as_str())
                 .unwrap_or("bottom"),
-            Kind::Fixed,
+            Kind::Cycle(&["left", "bottom", "right"]),
+            "",
         ),
-        live(
-            "tile-size",
-            &status
+        row(
+            "Dock",
+            "Minimized window animation",
+            "minimize-effect",
+            status
                 .as_ref()
-                .map(|dock| dock.tile_size.to_string())
-                .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
+                .map(|d| d.minimize_effect.as_str())
+                .unwrap_or("genie"),
+            Kind::Cycle(&["genie", "scale"]),
+            "",
+        ),
+        row(
+            "Dock",
+            "Window title bar double-click action",
+            "title-bar-double-click",
+            status
+                .as_ref()
+                .map(|d| d.title_bar_double_click.as_str())
+                .unwrap_or("zoom"),
+            Kind::Cycle(&["minimize", "zoom", "fill"]),
+            "",
+        ),
+        row(
+            "Dock",
+            "Minimize windows into application icon",
+            "minimize-to-application",
+            on(status.as_ref().is_some_and(|d| d.minimize_to_application)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Dock",
+            "Automatically hide and show the Dock",
+            "autohide",
+            on(status.as_ref().is_some_and(|d| d.autohide)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Dock",
+            "Animate opening applications",
+            "animate-opening",
+            on(status.as_ref().is_some_and(|d| d.animate_opening)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Dock",
+            "Show indicators for open applications",
+            "show-process-indicators",
+            on(status
+                .as_ref()
+                .is_some_and(|d| d.show_process_indicators)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Dock",
+            "Show suggested and recent apps in Dock",
+            "show-recents",
+            on(status.as_ref().is_some_and(|d| d.show_recents)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Windows",
+            "Tiled windows have margins",
+            "tile-margins",
+            on(status.as_ref().is_some_and(|d| d.tile_margins)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Windows",
+            "Hold ⌥ key while dragging windows to tile",
+            "tile-option-accelerator",
+            on(status.as_ref().is_some_and(|d| d.tile_option_accelerator)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Windows",
+            "Ask to keep changes when closing documents",
+            "ask-to-keep-changes",
+            on(status.as_ref().is_some_and(|d| d.ask_to_keep_changes)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Windows",
+            "Close windows when quitting an application",
+            "close-windows-when-quitting",
+            on(status
+                .as_ref()
+                .is_some_and(|d| d.close_windows_when_quitting)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Mission Control",
+            "Automatically rearrange Spaces based on most recent use",
+            "rearrange-spaces",
+            on(status.as_ref().is_some_and(|d| d.rearrange_spaces)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Desktop & Stage Manager",
+            "Stage Manager",
+            "stage-manager",
+            on(status.as_ref().is_some_and(|d| d.stage_manager)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Windows",
+            "Default web browser",
+            "default-browser",
+            status
+                .as_ref()
+                .map(|d| d.default_browser.as_str())
+                .unwrap_or("safari"),
+            Kind::Cycle(&["safari", "chrome", "firefox", "edge", "brave", "opera"]),
+            "",
+        ),
+        row(
+            "Hot Corners",
+            "Shortcuts…",
+            "shortcuts",
+            "run",
+            Kind::Action,
+            "",
+        ),
+        row(
+            "Desktop & Stage Manager",
+            "Show items · On Desktop",
+            "show-desktop-items",
+            on(status.as_ref().is_some_and(|d| d.show_desktop_items)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Desktop & Stage Manager",
+            "Show items · In Stage Manager",
+            "show-stage-manager-items",
+            on(status.as_ref().is_some_and(|d| d.show_stage_manager_items)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Desktop & Stage Manager",
+            "Click wallpaper to show desktop",
+            "click-wallpaper",
+            status
+                .as_ref()
+                .map(|d| d.click_wallpaper.as_str())
+                .unwrap_or("always"),
+            Kind::Cycle(&["always", "stage-manager"]),
+            "",
+        ),
+        row(
+            "Desktop & Stage Manager",
+            "Show recent apps in Stage Manager",
+            "show-recent-apps",
+            on(status.as_ref().is_some_and(|d| d.show_recent_apps)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Desktop & Stage Manager",
+            "Show windows from an application",
+            "stage-manager-windows",
+            status
+                .as_ref()
+                .map(|d| d.stage_manager_windows.as_str())
+                .unwrap_or("all-at-once"),
+            Kind::Cycle(&["all-at-once", "one-at-a-time"]),
+            "",
+        ),
+        row(
+            "Widgets",
+            "Show Widgets · On Desktop",
+            "show-desktop-widgets",
+            on(status.as_ref().is_some_and(|d| d.show_desktop_widgets)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Widgets",
+            "Show Widgets · In Stage Manager",
+            "show-stage-manager-widgets",
+            on(status
+                .as_ref()
+                .is_some_and(|d| d.show_stage_manager_widgets)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Widgets",
+            "Dim widgets on desktop",
+            "dim-widgets",
+            status
+                .as_ref()
+                .map(|d| d.dim_widgets.as_str())
+                .unwrap_or("automatic"),
+            Kind::Cycle(&["automatic", "always", "never"]),
+            "",
+        ),
+        row(
+            "Windows",
+            "Prefer tabs when opening documents",
+            "prefer-tabs",
+            status
+                .as_ref()
+                .map(|d| d.prefer_tabs.as_str())
+                .unwrap_or("in-full-screen"),
+            Kind::Cycle(&["never", "always", "in-full-screen"]),
+            "",
+        ),
+        row(
+            "Windows",
+            "Drag windows to left or right edge of screen to tile",
+            "tile-on-edge-drag",
+            on(status.as_ref().is_some_and(|d| d.tile_on_edge_drag)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Windows",
+            "Drag windows to menu bar to fill screen",
+            "tile-on-menu-bar",
+            on(status.as_ref().is_some_and(|d| d.tile_on_menu_bar)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Mission Control",
+            "When switching to an application, switch to a Space with open windows for the application",
+            "switch-space-on-activate",
+            on(status.as_ref().is_some_and(|d| d.switch_space_on_activate)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Mission Control",
+            "Group windows by application",
+            "group-windows-by-application",
+            on(status
+                .as_ref()
+                .is_some_and(|d| d.group_windows_by_application)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Mission Control",
+            "Displays have separate Spaces",
+            "separate-spaces",
+            on(status.as_ref().is_some_and(|d| d.separate_spaces)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Mission Control",
+            "Drag windows to top of screen to enter Mission Control",
+            "mission-control-top-drag",
+            on(status.as_ref().is_some_and(|d| d.mission_control_top_drag)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Hot Corners",
+            "Top Left Hot Corner",
+            "hot-corner-top-left",
+            status
+                .as_ref()
+                .map(|d| d.hot_corner_top_left.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&[
+                "off",
+                "mission-control",
+                "application-windows",
+                "desktop",
+                "start-screen-saver",
+                "disable-screen-saver",
+                "put-display-to-sleep",
+                "apps",
+                "notification-center",
+                "lock-screen",
+                "quick-note",
+            ]),
+            "",
+        ),
+        row(
+            "Hot Corners",
+            "Top Right Hot Corner",
+            "hot-corner-top-right",
+            status
+                .as_ref()
+                .map(|d| d.hot_corner_top_right.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&[
+                "off",
+                "mission-control",
+                "application-windows",
+                "desktop",
+                "start-screen-saver",
+                "disable-screen-saver",
+                "put-display-to-sleep",
+                "apps",
+                "notification-center",
+                "lock-screen",
+                "quick-note",
+            ]),
+            "",
+        ),
+        row(
+            "Hot Corners",
+            "Bottom Left Hot Corner",
+            "hot-corner-bottom-left",
+            status
+                .as_ref()
+                .map(|d| d.hot_corner_bottom_left.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&[
+                "off",
+                "mission-control",
+                "application-windows",
+                "desktop",
+                "start-screen-saver",
+                "disable-screen-saver",
+                "put-display-to-sleep",
+                "apps",
+                "notification-center",
+                "lock-screen",
+                "quick-note",
+            ]),
+            "",
+        ),
+        row(
+            "Hot Corners",
+            "Bottom Right Hot Corner",
+            "hot-corner-bottom-right",
+            status
+                .as_ref()
+                .map(|d| d.hot_corner_bottom_right.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&[
+                "off",
+                "mission-control",
+                "application-windows",
+                "desktop",
+                "start-screen-saver",
+                "disable-screen-saver",
+                "put-display-to-sleep",
+                "apps",
+                "notification-center",
+                "lock-screen",
+                "quick-note",
+            ]),
+            "",
         ),
     ]
 }
@@ -364,173 +988,626 @@ fn dock_fields() -> Vec<LiveField> {
 fn display_fields() -> Vec<LiveField> {
     let status = displays::get().ok();
     vec![
-        live(
+        row(
+            "Display",
+            "Display",
             "name",
             status
                 .as_ref()
                 .map(|display| display.name.as_str())
                 .unwrap_or("—"),
             Kind::Fixed,
+            "",
         ),
-        live(
+        row(
+            "Display",
+            "Resolution",
             "resolution",
             status
                 .as_ref()
                 .map(|display| display.resolution.as_str())
-                .unwrap_or("—"),
-            Kind::Fixed,
+                .unwrap_or("1680x1050"),
+            Kind::Cycle(displays::RESOLUTIONS),
+            "",
         ),
-        live(
+        row(
+            "Display",
+            "Automatically adjust brightness",
             "auto-brightness",
-            if status
+            on_off(status.as_ref().map(|display| display.automatically_adjust_brightness)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Brightness",
+            "brightness",
+            status
                 .as_ref()
-                .is_some_and(|display| display.automatically_adjust_brightness)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+                .map(|display| display.brightness.as_str())
+                .unwrap_or("medium"),
+            Kind::Cycle(&["dim", "medium", "bright"]),
+            "",
+        ),
+        row(
+            "Display",
+            "Night Shift",
+            "night-shift",
+            status
+                .as_ref()
+                .map(|display| display.night_shift.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&["off", "sunset-to-sunrise"]),
+            "",
+        ),
+        row(
+            "Display",
+            "True Tone",
+            "true-tone",
+            on_off(status.as_ref().map(|display| display.true_tone)),
+            Kind::Toggle,
+            "",
         ),
     ]
 }
 
 fn siri_fields() -> Vec<LiveField> {
     let status = siri::get().ok();
-    vec![
-        live(
-            "assistant",
+    let mut fields = vec![
+        row(
+            "Apple Intelligence & Siri",
+            "Turn on Apple Intelligence",
+            "apple-intelligence",
+            on_off(status.as_ref().map(|value| value.apple_intelligence)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Apple Intelligence & Siri",
+            "Siri",
+            "assistant-enabled",
             on_off(status.as_ref().map(|value| value.assistant_enabled)),
-            Kind::Fixed,
+            Kind::Toggle,
+            "",
         ),
-        live(
-            "dictation",
+        row(
+            "Apple Intelligence & Siri",
+            "Dictation",
+            "dictation-enabled",
             on_off(status.as_ref().map(|value| value.dictation_enabled)),
-            Kind::Fixed,
+            Kind::Toggle,
+            "",
         ),
-    ]
+        row(
+            "Apple Intelligence & Siri",
+            "Listen for",
+            "listen-for",
+            status
+                .as_ref()
+                .map(|value| value.listen_for.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&["off", "hey-siri", "siri"]),
+            "",
+        ),
+        row(
+            "Apple Intelligence & Siri",
+            "Keyboard shortcut",
+            "keyboard-shortcut",
+            status
+                .as_ref()
+                .map(|value| value.keyboard_shortcut.as_str())
+                .unwrap_or("hold-microphone"),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "Apple Intelligence & Siri",
+            "Language",
+            "language",
+            status
+                .as_ref()
+                .map(|value| value.language.as_str())
+                .unwrap_or("en-us"),
+            Kind::Cycle(&["en-us", "en-gb", "en-au", "fr-fr", "de-de", "es-es", "ja-jp"]),
+            "",
+        ),
+        row(
+            "Apple Intelligence & Siri",
+            "Siri Voice",
+            "voice",
+            status
+                .as_ref()
+                .map(|value| value.voice.as_str())
+                .unwrap_or("aaron"),
+            Kind::Cycle(&["aaron", "nicky", "samantha", "daniel"]),
+            "",
+        ),
+        row(
+            "Apple Intelligence & Siri",
+            "Siri responses",
+            "siri-responses",
+            status
+                .as_ref()
+                .map(|value| value.siri_responses.as_str())
+                .unwrap_or("automatic"),
+            Kind::Cycle(&[
+                "automatic",
+                "prefer-silent-responses",
+                "prefer-spoken-responses",
+            ]),
+            "",
+        ),
+    ];
+    if let Some(status) = status.as_ref() {
+        for app in &status.suggestion_apps {
+            fields.push(row(
+                "Siri Suggestions & Privacy",
+                &format!("Learn from {}", app.label),
+                format!("learn-from:{}", app.bundle_id),
+                on_off(Some(app.learn_from)),
+                Kind::Toggle,
+                "",
+            ));
+            fields.push(row(
+                "Siri Suggestions & Privacy",
+                &format!("Show Siri Suggestions for {}", app.label),
+                format!("show-suggestions:{}", app.bundle_id),
+                on_off(Some(app.show_suggestions)),
+                Kind::Toggle,
+                "",
+            ));
+        }
+    }
+    fields
 }
 
 fn trackpad_fields() -> Vec<LiveField> {
     let status = trackpad::get().ok();
+    let on = |flag: bool| if flag { "on" } else { "off" };
     vec![
-        live(
-            "tap-to-click",
-            if status.as_ref().is_some_and(|pad| pad.tap_to_click) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
+        row(
+            "Point & Click",
+            "Tracking speed",
+            "tracking-speed",
+            status
+                .as_ref()
+                .map(|s| s.tracking_speed.as_str())
+                .unwrap_or("medium"),
+            Kind::Cycle(trackpad::TRACKING_SPEEDS),
+            "",
         ),
-        live(
-            "pinch",
-            if status.as_ref().is_some_and(|pad| pad.pinch) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+        row(
+            "Point & Click",
+            "Click",
+            "click",
+            status
+                .as_ref()
+                .map(|s| s.click.as_str())
+                .unwrap_or("medium"),
+            Kind::Cycle(trackpad::CLICK_WEIGHTS),
+            "",
+        ),
+        row(
+            "Point & Click",
+            "Quiet Click",
+            "quiet-click",
+            on(status.as_ref().is_some_and(|s| s.quiet_click)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Point & Click",
+            "Force Click and haptic feedback",
+            "force-click",
+            on(status.as_ref().is_some_and(|s| s.force_click)),
+            Kind::Toggle,
+            "Click then press firmly for Quick Look, Look up, and variable speed media controls.",
+        ),
+        row(
+            "Point & Click",
+            "Look up & data detectors",
+            "look-up",
+            status
+                .as_ref()
+                .map(|s| s.look_up.as_str())
+                .unwrap_or("force-click-with-one-finger"),
+            Kind::Cycle(trackpad::LOOK_UP),
+            "",
+        ),
+        row(
+            "Point & Click",
+            "Secondary click",
+            "secondary-click",
+            status
+                .as_ref()
+                .map(|s| s.secondary_click.as_str())
+                .unwrap_or("click-with-two-fingers"),
+            Kind::Cycle(trackpad::SECONDARY_CLICK),
+            "",
+        ),
+        row(
+            "Point & Click",
+            "Tap to click",
+            "tap-to-click",
+            on(status.as_ref().is_some_and(|s| s.tap_to_click)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Scroll & Zoom",
+            "Natural scrolling",
+            "natural-scrolling",
+            on(status.as_ref().is_some_and(|s| s.natural_scrolling)),
+            Kind::Toggle,
+            "Content tracks finger movement",
+        ),
+        row(
+            "Scroll & Zoom",
+            "Zoom in or out",
+            "zoom-in-or-out",
+            on(status.as_ref().is_some_and(|s| s.zoom_in_or_out)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Scroll & Zoom",
+            "Smart zoom",
+            "smart-zoom",
+            on(status.as_ref().is_some_and(|s| s.smart_zoom)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Scroll & Zoom",
+            "Rotate",
+            "rotate",
+            on(status.as_ref().is_some_and(|s| s.rotate)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "More Gestures",
+            "Swipe between pages",
+            "swipe-between-pages",
+            status
+                .as_ref()
+                .map(|s| s.swipe_between_pages.as_str())
+                .unwrap_or("scroll-left-or-right-with-two-fingers"),
+            Kind::Cycle(trackpad::SWIPE_PAGES),
+            "",
+        ),
+        row(
+            "More Gestures",
+            "Swipe between full-screen applications",
+            "swipe-between-full-screen-applications",
+            status
+                .as_ref()
+                .map(|s| s.swipe_between_full_screen_applications.as_str())
+                .unwrap_or("swipe-left-or-right-with-four-fingers"),
+            Kind::Cycle(trackpad::SWIPE_FULL_SCREEN),
+            "",
+        ),
+        row(
+            "More Gestures",
+            "Notification Center",
+            "notification-center",
+            on(status.as_ref().is_some_and(|s| s.notification_center)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "More Gestures",
+            "Mission Control",
+            "mission-control",
+            status
+                .as_ref()
+                .map(|s| s.mission_control.as_str())
+                .unwrap_or("swipe-up-with-four-fingers"),
+            Kind::Cycle(trackpad::MISSION_CONTROL),
+            "",
+        ),
+        row(
+            "More Gestures",
+            "App Exposé",
+            "app-expose",
+            status
+                .as_ref()
+                .map(|s| s.app_expose.as_str())
+                .unwrap_or("swipe-down-with-four-fingers"),
+            Kind::Cycle(trackpad::APP_EXPOSE),
+            "",
+        ),
+        row(
+            "More Gestures",
+            "Launchpad",
+            "launchpad",
+            on(status.as_ref().is_some_and(|s| s.launchpad)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "More Gestures",
+            "Show Desktop",
+            "show-desktop",
+            on(status.as_ref().is_some_and(|s| s.show_desktop)),
+            Kind::Toggle,
+            "",
         ),
     ]
 }
 
 fn privacy_fields() -> Vec<LiveField> {
     let status = privacy::get().ok();
-    let pending = status.as_ref().map(privacy::pending).unwrap_or_default();
-    let mut fields = vec![
-        live(
-            "gatekeeper",
-            if status
-                .as_ref()
-                .is_some_and(|value| value.gatekeeper_assessments)
-            {
-                "assessments-on"
-            } else {
-                "assessments-off"
-            },
-            Kind::Fixed,
-        ),
-        live("add:camera", "choose…", Kind::File(FileFilter::App)),
-        live("add:microphone", "choose…", Kind::File(FileFilter::App)),
-        live("add:photos", "choose…", Kind::File(FileFilter::App)),
-        live("add:full-disk", "choose…", Kind::File(FileFilter::App)),
-        live(
-            "add:screen-recording",
-            "choose…",
-            Kind::File(FileFilter::App),
-        ),
-        live("add:accessibility", "choose…", Kind::File(FileFilter::App)),
-        live("add:documents", "choose…", Kind::File(FileFilter::App)),
-        live("add:downloads", "choose…", Kind::File(FileFilter::App)),
-        live("add:bluetooth", "choose…", Kind::File(FileFilter::App)),
-        live("unblock", "choose…", Kind::File(FileFilter::Any)),
-        live("handle-url", "", Kind::Text),
-        live("pending", &pending.len().to_string(), Kind::Fixed),
-    ];
-    for grant in pending {
-        fields.push(live(
-            grant.key(),
-            if grant.allowed() { "on" } else { "off" },
-            Kind::Toggle,
-        ));
+    let mut used = std::collections::HashSet::<String>::new();
+    let mut fields = Vec::new();
+
+    for group in privacy::PERMISSION_GROUPS {
+        let mut grants = status
+            .as_ref()
+            .map(|value| {
+                value
+                    .user_grants
+                    .iter()
+                    .chain(value.system_grants.iter())
+                    .filter(|grant| {
+                        group.services.contains(&grant.service.as_str())
+                            && privacy::settings_visible_client(&grant.client)
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        grants.sort_by(|a, b| {
+            privacy::client_display_name(&a.client)
+                .to_ascii_lowercase()
+                .cmp(&privacy::client_display_name(&b.client).to_ascii_lowercase())
+                .then_with(|| a.client.cmp(&b.client))
+                .then_with(|| a.service.cmp(&b.service))
+        });
+        grants.dedup_by(|a, b| a.service == b.service && a.client == b.client);
+
+        let mut first = true;
+        for grant in grants {
+            used.insert(format!("{}:{}", grant.service, grant.client));
+            let mut name = privacy::client_display_name(&grant.client);
+            if let Some(scope) = privacy::service_scope_label(&grant.service) {
+                if group.services.len() > 1 {
+                    name = format!("{name}  ·  {scope}");
+                }
+            }
+            fields.push(row(
+                group.title,
+                &name,
+                grant.key(),
+                if grant.allowed() { "on" } else { "off" },
+                Kind::Toggle,
+                if first { group.summary } else { "" },
+            ));
+            first = false;
+        }
+        if let Some(alias) = group.add_alias {
+            fields.push(row(
+                group.title,
+                "Add",
+                format!("add:{alias}"),
+                "",
+                Kind::File(FileFilter::App),
+                if first { group.summary } else { "" },
+            ));
+        }
     }
-    if let Some(status) = status {
-        let mut shown = 0;
-        for grant in status
+
+    if let Some(status) = &status {
+        let mut leftovers = status
             .user_grants
             .iter()
             .chain(status.system_grants.iter())
-            .filter(|grant| grant.allowed() && !grant.client.starts_with("com.apple."))
-        {
-            fields.push(live(grant.key(), "on", Kind::Toggle));
-            shown += 1;
-            if shown >= 40 {
-                break;
-            }
+            .filter(|grant| {
+                privacy::settings_visible_client(&grant.client)
+                    && !used.contains(&format!("{}:{}", grant.service, grant.client))
+                    && privacy::group_for_service(&grant.service).is_none()
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        leftovers.sort_by(|a, b| {
+            privacy::service_title(&a.service)
+                .cmp(privacy::service_title(&b.service))
+                .then_with(|| {
+                    privacy::client_display_name(&a.client)
+                        .to_ascii_lowercase()
+                        .cmp(&privacy::client_display_name(&b.client).to_ascii_lowercase())
+                })
+        });
+        let mut last_title = String::new();
+        for grant in leftovers {
+            let title = privacy::service_title(&grant.service);
+            let hint = if title != last_title {
+                privacy::service_summary(&grant.service)
+            } else {
+                ""
+            };
+            last_title = title.to_string();
+            fields.push(row(
+                title,
+                &privacy::client_display_name(&grant.client),
+                grant.key(),
+                if grant.allowed() { "on" } else { "off" },
+                Kind::Toggle,
+                hint,
+            ));
         }
-        fields.push(live(
-            "apple-grants",
-            &status
-                .user_grants
-                .iter()
-                .chain(status.system_grants.iter())
-                .filter(|grant| grant.client.starts_with("com.apple."))
-                .count()
-                .to_string(),
-            Kind::Fixed,
-        ));
     }
+
+    fields.push(row(
+        "Security",
+        "Allow applications from",
+        "gatekeeper",
+        if status
+            .as_ref()
+            .is_some_and(|value| value.gatekeeper_assessments)
+        {
+            "App Store & Known Developers"
+        } else {
+            "Anywhere"
+        },
+        Kind::Fixed,
+        "",
+    ));
+    fields.push(row(
+        "Security",
+        "Firewall",
+        "firewall",
+        on_off(status.as_ref().map(|value| value.firewall)),
+        Kind::Toggle,
+        "",
+    ));
+    fields.push(row(
+        "Security",
+        "FileVault",
+        "filevault",
+        on_off(status.as_ref().map(|value| value.filevault)),
+        Kind::Fixed,
+        "",
+    ));
+    fields.push(row(
+        "Security",
+        "Lockdown Mode",
+        "lockdown-mode",
+        on_off(status.as_ref().map(|value| value.lockdown_mode)),
+        Kind::Toggle,
+        "",
+    ));
+    fields.push(row(
+        "Security",
+        "Open Anyway",
+        "unblock",
+        "",
+        Kind::File(FileFilter::Any),
+        "",
+    ));
     fields
 }
 
 fn accessibility_fields() -> Vec<LiveField> {
     let status = accessibility::get().ok();
     vec![
-        live(
+        row(
+            "VoiceOver",
+            "VoiceOver",
             "voiceover",
             on_off(status.as_ref().map(|s| s.voiceover)),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Display",
+            "Invert colors",
+            "invert-colors",
+            on_off(status.as_ref().map(|s| s.invert_colors)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Grayscale",
             "grayscale",
             on_off(status.as_ref().map(|s| s.grayscale)),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Display",
+            "Differentiate without color",
+            "differentiate-without-color",
+            on_off(status.as_ref().map(|s| s.differentiate_without_color)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Reduce transparency",
             "reduce-transparency",
             on_off(status.as_ref().map(|s| s.reduce_transparency)),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Display",
+            "Reduce motion",
             "reduce-motion",
             on_off(status.as_ref().map(|s| s.reduce_motion)),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Display",
+            "Increase contrast",
             "increase-contrast",
             on_off(status.as_ref().map(|s| s.increase_contrast)),
             Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Button shapes",
+            "button-shapes",
+            on_off(status.as_ref().map(|s| s.button_shapes)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Darken colors",
+            "darken-colors",
+            on_off(status.as_ref().map(|s| s.darken_colors)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Zoom",
+            "Zoom",
+            "zoom",
+            status
+                .as_ref()
+                .map(|s| s.zoom.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(&["off", "small", "medium", "large"]),
+            "",
+        ),
+        row(
+            "Zoom",
+            "Use keyboard shortcuts to zoom",
+            "zoom-hotkeys",
+            on_off(status.as_ref().map(|s| s.zoom_hotkeys)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Hover Text",
+            "hover-text",
+            on_off(status.as_ref().map(|s| s.hover_text)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Display",
+            "Pointer size",
+            "cursor-size",
+            status
+                .as_ref()
+                .map(|s| s.cursor_size.as_str())
+                .unwrap_or("normal"),
+            Kind::Cycle(&["normal", "medium", "large"]),
+            "",
+        ),
+        row(
+            "Display",
+            "Flash the screen when an alert sound occurs",
+            "flash-screen",
+            on_off(status.as_ref().map(|s| s.flash_screen)),
+            Kind::Toggle,
+            "",
         ),
     ]
 }
@@ -538,112 +1615,1060 @@ fn accessibility_fields() -> Vec<LiveField> {
 fn menu_bar_fields() -> Vec<LiveField> {
     let status = menu_bar::get().ok();
     vec![
-        live(
-            "wifi",
-            on_off(status.as_ref().map(|s| s.wifi_visible)),
-            Kind::Fixed,
+        row(
+            "Menu Bar",
+            "Automatically hide and show the menu bar",
+            "hide-menu-bar",
+            status
+                .as_ref()
+                .map(|s| s.hide_menu_bar.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(&["never", "desktop-only", "fullscreen-only", "always"]),
+            "",
         ),
-        live(
-            "battery",
-            on_off(status.as_ref().map(|s| s.battery_visible)),
-            Kind::Fixed,
+        row(
+            "Clock",
+            "Show AM/PM",
+            "clock-show-am-pm",
+            on_off(status.as_ref().map(|s| s.clock_show_am_pm)),
+            Kind::Toggle,
+            "",
         ),
-        live(
-            "clock",
-            on_off(status.as_ref().map(|s| s.clock_visible)),
-            Kind::Fixed,
+        row(
+            "Clock",
+            "Show date",
+            "clock-show-date",
+            on_off(status.as_ref().map(|s| s.clock_show_date)),
+            Kind::Toggle,
+            "",
         ),
-        live(
-            "focus",
-            on_off(status.as_ref().map(|s| s.focus_visible)),
-            Kind::Fixed,
+        row(
+            "Clock",
+            "Show day of week",
+            "clock-show-day",
+            on_off(status.as_ref().map(|s| s.clock_show_day)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Control Center",
+            "Wi-Fi",
+            "wifi-visible",
+            status.as_ref().map(|s| s.wifi_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Bluetooth",
+            "bluetooth-visible",
+            status.as_ref().map(|s| s.bluetooth_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "AirDrop",
+            "airdrop-visible",
+            status.as_ref().map(|s| s.airdrop_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Focus",
+            "focus-visible",
+            status.as_ref().map(|s| s.focus_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Stage Manager",
+            "stage-manager-visible",
+            status.as_ref().map(|s| s.stage_manager_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Screen Mirroring",
+            "screen-mirroring-visible",
+            status.as_ref().map(|s| s.screen_mirroring_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Display",
+            "display-visible",
+            status.as_ref().map(|s| s.display_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Sound",
+            "sound-visible",
+            status.as_ref().map(|s| s.sound_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Now Playing",
+            "now-playing-visible",
+            status.as_ref().map(|s| s.now_playing_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Battery",
+            "battery-visible",
+            status.as_ref().map(|s| s.battery_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
+        ),
+        row(
+            "Control Center",
+            "Clock",
+            "clock-visible",
+            status.as_ref().map(|s| s.clock_visible.as_str()).unwrap_or("never"),
+            Kind::Cycle(&["always", "when-active", "never"]),
+            "",
         ),
     ]
 }
 
 fn spotlight_fields() -> Vec<LiveField> {
     let status = spotlight::get().ok();
-    vec![live(
+    let mut fields = vec![row(
+        "Search",
+        "Spotlight index",
         "boot-volume-indexing",
         on_off(status.as_ref().map(|s| s.boot_volume_indexing)),
         Kind::Toggle,
-    )]
+        "",
+    )];
+    if let Some(status) = status.as_ref() {
+        for (token, enabled) in &status.categories {
+            fields.push(row(
+                "Search results",
+                token,
+                format!("category:{token}"),
+                if *enabled { "on" } else { "off" },
+                Kind::Toggle,
+                "",
+            ));
+        }
+        for path in &status.exclusions {
+            fields.push(row(
+                "Privacy",
+                path,
+                "include",
+                path,
+                Kind::Action,
+                "",
+            ));
+        }
+        fields.push(row(
+            "Privacy",
+            "Add a folder or disk to exclude",
+            "exclude",
+            "",
+            Kind::Text,
+            "",
+        ));
+    }
+    fields
 }
 
 fn lock_screen_fields() -> Vec<LiveField> {
     let status = lock_screen::get().ok();
+    let clock = wallpaper::clock_appearance();
     vec![
         live(
-            "guest",
+            "start-screen-saver",
+            status
+                .as_ref()
+                .map(|s| s.start_screen_saver.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(lock_screen::INACTIVITY_DELAYS),
+        ),
+        live(
+            "display-off-on-battery",
+            status
+                .as_ref()
+                .map(|s| s.display_off_on_battery.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(lock_screen::INACTIVITY_DELAYS),
+        ),
+        live(
+            "display-off-on-power-adapter",
+            status
+                .as_ref()
+                .map(|s| s.display_off_on_power_adapter.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(lock_screen::INACTIVITY_DELAYS),
+        ),
+        live(
+            "require-password",
+            status
+                .as_ref()
+                .map(|s| s.require_password.as_str())
+                .unwrap_or("immediate"),
+            Kind::Fixed,
+        ),
+        live(
+            "guest-enabled",
             on_off(status.as_ref().map(|s| s.guest_enabled)),
             Kind::Fixed,
         ),
         live(
-            "require-password",
-            on_off(status.as_ref().map(|s| s.require_password)),
+            "password-hint",
+            status
+                .as_ref()
+                .map(|s| s.password_hint.as_str())
+                .unwrap_or("—"),
             Kind::Fixed,
+        ),
+        live(
+            "lock-message",
+            status
+                .as_ref()
+                .map(|s| s.lock_message.as_str())
+                .unwrap_or("—"),
+            Kind::Text,
+        ),
+        live(
+            "login-window",
+            status
+                .as_ref()
+                .map(|s| s.login_window.as_str())
+                .unwrap_or("list-of-users"),
+            Kind::Cycle(&["list-of-users", "name-and-password"]),
+        ),
+        live(
+            "show-sleep",
+            on_off(status.as_ref().map(|s| s.show_sleep)),
+            Kind::Toggle,
+        ),
+        live(
+            "show-restart",
+            on_off(status.as_ref().map(|s| s.show_restart)),
+            Kind::Toggle,
+        ),
+        live(
+            "show-shut-down",
+            on_off(status.as_ref().map(|s| s.show_shut_down)),
+            Kind::Toggle,
+        ),
+        live(
+            "clock-font",
+            &clock.font,
+            Kind::Cycle(wallpaper::CLOCK_FONTS),
+        ),
+        live(
+            "clock-weight",
+            &clock.weight.to_string(),
+            Kind::Cycle(wallpaper::CLOCK_WEIGHTS),
+        ),
+        live(
+            "clock-large",
+            clock.large.as_str(),
+            Kind::Cycle(&["on-saver-and-lock", "on-lock-screen", "never"]),
         ),
     ]
 }
 
 fn touch_id_fields() -> Vec<LiveField> {
     let status = touch_id::get().ok();
-    vec![live(
-        "available",
-        on_off(status.as_ref().map(|s| s.biometrics_available)),
-        Kind::Fixed,
-    )]
-}
-
-fn users_fields() -> Vec<LiveField> {
-    let status = users_groups::get().ok();
-    let mut fields = vec![live(
-        "users",
-        &status
-            .as_ref()
-            .map(|s| s.users.len().to_string())
-            .unwrap_or_else(|| "0".into()),
-        Kind::Fixed,
+    let password_set = status.as_ref().is_some_and(|value| value.password_set);
+    let mut fields = vec![row(
+        "Password",
+        touch_id::password_status_label(password_set),
+        "touch-id-password",
+        if password_set { "Change…" } else { "Set…" },
+        Kind::Enter,
+        "",
     )];
-    if let Some(status) = status {
-        for user in status.users {
-            fields.push(live(
-                format!("user:{}", user.name),
-                &user.unique_id.to_string(),
-                Kind::Fixed,
+    let mut first_touch = true;
+    if let Some(status) = status.as_ref() {
+        for print in &status.fingerprints {
+            let ident = if print.uuid.is_empty() {
+                print.name.clone()
+            } else {
+                print.uuid.clone()
+            };
+            fields.push(row(
+                "Touch ID",
+                &print.name,
+                format!("rename-fingerprint:{ident}"),
+                &print.name,
+                Kind::Text,
+                if first_touch {
+                    "Touch ID lets you use your fingerprint to unlock your Mac and make purchases with Apple Pay, iTunes Store, App Store, and Apple Books."
+                } else {
+                    ""
+                },
+            ));
+            first_touch = false;
+            fields.push(row(
+                "Touch ID",
+                "Remove Fingerprint",
+                format!("delete-fingerprint:{ident}"),
+                "remove",
+                Kind::Action,
+                "",
+            ));
+        }
+    }
+    if status.as_ref().is_some_and(|value| value.remaining > 0) {
+        fields.push(row(
+            "Touch ID",
+            "Add Fingerprint",
+            "enroll",
+            "add",
+            Kind::Action,
+            if first_touch {
+                "Touch ID lets you use your fingerprint to unlock your Mac and make purchases with Apple Pay, iTunes Store, App Store, and Apple Books."
+            } else {
+                ""
+            },
+        ));
+        first_touch = false;
+    }
+    fields.extend([
+        row(
+            "Touch ID",
+            "Use Touch ID to unlock your Mac",
+            "unlock",
+            on_off(status.as_ref().map(|value| value.unlock)),
+            Kind::Toggle,
+            if first_touch {
+                "Touch ID lets you use your fingerprint to unlock your Mac and make purchases with Apple Pay, iTunes Store, App Store, and Apple Books."
+            } else {
+                ""
+            },
+        ),
+        row(
+            "Touch ID",
+            "Use Touch ID for Apple Pay",
+            "applepay",
+            on_off(status.as_ref().map(|value| value.apple_pay)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Touch ID",
+            "Use Touch ID for purchases in iTunes Store, App Store, and Apple Books",
+            "stores",
+            on_off(status.as_ref().map(|value| value.stores)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Touch ID",
+            "Use Touch ID for autofilling passwords",
+            "autofill",
+            on_off(status.as_ref().map(|value| value.autofill)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Touch ID",
+            "Use Touch ID for fast user switching",
+            "fast-user-switching",
+            on_off(status.as_ref().map(|value| value.fast_user_switching)),
+            Kind::Toggle,
+            "",
+        ),
+    ]);
+    if let Some(status) = status.as_ref() {
+        for (index, watch) in status.watches.iter().enumerate() {
+            let ident = if watch.id.is_empty() {
+                watch.name.clone()
+            } else {
+                watch.id.clone()
+            };
+            fields.push(row(
+                "Apple Watch",
+                &watch.name,
+                format!("apple-watch:{ident}"),
+                on_off(Some(watch.enabled)),
+                Kind::Toggle,
+                if index == 0 {
+                    "Use Apple Watch to unlock your applications and your Mac."
+                } else {
+                    ""
+                },
             ));
         }
     }
     fields
 }
 
-fn keyboard_fields() -> Vec<LiveField> {
-    let status = keyboard::get().ok();
+fn touch_id_password_fields() -> Vec<LiveField> {
     vec![
-        live(
-            "key-repeat",
-            &status
-                .as_ref()
-                .and_then(|s| s.key_repeat)
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "—".into()),
+        row("Password", "Old password", "auth", "", Kind::Text, ""),
+        row(
+            "Password",
+            "New password",
+            "new-password",
+            "",
             Kind::Text,
+            "",
         ),
-        live(
-            "initial-key-repeat",
-            &status
-                .as_ref()
-                .and_then(|s| s.initial_key_repeat)
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "—".into()),
+        row("Password", "Verify", "verify", "", Kind::Text, ""),
+        row("Password", "Change", "password", "run", Kind::Action, ""),
+    ]
+}
+
+fn touch_id_print_fields(name: &str) -> Vec<LiveField> {
+    let status = touch_id::get().ok();
+    let print = status.as_ref().and_then(|value| {
+        value
+            .fingerprints
+            .iter()
+            .find(|item| name.is_empty() || item.name == name || item.uuid == name)
+    });
+    let Some(print) = print else {
+        return vec![row(
+            "Fingerprint",
+            if name.is_empty() { "—" } else { name },
+            "enrolled",
+            "—",
+            Kind::Fixed,
+            "",
+        )];
+    };
+    let ident = if print.uuid.is_empty() {
+        print.name.clone()
+    } else {
+        print.uuid.clone()
+    };
+    vec![
+        row(
+            "Fingerprint",
+            "Name",
+            format!("rename-fingerprint:{ident}"),
+            &print.name,
             Kind::Text,
+            "",
         ),
-        live(
-            "fn-state",
-            on_off(status.as_ref().and_then(|s| s.fn_state)),
-            Kind::Toggle,
+        row(
+            "Fingerprint",
+            "Remove Fingerprint",
+            format!("delete-fingerprint:{ident}"),
+            "remove",
+            Kind::Action,
+            "",
         ),
     ]
+}
+
+fn touch_id_enroll_fields() -> Vec<LiveField> {
+    let progress = touch_id::enroll_progress();
+    let phase = if progress.phase.is_empty() {
+        "auth".to_string()
+    } else {
+        progress.phase.clone()
+    };
+    let prompt = if progress.prompt.is_empty() {
+        "Enter the password for this user to add a fingerprint."
+    } else {
+        progress.prompt.as_str()
+    };
+    let mut fields = vec![row(
+        "Add Fingerprint",
+        prompt,
+        "enroll-phase",
+        &phase,
+        Kind::Fixed,
+        &progress.detail,
+    )];
+    if phase == "place" || phase == "edges" {
+        fields.push(row(
+            "Add Fingerprint",
+            "Cancel",
+            "enroll",
+            "cancel",
+            Kind::Action,
+            "",
+        ));
+    } else if phase == "ready" {
+        if let Some(print) = touch_id::get()
+            .ok()
+            .and_then(|status| status.fingerprints.last().cloned())
+        {
+            let ident = if print.uuid.is_empty() {
+                print.name.clone()
+            } else {
+                print.uuid.clone()
+            };
+            fields.push(row(
+                "Add Fingerprint",
+                "Name",
+                format!("rename-fingerprint:{ident}"),
+                &print.name,
+                Kind::Text,
+                "",
+            ));
+        }
+    }
+    fields
+}
+
+fn users_fields() -> Vec<LiveField> {
+    let status = users_groups::get().ok();
+    let auto_opts = status
+        .as_ref()
+        .map(users_groups::automatic_login_options)
+        .unwrap_or(&["off"]);
+    let mut fields = Vec::new();
+    if let Some(status) = status.as_ref() {
+        for user in &status.users {
+            fields.push(row(
+                "Users",
+                &user.full_name,
+                format!("user:{}", user.name),
+                user.kind.as_str(),
+                Kind::Enter,
+                "",
+            ));
+        }
+    }
+    fields.extend([
+        row(
+            "Users",
+            "Add User…",
+            "users-groups-add",
+            "add",
+            Kind::Enter,
+            "",
+        ),
+        row(
+            "Users",
+            "Allow guests to log in to this computer",
+            "guest",
+            on_off(status.as_ref().map(|s| s.guest)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Users",
+            "Allow guest users to connect to shared folders",
+            "guest-shared-folders",
+            on_off(status.as_ref().map(|s| s.guest_shared_folders)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Login Options",
+            "Automatically log in as",
+            "automatic-login",
+            status
+                .as_ref()
+                .map(|s| s.automatic_login.as_str())
+                .unwrap_or("off"),
+            Kind::Cycle(auto_opts),
+            if status.as_ref().is_some_and(|s| s.filevault) {
+                "Automatic login can’t be turned on because FileVault is enabled."
+            } else {
+                ""
+            },
+        ),
+    ]);
+    fields
+}
+
+fn users_user_fields(name: &str) -> Vec<LiveField> {
+    let status = users_groups::get().ok();
+    let user = status
+        .as_ref()
+        .and_then(|s| s.users.iter().find(|user| user.name == name).cloned());
+    let name = if name.is_empty() {
+        user.as_ref().map(|u| u.name.clone()).unwrap_or_default()
+    } else {
+        name.to_string()
+    };
+    let admin = user.as_ref().is_some_and(|u| u.admin);
+    let current = user.as_ref().is_some_and(|u| u.current);
+    let full = user
+        .as_ref()
+        .map(|u| u.full_name.clone())
+        .unwrap_or_else(|| name.clone());
+    vec![
+        row(
+            "",
+            "Picture",
+            "users-groups-picture",
+            user.as_ref()
+                .map(|u| users_groups::picture_source(&u.picture))
+                .unwrap_or("—"),
+            Kind::Enter,
+            "",
+        ),
+        row(
+            "",
+            "Full name",
+            format!("full-name:{name}"),
+            &full,
+            Kind::Text,
+            "",
+        ),
+        row(
+            "",
+            "Allow this user to administer this computer",
+            format!("allow-admin:{name}"),
+            on_off(Some(admin)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "",
+            "Delete User…",
+            format!("remove:{name}"),
+            "run",
+            if current { Kind::Fixed } else { Kind::Action },
+            if current {
+                "You cannot delete the logged-in user."
+            } else {
+                ""
+            },
+        ),
+    ]
+}
+
+fn users_picture_fields(name: &str) -> Vec<LiveField> {
+    let status = users_groups::get().ok();
+    let user = status.as_ref().and_then(|s| {
+        s.users.iter().find(|user| {
+            if name.is_empty() {
+                user.current
+            } else {
+                user.name == name
+            }
+        })
+    });
+    let user_name = user
+        .map(|u| u.name.clone())
+        .unwrap_or_else(|| name.to_string());
+    let picture = user.map(|u| u.picture.as_str()).unwrap_or("");
+    let source = users_groups::picture_source(picture);
+    let suggestion = users_groups::picture_gallery()
+        .into_iter()
+        .find(|tile| tile.path == picture)
+        .map(|tile| tile.id)
+        .unwrap_or_else(|| "animals-owl".into());
+    vec![
+        row(
+            "",
+            "Picture",
+            format!("picture:{user_name}"),
+            if picture.is_empty() { "—" } else { picture },
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "",
+            "Source",
+            "picture-source",
+            source,
+            Kind::Cycle(users_groups::PICTURE_SOURCES),
+            "",
+        ),
+        row(
+            "Memoji",
+            "Memoji",
+            format!("picture-memoji:{user_name}"),
+            users_groups::MEMOJI_CHARACTERS[0],
+            Kind::Cycle(users_groups::MEMOJI_CHARACTERS),
+            "Pose and Style rasterize on Save via AvatarKit.",
+        ),
+        row(
+            "Emoji",
+            "Emoji",
+            format!("picture-emoji:{user_name}"),
+            "😀,blue",
+            Kind::Text,
+            "",
+        ),
+        row(
+            "Monogram",
+            "Monogram",
+            format!("picture-monogram:{user_name}"),
+            "8A,blue",
+            Kind::Text,
+            "",
+        ),
+        row(
+            "Camera",
+            "Camera",
+            format!("picture-camera:{user_name}"),
+            "choose…",
+            Kind::File(FileFilter::Image),
+            "",
+        ),
+        row(
+            "Photos",
+            "Photos",
+            format!("picture-photos:{user_name}"),
+            "choose…",
+            Kind::File(FileFilter::Image),
+            "",
+        ),
+        row(
+            "Suggestions",
+            "Suggestions",
+            format!("picture-suggestion:{user_name}"),
+            &suggestion,
+            Kind::Cycle(users_groups::picture_suggestion_options()),
+            "Classic",
+        ),
+    ]
+}
+
+fn users_add_fields() -> Vec<LiveField> {
+    vec![
+        row("", "User name", "add-name", "", Kind::Text, ""),
+        row("", "Full name", "add-full-name", "", Kind::Text, ""),
+        row("", "Password", "add-password", "", Kind::Text, ""),
+        row(
+            "",
+            "Allow this user to administer this computer",
+            "add-admin",
+            "off",
+            Kind::Toggle,
+            "",
+        ),
+        row("", "Add", "add", "run", Kind::Action, ""),
+    ]
+}
+
+fn keyboard_fields() -> Vec<LiveField> {
+    let status = keyboard::get().ok();
+    let on = |flag: bool| if flag { "on" } else { "off" };
+    vec![
+        row(
+            "",
+            "Key repeat rate",
+            "key-repeat-rate",
+            status
+                .as_ref()
+                .map(|s| s.key_repeat_rate.as_str())
+                .unwrap_or("faster"),
+            Kind::Cycle(keyboard::KEY_REPEAT_RATES),
+            "",
+        ),
+        row(
+            "",
+            "Delay until repeat",
+            "delay-until-repeat",
+            status
+                .as_ref()
+                .map(|s| s.delay_until_repeat.as_str())
+                .unwrap_or("short"),
+            Kind::Cycle(keyboard::DELAY_UNTIL_REPEAT),
+            "",
+        ),
+        row(
+            "",
+            "Adjust keyboard brightness in low light",
+            "adjust-keyboard-brightness-in-low-light",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.adjust_keyboard_brightness_in_low_light)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "",
+            "Keyboard brightness",
+            "keyboard-brightness",
+            status
+                .as_ref()
+                .map(|s| s.keyboard_brightness.as_str())
+                .unwrap_or("low"),
+            Kind::Cycle(keyboard::KEYBOARD_BRIGHTNESS_TOKENS),
+            "",
+        ),
+        row(
+            "",
+            "Turn keyboard backlight off after inactivity",
+            "backlight-off-after-inactivity",
+            status
+                .as_ref()
+                .map(|s| s.backlight_off_after_inactivity.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(keyboard::BACKLIGHT_IDLE),
+            "",
+        ),
+        row(
+            "",
+            "Press 🌐︎ key to",
+            "press-globe-key-to",
+            status
+                .as_ref()
+                .map(|s| s.press_globe_key_to.as_str())
+                .unwrap_or("show-emoji-and-symbols"),
+            Kind::Cycle(keyboard::GLOBE_ACTIONS),
+            "",
+        ),
+        row(
+            "",
+            "Keyboard navigation",
+            "keyboard-navigation",
+            on(status.as_ref().is_some_and(|s| s.keyboard_navigation)),
+            Kind::Toggle,
+            "Use keyboard navigation to move focus between controls. Press the Tab key to move focus forward and Shift Tab to move focus backward.",
+        ),
+        row(
+            "",
+            "Use F1, F2, etc. keys as standard function keys",
+            "fn-state",
+            on(status.as_ref().is_some_and(|s| s.fn_state)),
+            Kind::Toggle,
+            "When this option is selected, press the fn key to use the special features printed on each key.",
+        ),
+        row("Text Input", "Edit…", "keyboard-text-input", "›", Kind::Enter, ""),
+        row(
+            "Input Sources",
+            "Input Sources",
+            "keyboard-input-sources",
+            status
+                .as_ref()
+                .and_then(|s| s.input_sources.first().map(|i| i.label.as_str()))
+                .unwrap_or("—"),
+            Kind::Enter,
+            "",
+        ),
+        row(
+            "Dictation",
+            "Dictation",
+            "dictation",
+            on(status.as_ref().is_some_and(|s| s.dictation)),
+            Kind::Toggle,
+            "Use Dictation wherever you can type text. To start dictating, use the shortcut or select Start Dictation from the Edit menu.",
+        ),
+        row(
+            "Dictation",
+            "Languages",
+            "dictation-languages",
+            status
+                .as_ref()
+                .map(|s| s.dictation_languages.as_str())
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "Dictation",
+            "Microphone source",
+            "microphone-source",
+            status
+                .as_ref()
+                .map(|s| s.microphone_source.as_str())
+                .unwrap_or("automatic"),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "Dictation",
+            "Shortcut",
+            "dictation-shortcut",
+            status
+                .as_ref()
+                .map(|s| s.dictation_shortcut.as_str())
+                .unwrap_or("press-microphone"),
+            Kind::Cycle(keyboard::DICTATION_SHORTCUTS),
+            "",
+        ),
+        row(
+            "",
+            "Keyboard Shortcuts…",
+            "keyboard-shortcuts",
+            "›",
+            Kind::Enter,
+            "",
+        ),
+    ]
+}
+
+fn keyboard_text_input_fields() -> Vec<LiveField> {
+    let status = keyboard::get().ok();
+    let on = |flag: bool| if flag { "on" } else { "off" };
+    vec![
+        row(
+            "Text Input",
+            "Correct spelling automatically",
+            "correct-spelling-automatically",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.correct_spelling_automatically)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Text Input",
+            "Capitalize words automatically",
+            "capitalize-words-automatically",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.capitalize_words_automatically)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Text Input",
+            "Add period with double-space",
+            "add-period-with-double-space",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.add_period_with_double_space)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Text Input",
+            "Use smart quotes and dashes",
+            "use-smart-quotes-and-dashes",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.use_smart_quotes_and_dashes)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Text Input",
+            "Show inline predictive text",
+            "show-inline-predictive-text",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.show_inline_predictive_text)),
+            Kind::Toggle,
+            "",
+        ),
+    ]
+}
+
+fn keyboard_input_sources_fields() -> Vec<LiveField> {
+    let status = keyboard::get().ok();
+    let on = |flag: bool| if flag { "on" } else { "off" };
+    let mut fields = vec![
+        row(
+            "Input Sources",
+            "Show Input menu in menu bar",
+            "show-input-menu-in-menu-bar",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.show_input_menu_in_menu_bar)),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Input Sources",
+            "Automatically switch to a document’s input source",
+            "automatically-switch-to-documents-input-source",
+            on(status
+                .as_ref()
+                .is_some_and(|s| s.automatically_switch_to_documents_input_source)),
+            Kind::Toggle,
+            "",
+        ),
+    ];
+    if let Some(status) = status.as_ref() {
+        for source in &status.input_sources {
+            fields.push(row(
+                "Input Sources",
+                &source.label,
+                source.id.as_str(),
+                "on",
+                Kind::Fixed,
+                "",
+            ));
+        }
+    }
+    fields
+}
+
+fn keyboard_shortcuts_fields() -> Vec<LiveField> {
+    let status = keyboard::get().ok();
+    let mut fields = Vec::new();
+    if let Some(status) = status.as_ref() {
+        fields.push(row(
+            "",
+            "Restore Defaults",
+            "restore-defaults",
+            "run",
+            Kind::Action,
+            "",
+        ));
+        fields.push(row(
+            "Modifier Keys",
+            "Caps Lock (⇪) key",
+            "modifier-caps-lock",
+            status.modifier_caps_lock.as_str(),
+            Kind::Fixed,
+            "",
+        ));
+        fields.push(row(
+            "Modifier Keys",
+            "Control (⌃) key",
+            "modifier-control",
+            status.modifier_control.as_str(),
+            Kind::Fixed,
+            "",
+        ));
+        fields.push(row(
+            "Modifier Keys",
+            "Option (⌥) key",
+            "modifier-option",
+            status.modifier_option.as_str(),
+            Kind::Fixed,
+            "",
+        ));
+        fields.push(row(
+            "Modifier Keys",
+            "Command (⌘) key",
+            "modifier-command",
+            status.modifier_command.as_str(),
+            Kind::Fixed,
+            "",
+        ));
+        fields.push(row(
+            "Modifier Keys",
+            "Globe (🌐︎) key",
+            "modifier-globe",
+            status.modifier_globe.as_str(),
+            Kind::Fixed,
+            "",
+        ));
+    }
+    if let Some(status) = status {
+        for shortcut in status.shortcuts {
+            let combo_key = shortcut.id.replacen("shortcut:", "combo:", 1);
+            fields.push(row(
+                &shortcut.section,
+                &shortcut.label,
+                shortcut.id,
+                if shortcut.enabled { "on" } else { "off" },
+                Kind::Toggle,
+                "",
+            ));
+            let combo_label = format!("{} combo", shortcut.label);
+            fields.push(row(
+                &shortcut.section,
+                combo_label.as_str(),
+                combo_key.as_str(),
+                shortcut.combo.as_str(),
+                Kind::Text,
+                "",
+            ));
+        }
+    }
+    fields
 }
 
 fn mouse_fields() -> Vec<LiveField> {
@@ -657,22 +2682,66 @@ fn mouse_fields() -> Vec<LiveField> {
 
 fn printer_fields() -> Vec<LiveField> {
     let status = printers::get().ok();
-    let mut fields = vec![live(
-        "destinations",
-        &status
-            .as_ref()
-            .map(|s| s.destinations.len().to_string())
-            .unwrap_or_else(|| "0".into()),
-        Kind::Fixed,
-    )];
-    if let Some(status) = status {
-        if let Some(default) = status.default_destination {
-            fields.push(live("default", &default, Kind::Fixed));
-        }
-        for dest in status.destinations {
-            fields.push(live(format!("printer:{dest}"), "ready", Kind::Fixed));
+    let default = status
+        .as_ref()
+        .map(|s| s.default_destination.as_str())
+        .unwrap_or("—");
+    let cycle = status
+        .as_ref()
+        .map(printers::default_options)
+        .unwrap_or(&["—"]);
+    let mut fields = vec![
+        row(
+            "Printers",
+            "Default printer",
+            "default",
+            default,
+            Kind::Cycle(cycle),
+            "",
+        ),
+        row(
+            "Printers",
+            "Printer sharing",
+            "sharing",
+            on_off(status.as_ref().map(|s| s.sharing)),
+            Kind::Toggle,
+            "",
+        ),
+    ];
+    if let Some(status) = status.as_ref() {
+        for dest in &status.destinations {
+            let shared = status
+                .shared
+                .iter()
+                .find(|(name, _)| name == dest)
+                .map(|(_, on)| *on)
+                .unwrap_or(false);
+            fields.push(row(
+                "Printers",
+                dest,
+                format!("share:{dest}"),
+                on_off(Some(shared)),
+                Kind::Toggle,
+                "Share this printer on the network",
+            ));
+            fields.push(row(
+                "Printers",
+                dest,
+                format!("remove:{dest}"),
+                "run",
+                Kind::Action,
+                "Remove Printer…",
+            ));
         }
     }
+    fields.push(row(
+        "Printers",
+        "Add Printer, Scanner, or Fax…",
+        "add",
+        "SS2Probe,socket://127.0.0.1:9",
+        Kind::Action,
+        "",
+    ));
     fields
 }
 
@@ -687,6 +2756,21 @@ fn date_time_fields() -> Vec<LiveField> {
         live(
             "clock",
             status.as_ref().map(|s| s.clock.as_str()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "24-hour-time",
+            on_off(status.as_ref().map(|s| s.twenty_four_hour)),
+            Kind::Toggle,
+        ),
+        live(
+            "set-time-automatically",
+            on_off(status.as_ref().map(|s| s.set_time_automatically)),
+            Kind::Fixed,
+        ),
+        live(
+            "set-timezone-automatically",
+            on_off(status.as_ref().map(|s| s.set_timezone_automatically)),
             Kind::Fixed,
         ),
     ]
@@ -704,6 +2788,59 @@ fn language_fields() -> Vec<LiveField> {
             "languages",
             status.as_ref().map(|s| s.languages.as_str()).unwrap_or("—"),
             Kind::Fixed,
+        ),
+        live(
+            "calendar",
+            status
+                .as_ref()
+                .map(|s| s.calendar.as_str())
+                .unwrap_or("gregorian"),
+            Kind::Fixed,
+        ),
+        live(
+            "temperature",
+            status
+                .as_ref()
+                .map(|s| s.temperature.as_str())
+                .unwrap_or("fahrenheit"),
+            Kind::Cycle(language_region::TEMPERATURE_UNITS),
+        ),
+        live(
+            "measurement",
+            status
+                .as_ref()
+                .map(|s| s.measurement.as_str())
+                .unwrap_or("us"),
+            Kind::Cycle(language_region::MEASUREMENT_SYSTEMS),
+        ),
+        live(
+            "first-day-of-week",
+            status
+                .as_ref()
+                .map(|s| s.first_day_of_week.as_str())
+                .unwrap_or("sunday"),
+            Kind::Cycle(language_region::FIRST_WEEKDAY_TOKENS),
+        ),
+        live(
+            "date-format",
+            status
+                .as_ref()
+                .map(|s| s.date_format.as_str())
+                .unwrap_or("m-d-yy"),
+            Kind::Cycle(language_region::DATE_FORMAT_TOKENS),
+        ),
+        live(
+            "number-format",
+            status
+                .as_ref()
+                .map(|s| s.number_format.as_str())
+                .unwrap_or("comma-dot"),
+            Kind::Cycle(language_region::NUMBER_FORMAT_TOKENS),
+        ),
+        live(
+            "live-text",
+            on_off(status.as_ref().map(|s| s.live_text)),
+            Kind::Toggle,
         ),
     ]
 }
@@ -767,35 +2904,95 @@ fn storage_fields() -> Vec<LiveField> {
 
 fn airdrop_fields() -> Vec<LiveField> {
     let status = airdrop::get().ok();
-    vec![live(
-        "discoverable",
-        status
-            .as_ref()
-            .map(|s| s.discoverable_mode.as_str())
-            .unwrap_or("Off"),
-        Kind::Fixed,
-    )]
+    vec![
+        live(
+            "discoverable",
+            status
+                .as_ref()
+                .map(|s| s.discoverable_mode.as_str())
+                .unwrap_or("off"),
+            Kind::Fixed,
+        ),
+        live(
+            "handoff",
+            on_off(status.as_ref().map(|value| value.handoff)),
+            Kind::Toggle,
+        ),
+        live(
+            "iphone-widgets",
+            on_off(status.as_ref().map(|value| value.iphone_widgets)),
+            Kind::Fixed,
+        ),
+        live(
+            "airplay-receiver",
+            on_off(status.as_ref().map(|value| value.airplay_receiver)),
+            Kind::Fixed,
+        ),
+    ]
 }
 
 fn login_item_fields() -> Vec<LiveField> {
     let status = login_items::get().ok();
-    vec![live(
-        "items",
-        &status
-            .as_ref()
-            .map(|s| s.item_lines.to_string())
-            .unwrap_or_else(|| "0".into()),
-        Kind::Fixed,
-    )]
+    vec![
+        live(
+            "open-at-login",
+            status
+                .as_ref()
+                .map(|s| s.open_at_login.as_str())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "background",
+            &status
+                .as_ref()
+                .map(|s| s.background.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+        live(
+            "items",
+            &status
+                .as_ref()
+                .map(|s| s.item_lines.to_string())
+                .unwrap_or_else(|| "0".into()),
+            Kind::Fixed,
+        ),
+    ]
 }
 
 fn apple_account_fields() -> Vec<LiveField> {
     let status = apple_account::get().ok();
-    vec![live(
-        "configured",
-        on_off(status.as_ref().map(|s| s.configured)),
-        Kind::Fixed,
-    )]
+    let mut fields = vec![
+        live(
+            "configured",
+            on_off(status.as_ref().map(|s| s.configured)),
+            Kind::Fixed,
+        ),
+        live(
+            "name",
+            status.as_ref().map(|s| s.name.as_str()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "email",
+            status.as_ref().map(|s| s.email.as_str()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "optimize-storage",
+            on_off(status.as_ref().map(|s| s.optimize_storage)),
+            Kind::Toggle,
+        ),
+    ];
+    for (token, _, _) in apple_account::SERVICES {
+        let on = status
+            .as_ref()
+            .and_then(|s| s.services.get(*token).copied())
+            .unwrap_or(false);
+        fields.push(live(*token, on_off(Some(on)), Kind::Toggle));
+    }
+    fields
 }
 
 fn profiles_fields() -> Vec<LiveField> {
@@ -828,106 +3025,393 @@ fn sharing_fields() -> Vec<LiveField> {
     )]
 }
 
-fn presence_page(
-    id: &'static str,
-    label: &'static str,
+fn presence_fields(
     status: system_settings_core::Result<account_panes::Presence>,
-) -> Page {
+) -> Vec<LiveField> {
     let status = status.ok();
-    page(
-        id,
-        label,
-        vec![
-            live(
-                "present",
-                on_off(status.as_ref().map(|s| s.present)),
-                Kind::Fixed,
-            ),
-            live(
-                "detail",
-                status.as_ref().map(|s| s.detail.as_str()).unwrap_or("—"),
-                Kind::Fixed,
-            ),
-        ],
-    )
-}
-
-fn screen_time_fields() -> Vec<LiveField> {
-    let status = screen_time::get().ok();
     vec![
         live(
-            "enabled",
-            on_off(status.as_ref().map(|value| value.screen_time_enabled)),
+            "present",
+            on_off(status.as_ref().map(|s| s.present)),
             Kind::Fixed,
         ),
         live(
-            "share-across-devices",
-            on_off(status.as_ref().map(|value| value.share_across_devices)),
-            Kind::Fixed,
-        ),
-        live(
-            "lock-settings",
-            on_off(status.as_ref().map(|value| value.settings_locked)),
-            Kind::Fixed,
-        ),
-        live(
-            "management",
-            on_off(status.as_ref().map(|value| value.management_enabled)),
-            Kind::Fixed,
-        ),
-        live(
-            "app-limits",
-            &status
-                .as_ref()
-                .map(|value| value.app_limit_count.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "downtime",
-            &status
-                .as_ref()
-                .map(|value| value.downtime_count.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "always-allowed",
-            &status
-                .as_ref()
-                .map(|value| value.always_allowed_count.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "content-privacy",
-            &status
-                .as_ref()
-                .map(|value| value.restriction_count.to_string())
-                .unwrap_or_else(|| "0".into()),
+            "detail",
+            status.as_ref().map(|s| s.detail.as_str()).unwrap_or("—"),
             Kind::Fixed,
         ),
     ]
 }
 
+fn screen_time_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    vec![
+        row(
+            "Limit Usage",
+            "App & Website Activity",
+            "screen-time-activity",
+            on_off(status.as_ref().map(|value| value.screen_time_enabled)),
+            Kind::Enter,
+            "Turn on to see reports, Downtime, App Limits, and Always Allowed.",
+        ),
+        row(
+            "Limit Usage",
+            "Screen Distance",
+            "screen-time-distance",
+            on_off(status.as_ref().map(|value| value.screen_distance)),
+            Kind::Enter,
+            "Alerts on Face ID iPhone or iPad held too close.",
+        ),
+        row(
+            "Communication",
+            "Communication Limits",
+            "screen-time-communication",
+            &status
+                .as_ref()
+                .map(|value| screen_time::communication_policy_label(value.communication_policy))
+                .unwrap_or_else(|| "—".into()),
+            Kind::Enter,
+            "Phone, FaceTime, Messages, and iCloud contacts.",
+        ),
+        row(
+            "Communication",
+            "Communication Safety",
+            "screen-time-safety",
+            on_off(status.as_ref().map(|value| {
+                value.communication_safety_sending || value.communication_safety_receiving
+            })),
+            Kind::Enter,
+            "",
+        ),
+        row(
+            "Restrictions",
+            "Content & Privacy",
+            "screen-time-privacy",
+            &status
+                .as_ref()
+                .map(|value| {
+                    if value.restriction_count == 0 {
+                        "off".into()
+                    } else {
+                        format!("{} rules", value.restriction_count)
+                    }
+                })
+                .unwrap_or_else(|| "—".into()),
+            Kind::Enter,
+            "",
+        ),
+        row(
+            "",
+            "Share across devices",
+            "share-across-devices",
+            on_off(status.as_ref().map(|value| value.share_across_devices)),
+            Kind::Toggle,
+            "Sync Screen Time settings on devices signed in to iCloud.",
+        ),
+        row(
+            "",
+            "Lock Screen Time Settings",
+            "lock-settings",
+            on_off(status.as_ref().map(|value| value.settings_locked)),
+            Kind::Toggle,
+            "Use a passcode to secure Screen Time settings.",
+        ),
+        row(
+            "",
+            "Passcode",
+            "lock-passcode",
+            "",
+            Kind::Text,
+            "4-digit code used when locking Screen Time.",
+        ),
+    ]
+}
+
+fn screen_time_activity_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    let enabled = status
+        .as_ref()
+        .is_some_and(|value| value.screen_time_enabled);
+    let mut fields = vec![row(
+        "",
+        "App & Website Activity",
+        "app-website-activity",
+        on_off(status.as_ref().map(|value| value.screen_time_enabled)),
+        Kind::Toggle,
+        "Turning this off disables reports, Downtime, App Limits, and Always Allowed.",
+    )];
+    if enabled {
+        fields.extend([
+            row(
+                "Limits",
+                "App Limits",
+                "screen-time-limits",
+                &status
+                    .as_ref()
+                    .map(|value| value.app_limit_count.to_string())
+                    .unwrap_or_else(|| "0".into()),
+                Kind::Enter,
+                "",
+            ),
+            row(
+                "Limits",
+                "Downtime",
+                "screen-time-downtime",
+                &status
+                    .as_ref()
+                    .map(|value| value.downtime_count.to_string())
+                    .unwrap_or_else(|| "0".into()),
+                Kind::Enter,
+                "",
+            ),
+            row(
+                "Limits",
+                "Always Allowed",
+                "screen-time-allowed",
+                &status
+                    .as_ref()
+                    .map(|value| value.always_allowed_count.to_string())
+                    .unwrap_or_else(|| "0".into()),
+                Kind::Enter,
+                "",
+            ),
+        ]);
+    }
+    fields
+}
+
+fn screen_time_distance_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    vec![row(
+        "",
+        "Screen Distance",
+        "screen-distance",
+        on_off(status.as_ref().map(|value| value.screen_distance)),
+        Kind::Fixed,
+        "To reduce eye strain, Screen Distance alerts when a Face ID iPhone or iPad is held too close.",
+    )]
+}
+
+fn screen_time_communication_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    vec![
+        row(
+            "",
+            "During Screen Time",
+            "communication-limits",
+            &status
+                .as_ref()
+                .map(|value| screen_time::communication_policy_label(value.communication_policy))
+                .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+            "Limits apply to Phone, FaceTime, Messages, and iCloud contacts.",
+        ),
+        row(
+            "",
+            "During Downtime",
+            "communication-while-limited",
+            &status
+                .as_ref()
+                .map(|value| {
+                    screen_time::communication_policy_label(
+                        value.communication_while_limited_policy,
+                    )
+                })
+                .unwrap_or_else(|| "—".into()),
+            Kind::Fixed,
+            "",
+        ),
+    ]
+}
+
+fn screen_time_safety_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    vec![
+        row(
+            "",
+            "Communication Safety",
+            "communication-safety",
+            on_off(status.as_ref().map(|value| {
+                value.communication_safety_sending || value.communication_safety_receiving
+            })),
+            Kind::Fixed,
+            "Detects sensitive photos and videos before they are sent or viewed.",
+        ),
+        row(
+            "",
+            "Notifications",
+            "communication-safety-notification",
+            on_off(
+                status
+                    .as_ref()
+                    .map(|value| value.communication_safety_notification),
+            ),
+            Kind::Fixed,
+            "",
+        ),
+    ]
+}
+
+fn screen_time_privacy_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    let mut fields = vec![row(
+        "",
+        "Content & Privacy",
+        "content-privacy",
+        &status
+            .as_ref()
+            .map(|value| {
+                if value.restriction_count == 0 {
+                    "off".into()
+                } else {
+                    format!("{} rules", value.restriction_count)
+                }
+            })
+            .unwrap_or_else(|| "—".into()),
+        Kind::Fixed,
+        "",
+    )];
+    if let Some(status) = status.as_ref() {
+        if status.restrictions.is_empty() {
+            fields.push(row(
+                "Rules",
+                "none",
+                "content-privacy-empty",
+                "off",
+                Kind::Fixed,
+                "",
+            ));
+        }
+        for (index, rule) in status.restrictions.iter().enumerate() {
+            fields.push(row(
+                "Rules",
+                rule,
+                format!("content-privacy:{index}"),
+                "on",
+                Kind::Fixed,
+                "",
+            ));
+        }
+    }
+    fields
+}
+
+fn screen_time_limits_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    let mut fields = vec![row(
+        "",
+        "App Limits",
+        "app-limits",
+        &status
+            .as_ref()
+            .map(|value| value.app_limit_count.to_string())
+            .unwrap_or_else(|| "0".into()),
+        Kind::Fixed,
+        "Daily time limits reset at midnight.",
+    )];
+    if let Some(status) = status.as_ref() {
+        if status.app_limits.is_empty() {
+            fields.push(row(
+                "Limits",
+                "none",
+                "app-limits-empty",
+                "off",
+                Kind::Fixed,
+                "",
+            ));
+        }
+        for (index, limit) in status.app_limits.iter().enumerate() {
+            fields.push(row(
+                "Limits",
+                limit,
+                format!("app-limit:{index}"),
+                "on",
+                Kind::Fixed,
+                "",
+            ));
+        }
+    }
+    fields
+}
+
+fn screen_time_downtime_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    vec![row(
+        "",
+        "Downtime",
+        "downtime",
+        &status
+            .as_ref()
+            .map(|value| {
+                if value.downtime_count == 0 {
+                    "off".into()
+                } else {
+                    format!("{} schedule", value.downtime_count)
+                }
+            })
+            .unwrap_or_else(|| "—".into()),
+        Kind::Fixed,
+        "Block the device on a schedule.",
+    )]
+}
+
+fn screen_time_allowed_fields() -> Vec<LiveField> {
+    let status = screen_time::get().ok();
+    let mut fields = vec![row(
+        "",
+        "Always Allowed",
+        "always-allowed",
+        &status
+            .as_ref()
+            .map(|value| value.always_allowed_count.to_string())
+            .unwrap_or_else(|| "0".into()),
+        Kind::Fixed,
+        "Apps available during Downtime or after an App Limit.",
+    )];
+    if let Some(status) = status.as_ref() {
+        if status.always_allowed.is_empty() {
+            fields.push(row(
+                "Apps",
+                "none",
+                "always-allowed-empty",
+                "off",
+                Kind::Fixed,
+                "",
+            ));
+        }
+        for (index, app) in status.always_allowed.iter().enumerate() {
+            fields.push(row(
+                "Apps",
+                app,
+                format!("always-allowed:{index}"),
+                "on",
+                Kind::Fixed,
+                "",
+            ));
+        }
+    }
+    fields
+}
+
 fn sound_fields() -> Vec<LiveField> {
     let status = sound::get().ok();
-    let mut fields = vec![
+    let fields = vec![
         live(
             "alert-sound",
             status
                 .as_ref()
                 .map(|value| value.alert_sound.as_str())
-                .unwrap_or("—"),
-            Kind::Fixed,
+                .unwrap_or("Boop"),
+            Kind::Cycle(sound::ALERT_SOUNDS),
         ),
+        live("play-alert", "play", Kind::Action),
         live(
             "alert-volume",
             &status
                 .as_ref()
                 .map(|value| value.alert_volume.to_string())
                 .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
+            Kind::Text,
         ),
         live(
             "boot-chime",
@@ -937,49 +3421,12 @@ fn sound_fields() -> Vec<LiveField> {
         live(
             "ui-effects",
             on_off(status.as_ref().map(|value| value.play_ui_sound_effects)),
-            Kind::Fixed,
+            Kind::Toggle,
         ),
         live(
             "volume-feedback",
             on_off(status.as_ref().map(|value| value.play_volume_feedback)),
-            Kind::Fixed,
-        ),
-        live(
-            "output",
-            status
-                .as_ref()
-                .and_then(|value| value.default_output.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "output-volume",
-            &status
-                .as_ref()
-                .map(|value| value.output_volume.to_string())
-                .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "output-mute",
-            on_off(status.as_ref().map(|value| value.output_muted)),
-            Kind::Fixed,
-        ),
-        live(
-            "input",
-            status
-                .as_ref()
-                .and_then(|value| value.default_input.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "input-volume",
-            &status
-                .as_ref()
-                .map(|value| value.input_volume.to_string())
-                .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
+            Kind::Toggle,
         ),
         live(
             "alert-device",
@@ -989,35 +3436,89 @@ fn sound_fields() -> Vec<LiveField> {
                 .unwrap_or("—"),
             Kind::Fixed,
         ),
-        live(
-            "output-balance",
-            &status
+        row(
+            "Output & Input",
+            "Output",
+            "sound-output",
+            status
                 .as_ref()
-                .map(|value| value.output_balance.to_string())
-                .unwrap_or_else(|| "50".into()),
-            Kind::Fixed,
+                .and_then(|value| value.default_output.as_deref())
+                .unwrap_or("—"),
+            Kind::Enter,
+            "",
         ),
-        live(
-            "ambient-noise-reduction",
-            match status.as_ref().and_then(|value| value.ambient_noise_reduction) {
-                Some(true) => "on",
-                Some(false) => "off",
-                None => "absent",
-            },
-            Kind::Fixed,
+        row(
+            "Output & Input",
+            "Input",
+            "sound-input",
+            status
+                .as_ref()
+                .and_then(|value| value.default_input.as_deref())
+                .unwrap_or("—"),
+            Kind::Enter,
+            "",
         ),
     ];
-    if let Some(status) = status {
-        fields.extend(status.output_devices.into_iter().map(|device| LiveField {
-            key: "output-device".into(),
-            value: device.name,
-            kind: Kind::Fixed,
-        }));
-        fields.extend(status.input_devices.into_iter().map(|device| LiveField {
-            key: "input-device".into(),
-            value: device.name,
-            kind: Kind::Fixed,
-        }));
+    fields
+}
+
+fn sound_output_fields() -> Vec<LiveField> {
+    let status = sound::get().ok();
+    let mut fields = Vec::new();
+    if let Some(status) = status.as_ref() {
+        for device in &status.output_devices {
+            let value = if device.is_default {
+                format!("selected · {}", device.transport)
+            } else {
+                device.transport.clone()
+            };
+            fields.push(row(
+                "Output",
+                &device.name,
+                format!("default-output:{}", device.name),
+                &value,
+                Kind::Action,
+                "",
+            ));
+        }
+        fields.push(live(
+            "output-volume",
+            &status.output_volume.to_string(),
+            Kind::Text,
+        ));
+        fields.push(live(
+            "output-muted",
+            on_off(Some(status.output_muted)),
+            Kind::Toggle,
+        ));
+    }
+    fields
+}
+
+fn sound_input_fields() -> Vec<LiveField> {
+    let status = sound::get().ok();
+    let mut fields = Vec::new();
+    if let Some(status) = status.as_ref() {
+        for device in &status.input_devices {
+            let value = if device.is_default {
+                format!("selected · {}", device.transport)
+            } else {
+                device.transport.clone()
+            };
+            fields.push(row(
+                "Input",
+                &device.name,
+                format!("default-input:{}", device.name),
+                &value,
+                Kind::Action,
+                "",
+            ));
+        }
+        fields.push(live(
+            "input-volume",
+            &status.input_volume.to_string(),
+            Kind::Fixed,
+        ));
     }
     fields
 }
@@ -1032,97 +3533,83 @@ fn on_off(value: Option<bool>) -> &'static str {
 
 fn notification_fields() -> Vec<LiveField> {
     let status = notifications::get().ok();
-    vec![
-        live(
-            "apps",
-            &status
+    let mut fields = vec![
+        row(
+            "Notifications",
+            "Show previews",
+            "content-visibility",
+            status
                 .as_ref()
-                .map(|value| value.app_bundle_ids.len().to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
+                .map(|value| value.content_visibility.as_str())
+                .unwrap_or("always"),
+            Kind::Cycle(&["always", "when-unlocked", "never"]),
+            "",
         ),
-        live(
-            "show-previews",
-            &status
-                .as_ref()
-                .map(|value| value.content_visibility.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
-        ),
-        live(
+        row(
+            "Notifications",
+            "Notification grouping",
             "sort-order",
-            &status
+            status
                 .as_ref()
-                .map(|value| value.sort_order.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
+                .map(|value| value.sort_order.as_str())
+                .unwrap_or("automatic"),
+            Kind::Cycle(&["automatic", "by-app", "off"]),
+            "",
         ),
-        live(
+        row(
+            "Notifications",
+            "Summarize notifications",
             "summarize-previews",
-            if status
-                .as_ref()
-                .map(|value| value.summarize_previews)
-                .unwrap_or(false)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+            on_off(status.as_ref().map(|value| value.summarize_previews)),
+            Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Notifications",
+            "Play sounds for notifications from iPhone",
             "forwarded-sounds",
-            if status
-                .as_ref()
-                .map(|value| value.play_forwarded_notification_sounds)
-                .unwrap_or(false)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+            on_off(status.as_ref().map(|value| value.play_forwarded_notification_sounds)),
+            Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Notifications",
+            "Show when display is sleeping",
             "allow-when-sleeping",
-            if status
-                .as_ref()
-                .map(|value| value.allow_when_display_sleeping)
-                .unwrap_or(false)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+            on_off(status.as_ref().map(|value| value.allow_when_display_sleeping)),
+            Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Notifications",
+            "Show when screen is locked",
             "allow-when-locked",
-            if status
-                .as_ref()
-                .map(|value| value.allow_when_locked)
-                .unwrap_or(false)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+            on_off(status.as_ref().map(|value| value.allow_when_locked)),
+            Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Notifications",
+            "Show when mirroring or sharing the display",
             "allow-when-mirroring",
-            if status
-                .as_ref()
-                .map(|value| value.allow_when_mirroring)
-                .unwrap_or(false)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+            on_off(status.as_ref().map(|value| value.allow_when_mirroring)),
+            Kind::Toggle,
+            "",
         ),
-    ]
+    ];
+    if let Some(status) = status {
+        for (bundle, style) in status.per_app_alert_styles {
+            fields.push(row(
+                "App Notifications",
+                &bundle,
+                format!("app:{bundle}"),
+                &style,
+                Kind::Toggle,
+                "",
+            ));
+        }
+    }
+    fields
 }
 
 fn focus_fields() -> Vec<LiveField> {
@@ -1133,44 +3620,55 @@ fn focus_fields() -> Vec<LiveField> {
         .map(|mode| mode.name.as_str())
         .unwrap_or("none");
     let mut fields = vec![
-        live("active", active_name, Kind::Fixed),
+        live("active-mode", active_name, Kind::Fixed),
         live(
             "share-across-devices",
             on_off(focus.as_ref().map(|status| status.share_across_devices)),
             Kind::Fixed,
         ),
-        live(
-            "allowed-apps",
-            &focus
-                .as_ref()
-                .map(|status| status.allowed_app_count.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "add-focus",
-            if focus
-                .as_ref()
-                .is_some_and(|status| status.add_focus_available)
-            {
-                "available"
-            } else {
-                "absent"
-            },
-            Kind::Fixed,
-        ),
     ];
     if let Some(status) = focus {
-        fields.extend(status.modes.into_iter().map(|mode| LiveField {
-            key: "mode".into(),
-            value: format!(
-                "{}{} · {} triggers",
-                if mode.active { "● " } else { "" },
-                mode.name,
-                mode.trigger_count
-            ),
-            kind: Kind::Fixed,
-        }));
+        for mode in status.modes {
+            let id = mode.identifier;
+            fields.push(row(
+                &mode.name,
+                "Show in Focus list",
+                format!("visible:{id}"),
+                if mode.visible { "on" } else { "off" },
+                Kind::Toggle,
+                "",
+            ));
+            fields.push(row(
+                &mode.name,
+                "Dim Lock Screen",
+                format!("dims-lock-screen:{id}"),
+                if mode.dims_lock_screen { "on" } else { "off" },
+                Kind::Toggle,
+                "",
+            ));
+            fields.push(row(
+                &mode.name,
+                "Hide notification badges",
+                format!("hide-badges:{id}"),
+                if mode.hides_application_badges {
+                    "on"
+                } else {
+                    "off"
+                },
+                Kind::Toggle,
+                "",
+            ));
+            if mode.trigger_count > 0 {
+                fields.push(row(
+                    &mode.name,
+                    "Schedule",
+                    format!("schedule:{id}"),
+                    if mode.schedule_enabled { "on" } else { "off" },
+                    Kind::Toggle,
+                    "",
+                ));
+            }
+        }
     }
     fields
 }
@@ -1337,7 +3835,7 @@ fn bluetooth_fields() -> Vec<LiveField> {
             } else {
                 "off"
             },
-            Kind::Fixed,
+            Kind::Toggle,
         ),
         live(
             "address",
@@ -1379,173 +3877,151 @@ fn bluetooth_fields() -> Vec<LiveField> {
 
 fn battery_fields() -> Vec<LiveField> {
     let status = battery::get().ok();
-    let charge = status
-        .as_ref()
-        .and_then(|battery| {
-            battery.percent.map(|percent| {
-                format!(
-                    "{percent}% {}",
-                    if battery.on_ac_power { "AC" } else { "battery" }
-                )
-            })
-        })
-        .unwrap_or_else(|| "—".into());
-    let health = status
+    let history = battery::usage_history().ok();
+    let charging = status
         .as_ref()
         .map(|battery| {
-            format!(
-                "{} / {} cycles / {}%",
-                battery.health.as_deref().unwrap_or("—"),
-                battery
-                    .cycle_count
-                    .map(|count| count.to_string())
-                    .unwrap_or_else(|| "—".into()),
-                battery
-                    .maximum_capacity_percent
-                    .map(|capacity| capacity.to_string())
-                    .unwrap_or_else(|| "—".into())
-            )
+            if battery.charged {
+                "charged"
+            } else if battery.charging {
+                "charging"
+            } else {
+                "on-battery"
+            }
         })
-        .unwrap_or_else(|| "—".into());
+        .unwrap_or("—");
     vec![
         live(
             "low-power-mode",
-            if status
+            status
                 .as_ref()
-                .is_some_and(|battery| battery.low_power_mode)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
-        ),
-        live("charge", &charge, Kind::Fixed),
-        live("health", &health, Kind::Fixed),
-        live(
-            "power-nap",
-            if status.as_ref().is_some_and(|battery| battery.power_nap) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
+                .map(|battery| battery.low_power_mode_setting.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(battery::LOW_POWER_MODES),
         ),
         live(
-            "wake-for-network",
-            if status
+            "health",
+            status
                 .as_ref()
-                .is_some_and(|battery| battery.wake_for_network)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
-        ),
-        live(
-            "reduce-brightness",
-            if status
-                .as_ref()
-                .is_some_and(|battery| battery.reduce_brightness)
-            {
-                "on"
-            } else {
-                "off"
-            },
+                .and_then(|battery| battery.health.as_deref())
+                .unwrap_or("—"),
             Kind::Fixed,
         ),
-        live(
-            "display-sleep",
-            &status
+        live("charging", charging, Kind::Fixed),
+        row(
+            "Usage History",
+            "Usage History",
+            "usage-period",
+            history
                 .as_ref()
-                .and_then(|battery| battery.display_sleep_minutes)
-                .map(|minutes| minutes.to_string())
-                .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "ups",
-            if status.as_ref().is_some_and(|battery| battery.ups_present) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
-        ),
-        live(
-            "battery-usage",
-            if status
+                .map(|usage| usage.period.as_str())
+                .unwrap_or("last-24-hours"),
+            Kind::Cycle(battery::USAGE_PERIODS),
+            history
                 .as_ref()
-                .is_some_and(|battery| battery.battery_usage_available)
-            {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Fixed,
+                .map(|usage| format!("{}  {}", usage.last_charged_line, usage.last_charged_when))
+                .unwrap_or_default()
+                .as_str(),
         ),
-        live(
+        row("", "Options…", "battery-options", "›", Kind::Enter, ""),
+    ]
+}
+
+fn battery_options_fields() -> Vec<LiveField> {
+    let status = battery::get().ok();
+    let on_off = |on: bool| if on { "on" } else { "off" };
+    vec![
+        row(
+            "Options",
+            "Optimized Battery Charging",
             "optimized-charging",
-            if status
-                .as_ref()
-                .is_some_and(|battery| battery.optimized_charging)
-            {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(
+                status
+                    .as_ref()
+                    .is_some_and(|battery| battery.optimized_charging),
+            ),
             Kind::Toggle,
+            "",
+        ),
+        row(
+            "Options",
+            "Slightly dim the display on battery",
+            "slightly-dim-display-on-battery",
+            on_off(
+                status
+                    .as_ref()
+                    .is_some_and(|battery| battery.slightly_dim_display_on_battery),
+            ),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Options",
+            "Prevent automatic sleeping on power adapter when the display is off",
+            "prevent-sleep-on-power-adapter",
+            on_off(
+                status
+                    .as_ref()
+                    .is_some_and(|battery| battery.prevent_sleep_on_power_adapter),
+            ),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Options",
+            "Put hard disks to sleep when possible",
+            "put-hard-disks-to-sleep",
+            status
+                .as_ref()
+                .map(|battery| battery.put_hard_disks_to_sleep.as_str())
+                .unwrap_or("always"),
+            Kind::Cycle(battery::POWER_SOURCE_MODES),
+            "",
+        ),
+        row(
+            "Options",
+            "Wake for network access",
+            "wake-for-network-access",
+            status
+                .as_ref()
+                .map(|battery| battery.wake_for_network_access.as_str())
+                .unwrap_or("never"),
+            Kind::Cycle(battery::POWER_SOURCE_MODES),
+            "While sleeping, your Mac can receive incoming network traffic, such as iMessages and other iCloud updates, to keep your applications up to date.",
+        ),
+        row(
+            "Options",
+            "Optimize video streaming while on battery",
+            "optimize-video-streaming-on-battery",
+            on_off(
+                status
+                    .as_ref()
+                    .is_some_and(|battery| battery.optimize_video_streaming_on_battery),
+            ),
+            Kind::Toggle,
+            "To increase battery life, your Mac will stream high-dynamic-range (HDR) video in standard-dynamic-range (SDR).",
         ),
     ]
 }
 
 fn wifi_fields() -> Vec<LiveField> {
-    let w = wifi::get().ok();
-    let http = wifi::web_proxy_endpoint_get().ok();
-    let https = wifi::secure_web_proxy_endpoint_get().ok();
-    let socks = wifi::socks_proxy_endpoint_get().ok();
-    let dns_servers = wifi::dns_servers_get().unwrap_or_default().join(",");
-    let search_domains = wifi::search_domains_get().unwrap_or_default().join(",");
-    let proxy_bypass = wifi::proxy_bypass_domains_get()
-        .unwrap_or_default()
-        .join(",");
-    let hardware_manual = wifi::hardware_manual_get().unwrap_or(false);
-    let hardware_mtu = wifi::hardware_mtu_get().unwrap_or(1500);
-    let ipv4_config = wifi::ipv4_config_get().unwrap_or_else(|_| "unknown".into());
-    let ipv4_manual = format!(
-        "{},{},{}",
-        wifi::ipv4_address_get().ok().flatten().unwrap_or_default(),
-        wifi::ipv4_subnet_mask_get()
-            .ok()
-            .flatten()
-            .unwrap_or_default(),
-        wifi::ipv4_router_get().ok().flatten().unwrap_or_default()
-    );
-    let dhcp_client_id = wifi::dhcp_client_id_get()
-        .ok()
-        .flatten()
-        .unwrap_or_default();
-    let ipv6_config = wifi::ipv6_config_get().unwrap_or_else(|_| "unknown".into());
-    let ipv6_manual = format!(
-        "{},{},{}",
-        wifi::ipv6_address_get().ok().flatten().unwrap_or_default(),
-        wifi::ipv6_prefix_length_get()
-            .ok()
-            .flatten()
-            .map(|value| value.to_string())
-            .unwrap_or_default(),
-        wifi::ipv6_router_get().ok().flatten().unwrap_or_default()
-    );
-    let netbios_name = wifi::netbios_name_get();
-    let workgroup = wifi::workgroup_get();
-    let wins_servers = wifi::wins_servers_get().join(",");
-    let profiles_8021x = wifi::profiles_8021x_get().unwrap_or_default().join(",");
-    let managed_wifi_profiles = wifi::managed_wifi_profiles_get()
-        .unwrap_or_default()
-        .join(",");
-    let available_networks = wifi::available_networks().unwrap_or_default();
-    let personal_hotspots = wifi::personal_hotspots().unwrap_or_default();
+    let w = std::thread::scope(|scope| {
+        let status = scope.spawn(wifi::get);
+        scope.spawn(wifi::prefetch_details);
+        status.join().ok().and_then(|status| status.ok())
+    });
+    let scan = wifi::cached_scan().unwrap_or_default();
+    wifi::request_scan();
+    let available_networks: Vec<_> = scan
+        .iter()
+        .filter(|network| !network.personal_hotspot)
+        .cloned()
+        .collect();
+    let personal_hotspots: Vec<_> = scan
+        .iter()
+        .filter(|network| network.personal_hotspot)
+        .cloned()
+        .collect();
     let mut fields = vec![
         live(
             "power",
@@ -1663,6 +4139,110 @@ fn wifi_fields() -> Vec<LiveField> {
             },
             Kind::Toggle,
         ),
+        row("", "Details", "wifi-details", "›", Kind::Enter, ""),
+    ];
+    for (index, network) in available_networks.into_iter().enumerate() {
+        fields.push(live(
+            format!("available-network:{index}"),
+            &format!(
+                "{} | {} | {} | {} dBm",
+                network.ssid,
+                network.security,
+                network.channel,
+                network.signal_strength_dbm.unwrap_or_default()
+            ),
+            Kind::Fixed,
+        ));
+    }
+    for (index, network) in personal_hotspots.into_iter().enumerate() {
+        fields.push(live(
+            format!("personal-hotspot:{index}"),
+            &format!(
+                "{} | {} | {} | {} dBm",
+                network.ssid,
+                network.security,
+                network.channel,
+                network.signal_strength_dbm.unwrap_or_default()
+            ),
+            Kind::Fixed,
+        ));
+    }
+    if let Ok(networks) = wifi::known_networks() {
+        for network in networks {
+            fields.push(live(
+                format!("auto-join:{}", network.ssid),
+                on_off(Some(network.auto_join)),
+                Kind::Toggle,
+            ));
+            fields.push(live(
+                format!("low-data-mode:{}", network.ssid),
+                on_off(Some(network.low_data_mode)),
+                Kind::Toggle,
+            ));
+            fields.push(live(
+                format!("limit-ip-tracking:{}", network.ssid),
+                on_off(Some(network.limit_ip_tracking)),
+                Kind::Toggle,
+            ));
+            fields.push(live(
+                format!("private-address:{}", network.ssid),
+                network.private_address_mode.as_deref().unwrap_or("default"),
+                Kind::Cycle(&["default", "fixed", "rotating", "off"]),
+            ));
+            fields.push(live(
+                format!("copy-network-password:{}", network.ssid),
+                "confirm",
+                Kind::Action,
+            ));
+        }
+    }
+    fields
+}
+
+fn wifi_details_fields() -> Vec<LiveField> {
+    let http = wifi::web_proxy_endpoint_get().ok();
+    let https = wifi::secure_web_proxy_endpoint_get().ok();
+    let socks = wifi::socks_proxy_endpoint_get().ok();
+    let dns_servers = wifi::dns_servers_get().unwrap_or_default().join(",");
+    let search_domains = wifi::search_domains_get().unwrap_or_default().join(",");
+    let proxy_bypass = wifi::proxy_bypass_domains_get()
+        .unwrap_or_default()
+        .join(",");
+    let hardware_manual = wifi::hardware_manual_get().unwrap_or(false);
+    let hardware_mtu = wifi::hardware_mtu_get().unwrap_or(1500);
+    let ipv4_config = wifi::ipv4_config_get().unwrap_or_else(|_| "unknown".into());
+    let ipv4_manual = format!(
+        "{},{},{}",
+        wifi::ipv4_address_get().ok().flatten().unwrap_or_default(),
+        wifi::ipv4_subnet_mask_get()
+            .ok()
+            .flatten()
+            .unwrap_or_default(),
+        wifi::ipv4_router_get().ok().flatten().unwrap_or_default()
+    );
+    let dhcp_client_id = wifi::dhcp_client_id_get()
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    let ipv6_config = wifi::ipv6_config_get().unwrap_or_else(|_| "unknown".into());
+    let ipv6_manual = format!(
+        "{},{},{}",
+        wifi::ipv6_address_get().ok().flatten().unwrap_or_default(),
+        wifi::ipv6_prefix_length_get()
+            .ok()
+            .flatten()
+            .map(|value| value.to_string())
+            .unwrap_or_default(),
+        wifi::ipv6_router_get().ok().flatten().unwrap_or_default()
+    );
+    let netbios_name = wifi::netbios_name_get();
+    let workgroup = wifi::workgroup_get();
+    let wins_servers = wifi::wins_servers_get().join(",");
+    let profiles_8021x = wifi::profiles_8021x_get().unwrap_or_default().join(",");
+    let managed_wifi_profiles = wifi::managed_wifi_profiles_get()
+        .unwrap_or_default()
+        .join(",");
+    vec![
         live(
             "proxy-auto-discovery",
             if wifi::proxy_auto_discovery_get().unwrap_or(false) {
@@ -1831,63 +4411,7 @@ fn wifi_fields() -> Vec<LiveField> {
             },
             Kind::Fixed,
         ),
-    ];
-    for (index, network) in available_networks.into_iter().enumerate() {
-        fields.push(live(
-            format!("available-network:{index}"),
-            &format!(
-                "{} | {} | {} | {} dBm",
-                network.ssid,
-                network.security,
-                network.channel,
-                network.signal_strength_dbm.unwrap_or_default()
-            ),
-            Kind::Fixed,
-        ));
-    }
-    for (index, network) in personal_hotspots.into_iter().enumerate() {
-        fields.push(live(
-            format!("personal-hotspot:{index}"),
-            &format!(
-                "{} | {} | {} | {} dBm",
-                network.ssid,
-                network.security,
-                network.channel,
-                network.signal_strength_dbm.unwrap_or_default()
-            ),
-            Kind::Fixed,
-        ));
-    }
-    if let Ok(networks) = wifi::known_networks() {
-        for network in networks {
-            fields.push(live(
-                format!("auto-join:{}", network.ssid),
-                on_off(Some(network.auto_join)),
-                Kind::Toggle,
-            ));
-            fields.push(live(
-                format!("low-data-mode:{}", network.ssid),
-                on_off(Some(network.low_data_mode)),
-                Kind::Toggle,
-            ));
-            fields.push(live(
-                format!("limit-ip-tracking:{}", network.ssid),
-                on_off(Some(network.limit_ip_tracking)),
-                Kind::Toggle,
-            ));
-            fields.push(live(
-                format!("private-address:{}", network.ssid),
-                network.private_address_mode.as_deref().unwrap_or("default"),
-                Kind::Cycle(&["default", "fixed", "rotating", "off"]),
-            ));
-            fields.push(live(
-                format!("copy-network-password:{}", network.ssid),
-                "confirm",
-                Kind::Action,
-            ));
-        }
-    }
-    fields
+    ]
 }
 
 fn format_saver_delay(seconds: i32) -> String {
@@ -1927,7 +4451,70 @@ impl std::fmt::Display for PathTail<'_> {
 }
 
 fn page(id: &'static str, label: &'static str, fields: Vec<LiveField>) -> Page {
-    Page { id, label, fields }
+    Page {
+        id,
+        label,
+        store: id,
+        parent: None,
+        fields,
+    }
+}
+
+fn hosted(
+    id: &'static str,
+    label: &'static str,
+    store: &'static str,
+    fields: Vec<LiveField>,
+) -> Page {
+    Page {
+        id,
+        label,
+        store,
+        parent: Some("general"),
+        fields,
+    }
+}
+
+fn sidebar_indices(pages: &[Page]) -> Vec<usize> {
+    pages
+        .iter()
+        .enumerate()
+        .filter(|(_, page)| page.parent.is_none())
+        .map(|(index, _)| index)
+        .collect()
+}
+
+fn current_page(state: &State) -> &Page {
+    match state.child {
+        Some(index) => &state.pages[index],
+        None => &state.pages[state.nav],
+    }
+}
+
+fn current_page_mut(state: &mut State) -> &mut Page {
+    match state.child {
+        Some(index) => &mut state.pages[index],
+        None => &mut state.pages[state.nav],
+    }
+}
+
+fn enter_section(state: &mut State, id: &str) -> bool {
+    let Some(index) = state.pages.iter().position(|page| page.id == id) else {
+        return false;
+    };
+    if state.pages[index].parent.is_some() {
+        if let Some(parent) = state.pages[index].parent {
+            if let Some(nav) = state.pages.iter().position(|page| page.id == parent) {
+                state.nav = nav;
+            }
+        }
+        state.child = Some(index);
+    } else {
+        state.nav = index;
+        state.child = None;
+    }
+    state.field = 0;
+    true
 }
 
 fn live(key: impl Into<String>, value: &str, kind: Kind) -> LiveField {
@@ -1935,6 +4522,78 @@ fn live(key: impl Into<String>, value: &str, kind: Kind) -> LiveField {
         key: key.into(),
         value: value.into(),
         kind,
+        revealed: false,
+        label: String::new(),
+        group: String::new(),
+        hint: String::new(),
+    }
+}
+
+fn row(
+    group: &str,
+    label: &str,
+    key: impl Into<String>,
+    value: &str,
+    kind: Kind,
+    hint: &str,
+) -> LiveField {
+    LiveField {
+        key: key.into(),
+        value: value.into(),
+        kind,
+        revealed: false,
+        label: label.into(),
+        group: group.into(),
+        hint: hint.into(),
+    }
+}
+
+fn field_writable(field: &LiveField, meta: Option<&catalog::CatalogItem>) -> bool {
+    if matches!(field.kind, Kind::Enter) {
+        return true;
+    }
+    meta.map(|item| item.access == Access::Set)
+        .unwrap_or(!matches!(field.kind, Kind::Fixed | Kind::Enter))
+}
+
+fn picker_mode(key: &str, opts: &[&str]) -> &'static str {
+    if key.starts_with("hot-corner")
+        || opts.len() > 4
+        || matches!(
+            key,
+            "title-bar-double-click"
+                | "minimize-effect"
+                | "click-wallpaper"
+                | "stage-manager-windows"
+                | "dim-widgets"
+                | "prefer-tabs"
+                | "secondary-click"
+                | "look-up"
+                | "globe"
+                | "dictation-shortcut"
+                | "alert-sound"
+                | "accent"
+                | "highlight"
+                | "start-screen-saver"
+                | "display-off-on-battery"
+                | "display-off-on-power-adapter"
+                | "require-password"
+                | "hide-menu-bar"
+                | "night-shift"
+                | "listen-for"
+                | "siri-responses"
+                | "login-window"
+                | "content-visibility"
+                | "sort-order"
+                | "default-browser"
+                | "resolution"
+                | "zoom"
+                | "cursor-size"
+        )
+    {
+        "menu"
+    } else {
+        "chips"
     }
 }
 
@@ -1948,7 +4607,7 @@ fn wrap(index: usize, len: usize, delta: i32) -> usize {
 
 fn nudge(field: &mut LiveField, delta: i32) {
     match field.kind {
-        Kind::Fixed | Kind::Text | Kind::Action | Kind::File(_) => {}
+        Kind::Fixed | Kind::Text | Kind::Action | Kind::File(_) | Kind::Enter => {}
         Kind::Toggle => {
             field.value = if field.value == "on" { "off" } else { "on" }.into();
         }
@@ -1959,6 +4618,24 @@ fn nudge(field: &mut LiveField, delta: i32) {
     }
 }
 
+fn enroll_window_is_key() -> bool {
+    unsafe {
+        let cls = |name: &CStr| objc_getClass(name.as_ptr());
+        let sel = |name: &CStr| sel_registerName(name.as_ptr());
+        let app = {
+            let send: unsafe extern "C" fn(ObjcId, Sel) -> ObjcId =
+                std::mem::transmute(objc_msgSend as *const ());
+            send(cls(c"NSApplication"), sel(c"sharedApplication"))
+        };
+        if app.is_null() {
+            return true;
+        }
+        let send: unsafe extern "C" fn(ObjcId, Sel) -> u8 =
+            std::mem::transmute(objc_msgSend as *const ());
+        send(app, sel(c"isActive")) != 0
+    }
+}
+
 fn file_prompt(key: &str) -> &'static str {
     match key {
         "desktop" => "Choose desktop wallpaper",
@@ -1966,139 +4643,655 @@ fn file_prompt(key: &str) -> &'static str {
         "import-photo" => "Add photo to Wallpaper",
         "unblock" => "Choose a quarantined file to Open Anyway",
         "install" => "Choose a configuration profile",
-        key if key.starts_with("add:") => "Choose an app or executable",
+        key if key.starts_with("add:") => "Choose an application",
         _ => "Choose a file",
     }
 }
 
 fn choose_file(prompt: &str, filter: FileFilter) -> Option<String> {
-    let prompt = prompt.replace('\\', "\\\\").replace('"', "\\\"");
-    let types = match filter {
-        FileFilter::Image => {
-            r#"{"public.png","public.jpeg","public.heic","public.tiff","public.image","png","jpg","jpeg","heic","tif","tiff"}"#
-        }
-        FileFilter::App => {
-            r#"{"com.apple.application-bundle","com.apple.application","public.unix-executable","app"}"#
-        }
-        FileFilter::Profile => r#"{"com.apple.mobileconfig","public.xml","mobileconfig"}"#,
-        FileFilter::Any => "",
+    let types: &[&str] = match filter {
+        FileFilter::Image => &["public.image"],
+        FileFilter::App => &[
+            "com.apple.application-bundle",
+            "com.apple.application",
+            "public.unix-executable",
+            "app",
+        ],
+        FileFilter::Profile => &["com.apple.mobileconfig", "public.xml", "mobileconfig"],
+        FileFilter::Any => &[],
     };
-    let script = if types.is_empty() {
-        format!("POSIX path of (choose file with prompt \"{prompt}\")")
-    } else {
-        format!("POSIX path of (choose file of type {types} with prompt \"{prompt}\")")
-    };
-    let out = Command::new("/usr/bin/osascript")
-        .args(["-e", &script])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
+    ns_open_panel(prompt, types)
+}
+
+type ObjcId = *mut c_void;
+type Sel = *mut c_void;
+
+#[link(name = "objc")]
+extern "C" {
+    fn objc_getClass(name: *const c_char) -> ObjcId;
+    fn sel_registerName(name: *const c_char) -> Sel;
+    fn objc_msgSend();
+    fn objc_autoreleasePoolPush() -> ObjcId;
+    fn objc_autoreleasePoolPop(pool: ObjcId);
+}
+
+#[link(name = "AppKit", kind = "framework")]
+extern "C" {}
+
+fn ns_open_panel(prompt: &str, types: &[&str]) -> Option<String> {
+    unsafe {
+        let pool = objc_autoreleasePoolPush();
+        let out = ns_open_panel_in_pool(prompt, types);
+        objc_autoreleasePoolPop(pool);
+        out
     }
-    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if path.is_empty() {
-        None
-    } else {
-        Some(path)
+}
+
+fn ns_open_panel_in_pool(prompt: &str, types: &[&str]) -> Option<String> {
+    unsafe {
+        let cls = |name: &CStr| objc_getClass(name.as_ptr());
+        let sel = |name: &CStr| sel_registerName(name.as_ptr());
+        let msg0 = |obj: ObjcId, name: &CStr| -> ObjcId {
+            let send: unsafe extern "C" fn(ObjcId, Sel) -> ObjcId =
+                std::mem::transmute(objc_msgSend as *const ());
+            send(obj, sel(name))
+        };
+        let msg1 = |obj: ObjcId, name: &CStr, arg: ObjcId| -> ObjcId {
+            let send: unsafe extern "C" fn(ObjcId, Sel, ObjcId) -> ObjcId =
+                std::mem::transmute(objc_msgSend as *const ());
+            send(obj, sel(name), arg)
+        };
+        let msg_bool = |obj: ObjcId, name: &CStr, arg: u8| {
+            let send: unsafe extern "C" fn(ObjcId, Sel, u8) =
+                std::mem::transmute(objc_msgSend as *const ());
+            send(obj, sel(name), arg);
+        };
+        let nsstring = |text: &str| -> Option<ObjcId> {
+            let c = CString::new(text).ok()?;
+            let send: unsafe extern "C" fn(ObjcId, Sel, *const c_char) -> ObjcId =
+                std::mem::transmute(objc_msgSend as *const ());
+            let s = send(cls(c"NSString"), sel(c"stringWithUTF8String:"), c.as_ptr());
+            (!s.is_null()).then_some(s)
+        };
+
+        let _app = msg0(cls(c"NSApplication"), c"sharedApplication");
+        let panel = msg0(cls(c"NSOpenPanel"), c"openPanel");
+        if panel.is_null() {
+            return None;
+        }
+        msg_bool(panel, c"setCanChooseFiles:", 1);
+        msg_bool(panel, c"setCanChooseDirectories:", 0);
+        msg_bool(panel, c"setAllowsMultipleSelection:", 0);
+        if let Some(message) = nsstring(prompt) {
+            let _ = msg1(panel, c"setMessage:", message);
+        }
+        if !types.is_empty() {
+            let arr = msg0(cls(c"NSMutableArray"), c"array");
+            if !arr.is_null() {
+                for item in types {
+                    if let Some(s) = nsstring(item) {
+                        let send: unsafe extern "C" fn(ObjcId, Sel, ObjcId) =
+                            std::mem::transmute(objc_msgSend as *const ());
+                        send(arr, sel(c"addObject:"), s);
+                    }
+                }
+                let _ = msg1(panel, c"setAllowedFileTypes:", arr);
+            }
+        }
+        let run: unsafe extern "C" fn(ObjcId, Sel) -> isize =
+            std::mem::transmute(objc_msgSend as *const ());
+        if run(panel, sel(c"runModal")) != 1 {
+            return None;
+        }
+        let urls = msg0(panel, c"URLs");
+        if urls.is_null() {
+            return None;
+        }
+        let at: unsafe extern "C" fn(ObjcId, Sel, usize) -> ObjcId =
+            std::mem::transmute(objc_msgSend as *const ());
+        let url = at(urls, sel(c"objectAtIndex:"), 0);
+        if url.is_null() {
+            return None;
+        }
+        let path = msg0(url, c"path");
+        if path.is_null() {
+            return None;
+        }
+        let utf8: unsafe extern "C" fn(ObjcId, Sel) -> *const c_char =
+            std::mem::transmute(objc_msgSend as *const ());
+        let ptr = utf8(path, sel(c"UTF8String"));
+        if ptr.is_null() {
+            return None;
+        }
+        let text = CStr::from_ptr(ptr).to_string_lossy().into_owned();
+        (!text.is_empty()).then_some(text)
     }
 }
 
 fn apply(page_id: &str, field: &LiveField) {
-    if matches!(field.kind, Kind::Fixed) {
+    if !field_writable(field, catalog::find(page_id, &field.key)) {
         return;
     }
-    let result = if page_id == "appearance" {
-        appearance::apply_field(&field.key, &field.value)
-    } else if page_id == "wallpaper" {
-        wallpaper::apply_field(&field.key, &field.value)
-    } else if page_id == "wifi" {
-        wifi::apply_field(&field.key, &field.value)
-    } else if page_id == "bluetooth" {
-        bluetooth::apply_field(&field.key, &field.value)
-    } else if page_id == "battery" {
-        battery::apply_field(&field.key, &field.value)
-    } else if page_id == "network" {
-        network::apply_field(&field.key, &field.value)
-    } else if page_id == "vpn" {
-        vpn::apply_field(&field.key, &field.value)
-    } else if page_id == "desktop-dock" {
-        desktop_dock::apply_field(&field.key, &field.value)
-    } else if page_id == "trackpad" {
-        trackpad::apply_field(&field.key, &field.value)
-    } else if page_id == "privacy" {
-        privacy::apply_field(&field.key, &field.value)
-    } else if page_id == "profiles" {
-        profiles::apply_field(&field.key, &field.value)
-    } else if page_id == "accessibility" {
-        accessibility::apply_field(&field.key, &field.value)
-    } else if page_id == "spotlight" {
-        spotlight::apply_field(&field.key, &field.value)
-    } else if page_id == "keyboard" {
-        keyboard::apply_field(&field.key, &field.value)
-    } else if page_id == "mouse" {
-        mouse::apply_field(&field.key, &field.value)
-    } else if page_id == "notifications" {
-        notifications::apply_field(&field.key, &field.value)
-    } else if page_id == "sound" {
-        sound::apply_field(&field.key, &field.value)
-    } else if page_id == "focus" {
-        focus::apply_field(&field.key, &field.value)
+    let result = if page_id == "touch-id" && field.key == "enroll" && field.value == "run" {
+        touch_id::start_graphical_enroll::<SlintEnrollHost>("")
     } else {
-        Ok(())
+        catalog::apply(page_id, &field.key, &field.value)
     };
     if let Err(e) = result {
-        eprintln!("{} {} -> {}: {e}", page_id, field.key, field.value);
+        if matches!(field.key.as_str(), "auth" | "new-password" | "verify" | "add-password")
+            || field.value == "run"
+        {
+            eprintln!("{} {} -> {e}", page_id, field.key);
+        } else {
+            eprintln!("{} {} -> {}: {e}", page_id, field.key, field.value);
+        }
     }
 }
 
-fn fingerprint(st: &State) -> String {
-    st.pages
-        .iter()
-        .flat_map(|p| {
-            p.fields
-                .iter()
-                .map(|f| format!("{}:{}={}", p.id, f.key, f.value))
-        })
-        .collect()
+fn presence_status(id: &str) -> Option<system_settings_core::Result<account_panes::Presence>> {
+    Some(match id {
+        "family" => account_panes::family(),
+        "follow-up" => account_panes::follow_up(),
+        "class-progress" => account_panes::class_progress(),
+        "classroom" => account_panes::classroom(),
+        "internet-accounts" => account_panes::internet_accounts(),
+        "game-center" => account_panes::game_center(),
+        "wallet" => account_panes::wallet(),
+        "passwords" => account_panes::passwords(),
+        "headphones" => account_panes::headphones(),
+        "game-controllers" => account_panes::game_controllers(),
+        "cds-dvds" => account_panes::cds_dvds(),
+        "home" => account_panes::home(),
+        "coverage" => account_panes::coverage(),
+        "transfer-reset" => account_panes::transfer_reset(),
+        _ => return None,
+    })
+}
+
+fn page_fields(id: &str, print: &str, user: &str) -> Option<Vec<LiveField>> {
+    if let Some(status) = presence_status(id) {
+        return Some(presence_fields(status));
+    }
+    Some(match id {
+        "appearance" => appearance_fields(),
+        "privacy" => privacy_fields(),
+        "about" => about_fields(),
+        "general" => general_hub(),
+        "trackpad" => trackpad_fields(),
+        "accessibility" => accessibility_fields(),
+        "sound" => sound_fields(),
+        "sound-output" => sound_output_fields(),
+        "sound-input" => sound_input_fields(),
+        "screen-time" => screen_time_fields(),
+        "screen-time-activity" => screen_time_activity_fields(),
+        "screen-time-distance" => screen_time_distance_fields(),
+        "screen-time-communication" => screen_time_communication_fields(),
+        "screen-time-safety" => screen_time_safety_fields(),
+        "screen-time-privacy" => screen_time_privacy_fields(),
+        "screen-time-limits" => screen_time_limits_fields(),
+        "screen-time-downtime" => screen_time_downtime_fields(),
+        "screen-time-allowed" => screen_time_allowed_fields(),
+        "touch-id" => touch_id_fields(),
+        "touch-id-password" => touch_id_password_fields(),
+        "touch-id-print" => touch_id_print_fields(print),
+        "touch-id-enroll" => touch_id_enroll_fields(),
+        "users-groups" => users_fields(),
+        "users-groups-user" => users_user_fields(user),
+        "users-groups-add" => users_add_fields(),
+        "users-groups-picture" => users_picture_fields(user),
+        "printers" => printer_fields(),
+        "apple-account" | "icloud" => apple_account_fields(),
+        "wallpaper" => wallpaper_fields(),
+        "battery" => battery_fields(),
+        "battery-options" => battery_options_fields(),
+        "keyboard" => keyboard_fields(),
+        "keyboard-text-input" => keyboard_text_input_fields(),
+        "keyboard-input-sources" => keyboard_input_sources_fields(),
+        "keyboard-shortcuts" => keyboard_shortcuts_fields(),
+        "wifi" => wifi_fields(),
+        "wifi-details" => wifi_details_fields(),
+        "bluetooth" => bluetooth_fields(),
+        "network" => network_fields(),
+        "vpn" => vpn_fields(),
+        "siri" => siri_fields(),
+        "desktop-dock" => dock_fields(),
+        "displays" => display_fields(),
+        "menu-bar" => menu_bar_fields(),
+        "spotlight" => spotlight_fields(),
+        "notifications" => notification_fields(),
+        "focus" => focus_fields(),
+        "lock-screen" => lock_screen_fields(),
+        "mouse" => mouse_fields(),
+        "software-update" => software_update_fields(),
+        "storage" => storage_fields(),
+        "airdrop-handoff" => airdrop_fields(),
+        "date-time" => date_time_fields(),
+        "language-region" => language_fields(),
+        "login-items" => login_item_fields(),
+        "sharing" => sharing_fields(),
+        "startup-disk" => startup_disk_fields(),
+        "time-machine" => time_machine_fields(),
+        "profiles" => profiles_fields(),
+        _ => return None,
+    })
+}
+
+fn schedule_enroll_refresh(ui: &AppWindow, state: &Rc<RefCell<State>>) {
+    let w = ui.as_weak();
+    let s = state.clone();
+    Timer::single_shot(std::time::Duration::from_millis(200), move || {
+        if let Some(ui) = w.upgrade() {
+            let on_wizard = {
+                let st = s.borrow();
+                current_page(&st).id == "touch-id-enroll"
+            };
+            let running = touch_id::enroll_in_progress();
+            let phase = touch_id::enroll_progress().phase;
+            let key = enroll_window_is_key();
+            if on_wizard {
+                ui.set_enroll_window_key(key);
+                if matches!(phase.as_str(), "place" | "edges") && !key {
+                    SlintEnrollHost::report_unfocused();
+                }
+            }
+            if on_wizard {
+                let mut st = s.borrow_mut();
+                refresh(&mut st);
+                paint(&ui, &st);
+            } else if !running {
+                return;
+            }
+            if running || matches!(phase.as_str(), "place" | "edges") {
+                schedule_enroll_refresh(&ui, &s);
+            }
+        }
+    });
+}
+
+fn schedule_wifi_fill(ui: &AppWindow, state: &Rc<RefCell<State>>) {
+    if wifi::cached_scan().is_some() {
+        return;
+    }
+    let w = ui.as_weak();
+    let s = state.clone();
+    Timer::single_shot(std::time::Duration::from_millis(750), move || {
+        if let Some(ui) = w.upgrade() {
+            let mut st = s.borrow_mut();
+            if current_page(&st).id != "wifi" {
+                return;
+            }
+            refresh(&mut st);
+            paint(&ui, &st);
+        }
+    });
 }
 
 fn refresh(st: &mut State) {
-    let nav = st.nav;
-    let field = st.field;
-    st.pages = seed();
-    st.nav = nav.min(st.pages.len().saturating_sub(1));
-    st.field = field.min(st.pages[st.nav].fields.len().saturating_sub(1));
+    // Re-read only the current page. Full seed() used to shell out every pane
+    // at launch (Wi-Fi scan, sfltool, helpers) and could freeze Slint.
+    let id = current_page(st).id;
+    let print = st.touch_id_print.clone();
+    let user = st.users_groups_user.clone();
+    if let Some(fields) = page_fields(id, &print, &user) {
+        current_page_mut(st).fields = fields;
+    }
+    let n = current_page(st).fields.len();
+    st.field = if n == 0 { 0 } else { st.field.min(n - 1) };
+}
+
+fn empty_options() -> ModelRc<SharedString> {
+    thread_local! {
+        static EMPTY: ModelRc<SharedString> =
+            ModelRc::new(VecModel::from(Vec::<SharedString>::new()));
+    }
+    EMPTY.with(Clone::clone)
+}
+
+fn cycle_options(opts: &'static [&'static str]) -> ModelRc<SharedString> {
+    thread_local! {
+        static CACHE: RefCell<HashMap<usize, ModelRc<SharedString>>> =
+            RefCell::new(HashMap::new());
+    }
+    let key = opts.as_ptr() as usize;
+    CACHE.with(|cache| {
+        cache
+            .borrow_mut()
+            .entry(key)
+            .or_insert_with(|| {
+                ModelRc::new(VecModel::from(
+                    opts.iter().map(|token| s(token)).collect::<Vec<_>>(),
+                ))
+            })
+            .clone()
+    })
 }
 
 fn paint(ui: &AppWindow, state: &State) {
-    let nav = state
-        .pages
-        .iter()
-        .map(|p| NavItem {
-            id: s(p.id),
-            label: s(p.label),
-        })
-        .collect::<Vec<_>>();
-    let page = &state.pages[state.nav];
-    let fields = page
-        .fields
-        .iter()
-        .map(|f| Field {
-            key: s(&f.key),
-            value: s(&f.value),
+    let sidebar = &state.sidebar;
+    if ui.get_nav().row_count() == 0 {
+        let nav = sidebar
+            .iter()
+            .map(|&index| {
+                let page = &state.pages[index];
+                NavItem {
+                    id: s(page.id),
+                    label: s(page.label),
+                }
+            })
+            .collect::<Vec<_>>();
+        ui.set_nav(ModelRc::new(VecModel::from(nav)));
+    }
+    let page = current_page(state);
+    let mut last_group = String::new();
+    let mut fields = Vec::with_capacity(page.fields.len());
+    for f in &page.fields {
+        let meta = catalog::find(page.store, &f.key);
+        let group = if !f.group.is_empty() {
+            f.group.as_str()
+        } else {
+            meta.map(|item| item.subsection).unwrap_or("")
+        };
+        let display = if !f.label.is_empty() {
+            f.label.as_str()
+        } else {
+            meta.map(|item| item.label).unwrap_or(f.key.as_str())
+        };
+        let writable = field_writable(f, meta);
+        let sensitive = meta.map(|item| item.sensitive).unwrap_or(f.key == "serial");
+        let show_group = group != last_group && !group.is_empty();
+        if !group.is_empty() {
+            last_group = group.to_string();
+        }
+        let shown = if sensitive && !f.revealed {
+            catalog::mask_secret(&f.value)
+        } else {
+            f.value.as_str()
+        };
+        let (picker, options) = match f.kind {
+            Kind::Cycle(opts) => (s(picker_mode(&f.key, opts)), cycle_options(opts)),
+            _ => (s(""), empty_options()),
+        };
+        fields.push(Field {
+            key: s(display),
+            value: s(shown),
+            group: s(group),
+            hint: s(if show_group { f.hint.as_str() } else { "" }),
+            writable,
+            sensitive,
+            revealed: f.revealed,
             editable: matches!(f.kind, Kind::Text),
-        })
-        .collect::<Vec<_>>();
+            show_group,
+            picker,
+            options,
+        });
+    }
 
-    ui.set_nav(ModelRc::new(VecModel::from(nav)));
+    let nav_index = sidebar
+        .iter()
+        .position(|&index| index == state.nav)
+        .unwrap_or(0);
+    let parent_title = state
+        .child
+        .and_then(|_| current_page(state).parent)
+        .and_then(|id| state.pages.iter().find(|page| page.id == id))
+        .map(|page| page.label)
+        .unwrap_or("");
+
     ui.set_fields(ModelRc::new(VecModel::from(fields)));
     ui.set_selected_id(s(page.id));
-    ui.set_page_title(s(page.id));
-    ui.set_nav_index(state.nav as i32);
+    ui.set_page_title(s(page.label));
+    ui.set_parent_title(s(parent_title));
+    ui.set_nested(state.child.is_some());
+    ui.set_nav_index(nav_index as i32);
     ui.set_field_index(state.field as i32);
+    paint_wallpaper(ui, page.id);
+    paint_battery(ui, page.id);
+    paint_enroll(ui, page.id);
+    let (demo_key, demo_value) = page
+        .fields
+        .get(state.field)
+        .map(|f| (f.key.as_str(), f.value.as_str()))
+        .unwrap_or(("", ""));
+    paint_trackpad(ui, page.id, demo_key, demo_value);
 }
 
-fn open_page_from_args(pages: &[Page]) -> usize {
+fn paint_enroll(ui: &AppWindow, page_id: &str) {
+    let show = page_id == "touch-id-enroll";
+    if !show && !ui.get_show_enroll() {
+        return;
+    }
+    ui.set_show_enroll(show);
+    if !show {
+        ui.set_enroll_percent(0);
+        ui.set_enroll_phase(s(""));
+        ui.set_enroll_prompt(s(""));
+        ui.set_enroll_detail(s(""));
+        ui.set_enroll_password(s(""));
+        return;
+    }
+    ui.set_enroll_window_key(enroll_window_is_key());
+    let progress = touch_id::enroll_progress();
+    let phase = if progress.phase.is_empty() {
+        "auth"
+    } else {
+        progress.phase.as_str()
+    };
+    ui.set_enroll_percent(progress.percent);
+    ui.set_enroll_phase(s(phase));
+    ui.set_enroll_user(s(&touch_id::login_short_name()));
+    ui.set_enroll_prompt(s(if progress.prompt.is_empty() {
+        "Enter the password for this user to add a fingerprint."
+    } else {
+        &progress.prompt
+    }));
+    ui.set_enroll_detail(s(&progress.detail));
+}
+
+fn paint_battery(ui: &AppWindow, page_id: &str) {
+    let show = page_id == "battery";
+    if !show && !ui.get_show_battery() {
+        return;
+    }
+    ui.set_show_battery(show);
+    if !show {
+        ui.set_battery_level_bars(ModelRc::new(VecModel::from(Vec::<BatteryBar>::new())));
+        ui.set_screen_on_bars(ModelRc::new(VecModel::from(Vec::<BatteryBar>::new())));
+        ui.set_battery_status_line(s(""));
+        ui.set_battery_axis(s(""));
+        return;
+    }
+    let status = battery::get().ok();
+    let history = battery::usage_history().unwrap_or(battery::UsageHistory {
+        period: battery::usage_period(),
+        last_charged_to: None,
+        last_charged_line: String::new(),
+        last_charged_when: String::new(),
+        battery_level: Vec::new(),
+        screen_on: Vec::new(),
+        screen_on_max: 60,
+        axis: String::new(),
+    });
+    let percent = status
+        .as_ref()
+        .and_then(|battery| battery.percent)
+        .map(|n| format!("Battery Level: {n}%"))
+        .unwrap_or_else(|| history.last_charged_line.clone());
+    ui.set_battery_status_line(s(&percent));
+    ui.set_battery_axis(s(&history.axis));
+    let top = if history.period == "last-10-days" {
+        let hours = (history.screen_on_max + 59) / 60;
+        format!("{hours}h")
+    } else {
+        "60m".into()
+    };
+    ui.set_screen_on_top(s(&top));
+    ui.set_screen_on_max(history.screen_on_max as i32);
+    let levels: Vec<BatteryBar> = history
+        .battery_level
+        .iter()
+        .map(|bar| BatteryBar {
+            value: i32::from(bar.value),
+            charging: bar.charging,
+        })
+        .collect();
+    let screen: Vec<BatteryBar> = history
+        .screen_on
+        .iter()
+        .map(|bar| {
+            let value = if history.screen_on_max == 0 {
+                0
+            } else {
+                ((bar.minutes * 100) / history.screen_on_max).min(100) as i32
+            };
+            BatteryBar {
+                value,
+                charging: false,
+            }
+        })
+        .collect();
+    ui.set_battery_level_bars(ModelRc::new(VecModel::from(levels)));
+    ui.set_screen_on_bars(ModelRc::new(VecModel::from(screen)));
+}
+
+#[derive(Default)]
+struct TrackpadDemoState {
+    chapter: String,
+    frames: Vec<String>,
+    index: usize,
+}
+
+thread_local! {
+    static WALLPAPER_IMAGES: RefCell<HashMap<String, slint::Image>> = RefCell::new(HashMap::new());
+    static TRACKPAD_TIMER: RefCell<Option<slint::Timer>> = RefCell::new(None);
+    static TRACKPAD_DEMO: RefCell<TrackpadDemoState> = RefCell::new(TrackpadDemoState::default());
+}
+
+fn paint_trackpad(ui: &AppWindow, page_id: &str, key: &str, value: &str) {
+    let show = page_id == "trackpad";
+    if !show && !ui.get_show_trackpad() {
+        return;
+    }
+    ui.set_show_trackpad(show);
+    if !show {
+        TRACKPAD_TIMER.with(|slot| {
+            if let Some(timer) = slot.borrow().as_ref() {
+                timer.stop();
+            }
+        });
+        return;
+    }
+    let demo = trackpad::demo_for(key, value);
+    let chapter = demo.as_ref().map(|d| d.chapter.clone()).unwrap_or_default();
+    let frames: Vec<String> = demo
+        .map(|d| {
+            d.frames
+                .iter()
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect()
+        })
+        .unwrap_or_default();
+    if let Some(first) = frames.first() {
+        ui.set_trackpad_demo(load_cached_image(first));
+    }
+    TRACKPAD_DEMO.with(|st| {
+        let mut st = st.borrow_mut();
+        if st.chapter != chapter {
+            st.chapter = chapter;
+            st.frames = frames;
+            st.index = 0;
+        } else if st.frames.is_empty() {
+            st.frames = frames;
+        }
+    });
+    let weak = ui.as_weak();
+    TRACKPAD_TIMER.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        let timer = slot.get_or_insert_with(slint::Timer::default);
+        timer.start(
+            slint::TimerMode::Repeated,
+            std::time::Duration::from_millis(140),
+            move || {
+                let path = TRACKPAD_DEMO.with(|st| {
+                    let mut st = st.borrow_mut();
+                    if st.frames.is_empty() {
+                        return None;
+                    }
+                    st.index = (st.index + 1) % st.frames.len();
+                    Some(st.frames[st.index].clone())
+                });
+                if let (Some(path), Some(ui)) = (path, weak.upgrade()) {
+                    ui.set_trackpad_demo(load_cached_image(&path));
+                }
+            },
+        );
+    });
+}
+
+fn load_cached_image(path: &str) -> slint::Image {
+    WALLPAPER_IMAGES.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if let Some(img) = cache.get(path) {
+            return img.clone();
+        }
+        let img = slint::Image::load_from_path(std::path::Path::new(path)).unwrap_or_default();
+        cache.insert(path.to_string(), img.clone());
+        img
+    })
+}
+
+fn retain_cached_images(keep: &[String]) {
+    WALLPAPER_IMAGES.with(|cache| {
+        cache
+            .borrow_mut()
+            .retain(|path, _| keep.iter().any(|k| k == path));
+    });
+}
+
+fn paint_wallpaper(ui: &AppWindow, page_id: &str) {
+    let show = page_id == "wallpaper";
+    if !show && !ui.get_show_wallpaper() {
+        return;
+    }
+    ui.set_show_wallpaper(show);
+    if !show {
+        WALLPAPER_IMAGES.with(|cache| cache.borrow_mut().clear());
+        ui.set_wallpaper_tiles(ModelRc::new(VecModel::from(Vec::<WallpaperTile>::new())));
+        return;
+    }
+    let status = wallpaper::status().ok();
+    let selected = status
+        .as_ref()
+        .map(|w| w.selection.clone())
+        .unwrap_or_default();
+    let mut keep = Vec::new();
+    if let Some(path) = status.as_ref().and_then(|w| w.preview.as_deref()) {
+        keep.push(path.to_string());
+        ui.set_wallpaper_preview(load_cached_image(path));
+    }
+    let mut tiles = Vec::new();
+    if let Ok(sections) = wallpaper::gallery() {
+        for section in sections {
+            let mut first = true;
+            for item in section.items {
+                keep.push(item.preview_path.clone());
+                let preview = load_cached_image(&item.preview_path);
+                tiles.push(WallpaperTile {
+                    id: s(&item.id),
+                    label: s(&item.label),
+                    section: s(if first { section.label.as_str() } else { "" }),
+                    preview,
+                    selected: item.id == selected,
+                    downloaded: item.downloaded,
+                });
+                first = false;
+            }
+        }
+    }
+    retain_cached_images(&keep);
+    ui.set_wallpaper_tiles(ModelRc::new(VecModel::from(tiles)));
+}
+
+fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>) {
     let mut requested = None;
     for arg in std::env::args().skip(1) {
         if let Some((_, page)) = arg.split_once("--page=") {
@@ -2123,21 +5316,51 @@ fn open_page_from_args(pages: &[Page]) -> usize {
             }
         }
     }
-    requested
-        .and_then(|id| pages.iter().position(|page| page.id == id))
-        .unwrap_or(0)
+    let requested = requested.and_then(|id| pages.iter().position(|page| page.id == id));
+    match requested {
+        Some(index) if pages[index].parent.is_some() => {
+            let parent = pages[index]
+                .parent
+                .and_then(|id| pages.iter().position(|page| page.id == id))
+                .unwrap_or(0);
+            (parent, Some(index))
+        }
+        Some(index) => (index, None),
+        None => (0, None),
+    }
 }
 
 fn main() -> Result<(), slint::PlatformError> {
     let pages = seed();
-    let nav = open_page_from_args(&pages);
+    let sidebar = sidebar_indices(&pages);
+    let (nav, child) = open_page_from_args(&pages);
     let ui = AppWindow::new()?;
     let state = Rc::new(RefCell::new(State {
         pages,
+        sidebar,
         nav,
         field: 0,
+        child,
+        touch_id_print: String::new(),
+        users_groups_user: String::new(),
     }));
+    // First frame: sidebar only. Page stores (Wi-Fi scan, helpers, profiler)
+    // load on the next tick so the window appears immediately.
     paint(&ui, &state.borrow());
+    let first = state.clone();
+    let first_ui = ui.as_weak();
+    Timer::single_shot(std::time::Duration::from_millis(1), move || {
+        if let Some(ui) = first_ui.upgrade() {
+            let mut st = first.borrow_mut();
+            refresh(&mut st);
+            paint(&ui, &st);
+            let wifi = current_page(&st).id == "wifi";
+            drop(st);
+            if wifi {
+                schedule_wifi_fill(&ui, &first);
+            }
+        }
+    });
 
     let bind = |ui: &AppWindow, state: &Rc<RefCell<State>>| {
         let s = state.clone();
@@ -2145,9 +5368,23 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_move_nav(move |delta| {
             if let Some(ui) = w.upgrade() {
                 let mut st = s.borrow_mut();
-                st.nav = wrap(st.nav, st.pages.len(), delta);
+                st.nav = {
+                    let pos = st
+                        .sidebar
+                        .iter()
+                        .position(|&index| index == st.nav)
+                        .unwrap_or(0);
+                    st.sidebar[wrap(pos, st.sidebar.len(), delta)]
+                };
+                st.child = None;
                 st.field = 0;
+                refresh(&mut st);
                 paint(&ui, &st);
+                let wifi = current_page(&st).id == "wifi";
+                drop(st);
+                if wifi {
+                    schedule_wifi_fill(&ui, &s);
+                }
             }
         });
 
@@ -2156,9 +5393,17 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_move_field(move |delta| {
             if let Some(ui) = w.upgrade() {
                 let mut st = s.borrow_mut();
-                let n = st.pages[st.nav].fields.len();
+                let n = current_page(&st).fields.len();
                 st.field = wrap(st.field, n, delta);
                 ui.set_field_index(st.field as i32);
+                let page = current_page(&st);
+                let id = page.id;
+                let (key, value) = page
+                    .fields
+                    .get(st.field)
+                    .map(|f| (f.key.clone(), f.value.clone()))
+                    .unwrap_or_default();
+                paint_trackpad(&ui, id, &key, &value);
             }
         });
 
@@ -2166,48 +5411,88 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.on_nudge_value(move |delta| {
             if let Some(ui) = w.upgrade() {
-                let (page_id, kind, key) = {
+                let (page_id, kind, key, writable) = {
                     let mut st = s.borrow_mut();
-                    let n = st.pages[st.nav].fields.len();
+                    let n = current_page(&st).fields.len();
                     let idx = ui.get_field_index().max(0) as usize;
                     if idx < n {
                         st.field = idx;
                     }
-                    let nav = st.nav;
                     let i = st.field;
-                    let page_id = st.pages[nav].id.to_string();
-                    let field = st.pages[nav].fields.get(i);
+                    let page = current_page(&st);
+                    let page_id = page.store.to_string();
+                    let field = page.fields.get(i);
+                    let writable = field.is_some_and(|f| {
+                        field_writable(f, catalog::find(&page_id, &f.key))
+                    });
                     let kind = field.map(|f| f.kind);
                     let key = field.map(|f| f.key.clone()).unwrap_or_default();
-                    (page_id, kind, key)
+                    (page_id, kind, key, writable)
                 };
+                if !writable {
+                    return;
+                }
                 match kind {
-                    Some(Kind::Toggle | Kind::Cycle(_) | Kind::Action) => {
+                    Some(Kind::Enter) => {
                         let mut st = s.borrow_mut();
-                        let nav = st.nav;
-                        let i = st.field;
-                        if let Some(f) = st.pages[nav].fields.get_mut(i) {
-                            nudge(f, delta);
-                            let snapshot = f.clone();
-                            apply(&page_id, &snapshot);
+                        if let Some(name) = key.strip_prefix("print:") {
+                            st.touch_id_print = name.to_string();
+                            enter_section(&mut st, "touch-id-print");
+                        } else if let Some(name) = key.strip_prefix("user:") {
+                            st.users_groups_user = name.to_string();
+                            enter_section(&mut st, "users-groups-user");
+                        } else {
+                            enter_section(&mut st, &key);
                         }
                         refresh(&mut st);
                         paint(&ui, &st);
                     }
+                    Some(Kind::Toggle | Kind::Cycle(_) | Kind::Action) => {
+                        let mut st = s.borrow_mut();
+                        let i = st.field;
+                        let mut enroll = false;
+                        let mut enroll_run = false;
+                        if let Some(f) = current_page_mut(&mut st).fields.get_mut(i) {
+                            nudge(f, delta);
+                            let snapshot = f.clone();
+                            enroll = snapshot.key == "enroll";
+                            enroll_run = enroll && snapshot.value == "run";
+                            apply(&page_id, &snapshot);
+                        }
+                        if enroll {
+                            enter_section(&mut st, "touch-id-enroll");
+                        }
+                        refresh(&mut st);
+                        paint(&ui, &st);
+                        drop(st);
+                        if enroll_run || touch_id::enroll_in_progress() {
+                            schedule_enroll_refresh(&ui, &s);
+                        }
+                    }
                     Some(Kind::File(filter)) => {
-                        // Drop the State borrow before the modal picker so the
-                        // 800ms refresh timer cannot panic on RefCell.
+                        // Drop State before the Cocoa modal. Apply + paint on
+                        // the next tick so NSOpenPanel can tear down first.
                         if let Some(path) = choose_file(file_prompt(&key), filter) {
-                            let mut st = s.borrow_mut();
-                            let nav = st.nav;
-                            let i = st.field;
-                            if let Some(f) = st.pages[nav].fields.get_mut(i) {
-                                f.value = path;
-                                let snapshot = f.clone();
-                                apply(&page_id, &snapshot);
-                            }
-                            refresh(&mut st);
-                            paint(&ui, &st);
+                            let s = s.clone();
+                            let w = w.clone();
+                            let page_id = page_id.clone();
+                            slint::Timer::single_shot(
+                                std::time::Duration::from_millis(16),
+                                move || {
+                                    if let Some(ui) = w.upgrade() {
+                                        let mut st = s.borrow_mut();
+                                        let i = st.field;
+                                        if let Some(f) = current_page_mut(&mut st).fields.get_mut(i)
+                                        {
+                                            f.value = path;
+                                            let snapshot = f.clone();
+                                            apply(&page_id, &snapshot);
+                                        }
+                                        refresh(&mut st);
+                                        paint(&ui, &st);
+                                    }
+                                },
+                            );
                         }
                     }
                     _ => {}
@@ -2220,10 +5505,18 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_pick_field(move |index| {
             if let Some(ui) = w.upgrade() {
                 let mut st = s.borrow_mut();
-                let n = st.pages[st.nav].fields.len();
+                let n = current_page(&st).fields.len();
                 if (index as usize) < n {
                     st.field = index as usize;
                     ui.set_field_index(st.field as i32);
+                    let page = current_page(&st);
+                    let id = page.id;
+                    let (key, value) = page
+                        .fields
+                        .get(st.field)
+                        .map(|f| (f.key.clone(), f.value.clone()))
+                        .unwrap_or_default();
+                    paint_trackpad(&ui, id, &key, &value);
                 }
             }
         });
@@ -2233,14 +5526,22 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.on_commit_field(move |index, value| {
             if let Some(ui) = w.upgrade() {
                 let mut st = s.borrow_mut();
-                let nav = st.nav;
                 let index = index.max(0) as usize;
-                let page_id = st.pages[nav].id.to_string();
-                if let Some(field) = st.pages[nav].fields.get_mut(index) {
-                    if matches!(field.kind, Kind::Text) {
-                        field.value = value.to_string();
+                let page_id = current_page(&st).store.to_string();
+                if let Some(field) = current_page_mut(&mut st).fields.get_mut(index) {
+                    let next = value.to_string();
+                    let accept = match field.kind {
+                        Kind::Text => true,
+                        Kind::Cycle(opts) => opts.iter().any(|token| *token == next),
+                        _ => false,
+                    };
+                    if accept {
+                        field.value = next;
                         let snapshot = field.clone();
                         apply(&page_id, &snapshot);
+                        if snapshot.key == "auth" {
+                            return;
+                        }
                     }
                 }
                 refresh(&mut st);
@@ -2250,39 +5551,86 @@ fn main() -> Result<(), slint::PlatformError> {
 
         let s = state.clone();
         let w = ui.as_weak();
+        ui.on_toggle_reveal(move |index| {
+            if let Some(ui) = w.upgrade() {
+                let mut st = s.borrow_mut();
+                let index = index.max(0) as usize;
+                if let Some(field) = current_page_mut(&mut st).fields.get_mut(index) {
+                    field.revealed = !field.revealed;
+                }
+                paint(&ui, &st);
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
         ui.on_pick_nav(move |index| {
             if let Some(ui) = w.upgrade() {
                 let mut st = s.borrow_mut();
-                if (index as usize) < st.pages.len() {
-                    st.nav = index as usize;
+                if let Some(&nav) = st.sidebar.get(index as usize) {
+                    st.nav = nav;
+                    st.child = None;
                     st.field = 0;
+                    refresh(&mut st);
                     paint(&ui, &st);
+                    let wifi = current_page(&st).id == "wifi";
+                    drop(st);
+                    if wifi {
+                        schedule_wifi_fill(&ui, &s);
+                    }
+                }
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_pick_wallpaper(move |id| {
+            if let Some(ui) = w.upgrade() {
+                let _ = wallpaper::apply_field("selection", &id);
+                let mut st = s.borrow_mut();
+                refresh(&mut st);
+                paint(&ui, &st);
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_leave_section(move || {
+            if let Some(ui) = w.upgrade() {
+                touch_id::cancel_enroll();
+                let mut st = s.borrow_mut();
+                st.child = None;
+                st.field = 0;
+                refresh(&mut st);
+                paint(&ui, &st);
+            }
+        });
+
+        ui.on_enroll_unfocused(SlintEnrollHost::report_unfocused);
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_run_enroll(move |password| {
+            if let Some(ui) = w.upgrade() {
+                let password = password.to_string();
+                if password.is_empty() {
+                    return;
+                }
+                if let Err(e) = touch_id::start_graphical_enroll::<SlintEnrollHost>(&password) {
+                    eprintln!("touch-id enroll -> {e}");
+                }
+                let mut st = s.borrow_mut();
+                refresh(&mut st);
+                paint(&ui, &st);
+                drop(st);
+                if touch_id::enroll_in_progress() {
+                    schedule_enroll_refresh(&ui, &s);
                 }
             }
         });
     };
 
     bind(&ui, &state);
-
-    let poll_ui = ui.as_weak();
-    let poll_state = state.clone();
-    let timer = slint::Timer::default();
-    timer.start(
-        slint::TimerMode::Repeated,
-        Duration::from_millis(800),
-        move || {
-            let Some(ui) = poll_ui.upgrade() else {
-                return;
-            };
-            let mut st = poll_state.borrow_mut();
-            let before = fingerprint(&st);
-            refresh(&mut st);
-            if fingerprint(&st) != before {
-                paint(&ui, &st);
-            }
-        },
-    );
-    std::mem::forget(timer);
 
     ui.run()
 }

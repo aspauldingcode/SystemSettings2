@@ -5,41 +5,110 @@
   "wave": 5,
   "title": "Touch ID & Password",
   "appex": "/System/Library/ExtensionKit/Extensions/Touch ID & Password.appex",
-  "home": {},
+  "home": {
+    "password-set": "on",
+    "fingerprint": "Finger 1",
+    "unlock": "on",
+    "applepay": "on",
+    "stores": "on",
+    "autofill": "on",
+    "fast-user-switching": "on",
+    "apple-watch": "off"
+  },
   "features": [
     {
-      "id": "biometrics-available",
-      "label": "biometrics-available",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "password",
+      "label": "Change…",
+      "kind": "action",
+      "sources": ["ADMUser setPassword:oldPassword:"],
+      "store": "Directory Services shadow hash / Secure Token",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Home shows “A login password has been set for this user.” Change… opens Old / New / Verify."
     },
     {
       "id": "enroll",
-      "label": "enroll",
-      "kind": "read",
+      "label": "Add Fingerprint",
+      "kind": "action",
       "sources": [
-        "crate"
+        "SecurityShared performEnrollmentInWindow:comingFromApplePay:enrollFingerAfterKeyboard:",
+        "SecurityShared performFingerprintAdditionChecksInWindow:",
+        "LAPolicyTouchIDEnrollment",
+        "SecurityShared presentEnrollmentSheetInWindow:withData:",
+        "BiometricKitUI getEnrollUIViewController:bundleName:"
       ],
-      "store": null,
+      "store": "Secure Enclave / biometrickitd (no userland ridge data)",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Headless BKEnrollTouchIDOperation (same as BKUI startEnrollOperation). Password via proto auth / helper stdin → LAPolicyTouchIDEnrollment 0x3ef → LAContext externalizedContext (getCredentialsData:ctp: fallback). No Apple Add Fingerprint window. Progress from enrollOperation:percentCompleted: not AX. GUI enroll requires EnrollFocusHost; window unfocus during place/edges is ENROLL_INTERRUPTED (Touch ID enrollment was interrupted.)."
+    },
+    {
+      "id": "rename-fingerprint",
+      "label": "Name",
+      "kind": "text",
+      "sources": ["PSBiometricIdentity setName:forIdentity:"],
+      "store": "biometrickitd",
+      "state": "verified",
+      "notes": "Public key rename-fingerprint:<uuid-or-name>. Proved 2026-09-05: Finger 2 → Index → Finger 2. Do not rename Finger 1 in tests."
     },
     {
       "id": "delete-fingerprint",
-      "label": "delete-fingerprint",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "label": "Remove Fingerprint",
+      "kind": "action",
+      "sources": ["PSBiometricIdentity removeIdentity:"],
+      "store": "biometrickitd",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Home has Finger 1 + Finger 2. Do not purge Finger 1 in tests."
+    },
+    {
+      "id": "unlock",
+      "label": "Use Touch ID to unlock your Mac",
+      "kind": "toggle",
+      "sources": ["PSBiometricIdentity setUnlockEnabled:forUserId:data:error:"],
+      "store": "biometrickitd protected configuration",
+      "state": "verified"
+    },
+    {
+      "id": "applepay",
+      "label": "Use Touch ID for Apple Pay",
+      "kind": "toggle",
+      "sources": ["PSBiometricIdentity setApplePayEnabled:forUserId:data:error:"],
+      "store": "biometrickitd",
+      "state": "verified"
+    },
+    {
+      "id": "stores",
+      "label": "Use Touch ID for purchases in iTunes Store, App Store, and Apple Books",
+      "kind": "toggle",
+      "sources": ["SecurityShared setCanUseTouchIDForStores:inWindow:completionHandler:"],
+      "store": "SecurityShared / stores",
+      "state": "verified"
+    },
+    {
+      "id": "autofill",
+      "label": "Use Touch ID for autofilling passwords",
+      "kind": "toggle",
+      "sources": ["SecurityShared setCanUseTouchIDForAutofill:inWindow:completionHandler:"],
+      "store": "SecurityShared / Safari autofill",
+      "state": "verified"
+    },
+    {
+      "id": "fast-user-switching",
+      "label": "Use Touch ID for fast user switching",
+      "kind": "toggle",
+      "sources": ["SecurityShared setCanUseTouchIDForFastUserSwitching:inWindow:completionHandler:"],
+      "store": "SecurityShared",
+      "state": "verified"
+    },
+    {
+      "id": "apple-watch",
+      "label": "Alex's Apple Watch",
+      "kind": "toggle",
+      "sources": [
+        "SFAutoUnlockManager eligibleAutoUnlockDevicesWithCompletionHandler:",
+        "disableAutoUnlockForDevice:completionHandler:"
+      ],
+      "store": "Sharing.framework auto unlock",
+      "state": "verified",
+      "notes": "Home is off. Do not enable Watch unlock in tests."
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

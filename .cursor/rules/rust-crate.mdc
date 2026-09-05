@@ -17,7 +17,10 @@ ui.on_nudge_value(|_| appearance::set_theme(Theme::Dark));
 ```
 
 - Rust only for logic: `plist`, sqlite, mach/XPC, sysctl, `CFPreferences` via `core-foundation` FFI.
-- No Swift, SwiftUI, ObjC, `.m`, or `objc`/`objc2` for Settings behavior.
+- **Never `osascript` / AppleScript** in product Rust (`system-settings-core`, `ss2`, Slint proto). Privileged writes are the native store, a signed helper, or non-interactive `sudo -n`. `osascript` is RE-only: drive official System Settings for dumps and traps.
+- No Swift, SwiftUI, ObjC, `.m`, or `objc`/`objc2` for Settings behavior. Entitled sidecars are Rust twins. See `entitled-rust-helpers.mdc`.
 - Private frameworks: Rust `extern "C"` only after GhidraVibe names the symbol.
 - Export C ABI (`#[no_mangle]` + `cbindgen`) so other languages can `dlopen`.
 - Wallpaper C ABI must match [wallpaperkit.h](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse/blob/main/include/wallpaperkit.h). Port the store contract into Rust; do not add that Swift package as a dependency.
+- Public get/set tokens are human (`on`/`off`, kebab names). Store ints stay inside the module. See `readability.mdc`.
+- Implementing a reversed control is unfinished until `ss2` and Slint expose it. See `clients-sync.mdc`.

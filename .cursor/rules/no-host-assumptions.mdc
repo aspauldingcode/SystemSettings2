@@ -1,0 +1,31 @@
+---
+description: Product path is portable — never hardcode this Mac (username, uid, home, UUIDs, resolution)
+alwaysApply: true
+---
+
+# No host assumptions
+
+This software must work on any Mac. The product path never hardcodes this machine.
+
+`8amps`, uid `503`, `/Users/8amps`, Finger / Watch UUIDs, `1680x1050`, ByHost ids, and this SIP/hardware snapshot are **this host**. Resolve the live user, display, and device at runtime. Do not bake them into apply, get, helpers, `ss2`, Slint, flake wrap, or C ABI.
+
+```text
+// BAD — this Mac's login
+unwrap_or("8amps")
+prompt = "Enter the password for “8amps”…"
+setUserID: 503
+
+// GOOD — whoever is logged in
+ADMUser.currentUser.name  /  NSUserName()  /  getpwuid(getuid())
+```
+
+| Layer | Resolve at runtime | Never ship as a default |
+| --- | --- | --- |
+| Identity | `getuid` / `getpwuid` / `ADMUser` / `NSUserName` | login, uid, `$HOME` |
+| Biometrics | live identity list | Finger / Watch UUID |
+| Display | current mode / `CGDisplay` | `1680x1050` |
+| Paths | `NSHomeDirectory` / `dirs` / env | `/Users/8amps/…` |
+
+**Allowed:** `docs/re/` notes and host-only test fixtures that record this Mac. Label them as this host. Product `unwrap_or` / fallback / Info.plist / helper argv must not use those values.
+
+If the current user cannot be resolved, **error** — do not impersonate `8amps`.

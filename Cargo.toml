@@ -29,3 +29,15 @@ slint = { version = "1.17", default-features = false, features = [
 
 [build-dependencies]
 slint-build = "1.17"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+incremental = false
+
+[profile.release.package.system-settings-core]
+opt-level = 3
+
+[profile.dev.package.system-settings-core]
+opt-level = 2

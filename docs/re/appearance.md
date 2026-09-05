@@ -17,7 +17,7 @@ Writes go through `CFPreferencesSetAppValue` so cfprefsd’s in-memory cache mat
 | Appearance Light / Dark / Auto | `AppleInterfaceStyle` + `AppleInterfaceStyleSwitchesAutomatically` | absent = Light; `Dark`; Auto = switches=1 |
 | Liquid Glass Clear / Tinted | `NSGlassDiffusionSetting` | `0` Clear, `1` Tinted (trapped 2026-09-02: Tinted write flipped False→True) |
 | Accent color | `AppleAccentColor` / `AppleAccentColorVariant` / `AppleAquaColorVariant` | Red=0 Orange=1 Yellow=2 Green=3 Blue=4 Purple=5 Pink=6. **Trapped:** Purple `4→5`. **Graphite:** `AppleAccentColor=-1` + `AppleAquaColorVariant=6`. **Multicolor:** *deletes* `AppleAccentColor` (absent); Aqua stays 1. |
-| Text highlight | `AppleHighlightColor` | RGB string; custom also in `com.apple.Appearance-Settings.extension` `AppleOtherHighlightColor` |
+| Text highlight | `AppleHighlightColor` | RGB + name suffix. Settings popup: Blue / Purple / Pink / Red / Orange / Yellow / Green / Graphite (not only Blue+Green). Custom also in `com.apple.Appearance-Settings.extension` `AppleOtherHighlightColor` |
 | Icon & widget style | `AppleIconAppearanceTheme` (Style is stale) | **Default** deletes Theme. **Dark+Auto** → `RegularAutomatic`. **Clear+Auto** → `ClearAutomatic`. **Tinted+Auto** → `TintedAutomatic`. **Tinted+Light** → `TintedLight`. `AppleIconAppearanceStyle` stayed `Tinted`. Default hides Light/Dark/Auto; label becomes “Folder color”. |
 | Icon tint | `AppleIconAppearanceTintColor` / `CustomTintColor` | e.g. Other + RGB |
 | Sidebar icon size | `NSTableViewDefaultSizeMode` | 1 Small, 2 Medium, 3 Large |
@@ -26,6 +26,8 @@ Writes go through `CFPreferencesSetAppValue` so cfprefsd’s in-memory cache mat
 | Click in scroll bar | `AppleScrollerPagingBehavior` | 0 next page, 1 jump to spot |
 
 Live traps 2026-09-02 (restored home after): Pink `Accent=6`; Red `0`; Dark style → `RegularAutomatic` then Always → `RegularDark`; sidebar Small=1 Large=3 Medium writes 2; tint off → `AppleReduceDesktopTinting=1`; WhenScrolling / Always; jump `AppleScrollerPagingBehavior=1`; highlight preset `… Green`; icon tint `Red`. Crate roundtrip restored Blue / TintedAutomatic / Other / Medium. Open Appearance pane caches until you leave and re-enter.
+
+2026-09-03: accent integer-only writes left `AppleAccentColorVariant` stale (`0.2039 0.3294 0.5411 1.00` while `AppleAccentColor=5` Purple) so chrome lagged. Highlight cycle in the proto was Blue/Green only; Settings popup lists all eight named colors. Crate now writes Variant + the AppKit named `AppleHighlightColor` string for each.
 
 Notifications (strings in Appearance.appex): `AppleInterfaceThemeChangedNotification`, `AppleColorPreferencesChangedNotification`, `AppleShowScrollBarsSettingChanged`, `AppleSideBarDefaultIconSizeChanged`, `AppleReduceDesktopTintingChanged`. Posted on the distributed center **and** Darwin/`notify_post`. Live Light/Dark/Auto also calls SkyLight `SLSSetAppearanceThemeLegacy` / `SLSSetAppearanceThemeSwitchesAutomatically` (prefs alone do not switch chrome).
 

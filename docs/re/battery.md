@@ -67,24 +67,17 @@ Two findings, both negative for the "just add the entitlement" theory:
    that check on this host. Confirmed by observation, not assumption.
 
 Conclusion: there is no "free" declarative write for Low Power Mode
-found yet. `battery::low_power_mode_set` falls back to
-`osascript … with administrator privileges` (one Touch ID/password
-prompt per call, standard macOS pattern for any privileged CLI wrapper).
-A password-less write would require either reversing `powerd`'s XPC
-protocol directly (Frida next pass — `frida-trace` is now installed via
-nix) or shipping a properly `SMAppService`-blessed helper tool signed
-with the user's own Apple Developer ID, which is real future work, not
-a one-line fix.
+found yet. `battery::low_power_mode_set` calls `pmset` via
+non-interactive `sudo -n` (same store; no AppleScript). A password-less
+write would require reversing `powerd`'s XPC protocol or an
+`SMAppService`-blessed helper.
 
 ## Crate
 
 `crates/system-settings-core/src/battery.rs` now returns `BatteryStatus`
-from `pmset -g` / `pmset -g batt` plus `SPPowerDataType`: Low Power Mode
-off, AC Power 100% charged, health Good, 506 cycles, 84% maximum
-capacity, Power Nap on, Wake for network on, ReduceBrightness yes,
-displaysleep 60. Writes for Low Power Mode / Power Nap / womp still use
-the interactive administrator fallback. Wired into `ss2 get/set battery`,
-C ABI, Slint page `05 battery`.
+from `pmset -g` / `pmset -g batt` plus `SPPowerDataType`. Writes for Low
+Power Mode / Power Nap / womp use `sudo -n /usr/bin/pmset`. Wired into
+`ss2 get/set battery`, C ABI, Slint page `05 battery`.
 
 ## Optimized Battery Charging
 
@@ -110,7 +103,37 @@ this pass. The committed store is the PowerUI SPI.
   privileged helper. The Tahoe pane shows Low Power Mode as a popup
   (`Never`), not only an on/off toggle.
 
-PowerLog history is present at
-`/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL` (`ss2 get
-battery battery-usage=on`). UPS is absent (`pmset -g batt` has no UPS
-line; `ss2 get battery ups=off`).
+## Usage History graphs (2026-09-04)
+
+Settings `PLBatteryUIGraph24hrs` / `PLBatteryUIGraphDays` read
+`/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL` (world-readable).
+
+| Settings English | Store |
+| --- | --- |
+| Battery Level | `PLBatteryAgent_EventBackward_BatteryUI` (`Level`, `IsCharging`) |
+| Screen On Usage | `PLDisplayAgent_Aggregate_ScreenOn` (`ScreenOn` seconds / hour) |
+| Last charged to %@ | last SOC cross to ≥99.5% |
+| Last 24 Hours / Last 10 Days | crate `usage-period` `last-24-hours` / `last-10-days` |
+
+Low Power Mode on this laptop is `LowPowerModePickerView`: `never` /
+`only-on-battery` / `always` from `pmset -g custom` AC vs Battery
+`lowpowermode`. Settings health English is **Normal** (`Good` in
+SPPowerDataType).
+
+## Options sheet (2026-09-04)
+
+Live modal labels (PowerPreferences binary + AX). Tokens are kebab;
+booleans are `on`/`off`.
+
+| Settings English | key | Live this host | Store |
+| --- | --- | --- | --- |
+| Slightly dim the display on battery | `slightly-dim-display-on-battery` | `on` | `pmset -b lessbright` / `ReduceBrightness` |
+| Prevent automatic sleeping on power adapter when the display is off | `prevent-sleep-on-power-adapter` | `off` | AC `sleep` 0 = on, ≠0 = off |
+| Put hard disks to sleep when possible | `put-hard-disks-to-sleep` | `always` | AC+Battery `disksleep` (10 / 0) |
+| Wake for network access | `wake-for-network-access` | `only-on-power-adapter` | AC+Battery `womp` |
+| Optimize video streaming while on battery | `optimize-video-streaming-on-battery` | `off` | `setHDRLowPowerEnabled:` — store not trapped |
+
+Picker tokens: `never` / `only-on-battery` / `only-on-power-adapter` / `always`.
+
+PowerLog history is present (`ss2 get battery usage-period`). UPS is
+absent (`pmset -g batt` has no UPS line).

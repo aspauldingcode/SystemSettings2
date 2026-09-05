@@ -87,9 +87,7 @@ reported:
 
 Writes through `socketfilterfw` and most `networksetup` service
 mutations require the pane’s admin authorization right. The crate
-exposes an administrator-authorization fallback for firewall writes;
-the unattended run did not trigger the password/Touch ID dialog, so
-these setters remain unverified.
+calls `sudo -n` `socketfilterfw` (no AppleScript).
 
 ## Crate/UI
 
@@ -102,7 +100,7 @@ these setters remain unverified.
 - firewall global state
 - firewall stealth state
 - firewall Options: block-all, allow-signed, allow-signed-app, per-app list
-- admin-authorized firewall setters
+- firewall setters via `sudo -n` `socketfilterfw`
 - network-service enable/disable setter
 
 All are implemented in Rust using Apple command front doors to the same

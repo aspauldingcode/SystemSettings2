@@ -2,32 +2,69 @@
   "id": "apple-account",
   "bundle": "com.apple.systempreferences.AppleIDSettings",
   "url": "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings",
-  "wave": 6,
-  "title": "Apple Account",
-  "appex": "/System/Library/ExtensionKit/Extensions/AppleIDSettings.appex",
   "home": {},
   "features": [
     {
       "id": "configured",
-      "label": "configured",
+      "label": "Signed in",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "sources": ["MobileMeAccounts"],
+      "store": "MobileMeAccounts Accounts + AAIsAccountSignedIn",
       "state": "verified"
     },
     {
-      "id": "sign-out",
-      "label": "sign-out",
+      "id": "name",
+      "label": "Name",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
+      "sources": ["ax:Alex Spaulding"],
+      "store": "com.apple.appleaccount.informationcache AAAccountFullName",
+      "state": "verified"
+    },
+    {
+      "id": "email",
+      "label": "Apple Account",
+      "kind": "read",
+      "sources": ["ax"],
+      "store": "MobileMeAccounts AccountID",
+      "state": "verified"
+    },
+    {
+      "id": "icloud-drive",
+      "label": "iCloud Drive",
+      "kind": "toggle",
+      "sources": ["searchTerms:iCloud Drive", "MobileMeAccounts CloudDesktop"],
+      "store": "ACAccountStore com.apple.Dataclass.CloudDesktop",
+      "state": "verified",
+      "notes": "Helper lists CloudDesktop off on this host."
+    },
+    {
+      "id": "news",
+      "label": "News",
+      "kind": "toggle",
+      "sources": ["ACAccountStore com.apple.Dataclass.News"],
+      "store": "setEnabled:forDataclass: + saveAccount:",
+      "state": "verified",
+      "home": "on",
+      "notes": "Crate off/on restore 2026-09-04 matched helper isEnabledForDataclass."
+    },
+    {
+      "id": "optimize-storage",
+      "label": "Optimize Mac Storage",
+      "kind": "toggle",
+      "sources": ["com.apple.bird optimize-storage"],
+      "store": "com.apple.bird optimize-storage 0/1",
+      "state": "verified",
+      "home": "on",
+      "notes": "bird optimize-storage=1 on this host."
+    },
+    {
+      "id": "sign-out",
+      "label": "Sign Out",
+      "kind": "read",
+      "sources": ["crate"],
       "store": null,
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Withheld. Irreversible on the only Apple Account."
     }
-  ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  ]
 }

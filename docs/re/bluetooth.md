@@ -108,7 +108,9 @@ OpenRun Pro by Shokz (`C0:86:B3:6F:97:7A`) was powered on.
 paired-device inventory from `SPBluetoothDataType` and preference flags /
 `PersistentPorts` from `/Library/Preferences/com.apple.Bluetooth.plist`.
 Power writes call `IOBluetoothPreferenceSetControllerPowerState` through
-`dlopen`/`dlsym`. Connect/disconnect call `IOBluetoothDevice`
+`dlopen`/`dlsym`. Discoverable writes call
+`IOBluetoothPreferenceSetDiscoverableState` the same way; restore **off**.
+Connect/disconnect call `IOBluetoothDevice`
 `openConnection`/`closeConnection` the same way. An unentitled power
 setter is a no-op; the ldid-signed probe with `com.apple.bluetooth.*`
 plus `kTCCServiceBluetoothAlways` flipped profiler `State: On → Off →

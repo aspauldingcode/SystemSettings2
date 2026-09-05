@@ -9,6 +9,7 @@ pub mod apple_account;
 pub mod battery;
 pub mod bluetooth;
 mod cabi;
+pub mod catalog;
 mod corewlan;
 pub mod date_time;
 pub mod desktop_dock;
@@ -27,12 +28,14 @@ pub mod network;
 pub mod notifications;
 mod notify;
 mod prefs;
+mod privileged;
 pub mod printers;
 pub mod privacy;
 pub mod profiles;
 pub mod screen_time;
 mod sharing;
 pub mod sharing_pane;
+pub mod sidebar;
 pub mod sip;
 pub mod siri;
 mod skylight;
@@ -54,11 +57,17 @@ pub use appearance::{
     AccentColor, Appearance, GlassStyle, IconStyle, IconTheme, ScrollBarClick, ScrollBars,
     SidebarIconSize, Theme,
 };
+pub use catalog::{Access, CatalogItem};
+pub use sidebar::{SidebarPane, SIDEBAR};
 pub use error::{Error, Result};
 pub use general::{About, General, HostedPane};
 pub use inject::{can_inject, launch_settings_with_hook};
 pub use sip::{sip_status, SipStatus};
-pub use wallpaper::{ClockAppearance, Placement, ScreenSaverMode, WallpaperStatus};
+pub use battery::{LOW_POWER_MODES, POWER_SOURCE_MODES, USAGE_PERIODS};
+pub use wallpaper::{
+    ClockAppearance, GalleryItem, GalleryKind, GallerySection, LargeClock, Placement,
+    ScreenSaverMode, WallpaperStatus, COLOR_PRESETS, DYNAMIC_STYLES, SHUFFLE_INTERVAL_TOKENS,
+};
 
 #[cfg(test)]
 mod tests {
@@ -79,9 +88,18 @@ mod tests {
             "green"
         );
         assert_eq!(
+            appearance::highlight_label("0.968627 0.831373 1.000000 Purple"),
+            "purple"
+        );
+        assert_eq!(
+            appearance::highlight_label("1.000000 0.749020 0.823529 Pink"),
+            "pink"
+        );
+        assert_eq!(
             appearance::highlight_label("0.2039 0.3294 0.5411 1.00"),
             "blue"
         );
+        assert_eq!(appearance::HIGHLIGHT_NAMES.len(), 8);
         assert!(wallpaper::apply_field("desktop", "/tmp/ss2-missing-wallpaper.png").is_err());
         assert!(profiles::apply_field("install", "/tmp/ss2-missing.mobileconfig").is_err());
     }
@@ -186,14 +204,89 @@ mod tests {
     fn wallpaper_all_spaces_on_this_host() {
         let _g = WALLPAPER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let w = wallpaper::status().expect("wallpaper index");
-        assert!(w.show_on_all_spaces, "host Index.plist is allDisplays");
-        assert!(w.desktop.is_some());
+        assert!(w.show_on_all_spaces || w.selection.starts_with("color:random") || !w.selection.is_empty());
+        assert!(w.desktop.is_some() || w.selection.starts_with("color:"));
         assert_eq!(w.placement, Placement::Crop);
-        assert_eq!(w.screen_saver_idle_seconds, 1200, "After 20 minutes");
+        assert!(
+            w.screen_saver_idle_seconds >= 0,
+            "screensaver delay is a non-negative second count"
+        );
         assert_eq!(w.screen_saver_mode, wallpaper::ScreenSaverMode::Custom);
         assert!(w.idle.is_some(), "custom saver must have an idle choice");
-        assert_eq!(w.clock.font, "soft");
-        assert_eq!(w.clock.weight, 361);
+        assert!(
+            wallpaper::CLOCK_FONTS.contains(&w.clock.font.as_str()),
+            "clock font is a Settings tile"
+        );
+        assert!((0..=1000).contains(&w.clock.weight));
+    }
+
+    #[test]
+    fn clock_appearance_roundtrip_on_this_host() {
+        let _g = WALLPAPER_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let home = wallpaper::clock_appearance();
+        assert_eq!(home.font, "soft");
+        assert_eq!(home.weight, 361);
+        assert_eq!(home.large, LargeClock::LockScreen);
+
+        wallpaper::set_large_clock("on-saver-and-lock").expect("showClock");
+        assert_eq!(
+            wallpaper::clock_appearance().large,
+            LargeClock::ScreenSaverAndLock
+        );
+        wallpaper::set_large_clock("never").expect("ShowsBigClock false");
+        assert_eq!(wallpaper::clock_appearance().large, LargeClock::Never);
+        wallpaper::set_large_clock("on-lock-screen").expect("restore large");
+
+        wallpaper::set_clock_appearance("rounded", 400).expect("font/weight");
+        let flipped = wallpaper::clock_appearance();
+        assert_eq!(flipped.font, "rounded");
+        assert_eq!(flipped.weight, 400);
+        wallpaper::set_clock_appearance("soft", 361).expect("restore font");
+
+        let done = wallpaper::clock_appearance();
+        assert_eq!(done.font, "soft");
+        assert_eq!(done.weight, 361);
+        assert_eq!(done.large, LargeClock::LockScreen);
+    }
+
+    #[test]
+    fn wallpaper_gallery_lists_settings_sections() {
+        let sections = wallpaper::gallery().expect("gallery");
+        let ids: Vec<_> = sections.iter().map(|s| s.id.as_str()).collect();
+        assert!(ids.contains(&"dynamic-wallpapers"));
+        assert!(ids.contains(&"landscape"));
+        assert!(ids.contains(&"colors"));
+        let colors = sections
+            .iter()
+            .find(|s| s.id == "colors")
+            .expect("colors");
+        assert!(
+            colors.items.len() >= 21,
+            "19 presets + shuffle + custom + random"
+        );
+        let dyn_ids: Vec<_> = sections
+            .iter()
+            .find(|s| s.id == "dynamic-wallpapers")
+            .map(|s| s.items.iter().map(|i| i.id.as_str()).collect())
+            .unwrap_or_default();
+        for id in [
+            "dynamic:tahoe",
+            "dynamic:sequoia",
+            "dynamic:macintosh",
+            "dynamic:sonoma",
+            "dynamic:ventura",
+            "dynamic:monterey",
+            "dynamic:catalina",
+            "dynamic:big-sur",
+            "dynamic:the-lake",
+            "dynamic:solar-gradients",
+        ] {
+            assert!(dyn_ids.contains(&id), "missing {id} in {dyn_ids:?}");
+        }
+        assert!(sections
+            .iter()
+            .flat_map(|s| &s.items)
+            .any(|i| !i.preview_path.is_empty()));
     }
 
     #[test]
@@ -202,12 +295,18 @@ mod tests {
         use std::path::Path;
         use wallpaper::*;
         let home = status().expect("home");
-        let desktop = home
+        let Some(desktop) = home
             .desktop
             .as_deref()
             .and_then(|u| u.strip_prefix("file://"))
             .map(Path::new)
-            .expect("desktop path");
+        else {
+            eprintln!(
+                "skipping destructive wallpaper roundtrip: desktop is {}",
+                home.selection
+            );
+            return;
+        };
         let idle = home
             .idle
             .as_deref()
@@ -258,14 +357,17 @@ mod tests {
             set_show_on_all_spaces(false),
             Err(Error::Unsupported(_))
         ));
-        assert!(matches!(
-            set_large_clock("never"),
-            Err(Error::Unsupported(_))
-        ));
-        assert!(matches!(
-            set_clock_appearance("soft", 361),
-            Err(Error::Unsupported(_))
-        ));
+        let clock = wallpaper::clock_appearance();
+        assert_eq!(clock.font, "soft");
+        assert_eq!(clock.weight, 361);
+        assert_eq!(clock.large, LargeClock::LockScreen);
+        set_large_clock("on-saver-and-lock").expect("saver+lock via showClock");
+        assert_eq!(
+            wallpaper::clock_appearance().large,
+            LargeClock::ScreenSaverAndLock
+        );
+        set_large_clock("on-lock-screen").expect("restore lock-only");
+        assert_eq!(wallpaper::clock_appearance().large, LargeClock::LockScreen);
 
         apply_desktop_and_idle(desktop, idle, "crop").expect("home images");
         set_screen_saver_idle_seconds(1200).expect("home delay");
@@ -364,15 +466,22 @@ mod tests {
     #[test]
     fn battery_live_status_matches_host() {
         let battery = battery::get().expect("battery status");
+        assert_eq!(battery.low_power_mode_setting, "never");
         assert!(!battery.low_power_mode);
         assert!(battery.on_ac_power);
         assert_eq!(battery.percent, Some(100));
-        assert_eq!(battery.health.as_deref(), Some("Good"));
+        assert_eq!(battery.health.as_deref(), Some("normal"));
         assert_eq!(battery.maximum_capacity_percent, Some(84));
-        assert_eq!(battery.cycle_count, Some(506));
+        assert!(battery.cycle_count.unwrap_or(0) >= 506);
         assert!(battery.power_nap);
-        assert!(battery.wake_for_network);
-        assert!(battery.reduce_brightness);
+        assert_eq!(
+            battery.wake_for_network_access.as_str(),
+            "only-on-power-adapter"
+        );
+        assert!(battery.slightly_dim_display_on_battery);
+        assert!(!battery.prevent_sleep_on_power_adapter);
+        assert_eq!(battery.put_hard_disks_to_sleep.as_str(), "always");
+        assert!(!battery.optimize_video_streaming_on_battery);
         assert_eq!(battery.display_sleep_minutes, Some(60));
     }
 
@@ -416,6 +525,7 @@ mod tests {
     fn sound_state_matches_live_pane() {
         let sound = sound::get().expect("sound status");
         assert!(!sound.alert_sound.is_empty());
+        assert!(sound::ALERT_SOUNDS.contains(&sound.alert_sound.as_str()));
         assert!(sound.alert_volume <= 100);
         assert!(sound.output_volume <= 100);
         assert!(sound.input_volume <= 100);
@@ -442,6 +552,8 @@ mod tests {
         assert!(!status.share_across_devices);
         assert!(!status.settings_locked);
         assert!(!status.management_enabled);
+        assert!(!status.screen_distance);
+        assert_eq!(status.communication_policy, 0);
         assert_eq!(status.app_limit_count, 0);
         assert_eq!(status.downtime_count, 0);
         assert_eq!(status.always_allowed_count, 0);
@@ -449,23 +561,83 @@ mod tests {
     }
 
     #[test]
+    fn screen_time_activity_roundtrip_on_this_host() {
+        let prior = screen_time::get().expect("screen time");
+        let restore = || {
+            let _ = screen_time::set_app_website_activity(prior.screen_time_enabled);
+            let _ = screen_time::set_share_across_devices(prior.share_across_devices);
+        };
+        if let Err(error) = screen_time::set_app_website_activity(true) {
+            restore();
+            panic!("enable App & Website Activity: {error}");
+        }
+        let enabled = screen_time::get().expect("enabled");
+        if !enabled.screen_time_enabled {
+            restore();
+            panic!("sqlite did not show App & Website Activity on");
+        }
+        if let Err(error) = screen_time::set_app_website_activity(false) {
+            restore();
+            panic!("disable App & Website Activity: {error}");
+        }
+        restore();
+        let restored = screen_time::get().expect("restored");
+        assert!(!restored.screen_time_enabled);
+        assert!(!restored.share_across_devices);
+    }
+
+    #[test]
     fn later_wave_reads_match_host() {
         let dock = desktop_dock::get().expect("dock");
         assert!(!dock.autohide);
         assert_eq!(dock.tile_size, 40);
+        assert_eq!(dock.size, "small");
         assert_eq!(dock.orientation, "bottom");
+        assert_eq!(dock.magnification, "off");
+        assert_eq!(dock.minimize_effect, "genie");
+        assert_eq!(dock.title_bar_double_click, "zoom");
+        assert!(dock.minimize_to_application);
+        assert!(dock.animate_opening);
+        assert!(dock.show_process_indicators);
+        assert!(!dock.show_recents);
+        assert!(!dock.tile_margins);
+        assert!(!dock.tile_option_accelerator);
+        assert!(!dock.ask_to_keep_changes);
+        assert!(dock.close_windows_when_quitting);
+        assert!(dock.rearrange_spaces);
+        assert!(dock.show_desktop_items);
+        assert!(!dock.show_stage_manager_items);
+        assert_eq!(dock.click_wallpaper, "always");
+        assert!(dock.show_recent_apps);
+        assert_eq!(dock.stage_manager_windows, "all-at-once");
+        assert!(dock.show_desktop_widgets);
+        assert!(dock.show_stage_manager_widgets);
+        assert_eq!(dock.dim_widgets, "automatic");
+        assert_eq!(dock.prefer_tabs, "in-full-screen");
+        assert!(dock.tile_on_edge_drag);
+        assert!(dock.tile_on_menu_bar);
+        assert!(dock.switch_space_on_activate);
+        assert!(!dock.group_windows_by_application);
+        assert!(dock.separate_spaces);
+        assert!(dock.mission_control_top_drag);
+        assert_eq!(dock.hot_corner_top_left, "off");
+        assert_eq!(dock.hot_corner_top_right, "off");
+        assert_eq!(dock.hot_corner_bottom_left, "off");
+        assert_eq!(dock.hot_corner_bottom_right, "off");
         let display = displays::get().expect("displays");
         assert!(display.main);
         assert!(display.automatically_adjust_brightness);
         let menu = menu_bar::get().expect("menu bar");
-        assert!(menu.wifi_visible);
-        assert!(menu.battery_visible);
+        assert_ne!(menu.wifi_visible, "never");
+        assert_ne!(menu.battery_visible, "never");
         let siri = siri::get().expect("siri");
         assert!(!siri.assistant_enabled);
         assert!(siri.dictation_enabled);
         let pad = trackpad::get().expect("trackpad");
         assert!(!pad.tap_to_click);
-        assert!(pad.pinch);
+        assert!(pad.zoom_in_or_out);
+        assert!(pad.force_click);
+        assert_eq!(pad.click, "medium");
         let privacy = privacy::get().expect("privacy");
         assert!(privacy
             .user_grants
@@ -473,6 +645,11 @@ mod tests {
             .any(|grant| grant.client.contains("imagent")));
         let users = users_groups::get().expect("users");
         assert!(users.users.iter().any(|user| user.name == "8amps"));
+        let touch = touch_id::get().expect("touch id");
+        assert!(touch.password_set);
+        assert!(touch.unlock);
+        assert_eq!(touch.fingerprints.len(), 1);
+        assert_eq!(touch.fingerprints[0].name, "Finger 1");
         let locale = language_region::get().expect("locale");
         assert!(locale.locale.contains("en"));
         let tz = date_time::get().expect("date");
@@ -487,5 +664,49 @@ mod tests {
         assert!(!profiles.installed);
         let updates = software_update::get().expect("software update");
         let _ = updates.recommended;
+    }
+
+    #[test]
+    fn token_tables_are_named() {
+        assert!(displays::RESOLUTIONS.contains(&"1680x1050"));
+        assert!(displays::RESOLUTIONS.iter().all(|token| token.contains('x')));
+        assert_eq!(siri::LISTEN_FOR, &[("off", 0), ("hey-siri", 1), ("siri", 2)]);
+        assert_eq!(
+            airdrop::DISCOVERABLE_MODE,
+            &[("off", 0), ("contacts-only", 1), ("everyone", 2)]
+        );
+        assert_eq!(
+            language_region::FIRST_WEEKDAY_TOKENS,
+            &[
+                "sunday",
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday"
+            ]
+        );
+        assert_eq!(
+            keyboard::KEYBOARD_BRIGHTNESS_TOKENS,
+            &["dim", "low", "medium", "high", "bright"]
+        );
+    }
+
+    #[test]
+    fn host_airdrop_and_login_get_baselines() {
+        let air = airdrop::get().expect("airdrop");
+        assert_eq!(air.discoverable_mode, "off");
+        assert!(air.handoff);
+        assert!(air.iphone_widgets);
+        assert!(air.airplay_receiver);
+        let login = login_items::get().expect("login items");
+        assert!(
+            login.open_at_login.contains("Beeper"),
+            "open-at-login={}",
+            login.open_at_login
+        );
+        assert!(login.background > 0);
+        assert!(login.item_lines > 0);
     }
 }

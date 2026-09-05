@@ -1,0 +1,38 @@
+---
+description: Last RE step — crate, ss2 CLI, and Slint proto must show the same public surface
+alwaysApply: true
+---
+
+# Clients stay in sync with the crate
+
+`system-settings-core` is the only settings engine. `ss2` and the Slint proto are
+clients. They never invent keys, tokens, or labels the crate does not own.
+
+A reversed control is **not done** until all three surfaces match. That sync is
+the **last step** of every RE slice (one control, one nested page, or one
+section), after inject / trap / implement — not a follow-up.
+
+| Surface | Must do |
+| --- | --- |
+| Crate | `get` / `apply_field` / catalog item. Public `on`/`off` + kebab tokens. |
+| `ss2` | `ss2 get <section>` prints those keys; `ss2 set` accepts the same tokens. Usage line lists new keys. |
+| Slint proto | Same section rows, Settings English labels, crate tokens as `value`. No leftover raw store fields. |
+
+```text
+// BAD — crate has wallpaper selection; CLI and proto still dump desktop=file://…
+// BAD — proto still shows Current / New password after crate grew Change…
+// BAD — ss2 set works; proto row is Fixed / missing / wrong token
+
+// GOOD — last step of the RE slice
+// 1. catalog.rs item(s) for the new keys
+// 2. crates/ss2/src/main.rs get + set + usage
+// 3. src/main.rs fields() (+ nested pages) call the crate only
+// 4. ss2 get and proto paint the same tokens
+```
+
+Do not ship a crate-only apply. Do not leave proto on the previous layout.
+Do not add a Slint-only or CLI-only key.
+
+Proof before calling that slice complete: `ss2 get <section> [key]` matches
+`apply_field` tokens, and the proto page lists those rows (or the matching
+Enter → nested page). Restore probe flips. See `readability.mdc`.

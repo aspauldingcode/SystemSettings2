@@ -99,6 +99,27 @@ grep -q 'configurations=' /tmp/ss2-vpn.txt || fail "ss2 get vpn"
 grep -q 'power=' /tmp/ss2-bt.txt || fail "ss2 get bluetooth power"
 ok "cli battery/vpn/bluetooth get"
 
+log "CLI airdrop-handoff / login-items / displays get"
+"$SS2" get airdrop-handoff | tee /tmp/ss2-airdrop.txt
+grep -q 'discoverable=' /tmp/ss2-airdrop.txt || fail "ss2 get airdrop-handoff discoverable"
+grep -q 'handoff=' /tmp/ss2-airdrop.txt || fail "ss2 get airdrop-handoff handoff"
+"$SS2" get login-items open-at-login | tee /tmp/ss2-login.txt
+grep -q 'open-at-login=' /tmp/ss2-login.txt || fail "ss2 get login-items"
+"$SS2" get displays resolution | tee /tmp/ss2-displays.txt
+grep -q 'resolution=' /tmp/ss2-displays.txt || fail "ss2 get displays resolution"
+ok "cli airdrop/login/displays get"
+
+log "prove menu-bar / airdrop-handoff / login-items"
+bash "$ROOT/scripts/prove-menu-bar.sh" || fail "prove-menu-bar"
+bash "$ROOT/scripts/prove-airdrop-handoff.sh" || fail "prove-airdrop-handoff"
+bash "$ROOT/scripts/prove-login-items-get.sh" || fail "prove-login-items-get"
+bash "$ROOT/scripts/prove-keyboard-shortcuts.sh" || fail "prove-keyboard-shortcuts"
+bash "$ROOT/scripts/prove-keyboard-brightness.sh" || fail "prove-keyboard-brightness"
+bash "$ROOT/scripts/prove-date-time.sh" || fail "prove-date-time"
+bash "$ROOT/scripts/prove-language-region.sh" || fail "prove-language-region"
+bash "$ROOT/scripts/prove-keyboard-modifiers.sh" || fail "prove-keyboard-modifiers"
+bash "$ROOT/scripts/prove-keyboard-combos.sh" || fail "prove-keyboard-combos"
+
 log "CLI appearance accent roundtrip → defaults"
 "$SS2" set appearance accent orange >/dev/null
 ACC="$(defaults read -g AppleAccentColor)"

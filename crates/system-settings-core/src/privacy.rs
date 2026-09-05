@@ -6,13 +6,15 @@
 //! then reload `tccd`. Gatekeeper "Open Anyway" is quarantine xattr removal
 //! plus `spctl --add` when assessments stay enabled.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::user_store::output;
-use crate::{Error, Result};
+use crate::{prefs, privileged, Error, Result};
 
 const USER_TCC: &str = "Library/Application Support/com.apple.TCC/TCC.db";
 const SYSTEM_TCC: &str = "/Library/Application Support/com.apple.TCC/TCC.db";
@@ -61,7 +63,326 @@ const SERVICE_ALIASES: &[(&str, &str)] = &[
     ("notifications", "kTCCServiceNotifications"),
     ("focus", "kTCCServiceFocusStatus"),
     ("media", "kTCCServiceMediaLibrary"),
+    ("home", "kTCCServiceWillow"),
+    ("speech", "kTCCServiceSpeechRecognition"),
+    ("motion", "kTCCServiceMotion"),
+    ("local-network", "kTCCServiceLocalNetwork"),
+    ("automation", "kTCCServiceAppleEvents"),
+    ("pasteboard", "kTCCServicePasteboard"),
+    ("passkeys", "kTCCServiceWebBrowserPublicKeyCredential"),
+    ("app-management", "kTCCServiceSystemPolicyAppBundles"),
+    ("remote-desktop", "kTCCServiceRemoteDesktop"),
+    ("network-volumes", "kTCCServiceSystemPolicyNetworkVolumes"),
+    (
+        "removable-volumes",
+        "kTCCServiceSystemPolicyRemovableVolumes",
+    ),
 ];
+
+/// One Privacy & Security list row, titles copied from
+/// `SecurityPrivacyExtension` `Localizable.loctable` (`en`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PermissionGroup {
+    pub title: &'static str,
+    pub summary: &'static str,
+    pub services: &'static [&'static str],
+    pub add_alias: Option<&'static str>,
+}
+
+/// Settings sidebar / inner-pane order from `TCCServiceList.plist`.
+pub const PERMISSION_GROUPS: &[PermissionGroup] = &[
+    PermissionGroup {
+        title: "Location Services",
+        summary: "Allow the applications and services below to determine your location.",
+        services: &["kTCCServiceLocation", "kTCCServiceLiverpool"],
+        add_alias: Some("location"),
+    },
+    PermissionGroup {
+        title: "Contacts",
+        summary: "Allow the applications below to access your contacts.",
+        services: &["kTCCServiceAddressBook"],
+        add_alias: Some("contacts"),
+    },
+    PermissionGroup {
+        title: "Calendars",
+        summary: "Allow the applications below to access your calendars.",
+        services: &["kTCCServiceCalendar"],
+        add_alias: Some("calendar"),
+    },
+    PermissionGroup {
+        title: "Reminders",
+        summary: "Allow the applications below to access your reminders.",
+        services: &["kTCCServiceReminders"],
+        add_alias: Some("reminders"),
+    },
+    PermissionGroup {
+        title: "Photos",
+        summary: "Allow the applications below to access your photos.",
+        services: &["kTCCServicePhotos", "kTCCServicePhotosAdd"],
+        add_alias: Some("photos"),
+    },
+    PermissionGroup {
+        title: "Bluetooth",
+        summary: "Allow the applications below to use Bluetooth.",
+        services: &[
+            "kTCCServiceBluetoothAlways",
+            "kTCCServiceBluetoothWhileInUse",
+            "kTCCServiceBluetoothPeripheral",
+        ],
+        add_alias: Some("bluetooth"),
+    },
+    PermissionGroup {
+        title: "Local Network",
+        summary: "Allow the applications below to find and communicate with devices on your local network.",
+        services: &["kTCCServiceLocalNetwork"],
+        add_alias: Some("local-network"),
+    },
+    PermissionGroup {
+        title: "Microphone",
+        summary: "Allow the applications below to access your microphone.",
+        services: &["kTCCServiceMicrophone"],
+        add_alias: Some("microphone"),
+    },
+    PermissionGroup {
+        title: "Camera",
+        summary: "Allow the applications below to access your camera.",
+        services: &["kTCCServiceCamera"],
+        add_alias: Some("camera"),
+    },
+    PermissionGroup {
+        title: "Motion & Fitness",
+        summary: "Allow the applications below to access your motion and fitness activity.",
+        services: &["kTCCServiceMotion"],
+        add_alias: Some("motion"),
+    },
+    PermissionGroup {
+        title: "Home",
+        summary: "Allow the applications below to access home data.",
+        services: &["kTCCServiceWillow"],
+        add_alias: Some("home"),
+    },
+    PermissionGroup {
+        title: "Speech Recognition",
+        summary: "Allow the applications below to access speech recognition. Speech recognition sends recorded voice to Apple to process your requests.",
+        services: &["kTCCServiceSpeechRecognition"],
+        add_alias: Some("speech"),
+    },
+    PermissionGroup {
+        title: "Media & Apple Music",
+        summary: "Allow the applications below to access Apple Music, your music and video activity, and your media library.",
+        services: &["kTCCServiceMediaLibrary"],
+        add_alias: Some("media"),
+    },
+    PermissionGroup {
+        title: "Files & Folders",
+        summary: "Allow the applications below to access files and folders.",
+        services: &[
+            "kTCCServiceSystemPolicyDesktopFolder",
+            "kTCCServiceSystemPolicyDocumentsFolder",
+            "kTCCServiceSystemPolicyDownloadsFolder",
+            "kTCCServiceSystemPolicyNetworkVolumes",
+            "kTCCServiceSystemPolicyRemovableVolumes",
+        ],
+        add_alias: Some("documents"),
+    },
+    PermissionGroup {
+        title: "Full Disk Access",
+        summary: "Allow the applications below to access data like Mail, Messages, Safari, Home, Time Machine backups, and certain administrative settings for all users on this Mac.",
+        services: &["kTCCServiceSystemPolicyAllFiles"],
+        add_alias: Some("full-disk"),
+    },
+    PermissionGroup {
+        title: "Focus",
+        summary: "Allow the applications below to see and share your Focus status.",
+        services: &["kTCCServiceFocusStatus"],
+        add_alias: Some("focus"),
+    },
+    PermissionGroup {
+        title: "Accessibility",
+        summary: "Allow the applications below to control your computer.",
+        services: &["kTCCServiceAccessibility", "kTCCServicePostEvent"],
+        add_alias: Some("accessibility"),
+    },
+    PermissionGroup {
+        title: "Input Monitoring",
+        summary: "Allow the applications below to monitor input from your keyboard even while using other applications.",
+        services: &["kTCCServiceListenEvent"],
+        add_alias: Some("input-monitoring"),
+    },
+    PermissionGroup {
+        title: "Remote Desktop",
+        summary: "Allow applications to access the contents of your screen and audio through Remote Desktop.",
+        services: &["kTCCServiceRemoteDesktop"],
+        add_alias: Some("remote-desktop"),
+    },
+    PermissionGroup {
+        title: "Screen & System Audio Recording",
+        summary: "Allow the applications below to record the content of your screen and audio, even while using other applications.",
+        services: &["kTCCServiceScreenCapture", "kTCCServiceAudioCapture"],
+        add_alias: Some("screen-recording"),
+    },
+    PermissionGroup {
+        title: "Passkeys Access for Web Browsers",
+        summary: "Allow the applications below to see which websites and applications you have saved passkeys for.",
+        services: &["kTCCServiceWebBrowserPublicKeyCredential"],
+        add_alias: Some("passkeys"),
+    },
+    PermissionGroup {
+        title: "Automation",
+        summary: "Allow the applications below to control other applications. This will provide access to documents and data in those applications, and to perform actions with them.",
+        services: &["kTCCServiceAppleEvents"],
+        add_alias: Some("automation"),
+    },
+    PermissionGroup {
+        title: "App Management",
+        summary: "Allow the applications below to update or delete other applications.",
+        services: &["kTCCServiceSystemPolicyAppBundles"],
+        add_alias: Some("app-management"),
+    },
+    PermissionGroup {
+        title: "Developer Tools",
+        summary: "Allow the applications below to run software locally that does not meet the system’s security policy.",
+        services: &["kTCCServiceDeveloperTool"],
+        add_alias: Some("developer"),
+    },
+    PermissionGroup {
+        title: "Paste from Other Apps",
+        summary: "Allow the applications below to access pasteboard contents from other applications at any time.",
+        services: &["kTCCServicePasteboard"],
+        add_alias: Some("pasteboard"),
+    },
+];
+
+/// Settings-identical short title for a `kTCCService*` row.
+pub fn service_title(service: &str) -> &'static str {
+    group_for_service(service)
+        .map(|group| group.title)
+        .unwrap_or("Privacy")
+}
+
+pub fn service_summary(service: &str) -> &'static str {
+    group_for_service(service)
+        .map(|group| group.summary)
+        .unwrap_or("")
+}
+
+pub fn group_for_service(service: &str) -> Option<&'static PermissionGroup> {
+    PERMISSION_GROUPS
+        .iter()
+        .find(|group| group.services.iter().any(|item| *item == service))
+}
+
+/// Files & Folders / Screen inner labels from the same loctable.
+pub fn service_scope_label(service: &str) -> Option<&'static str> {
+    Some(match service {
+        "kTCCServiceSystemPolicyDesktopFolder" => "Desktop Folder",
+        "kTCCServiceSystemPolicyDocumentsFolder" => "Documents Folder",
+        "kTCCServiceSystemPolicyDownloadsFolder" => "Downloads Folder",
+        "kTCCServiceSystemPolicyNetworkVolumes" => "Network Volumes",
+        "kTCCServiceSystemPolicyRemovableVolumes" => "Removable Volumes",
+        "kTCCServicePhotosAdd" => "Add Only Access",
+        "kTCCServiceAudioCapture" => "System Audio Recording",
+        "kTCCServiceScreenCapture" => "Screen Recording",
+        _ => return None,
+    })
+}
+
+fn bundle_display_name(app: &Path) -> Option<String> {
+    let info = app.join("Contents/Info.plist");
+    let dictionary = plist::Value::from_file(info)
+        .ok()
+        .and_then(plist::Value::into_dictionary)?;
+    dictionary
+        .get("CFBundleDisplayName")
+        .or_else(|| dictionary.get("CFBundleName"))
+        .and_then(plist::Value::as_string)
+        .map(str::to_owned)
+}
+
+fn app_name_index() -> &'static HashMap<String, String> {
+    static INDEX: OnceLock<HashMap<String, String>> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let mut map = HashMap::new();
+        let mut roots = vec![
+            PathBuf::from("/Applications"),
+            PathBuf::from("/Applications/Utilities"),
+            PathBuf::from("/System/Applications"),
+            PathBuf::from("/System/Applications/Utilities"),
+            PathBuf::from("/System/Library/CoreServices"),
+        ];
+        if let Some(home) = std::env::var_os("HOME") {
+            roots.push(PathBuf::from(home).join("Applications"));
+        }
+        for root in roots {
+            let Ok(entries) = fs::read_dir(root) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.extension().and_then(|ext| ext.to_str()) != Some("app") {
+                    continue;
+                }
+                let Some(path_str) = path.to_str() else {
+                    continue;
+                };
+                let Some(id) = bundle_id(path_str) else {
+                    continue;
+                };
+                if let Some(name) = bundle_display_name(&path) {
+                    map.insert(id, name);
+                }
+            }
+        }
+        map
+    })
+}
+
+fn path_display_name(path: &str) -> String {
+    let path = Path::new(path);
+    for ancestor in path.ancestors() {
+        if ancestor.extension().and_then(|ext| ext.to_str()) == Some("app") {
+            if let Some(name) = bundle_display_name(ancestor) {
+                return name;
+            }
+            return ancestor
+                .file_stem()
+                .map(|stem| stem.to_string_lossy().into_owned())
+                .unwrap_or_else(|| path.display().to_string());
+        }
+    }
+    path.file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| path.display().to_string())
+}
+
+/// LaunchServices / bundle display name Settings shows in the app list.
+pub fn client_display_name(client: &str) -> String {
+    let client = client.trim();
+    if client.starts_with('/') {
+        return path_display_name(client);
+    }
+    if let Some(name) = app_name_index().get(client) {
+        return name.clone();
+    }
+    client
+        .rsplit('.')
+        .next()
+        .filter(|part| !part.is_empty())
+        .unwrap_or(client)
+        .to_string()
+}
+
+/// Settings hides Apple daemons that are not LaunchServices apps.
+pub fn settings_visible_client(client: &str) -> bool {
+    let client = client.trim();
+    if client.is_empty() {
+        return false;
+    }
+    if client.starts_with('/') || !client.starts_with("com.apple.") {
+        return true;
+    }
+    app_name_index().contains_key(client)
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TccGrant {
@@ -88,6 +409,9 @@ pub struct PrivacyStatus {
     pub user_grants: Vec<TccGrant>,
     pub system_grants: Vec<TccGrant>,
     pub gatekeeper_assessments: bool,
+    pub firewall: bool,
+    pub filevault: bool,
+    pub lockdown_mode: bool,
 }
 
 pub fn services() -> Vec<(&'static str, &'static str)> {
@@ -163,7 +487,11 @@ fn urlencoding_decode(value: &str) -> String {
                 continue;
             }
         }
-        out.push(if bytes[i] == b'+' { ' ' } else { value[i..].chars().next().unwrap_or(' ') });
+        out.push(if bytes[i] == b'+' {
+            ' '
+        } else {
+            value[i..].chars().next().unwrap_or(' ')
+        });
         i += value[i..].chars().next().map(|c| c.len_utf8()).unwrap_or(1);
     }
     out
@@ -188,27 +516,11 @@ fn sqlite(path: &Path, sql: &str) -> Result<String> {
 }
 
 fn sqlite_privileged(path: &Path, sql: &str) -> Result<String> {
-    if fs::metadata(path)
-        .map(|meta| meta.permissions().readonly())
-        .unwrap_or(true)
-        && !writable(path)
-    {
-        let path = path.display();
-        let escaped_sql = sql.replace('"', "\\\"");
-        let script = format!(
-            "do shell script \"/usr/bin/sqlite3 '{path}' \\\"{escaped_sql}\\\"\" with administrator privileges"
-        );
-        let output = Command::new("/usr/bin/osascript")
-            .args(["-e", &script])
-            .output()?;
-        if !output.status.success() {
-            return Err(Error::Database(
-                String::from_utf8_lossy(&output.stderr).into_owned(),
-            ));
-        }
-        return Ok(String::from_utf8_lossy(&output.stdout).into_owned());
+    if writable(path) {
+        return sqlite(path, sql);
     }
-    sqlite(path, sql)
+    let path = path.to_str().ok_or(Error::Unsupported("TCC path"))?;
+    crate::privileged::output("/usr/bin/sqlite3", &[path, sql])
 }
 
 fn writable(path: &Path) -> bool {
@@ -250,6 +562,35 @@ fn load_db(path: &Path, scope: &str) -> Vec<TccGrant> {
     .unwrap_or_default()
 }
 
+fn firewall_on() -> bool {
+    output(
+        "/usr/libexec/ApplicationFirewall/socketfilterfw",
+        &["--getglobalstate"],
+    )
+    .unwrap_or_default()
+    .to_ascii_lowercase()
+    .contains("enabled")
+}
+
+fn filevault_on() -> bool {
+    output("/usr/bin/fdesetup", &["status"])
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .contains("on")
+}
+
+fn lockdown_on() -> bool {
+    prefs::get_bool_app("com.apple.LockdownMode", "Enabled")
+        .ok()
+        .flatten()
+        .or_else(|| {
+            prefs::get_bool_app("com.apple.security.LockdownMode", "Enabled")
+                .ok()
+                .flatten()
+        })
+        .unwrap_or(false)
+}
+
 pub fn get() -> Result<PrivacyStatus> {
     let user_grants = load_db(&user_tcc_path()?, "user");
     let system_grants = load_db(Path::new(SYSTEM_TCC), "system");
@@ -257,6 +598,9 @@ pub fn get() -> Result<PrivacyStatus> {
         user_grants,
         system_grants,
         gatekeeper_assessments: gatekeeper_assessments(),
+        firewall: firewall_on(),
+        filevault: filevault_on(),
+        lockdown_mode: lockdown_on(),
     })
 }
 
@@ -338,7 +682,9 @@ fn sql_literal(value: &str) -> Result<String> {
                 || matches!(c, '.' | '_' | '-' | '/' | ' ' | ':' | '@' | '+' | ',')
         })
     {
-        return Err(Error::Unsupported("TCC client/service has unsupported characters"));
+        return Err(Error::Unsupported(
+            "TCC client/service has unsupported characters",
+        ));
     }
     Ok(value.replace('\'', "''"))
 }
@@ -369,6 +715,73 @@ pub fn resolve_client(raw: &str) -> (String, i64) {
     (raw.to_owned(), 0)
 }
 
+fn bundle_path(bundle: &str) -> Option<PathBuf> {
+    let output = Command::new("/usr/bin/mdfind")
+        .arg(format!("kMDItemCFBundleIdentifier == '{bundle}'"))
+        .output()
+        .ok()?;
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::trim)
+        .find(|line| line.ends_with(".app"))
+        .map(PathBuf::from)
+}
+
+fn codesign_requirement(path: &Path) -> Option<String> {
+    let output = Command::new("/usr/bin/codesign")
+        .args(["-d", "-r-", path.to_str()?])
+        .output()
+        .ok()?;
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stderr),
+        String::from_utf8_lossy(&output.stdout)
+    );
+    text.lines()
+        .find_map(|line| line.strip_prefix("designated => "))
+        .map(str::to_owned)
+}
+
+fn csreq_blob(client: &str) -> Option<Vec<u8>> {
+    let path = if client.starts_with('/') {
+        PathBuf::from(client)
+    } else {
+        bundle_path(client)?
+    };
+    let requirement = codesign_requirement(&path)?;
+    let dir = std::env::temp_dir();
+    let dest = dir.join(format!(
+        "ss2-csreq-{}-{}",
+        std::process::id(),
+        path.file_stem()
+            .and_then(|name| name.to_str())
+            .unwrap_or("client")
+    ));
+    let mut child = Command::new("/usr/bin/csreq")
+        .args(["-r", "-", "-b"])
+        .arg(&dest)
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .ok()?;
+    if let Some(stdin) = child.stdin.as_mut() {
+        use std::io::Write;
+        stdin.write_all(requirement.as_bytes()).ok()?;
+        stdin.write_all(b"\n").ok()?;
+    }
+    let status = child.wait().ok()?;
+    let bytes = if status.success() {
+        fs::read(&dest).ok()
+    } else {
+        None
+    };
+    let _ = fs::remove_file(&dest);
+    bytes
+}
+
+fn hex_blob(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 fn db_for_service(service: &str) -> PathBuf {
     if SYSTEM_SERVICES.contains(&service) {
         PathBuf::from(SYSTEM_TCC)
@@ -383,6 +796,7 @@ fn reload_tccd() {
 
 pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
     let service = resolve_service(service)?;
+    let csreq = csreq_blob(client);
     let (client, client_type) = resolve_client(client);
     let path = db_for_service(&service);
     if !path.exists() {
@@ -392,13 +806,22 @@ pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
     let auth = if allow { 2 } else { 0 };
+    let reason = if csreq.is_some() { 4 } else { 3 };
+    let csreq_sql = csreq
+        .as_deref()
+        .map(|bytes| format!("X'{}'", hex_blob(bytes)))
+        .unwrap_or_else(|| "NULL".into());
     let sql = format!(
         "INSERT INTO access (service, client, client_type, auth_value, auth_reason, auth_version, \
-         indirect_object_identifier, flags, last_modified) VALUES \
-         ('{service_sql}', '{client_sql}', {client_type}, {auth}, 3, 1, 'UNUSED', 0, \
-         CAST(strftime('%s','now') AS INTEGER)) \
+         csreq, indirect_object_identifier_type, indirect_object_identifier, flags, last_modified, \
+         last_reminded) VALUES \
+         ('{service_sql}', '{client_sql}', {client_type}, {auth}, {reason}, 1, {csreq_sql}, 0, \
+         'UNUSED', 0, CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER)) \
          ON CONFLICT(service, client, client_type, indirect_object_identifier) DO UPDATE SET \
-         auth_value=excluded.auth_value, last_modified=excluded.last_modified;"
+         auth_value=excluded.auth_value, auth_reason=excluded.auth_reason, \
+         csreq=COALESCE(excluded.csreq, access.csreq), \
+         indirect_object_identifier_type=0, last_modified=excluded.last_modified, \
+         last_reminded=excluded.last_reminded;"
     );
     let privileged = path.starts_with("/Library/");
     if privileged {
@@ -419,16 +842,20 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         let (service, client) = rest
             .split_once(':')
             .ok_or(Error::Unsupported("grant key is service:client"))?;
-        return set_grant(service, client, matches!(next, "on" | "allow" | "1" | "true"));
+        return set_grant(
+            service,
+            client,
+            matches!(next, "on" | "allow" | "1" | "true"),
+        );
     }
     if let Some(service) = key.strip_prefix("add:") {
         return set_grant(service, next, true);
     }
     match key {
         "add-client" => {
-            let (service, client) = next
-                .split_once(',')
-                .ok_or(Error::Unsupported("add-client expects service,path-or-bundle"))?;
+            let (service, client) = next.split_once(',').ok_or(Error::Unsupported(
+                "add-client expects service,path-or-bundle",
+            ))?;
             set_grant(service, client, true)
         }
         "revoke" => {
@@ -438,6 +865,19 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             set_grant(service, client, false)
         }
         "unblock" => unblock(next),
+        "firewall" => {
+            let flag = if matches!(next, "on") { "on" } else { "off" };
+            privileged::run(
+                "/usr/libexec/ApplicationFirewall/socketfilterfw",
+                &["--setglobalstate", flag],
+            )
+        }
+        "filevault" => Err(Error::Unsupported(
+            "FileVault enable/disable is a privileged disk op (GET only)",
+        )),
+        "lockdown-mode" => {
+            prefs::set_bool_app("com.apple.LockdownMode", "Enabled", matches!(next, "on"))
+        }
         "handle-url" => {
             let (service, client) = handle_url(next)?;
             if let Some(client) = client {
@@ -480,6 +920,33 @@ mod tests {
                 .unwrap();
         assert_eq!(service, "kTCCServiceMicrophone");
         assert_eq!(client.as_deref(), Some("com.foo.app"));
+    }
+
+    #[test]
+    fn settings_titles_match_loctable() {
+        assert_eq!(super::service_title("kTCCServiceCamera"), "Camera");
+        assert_eq!(super::service_title("kTCCServiceMicrophone"), "Microphone");
+        assert_eq!(
+            super::service_title("kTCCServiceSystemPolicyAllFiles"),
+            "Full Disk Access"
+        );
+        assert_eq!(
+            super::service_title("kTCCServiceListenEvent"),
+            "Input Monitoring"
+        );
+        assert_eq!(
+            super::service_title("kTCCServiceScreenCapture"),
+            "Screen & System Audio Recording"
+        );
+        assert_eq!(
+            super::service_scope_label("kTCCServiceSystemPolicyDesktopFolder"),
+            Some("Desktop Folder")
+        );
+        assert_eq!(super::client_display_name("com.example.MyApp"), "MyApp");
+        assert_eq!(
+            super::client_display_name("/usr/local/bin/ffmpeg"),
+            "ffmpeg"
+        );
     }
 
     #[test]

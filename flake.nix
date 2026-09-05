@@ -168,6 +168,9 @@
               nativeBuildInputs = nativeInputs;
               buildInputs = nativeInputs;
             };
+            # crate2nix does not run this crate's build.rs (helpers). The
+            # rlib compiles via option_env!; helpers are installed in
+            # systemSettings postFixup.
             system-settings-core = _: {
               nativeBuildInputs = nativeInputs;
               buildInputs = nativeInputs;
@@ -177,6 +180,64 @@
               buildInputs = nativeInputs;
             };
           };
+
+          # Sidecars cargo build.rs writes next to target/debug. Darwin only
+          # — entitled Rust twins + a tiny AppKit CGRect shim. ldid stamps
+          # the same entitlements the local ad-hoc codesign uses.
+          ss2Helpers =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              pkgs.stdenv.mkDerivation {
+                pname = "ss2-helpers";
+                version = "0.1.0";
+                src = ./crates/system-settings-core/native;
+                dontConfigure = true;
+                # Strip drops the ad-hoc signature; BiometricKit then
+                # returns zero identities (empty Touch ID list).
+                dontStrip = true;
+                nativeBuildInputs = [
+                  pkgs.ldid
+                  rustToolchain
+                ];
+                buildPhase = ''
+                  runHook preBuild
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    stmgmt.rs -o ss2-stmgmt -l objc -l framework=Foundation
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    aamgmt.rs -o ss2-aamgmt -l objc -l framework=Foundation
+                  clang -fobjc-arc -c appkit_abi.m -o appkit_abi.o
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    tidmgmt.rs -o ss2-tidmgmt -l objc -l framework=Foundation \
+                    -l framework=AppKit -l framework=AVFoundation \
+                    -l framework=CoreMedia -C link-arg=appkit_abi.o
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    usermgmt.rs -o ss2-usermgmt -l objc -l framework=Foundation \
+                    -l framework=AppKit -l framework=AVFoundation \
+                    -l framework=CoreMedia -C link-arg=appkit_abi.o
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    trackpad-demo.rs -o ss2-trackpad-demo -l objc \
+                    -l framework=Foundation -l framework=AppKit \
+                    -l framework=AVFoundation -l framework=CoreMedia \
+                    -C link-arg=appkit_abi.o
+                  runHook postBuild
+                '';
+                installPhase = ''
+                  runHook preInstall
+                  mkdir -p "$out/bin/ss2-tidmgmt.app/Contents/MacOS"
+                  cp ss2-stmgmt ss2-aamgmt ss2-usermgmt ss2-trackpad-demo "$out/bin/"
+                  cp ss2-tidmgmt "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
+                  cp tidmgmt.Info.plist "$out/bin/ss2-tidmgmt.app/Contents/Info.plist"
+                  runHook postInstall
+                '';
+                # Sign after fixup so nothing later replaces the blob.
+                postFixup = ''
+                  ldid -Stidmgmt.entitlements "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
+                  ldid -Susermgmt.entitlements "$out/bin/ss2-usermgmt"
+                  ldid -Saamgmt.entitlements "$out/bin/ss2-aamgmt"
+                  ldid -Sstmgmt.entitlements "$out/bin/ss2-stmgmt"
+                '';
+              }
+            else
+              null;
 
           cargoNix = import ./Cargo.nix {
             inherit pkgs;
@@ -190,11 +251,38 @@
           };
 
           systemSettings = cargoNix.workspaceMembers."system-settings".build.overrideAttrs (old: {
+            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+              pkgs.makeWrapper
+              pkgs.ldid
+            ];
             postFixup =
               (old.postFixup or "")
               + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
                 ${pkgs.ldid}/bin/ldid -S${systemSettingsEntitlements} \
                   "$out/bin/system-settings"
+                cp -R ${ss2Helpers}/bin/ss2-tidmgmt.app "$out/bin/"
+                cp ${ss2Helpers}/bin/ss2-stmgmt ${ss2Helpers}/bin/ss2-aamgmt \
+                  ${ss2Helpers}/bin/ss2-usermgmt ${ss2Helpers}/bin/ss2-trackpad-demo "$out/bin/"
+                chmod -R u+w \
+                  "$out/bin/ss2-tidmgmt.app" \
+                  "$out/bin/ss2-stmgmt" \
+                  "$out/bin/ss2-aamgmt" \
+                  "$out/bin/ss2-usermgmt" \
+                  "$out/bin/ss2-trackpad-demo"
+                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/tidmgmt.entitlements} \
+                  "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
+                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/usermgmt.entitlements} \
+                  "$out/bin/ss2-usermgmt"
+                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/aamgmt.entitlements} \
+                  "$out/bin/ss2-aamgmt"
+                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/stmgmt.entitlements} \
+                  "$out/bin/ss2-stmgmt"
+                wrapProgram "$out/bin/system-settings" \
+                  --set SS2_TIDMGMT_HELPER "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt" \
+                  --set SS2_USERMGMT_HELPER "$out/bin/ss2-usermgmt" \
+                  --set SS2_AAMGMT_HELPER "$out/bin/ss2-aamgmt" \
+                  --set SS2_STMGMT_HELPER "$out/bin/ss2-stmgmt" \
+                  --set SS2_TRACKPAD_DEMO "$out/bin/ss2-trackpad-demo"
               '';
             meta = (old.meta or { }) // {
               description = "Slint proto for the system-settings-core engine";

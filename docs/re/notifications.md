@@ -53,6 +53,10 @@ plists in pure Rust and exposes global policy plus sorted app bundle IDs.
 `ss2 get notifications` and Slint page `09 notifications` use only the
 crate.
 
-Writes remain open: `usernoted` owns synchronization and the appex has a
-private settings-vendor service. Direct plist writes are not claimed as
-implemented until that update protocol and flags bitfield are trapped.
+Writes (2026-09-04): the group-container plist is the store Settings
+persists. Crate writes `content_visibility` (`always`/`when-unlocked`/`never`),
+`sort_order` (`automatic`/`by-app`/`off`), `summarize_previews`,
+`play_forwarded_notifications_sounds`, nested `dnd_prefs` allow flags, and
+per-app `app:<bundle-id>` `on`/`off` (flags 0 vs existing non-zero).
+
+`ss2` / Slint use those tokens (not raw ints / `true`).

@@ -113,7 +113,9 @@ pub fn add_pppoe(device: &str, name: &str, account: &str, password: &str) -> Res
         .args(["-createpppoeservice", device, name, account, password])
         .status()?;
     if !status.success() {
-        return Err(Error::Unsupported("networksetup -createpppoeservice failed"));
+        return Err(Error::Unsupported(
+            "networksetup -createpppoeservice failed",
+        ));
     }
     Ok(())
 }
@@ -126,7 +128,9 @@ pub fn delete_pppoe(name: &str) -> Result<()> {
         .args(["-deletepppoeservice", name])
         .status()?;
     if !status.success() {
-        return Err(Error::Unsupported("networksetup -deletepppoeservice failed"));
+        return Err(Error::Unsupported(
+            "networksetup -deletepppoeservice failed",
+        ));
     }
     Ok(())
 }

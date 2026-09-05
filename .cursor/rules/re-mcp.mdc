@@ -26,6 +26,7 @@ Product path remains the same persistence Settings already commits. Hooks / Frid
 5. **agent-device** (`macos`): drive UI for verification — `open` → `snapshot -i` → act **one** control → re-snapshot. Serial mutating commands. Not the only observation channel.
 6. **Traps:** prefs / ByHost / plist / sqlite / fs / `fs_usage` / `log stream` / XPC. Before/after. Restore probe flips.
 7. **Implement** the committed store in Rust. Verify both directions: Settings flip ↔ crate read; crate write ↔ Settings snapshot (+ dump/AX still match).
+8. **Sync clients (last step).** The slice is not done until `ss2` and the Slint proto expose the same public keys/tokens/labels as the crate. See `clients-sync.mdc`.
 
 ## Inject facts (Tahoe)
 

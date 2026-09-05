@@ -8,13 +8,9 @@ use std::ptr;
 use std::sync::Mutex;
 
 use crate::appearance::{self, Theme};
-use crate::battery;
-use crate::bluetooth;
-use crate::network;
+use crate::catalog;
 use crate::sip;
-use crate::vpn;
 use crate::wallpaper;
-use crate::wifi;
 
 static LAST_ERROR: Mutex<Option<CString>> = Mutex::new(None);
 
@@ -74,7 +70,7 @@ pub extern "C" fn ss2_appearance_set_theme(theme: *const c_char) -> c_int {
     }
 }
 
-/// Same store System Settings commits. `page` is `appearance` or `wallpaper`.
+/// Same store System Settings commits. `page`/`key` match `ss2 set` / catalog.
 #[no_mangle]
 pub extern "C" fn ss2_apply(
     page: *const c_char,
@@ -88,36 +84,87 @@ pub extern "C" fn ss2_apply(
     let page = unsafe { CStr::from_ptr(page) }.to_string_lossy();
     let key = unsafe { CStr::from_ptr(key) }.to_string_lossy();
     let value = unsafe { CStr::from_ptr(value) }.to_string_lossy();
-    let r = match page.as_ref() {
-        "appearance" => appearance::apply_field(&key, &value),
-        "wallpaper" => wallpaper::apply_field(&key, &value),
-        "wifi" => wifi::apply_field(&key, &value),
-        "battery" => battery::apply_field(&key, &value),
-        "bluetooth" => bluetooth::apply_field(&key, &value),
-        "network" => network::apply_field(&key, &value),
-        "vpn" => vpn::apply_field(&key, &value),
-        "desktop-dock" => crate::desktop_dock::apply_field(&key, &value),
-        "keyboard" => crate::keyboard::apply_field(&key, &value),
-        "mouse" => crate::mouse::apply_field(&key, &value),
-        "trackpad" => crate::trackpad::apply_field(&key, &value),
-        "accessibility" => crate::accessibility::apply_field(&key, &value),
-        "spotlight" => crate::spotlight::apply_field(&key, &value),
-        "privacy" => crate::privacy::apply_field(&key, &value),
-        "notifications" => crate::notifications::apply_field(&key, &value),
-        "sound" => crate::sound::apply_field(&key, &value),
-        "focus" => crate::focus::apply_field(&key, &value),
-        _ => {
-            set_err("unknown ss2_apply page");
+    if let Some(item) = catalog::find(&page, &key) {
+        if item.access == catalog::Access::Get {
+            set_err(format!("{page}/{key} is GET"));
             return 1;
         }
-    };
-    match r {
+    } else if !catalog::known_section(&page) {
+        set_err("unknown ss2_apply page");
+        return 1;
+    }
+    match catalog::apply(&page, &key, &value) {
         Ok(()) => ok(),
         Err(e) => {
             set_err(e);
             1
         }
     }
+}
+
+fn write_cstring(out: *mut c_char, out_len: usize, body: &str) -> c_int {
+    if out.is_null() || out_len == 0 {
+        set_err("null ss2_get buffer");
+        return 1;
+    }
+    let cstr = match CString::new(body) {
+        Ok(value) => value,
+        Err(_) => {
+            set_err("get value has NUL");
+            return 1;
+        }
+    };
+    let bytes = cstr.as_bytes_with_nul();
+    if bytes.len() > out_len {
+        set_err("ss2_get buffer too small");
+        return 1;
+    }
+    unsafe {
+        ptr::copy_nonoverlapping(bytes.as_ptr(), out.cast::<u8>(), bytes.len());
+    }
+    ok()
+}
+
+/// Same tokens as `ss2 get <page> [key]`. `key` may be null for every pair.
+#[no_mangle]
+pub extern "C" fn ss2_get(
+    page: *const c_char,
+    key: *const c_char,
+    out: *mut c_char,
+    out_len: usize,
+) -> c_int {
+    if page.is_null() {
+        set_err("null ss2_get page");
+        return 1;
+    }
+    let page = unsafe { CStr::from_ptr(page) }.to_string_lossy();
+    let key = if key.is_null() {
+        None
+    } else {
+        Some(unsafe { CStr::from_ptr(key) }.to_string_lossy().into_owned())
+    };
+    let body = if let Some(key) = key.as_deref() {
+        match catalog::get_field(&page, key) {
+            Ok(value) => format!("{key}={value}"),
+            Err(e) => {
+                set_err(e);
+                return 1;
+            }
+        }
+    } else {
+        match catalog::get_pairs(&page) {
+            Ok(pairs) => pairs
+                .into_iter()
+                .map(|(k, v)| format!("{k}={v}"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+            Err(e) => {
+                set_err(e);
+                return 1;
+            }
+        }
+    };
+    write_cstring(out, out_len, &body)
 }
 
 /// `scale`: fill|crop|fit|stretch|center. `also_idle` non-zero copies into Idle.
@@ -157,4 +204,120 @@ pub extern "C" fn ss2_wallpaper_apply_all_spaces(
     also_idle: c_int,
 ) -> c_int {
     wallpaperkit_apply_all_spaces(path, scale, also_idle)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ffi::CString;
+
+    fn cstr(s: &str) -> CString {
+        CString::new(s).unwrap()
+    }
+
+    #[test]
+    fn apply_unknown_page_errors() {
+        let page = cstr("not-a-pane");
+        let key = cstr("x");
+        let value = cstr("y");
+        assert_ne!(
+            ss2_apply(page.as_ptr(), key.as_ptr(), value.as_ptr()),
+            0
+        );
+    }
+
+    #[test]
+    fn apply_get_only_discoverable_errors() {
+        let page = cstr("airdrop-handoff");
+        let key = cstr("discoverable");
+        let value = cstr("everyone");
+        assert_ne!(
+            ss2_apply(page.as_ptr(), key.as_ptr(), value.as_ptr()),
+            0
+        );
+    }
+
+    #[test]
+    fn apply_and_get_menu_bar_clock_date() {
+        let page = cstr("menu-bar");
+        let key = cstr("clock-show-date");
+        let on = cstr("on");
+        let off = cstr("off");
+        assert_eq!(ss2_apply(page.as_ptr(), key.as_ptr(), on.as_ptr()), 0);
+        let mut buf = [0i8; 64];
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let got = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert_eq!(got, "clock-show-date=on");
+        assert_eq!(ss2_apply(page.as_ptr(), key.as_ptr(), off.as_ptr()), 0);
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let restored = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert_eq!(restored, "clock-show-date=off");
+    }
+
+    #[test]
+    fn apply_and_get_handoff_restores_on() {
+        let page = cstr("airdrop-handoff");
+        let key = cstr("handoff");
+        let on = cstr("on");
+        let off = cstr("off");
+        assert_eq!(ss2_apply(page.as_ptr(), key.as_ptr(), off.as_ptr()), 0);
+        let mut buf = [0i8; 32];
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let got = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert_eq!(got, "handoff=off");
+        assert_eq!(ss2_apply(page.as_ptr(), key.as_ptr(), on.as_ptr()), 0);
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let restored = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert_eq!(restored, "handoff=on");
+    }
+
+    #[test]
+    fn get_siri_and_sound_tokens() {
+        let page = cstr("siri");
+        let key = cstr("dictation-enabled");
+        let mut buf = [0i8; 64];
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let got = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert!(
+            got == "dictation-enabled=on" || got == "dictation-enabled=off",
+            "{got}"
+        );
+        let page = cstr("sound");
+        let key = cstr("output-muted");
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let muted = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert!(
+            muted == "output-muted=on" || muted == "output-muted=off",
+            "{muted}"
+        );
+        let page = cstr("keyboard");
+        let key = cstr("fn-state");
+        assert_eq!(
+            ss2_get(page.as_ptr(), key.as_ptr(), buf.as_mut_ptr(), buf.len()),
+            0
+        );
+        let fn_state = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy();
+        assert!(
+            fn_state == "fn-state=on" || fn_state == "fn-state=off",
+            "{fn_state}"
+        );
+    }
 }
