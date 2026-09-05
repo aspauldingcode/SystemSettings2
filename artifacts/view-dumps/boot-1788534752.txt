@@ -1,0 +1,128 @@
+# ss2 recursive view dump
+# label=boot
+# pid=92516
+# time=2026-09-04 15:12:32 +0000
+
+## NSWindow count=0
+
+# view_nodes=0
+
+## Accessibility tree
+AX role=AXApplication title=System Events
+  AX role=AXMenuBar id=_NS:173
+    AX role=AXMenuBarItem title=Apple
+    AX role=AXMenuBarItem title=System Events id=_NS:178
+      AX role=AXMenu id=_NS:183
+        AX role=AXMenuItem title=About System Events id=_NS:36
+        AX role=AXMenuItem title= id=_NS:187
+        AX role=AXMenuItem title=Settings… id=_NS:188
+        AX role=AXMenuItem title= id=_NS:192
+        AX role=AXMenuItem title=Services id=_NS:193
+          AX role=AXMenu id=_NS:197
+            AX role=AXMenuItem title=Activity Monitor id=_processRequest:
+            AX role=AXMenuItem title=Allocations & Leaks id=_processRequest:
+            AX role=AXMenuItem title=File Activity id=_processRequest:
+            AX role=AXMenuItem title=System Trace id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Active Application id=_processRequest:
+            AX role=AXMenuItem title=Time Profile App Under Mouse id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Entire System id=_processRequest:
+            AX role=AXMenuItem title=Toggle Instruments Recording id=_processRequest:
+            AX role=AXMenuItem title=Services Settings… id=_configureServicesMenu:
+        AX role=AXMenuItem title= id=_NS:202
+        AX role=AXMenuItem title=Hide System Events id=_NS:76
+        AX role=AXMenuItem title=Hide Others id=_NS:90
+        AX role=AXMenuItem title=Show All id=_NS:96
+        AX role=AXMenuItem title= id=_NS:203
+        AX role=AXMenuItem title=Quit System Events id=_NS:83
+    AX role=AXMenuBarItem title=File id=_NS:205
+      AX role=AXMenu id=_NS:209
+        AX role=AXMenuItem title=New id=_NS:213
+        AX role=AXMenuItem title=Open… id=_NS:218
+        AX role=AXMenuItem title=Open Recent id=_NS:223
+          AX role=AXMenu id=_NS:227
+            AX role=AXMenuItem title=Clear Menu id=clearRecentDocuments:
+        AX role=AXMenuItem title= id=_NS:232
+        AX role=AXMenuItem title=Close id=_NS:42
+        AX role=AXMenuItem title=Close All id=closeAll:
+        AX role=AXMenuItem title=Save id=_NS:233
+        AX role=AXMenuItem title=Save As… id=_NS:238
+        AX role=AXMenuItem title=Revert id=_NS:243
+        AX role=AXMenuItem title= id=_NS:247
+        AX role=AXMenuItem title=Page Setup… id=_NS:49
+        AX role=AXMenuItem title=Print... id=_NS:56
+    AX role=AXMenuBarItem title=Edit id=_NS:248
+      AX role=AXMenu id=_NS:252
+        AX role=AXMenuItem title=Undo id=_NS:109
+        AX role=AXMenuItem title=Redo id=_NS:143
+        AX role=AXMenuItem title= id=_NS:256
+        AX role=AXMenuItem title=Cut id=_NS:116
+        AX role=AXMenuItem title=Copy id=_NS:102
+        AX role=AXMenuItem title=Paste id=_NS:129
+        AX role=AXMenuItem title=Clear id=_NS:123
+        AX role=AXMenuItem title=Select All id=_NS:136
+        AX role=AXMenuItem title= id=_NS:257
+        AX role=AXMenuItem title=Find id=_NS:258
+          AX role=AXMenu id=_NS:262
+            AX role=AXMenuItem title=Find… id=_NS:266
+            AX role=AXMenuItem title=Find Next id=_NS:271
+            AX role=AXMenuItem title=Find Previous id=_NS:276
+            AX role=AXMenuItem title=Use Selection for Find id=_NS:281
+            AX role=AXMenuItem title=Scroll to Selection id=_NS:286
+        AX role=AXMenuItem title=Spelling id=_NS:291
+          AX role=AXMenu id=_NS:295
+            AX role=AXMenuItem title=Show Spelling and Grammar id=_NS:150
+            AX role=AXMenuItem title=Check Spelling id=_NS:157
+            AX role=AXMenuItem title=Check Spelling As You Type id=_NS:164
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=AutoFill id=_NSMenuItemAutoFillIdentifier
+          AX role=AXMenu
+            AX role=AXMenuItem title=Contact… id=_handleInsertFromContactsCommand:
+            AX role=AXMenuItem title=Passwords… id=_handleInsertFromPasswordsCommand:
+            AX role=AXMenuItem title=Credit Card… id=_handleInsertFromCreditCardsCommand:
+        AX role=AXMenuItem title=Start Dictation id=startDictation:
+        AX role=AXMenuItem title=Emoji & Symbols id=orderFrontCharacterPalette:
+    AX role=AXMenuBarItem title=Window id=_NS:299
+      AX role=AXMenu id=_NS:303
+        AX role=AXMenuItem title=Fill id=_zoomFill:
+        AX role=AXMenuItem title=Center id=_zoomCenter:
+        AX role=AXMenuItem title=Enter Full Screen id=toggleFullScreen:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Move & Resize
+          AX role=AXMenu
+            AX role=AXMenuItem title=Halves
+            AX role=AXMenuItem title=Left id=_zoomLeft:
+            AX role=AXMenuItem title=Right id=_zoomRight:
+            AX role=AXMenuItem title=Top id=_zoomTop:
+            AX role=AXMenuItem title=Bottom id=_zoomBottom:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Quarters
+            AX role=AXMenuItem title=Top Left id=_zoomTopLeft:
+            AX role=AXMenuItem title=Top Right id=_zoomTopRight:
+            AX role=AXMenuItem title=Bottom Left id=_zoomBottomLeft:
+            AX role=AXMenuItem title=Bottom Right id=_zoomBottomRight:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Arrange
+            AX role=AXMenuItem title=Left & Right id=_zoomLeftAndRight:
+            AX role=AXMenuItem title=Left & Quarters id=_zoomLeftThreeUp:
+            AX role=AXMenuItem title=Right & Left id=_zoomRightAndLeft:
+            AX role=AXMenuItem title=Right & Quarters id=_zoomRightThreeUp:
+            AX role=AXMenuItem title=Top & Bottom id=_zoomTopAndBottom:
+            AX role=AXMenuItem title=Top & Quarters id=_zoomTopThreeUp:
+            AX role=AXMenuItem title=Bottom & Top id=_zoomBottomAndTop:
+            AX role=AXMenuItem title=Bottom & Quarters id=_zoomBottomThreeUp:
+            AX role=AXMenuItem title=Quarters id=_zoomQuarters:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Return to Previous Size id=_zoomUntile:
+        AX role=AXMenuItem title=Full Screen Tile
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Remove Window from Set id=_removeWindowFromStageManagerSet:
+        AX role=AXMenuItem title=Minimize id=_NS:29
+        AX role=AXMenuItem title=Minimize All id=miniaturizeAll:
+        AX role=AXMenuItem title= id=_NS:307
+        AX role=AXMenuItem title=Bring All to Front id=_NS:13
+        AX role=AXMenuItem title=Arrange in Front id=alternateArrangeInFront:
+    AX role=AXMenuBarItem title=Help id=_NS:309
+      AX role=AXMenu id=_NS:313
+        AX role=AXMenuItem title=System Events Help id=_NS:63
+
+# ax_nodes=116
