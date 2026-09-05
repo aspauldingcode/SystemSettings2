@@ -1,0 +1,13 @@
+# ss2 recursive SwiftUI view dump
+# label=boot
+# pid=5623
+# time=2026-09-04 17:55:04 +0000
+
+## NSWindow count=0
+
+# nsview_nodes=0 swiftui_mirror_nodes=0
+
+## Accessibility tree (host — includes remote ExtensionKit content)
+AX
+
+# ax_nodes=1
