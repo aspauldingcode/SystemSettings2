@@ -1,0 +1,19 @@
+# ss2 recursive SwiftUI view dump
+# label=boot
+# pid=61921
+# time=2026-09-04 17:30:16 +0000
+
+## NSWindow count=1
+
+### WINDOW[0] title=Choose a File class=NSOpenPanel visible=true sheet=false
+  VIEW class=NSRemoteView frame=(0.0,0.0 880.0x448.0) hidden=0
+  NOTE remote ExtensionKit surface — pane body is out-of-process; see AX tree below
+
+# nsview_nodes=1 swiftui_mirror_nodes=0
+
+## Accessibility tree (host — includes remote ExtensionKit content)
+AX role=AXApplication title=osascript
+  AX role=AXWindow subrole=AXDialog title=Choose a File id=open-panel
+    AX
+
+# ax_nodes=3

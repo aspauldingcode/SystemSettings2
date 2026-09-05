@@ -1,0 +1,13 @@
+# ss2 recursive view dump
+# label=boot
+# pid=52923
+# time=2026-09-04 17:25:40 +0000
+
+## NSWindow count=0
+
+# view_nodes=0
+
+## Accessibility tree
+AX
+
+# ax_nodes=1
