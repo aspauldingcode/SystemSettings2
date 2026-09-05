@@ -1,0 +1,115 @@
+# ss2 recursive SwiftUI view dump
+# label=boot
+# pid=80437
+# time=2026-09-04 20:32:42 +0000
+
+## NSWindow count=0
+
+# nsview_nodes=0 swiftui_mirror_nodes=0
+
+## Accessibility tree (host — includes remote ExtensionKit content)
+AX role=AXApplication title=System Settings
+  AX role=AXMenuBar
+    AX role=AXMenuBarItem title=Apple
+    AX role=AXMenuBarItem title=System Settings
+      AX role=AXMenu
+        AX role=AXMenuItem title=About System Settings id=menuAction:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Services
+          AX role=AXMenu
+            AX role=AXMenuItem title=Activity Monitor id=_processRequest:
+            AX role=AXMenuItem title=Allocations & Leaks id=_processRequest:
+            AX role=AXMenuItem title=File Activity id=_processRequest:
+            AX role=AXMenuItem title=System Trace id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Active Application id=_processRequest:
+            AX role=AXMenuItem title=Time Profile App Under Mouse id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Entire System id=_processRequest:
+            AX role=AXMenuItem title=Toggle Instruments Recording id=_processRequest:
+            AX role=AXMenuItem title=Services Settings… id=_configureServicesMenu:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Hide System Settings id=hide:
+        AX role=AXMenuItem title=Hide Others id=hideOtherApplications:
+        AX role=AXMenuItem title=Show All id=unhideAllApplications:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Quit System Settings id=terminate:
+    AX role=AXMenuBarItem title=Edit
+      AX role=AXMenu
+        AX role=AXMenuItem title=Undo id=undo:
+        AX role=AXMenuItem title=Redo id=redo:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Cut id=cut:
+        AX role=AXMenuItem title=Copy id=copy:
+        AX role=AXMenuItem title=Paste id=paste:
+        AX role=AXMenuItem title=Delete id=delete:
+        AX role=AXMenuItem title=Select All id=selectAll:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=AutoFill id=_NSMenuItemAutoFillIdentifier
+          AX role=AXMenu
+            AX role=AXMenuItem title=Contact… id=_handleInsertFromContactsCommand:
+            AX role=AXMenuItem title=Passwords… id=_handleInsertFromPasswordsCommand:
+            AX role=AXMenuItem title=Credit Card… id=_handleInsertFromCreditCardsCommand:
+        AX role=AXMenuItem title=Start Dictation id=startDictation:
+        AX role=AXMenuItem title=Emoji & Symbols id=orderFrontCharacterPalette:
+    AX role=AXMenuBarItem title=View
+      AX role=AXMenu
+        AX role=AXMenuItem title=Back
+        AX role=AXMenuItem title=Forward
+        AX role=AXMenuItem title=Search
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Enter Full Screen id=toggleFullScreen:
+    AX role=AXMenuBarItem title=Window
+      AX role=AXMenu
+        AX role=AXMenuItem title=Close id=performClose:
+        AX role=AXMenuItem title=Close All id=closeAll:
+        AX role=AXMenuItem title=Minimize id=performMiniaturize:
+        AX role=AXMenuItem title=Minimize All id=miniaturizeAll:
+        AX role=AXMenuItem title=Zoom id=performZoom:
+        AX role=AXMenuItem title=Zoom All id=zoomAll:
+        AX role=AXMenuItem title=Fill id=_zoomFill:
+        AX role=AXMenuItem title=Center id=_zoomCenter:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Move & Resize
+          AX role=AXMenu
+            AX role=AXMenuItem title=Halves
+            AX role=AXMenuItem title=Left id=_zoomLeft:
+            AX role=AXMenuItem title=Right id=_zoomRight:
+            AX role=AXMenuItem title=Top id=_zoomTop:
+            AX role=AXMenuItem title=Bottom id=_zoomBottom:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Quarters
+            AX role=AXMenuItem title=Top Left id=_zoomTopLeft:
+            AX role=AXMenuItem title=Top Right id=_zoomTopRight:
+            AX role=AXMenuItem title=Bottom Left id=_zoomBottomLeft:
+            AX role=AXMenuItem title=Bottom Right id=_zoomBottomRight:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Arrange
+            AX role=AXMenuItem title=Left & Right id=_zoomLeftAndRight:
+            AX role=AXMenuItem title=Left & Quarters id=_zoomLeftThreeUp:
+            AX role=AXMenuItem title=Right & Left id=_zoomRightAndLeft:
+            AX role=AXMenuItem title=Right & Quarters id=_zoomRightThreeUp:
+            AX role=AXMenuItem title=Top & Bottom id=_zoomTopAndBottom:
+            AX role=AXMenuItem title=Top & Quarters id=_zoomTopThreeUp:
+            AX role=AXMenuItem title=Bottom & Top id=_zoomBottomAndTop:
+            AX role=AXMenuItem title=Bottom & Quarters id=_zoomBottomThreeUp:
+            AX role=AXMenuItem title=Quarters id=_zoomQuarters:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Return to Previous Size id=_zoomUntile:
+        AX role=AXMenuItem title=Full Screen Tile
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Remove Window from Set id=_removeWindowFromStageManagerSet:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Bring All to Front id=arrangeInFront:
+        AX role=AXMenuItem title=Arrange in Front id=alternateArrangeInFront:
+    AX role=AXMenuBarItem title=Help
+      AX role=AXMenu
+        AX role=AXMenuItem title=System Settings Help id=showHelp:
+        AX role=AXMenuItem title=macOS Help id=menuAction:
+        AX role=AXMenuItem title=User Manual id=menuAction:
+        AX role=AXMenuItem title=macOS Support id=menuAction:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=MacBook Air Specifications id=menuAction:
+        AX role=AXMenuItem title=Hardware Support id=menuAction:
+
+# ax_nodes=103
