@@ -1,0 +1,106 @@
+# ss2 recursive view dump
+# label=boot
+# pid=62977
+# time=2026-09-04 17:30:52 +0000
+
+## NSWindow count=1
+
+### WINDOW title=Choose a File class=NSOpenPanel visible=1 sheet=0
+  VIEW class=NSRemoteView frame=(0.0,0.0 880.0x448.0) hidden=0 ident=
+
+# view_nodes=1
+
+## Accessibility tree
+AX role=AXApplication title=osascript
+  AX role=AXWindow subrole=AXDialog title=Choose a File id=open-panel
+    AX role=AXSplitGroup
+      AX role=AXScrollArea id=_NS:61
+        AX role=AXOutline desc=sidebar id=_NS:8
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Recents
+              AX role=AXImage desc=clock
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Favorites id=xSidebarHeader
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Applications
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Desktop
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Documents
+              AX role=AXImage desc=document
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Wawona_Gallery
+              AX role=AXImage desc=move
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Downloads
+              AX role=AXImage desc=Arrow Down Circle
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=nix-darwin
+              AX role=AXImage desc=move
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=.dotfiles
+              AX role=AXImage desc=move
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Locations id=xSidebarHeader
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=iCloud Drive
+              AX role=AXImage desc=iCloud
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=8amps
+              AX role=AXImage desc=home
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Macintosh HD
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Network
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Tags id=xSidebarHeader
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Resume
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Green
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Completed
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=ModernOrange
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Purple
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Red
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=Gray
+              AX role=AXImage desc=
+          AX role=AXRow subrole=AXOutlineRow
+            AX role=AXCell
+              AX role=AXStaticText value=All 
