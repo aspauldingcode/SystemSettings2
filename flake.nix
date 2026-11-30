@@ -226,7 +226,6 @@
                 # returns zero identities (empty Touch ID list).
                 dontStrip = true;
                 nativeBuildInputs = [
-                  pkgs.ldid
                   rustToolchain
                 ];
                 buildPhase = ''
@@ -260,11 +259,20 @@
                   runHook postInstall
                 '';
                 # Sign after fixup so nothing later replaces the blob.
+                # nixpkgs ldid cannot sign on current macOS (ldid.cpp:852
+                # assert, exit 1) and runHook would still let the build pass,
+                # shipping unsigned helpers with an ignored entitlements blob.
+                # Ad-hoc codesign keeps com.apple.private.* entitlements.
                 postFixup = ''
-                  ldid -Stidmgmt.entitlements "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
-                  ldid -Susermgmt.entitlements "$out/bin/ss2-usermgmt"
-                  ldid -Saamgmt.entitlements "$out/bin/ss2-aamgmt"
-                  ldid -Sstmgmt.entitlements "$out/bin/ss2-stmgmt"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements tidmgmt.entitlements "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements usermgmt.entitlements "$out/bin/ss2-usermgmt"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements aamgmt.entitlements "$out/bin/ss2-aamgmt"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements stmgmt.entitlements "$out/bin/ss2-stmgmt"
+                  /usr/bin/codesign -d --entitlements :- "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt" 2>/dev/null | grep -q com.apple.private
                 '';
               }
             else
@@ -284,13 +292,12 @@
           systemSettings = cargoNix.workspaceMembers."system-settings".build.overrideAttrs (old: {
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
               pkgs.makeWrapper
-              pkgs.ldid
             ];
             postFixup =
               (old.postFixup or "")
               + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-                ${pkgs.ldid}/bin/ldid -S${systemSettingsEntitlements} \
-                  "$out/bin/system-settings"
+                /usr/bin/codesign --force --sign - --timestamp=none \
+                  --entitlements ${systemSettingsEntitlements} "$out/bin/system-settings"
                 cp -R ${ss2Helpers}/bin/ss2-tidmgmt.app "$out/bin/"
                 cp ${ss2Helpers}/bin/ss2-stmgmt ${ss2Helpers}/bin/ss2-aamgmt \
                   ${ss2Helpers}/bin/ss2-usermgmt ${ss2Helpers}/bin/ss2-trackpad-demo "$out/bin/"
@@ -300,13 +307,17 @@
                   "$out/bin/ss2-aamgmt" \
                   "$out/bin/ss2-usermgmt" \
                   "$out/bin/ss2-trackpad-demo"
-                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/tidmgmt.entitlements} \
+                /usr/bin/codesign --force --sign - --timestamp=none \
+                  --entitlements ${./crates/system-settings-core/native/tidmgmt.entitlements} \
                   "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
-                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/usermgmt.entitlements} \
+                /usr/bin/codesign --force --sign - --timestamp=none \
+                  --entitlements ${./crates/system-settings-core/native/usermgmt.entitlements} \
                   "$out/bin/ss2-usermgmt"
-                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/aamgmt.entitlements} \
+                /usr/bin/codesign --force --sign - --timestamp=none \
+                  --entitlements ${./crates/system-settings-core/native/aamgmt.entitlements} \
                   "$out/bin/ss2-aamgmt"
-                ${pkgs.ldid}/bin/ldid -S${./crates/system-settings-core/native/stmgmt.entitlements} \
+                /usr/bin/codesign --force --sign - --timestamp=none \
+                  --entitlements ${./crates/system-settings-core/native/stmgmt.entitlements} \
                   "$out/bin/ss2-stmgmt"
                 wrapProgram "$out/bin/system-settings" \
                   --set SS2_TIDMGMT_HELPER "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt" \
@@ -326,7 +337,7 @@
           # Nearby (kTCCServiceBluetoothAlways) when using `cargo run -p ss2`.
           ss2Sign = pkgs.writeShellApplication {
             name = "ss2-sign";
-            runtimeInputs = [ pkgs.ldid ];
+            runtimeInputs = [ ];
             text = ''
               ents="${systemSettingsEntitlements}"
               signed=0
@@ -337,8 +348,9 @@
                 target/release/system-settings
               do
                 if [ -x "$bin" ]; then
-                  ldid -S"$ents" "$bin"
-                  echo "ldid signed $bin"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements "$ents" "$bin"
+                  echo "codesign signed $bin"
                   signed=1
                 fi
               done

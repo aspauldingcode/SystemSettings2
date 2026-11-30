@@ -56,7 +56,10 @@ extern "C" {
     pub fn dispatch_semaphore_wait(sem: Sem, timeout: u64) -> isize;
     pub fn dispatch_time(when: u64, delta: i64) -> u64;
     pub static mut _dispatch_main_q: u8;
-    pub fn open(path: *const c_char, oflag: c_int, mode: c_int) -> c_int;
+    // libSystem declares `open` variadic and std links it that way. A fixed
+    // 3-argument declaration now trips `invalid_runtime_symbol_definitions`
+    // (rustc 1.100+), so mirror the C prototype and pass the mode variadically.
+    pub fn open(path: *const c_char, oflag: c_int, ...) -> c_int;
     pub fn flock(fd: c_int, op: c_int) -> c_int;
     pub fn close(fd: c_int) -> c_int;
     pub fn signal(sig: c_int, handler: Option<unsafe extern "C" fn(c_int)>) -> *mut c_void;

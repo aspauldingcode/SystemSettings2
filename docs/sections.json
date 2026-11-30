@@ -91,6 +91,12 @@
       "github": {
         "issue": 1,
         "milestone": 1
+      },
+      "golden_gate_tracking": {
+        "issue": 54,
+        "milestone": "GG-00",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -108,7 +114,13 @@
         "issue": 24,
         "milestone": 7
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 55,
+        "milestone": "GG-07",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "family",
@@ -125,7 +137,13 @@
         "issue": 25,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 56,
+        "milestone": "GG-07",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "follow-up",
@@ -142,6 +160,12 @@
       "github": {
         "issue": 50,
         "milestone": 10
+      },
+      "golden_gate_tracking": {
+        "issue": 57,
+        "milestone": "GG-10",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -159,6 +183,12 @@
       "github": {
         "issue": 5,
         "milestone": 3
+      },
+      "golden_gate_tracking": {
+        "issue": 58,
+        "milestone": "GG-02",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -176,6 +206,12 @@
       "github": {
         "issue": 6,
         "milestone": 3
+      },
+      "golden_gate_tracking": {
+        "issue": 59,
+        "milestone": "GG-02",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -193,6 +229,12 @@
       "github": {
         "issue": 7,
         "milestone": 3
+      },
+      "golden_gate_tracking": {
+        "issue": 60,
+        "milestone": "GG-02",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -210,6 +252,12 @@
       "github": {
         "issue": 8,
         "milestone": 3
+      },
+      "golden_gate_tracking": {
+        "issue": 61,
+        "milestone": "GG-02",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -231,6 +279,12 @@
       "github": {
         "issue": 9,
         "milestone": 3
+      },
+      "golden_gate_tracking": {
+        "issue": 62,
+        "milestone": "GG-02",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -248,7 +302,13 @@
         "issue": 52,
         "milestone": 10
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 63,
+        "milestone": "GG-10",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "classroom",
@@ -265,7 +325,13 @@
         "issue": 51,
         "milestone": 10
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 64,
+        "milestone": "GG-10",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "general",
@@ -283,6 +349,12 @@
       "github": {
         "issue": 4,
         "milestone": 2
+      },
+      "golden_gate_tracking": {
+        "issue": 65,
+        "milestone": "GG-01",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -301,6 +373,12 @@
       "github": {
         "issue": 18,
         "milestone": 5
+      },
+      "golden_gate_tracking": {
+        "issue": 66,
+        "milestone": "GG-04",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -320,6 +398,12 @@
       "github": {
         "issue": 2,
         "milestone": 2
+      },
+      "golden_gate_tracking": {
+        "issue": 67,
+        "milestone": "GG-01",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -337,7 +421,13 @@
         "issue": 19,
         "milestone": 5
       },
-      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md"
+      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md",
+      "golden_gate_tracking": {
+        "issue": 68,
+        "milestone": "GG-04",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "desktop-dock",
@@ -355,7 +445,13 @@
         "issue": 14,
         "milestone": 5
       },
-      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts… action. Restore SM off. See docs/re/desktop-dock.md."
+      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts… action. Restore SM off. See docs/re/desktop-dock.md.",
+      "golden_gate_tracking": {
+        "issue": 69,
+        "milestone": "GG-04",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "displays",
@@ -372,7 +468,13 @@
         "issue": 15,
         "milestone": 5
       },
-      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md."
+      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md.",
+      "golden_gate_tracking": {
+        "issue": 70,
+        "milestone": "GG-04",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "menu-bar",
@@ -389,7 +491,13 @@
         "issue": 16,
         "milestone": 5
       },
-      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md."
+      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md.",
+      "golden_gate_tracking": {
+        "issue": 71,
+        "milestone": "GG-04",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "spotlight",
@@ -406,7 +514,13 @@
         "issue": 17,
         "milestone": 5
       },
-      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md."
+      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md.",
+      "golden_gate_tracking": {
+        "issue": 72,
+        "milestone": "GG-04",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "wallpaper",
@@ -425,6 +539,12 @@
       "github": {
         "issue": 3,
         "milestone": 2
+      },
+      "golden_gate_tracking": {
+        "issue": 73,
+        "milestone": "GG-01",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -442,6 +562,12 @@
       "github": {
         "issue": 10,
         "milestone": 4
+      },
+      "golden_gate_tracking": {
+        "issue": 74,
+        "milestone": "GG-03",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -459,6 +585,12 @@
       "github": {
         "issue": 11,
         "milestone": 4
+      },
+      "golden_gate_tracking": {
+        "issue": 75,
+        "milestone": "GG-03",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -476,6 +608,12 @@
       "github": {
         "issue": 12,
         "milestone": 4
+      },
+      "golden_gate_tracking": {
+        "issue": 76,
+        "milestone": "GG-03",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -493,6 +631,12 @@
       "github": {
         "issue": 13,
         "milestone": 4
+      },
+      "golden_gate_tracking": {
+        "issue": 77,
+        "milestone": "GG-03",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -510,6 +654,12 @@
       "github": {
         "issue": 21,
         "milestone": 6
+      },
+      "golden_gate_tracking": {
+        "issue": 78,
+        "milestone": "GG-06",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -528,7 +678,13 @@
         "issue": 20,
         "milestone": 5
       },
-      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md."
+      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md.",
+      "golden_gate_tracking": {
+        "issue": 79,
+        "milestone": null,
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "touch-id",
@@ -545,7 +701,13 @@
         "issue": 22,
         "milestone": 6
       },
-      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md."
+      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md.",
+      "golden_gate_tracking": {
+        "issue": 80,
+        "milestone": "GG-06",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "users-groups",
@@ -562,7 +724,13 @@
         "issue": 23,
         "milestone": 6
       },
-      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg."
+      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg.",
+      "golden_gate_tracking": {
+        "issue": 81,
+        "milestone": "GG-06",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "internet-accounts",
@@ -579,7 +747,13 @@
         "issue": 27,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 82,
+        "milestone": "GG-07",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "game-center",
@@ -596,7 +770,13 @@
         "issue": 28,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 83,
+        "milestone": "GG-07",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "icloud",
@@ -613,6 +793,12 @@
       "github": {
         "issue": 24,
         "milestone": 7
+      },
+      "golden_gate_tracking": {
+        "issue": 84,
+        "milestone": "GG-07",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -630,7 +816,13 @@
         "issue": 29,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 85,
+        "milestone": "GG-07",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "passwords",
@@ -647,7 +839,13 @@
         "issue": 26,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 86,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "headphones",
@@ -664,7 +862,13 @@
         "issue": 30,
         "milestone": 8
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 87,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "keyboard",
@@ -681,7 +885,13 @@
         "issue": 31,
         "milestone": 8
       },
-      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md."
+      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md.",
+      "golden_gate_tracking": {
+        "issue": 88,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "mouse",
@@ -698,7 +908,13 @@
         "issue": 32,
         "milestone": 8
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 89,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "trackpad",
@@ -715,7 +931,13 @@
         "issue": 33,
         "milestone": 8
       },
-      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength."
+      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength.",
+      "golden_gate_tracking": {
+        "issue": 90,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "game-controllers",
@@ -732,7 +954,13 @@
         "issue": 34,
         "milestone": 8
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 91,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "cds-dvds",
@@ -749,7 +977,13 @@
         "issue": 35,
         "milestone": 8
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 92,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "printers",
@@ -766,7 +1000,13 @@
         "issue": 36,
         "milestone": 8
       },
-      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it."
+      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it.",
+      "golden_gate_tracking": {
+        "issue": 93,
+        "milestone": "GG-08",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "home",
@@ -783,7 +1023,13 @@
         "issue": 53,
         "milestone": 10
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 94,
+        "milestone": "GG-10",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "about",
@@ -800,6 +1046,12 @@
       "github": {
         "issue": 37,
         "milestone": 9
+      },
+      "golden_gate_tracking": {
+        "issue": 95,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
       }
     },
     {
@@ -817,7 +1069,13 @@
         "issue": 38,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 96,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "storage",
@@ -834,7 +1092,13 @@
         "issue": 39,
         "milestone": 9
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 97,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "coverage",
@@ -851,7 +1115,13 @@
         "issue": 42,
         "milestone": 9
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 98,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "airdrop-handoff",
@@ -868,7 +1138,13 @@
         "issue": 40,
         "milestone": 9
       },
-      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md."
+      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md.",
+      "golden_gate_tracking": {
+        "issue": 99,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "date-time",
@@ -885,7 +1161,13 @@
         "issue": 44,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 100,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "language-region",
@@ -902,7 +1184,13 @@
         "issue": 43,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 101,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "login-items",
@@ -919,7 +1207,13 @@
         "issue": 41,
         "milestone": 9
       },
-      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md."
+      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md.",
+      "golden_gate_tracking": {
+        "issue": 102,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "sharing",
@@ -936,7 +1230,13 @@
         "issue": 45,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 103,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "startup-disk",
@@ -953,7 +1253,13 @@
         "issue": 48,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 104,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "time-machine",
@@ -970,7 +1276,13 @@
         "issue": 46,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 105,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "profiles",
@@ -987,7 +1299,13 @@
         "issue": 49,
         "milestone": 9
       },
-      "notes": "profiles list is empty; crate matches no configuration profiles."
+      "notes": "profiles list is empty; crate matches no configuration profiles.",
+      "golden_gate_tracking": {
+        "issue": 106,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     },
     {
       "id": "transfer-reset",
@@ -1004,7 +1322,13 @@
         "issue": 47,
         "milestone": 9
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "golden_gate_tracking": {
+        "issue": 107,
+        "milestone": "GG-09",
+        "state": "open",
+        "acceptance": "pending"
+      }
     }
   ]
 }

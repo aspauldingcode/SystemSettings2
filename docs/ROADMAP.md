@@ -1,4 +1,38 @@
-# Historical wave roadmap
+# Completion roadmap
+
+## Golden Gate acceptance
+
+The active program uses **12 new Golden Gate milestones** and **100 counted
+acceptance issues**, plus one Privacy rollup excluded from percentages. The
+54 sections and all 40 Privacy checklist entries are covered; build/inventory
+and release gates account for the remaining work items. Existing closed Tahoe
+milestones and issues remain historical evidence.
+
+- Live milestone links and counts: [README dashboard](../README.md#github-milestones-0--100).
+- Exact issue/milestone mapping: [github-roadmap.json](github-roadmap.json).
+- Plan only: `python3 scripts/sync-github-roadmap.py`.
+- Publish missing trackers: `python3 scripts/sync-github-roadmap.py --apply`.
+- Refresh remote acceptance: `python3 scripts/sync-github-roadmap.py --refresh`.
+
+Start with GG-00 baseline/build, then GG-01 General/Appearance/Wallpaper.
+GG-02 through GG-10 retain functional wave ordering and require GG-00/GG-01;
+GG-05 isolates all Privacy & Security work. GG-11 release acceptance depends
+on every earlier milestone. Cataloging later waves does not authorize skipping
+the current wave. No arbitrary due dates or estimated effort percentages.
+
+Progress starts at 0/100 **current-build acceptance**, not zero existing code.
+Credit only issues closed as completed after their acceptance checklists pass.
+GitHub native milestone bars count any closed issue, so a not-planned closure
+does not count in our dashboard. Blocked scope stays open. Newly discovered
+controls expand the denominator; 100% additionally requires exhaustive inventory,
+full Rust/ss2/Slint coverage, supported-host proof and release acceptance.
+
+`sections.json` preserves historical `status`/`pct` and `github` fields; the new
+`golden_gate_tracking` field names current acceptance issues. Do not overwrite
+historical evidence or confuse the two. After refreshing, review, commit and
+push all repository changes, then verify local HEAD matches upstream.
+
+## Historical wave roadmap
 
 > These completion flags record Tahoe inventory milestones, not full replacement
 > readiness. See the [README completion dashboard](../README.md#completion-dashboard)
@@ -43,11 +77,11 @@ Outer loop queue: [`docs/re/QUEUE.md`](./re/QUEUE.md). Waves 0–9 are **done**
 (sidebar inventory + crate surface). Replacement-ready leftovers:
 [`docs/re/REMAINING.md`](./re/REMAINING.md).
 
-## How to mark a pane done
+## Historical closure procedure (superseded)
 
 ```bash
 # edit docs/sections.json: status=done, pct=100, github.issue stays
 gh issue close <n> --reason completed
 ```
 
-Then update the table in this file.
+For current work, use the Golden Gate acceptance issues and full README contract above. Do not run the historical closure procedure to claim current-build completion.

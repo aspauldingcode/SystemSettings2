@@ -159,6 +159,9 @@ recycle the extension.
 | VPN / Wi-Fi / Bluetooth proto is a dump | `live()` every crate key + catalog `subsection` (`radio`/`status`/`session`) as group headers. Counts, bundle IDs, dBm, 5 rows × known SSID | Home = Settings English only. VPN: config name + connect `on`/`off`, `Add VPN Configuration…`. Wi-Fi: power, current SSID, `Details…`, Other Networks / Personal Hotspots names, Ask to join, `Advanced…`. Bluetooth: power, Discoverable, My Devices names, `Advanced…`. Nested pages own Details / Advanced. No provider / interface / count rows on home |
 | Family proto is members-only | Treated CircleCache `family-members` as the whole pane. Live home also has Add Member…, Recommended, Subscriptions, Purchase Sharing, Location Sharing | FamilyCircleUI `Localizable.loctable` `en`. Members: `FAMILY_MEMBER_ME_MARKER_FORMAT` `%@ (You)` + `member-display-label`. Add Member… = `family-meta-info.show-add-member-button` (invite XPC withheld). Subscriptions = `SubscriptionFamilyCache.subscriptionLabel.en`. Purchase Sharing = `family-share-payment-enabled` / `PURCHASE_SHARING_SETUP`. Recommended count is `FamilyCircleUI.FamilyChecklistStore` (Swift; `class_copyMethodList` empty). Location GET is FindMyLocate (`FindMyLocateSession` `cachedFriendsSharingLocationsWithMe`, `isFromGroup:`). `FMFSession.sharedInstance` is a **class** method (check meta). `FriendCacheData.data` is encrypted. Ranking JSON is config only. FamilySettings entitlements: `findmylocate.*` + `familycircle.sharing` |
 
+| `invalid_runtime_symbol_definitions` → build stops at `native/objc_rt.rs` `open` on rustc 1.100+ | Declared libSystem `open` as a fixed 3-argument fn; std links the real **variadic** prototype and rustc now denies the mismatch | Declare `pub fn open(path: *const c_char, oflag: c_int, ...) -> c_int;` in `objc_rt.rs` and pass `mode` at the call site. All five helpers + `cargo check --workspace` then build; no behavior change |
+| `nix build .#ss2-helpers` green, but `codesign -d` says **no signature** and entitlements are "invalid … OS will ignore" | nixpkgs `ldid` cannot sign on current macOS (`ldid.cpp:852 _assert(): false`, exit 1). Nix `runHook postFixup` does not fail the build, so unsigned helpers ship silently | Sign with `/usr/bin/codesign --force --sign - --timestamp=none --entitlements <ents>` in `postFixup` / `ss2-sign`, and add `codesign -d --entitlements :- <bin> \| grep -q com.apple.private` as a hard guard. Verify with `codesign -d --entitlements :-` after any Nix build |
+
 Type encodings. `availableDevices` → `BKDeviceDescriptor`, wrap it.
 Do not start Mesa op B inside op A’s finish callback.
 
@@ -221,6 +224,9 @@ on. Delete extra probe prints with password after.
 - Finger 1, login password, Watch **off** — restore or do not touch.
 - Nix flakes copy **git-tracked** files. Stage new `src/*.rs` before
   `nix run`. Helper filesets must name every `native/*.rs`.
+- Sign Nix-built helpers with `/usr/bin/codesign` (ad-hoc), never nixpkgs
+  `ldid` on current macOS; guard `postFixup` with a `codesign -d` entitlements
+  check so an unsigned helper cannot pass the build.
 - No Cursor attribution on commits.
 
 ## Living skill — write back this session
