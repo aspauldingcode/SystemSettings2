@@ -1140,7 +1140,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 
 ## Checkpoint validation
 
-Documentation links, all 54 section IDs, all 434 historical feature entries and collapsible-table structure checked on 2026-11-30. GhidraVibe health passed. `cargo check --workspace` is running for the accumulated implementation checkpoint; runtime acceptance remains untested on Golden Gate.
+Documentation links, all 54 section IDs, all 434 historical feature entries and collapsible-table structure checked on 2026-11-30. GhidraVibe health passed. `cargo check --workspace` **failed** for the accumulated implementation checkpoint: `crates/system-settings-core/native/objc_rt.rs:59` declares C `open` with a fixed third argument; the current compiler requires a variadic signature (`invalid_runtime_symbol_definitions`). This blocks the `ss2-stmgmt` helper build. Track this as an open foundation/build task; no runtime acceptance was performed on Golden Gate.
 
 ## Updating this dashboard
 
