@@ -8,11 +8,16 @@ use std::env;
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::io::Read;
 use std::sync::atomic::{AtomicPtr, Ordering};
+use std::time::{Duration, Instant};
 
 const LA_POLICY_TOUCHID_ENROLLMENT: isize = 0x3ef;
 const LA_CREDENTIAL_USER_PASSWORD: isize = -1;
 const ENROLL_STATUS: &str = "/tmp/ss2-tidmgmt-enroll.status";
 const ENROLL_LOCK: &str = "/tmp/ss2-tidmgmt-enroll.lock";
+// Live Settings 2026-09-05: 6× extendEnroll:hasUpdated: then cancel +
+// _finishEnrollmentPhaseTwo. Extend never sends finishedWithIdentity: /
+// percentCompleted:. Waiting for those left edges listening forever.
+const EDGES_DONE_UPDATES: i32 = 6;
 
 extern "C" {
     fn ss2_titled_window(title: *const c_char) -> Id;
@@ -27,6 +32,14 @@ struct EnrollState {
     done: i32,
     phase: String,
     operation: Id,
+    device: Id,
+    credset: Id,
+    identity: Id,
+    extending: bool,
+    want_extend: bool,
+    extend_after: Option<Instant>,
+    edges_from_has_updated: bool,
+    edges_updates: i32,
 }
 
 fn load_runtime() {
@@ -370,21 +383,188 @@ fn credentials(password: &str) -> Id {
     NIL
 }
 
+fn credentials_from_context(ps: Class, ctx: Id) -> Id {
+    let ext = la_externalized_context(ctx);
+    if nsdata_len(ext) > 0 {
+        return ext;
+    }
+    let mut data = NIL;
+    let rc = unsafe {
+        let f: unsafe extern "C" fn(Id, Sel, *mut Id, Id) -> i32 =
+            std::mem::transmute(objc_msgSend as *const ());
+        f(ps as Id, sel("getCredentialsData:ctp:"), &mut data, ctx)
+    };
+    if rc == 0 && nsdata_len(data) > 0 {
+        data
+    } else {
+        NIL
+    }
+}
+
+/// Settings `evaluatePolicy:0x3ef` with UI allowed. Touch ID HUD, not the
+/// proto username + password sheet and not `handlePasswordIfNecessary`.
+fn credentials_interactive() -> Id {
+    let ps = ps_class();
+    if ps.is_null() {
+        return NIL;
+    }
+    let app = unsafe { msg0(class("NSApplication") as Id, "sharedApplication") };
+    if !app.is_null() && responds(app, "setActivationPolicy:") {
+        unsafe { msg_void1(app, "setActivationPolicy:", 0isize) };
+    }
+    if !app.is_null() && responds(app, "activateIgnoringOtherApps:") {
+        unsafe { msg_void1(app, "activateIgnoringOtherApps:", 1i8) };
+    }
+    let title = CString::new("Touch ID").unwrap();
+    let window = unsafe { ss2_titled_window(title.as_ptr()) };
+    let ctx = class_new(class("LAContext"));
+    if ctx.is_null() || !responds(ctx, "evaluatePolicy:options:reply:") {
+        unsafe { ss2_window_close(window) };
+        errln("LAContext evaluatePolicy missing");
+        return NIL;
+    }
+    let sem = unsafe { dispatch_semaphore_create(0) };
+    let mut ok = 0i8;
+    let mut err = NIL;
+    let sig = CStr::from_bytes_with_nul(b"v@?B@\0").unwrap();
+    let reply = stack_block(
+        invoke_bool_err as *const _,
+        sig,
+        BoolErr {
+            ok: &mut ok,
+            err: &mut err,
+            sem,
+        },
+    );
+    unsafe {
+        msg_void3(
+            ctx,
+            "evaluatePolicy:options:reply:",
+            LA_POLICY_TOUCHID_ENROLLMENT,
+            NIL,
+            block_id(&reply),
+        );
+    }
+    if !wait_timeout_ns(sem, 60) {
+        unsafe { ss2_window_close(window) };
+        errln("Touch ID auth timed out");
+        return NIL;
+    }
+    let data = if ok != 0 {
+        credentials_from_context(ps, ctx)
+    } else {
+        errln(&format!(
+            "evaluatePolicy:LAPolicyTouchIDEnrollment error {}",
+            err_desc(err)
+        ));
+        NIL
+    };
+    unsafe { ss2_window_close(window) };
+    data
+}
+
+fn identities() -> Id {
+    unsafe { msg1(ps_class() as Id, "identitiesForUID:", getuid()) }
+}
+
+fn identity_name(ident: Id) -> String {
+    nsstring_utf8(value_for_key(ident, "name"))
+}
+
+fn identity_uuid(ident: Id) -> String {
+    let value = value_for_key(ident, "uuid");
+    if is_kind(value, "NSUUID") {
+        nsstring_utf8(unsafe { msg0(value, "UUIDString") })
+    } else {
+        nsstring_utf8(value)
+    }
+}
+
 fn identity_named(wanted: &str) -> Id {
-    let ids = unsafe { msg1(ps_class() as Id, "identitiesForUID:", getuid()) };
+    let ids = identities();
     for i in 0..array_count(ids) {
         let ident = array_at(ids, i);
-        let name = nsstring_utf8(value_for_key(ident, "name"));
-        let uuid = nsstring_utf8(value_for_key(ident, "uuid"));
-        if name == wanted || uuid == wanted {
+        if identity_name(ident) == wanted || identity_uuid(ident) == wanted {
             return ident;
         }
     }
     NIL
 }
 
+fn name_taken(name: &str, except_uuid: &str) -> bool {
+    if name.is_empty() {
+        return false;
+    }
+    let ids = identities();
+    for i in 0..array_count(ids) {
+        let ident = array_at(ids, i);
+        if identity_name(ident) == name && identity_uuid(ident) != except_uuid {
+            return true;
+        }
+    }
+    false
+}
+
+fn next_finger_name(except_uuid: &str) -> String {
+    let ps = ps_class();
+    if !ps.is_null() && responds(ps as Id, "nextIdentityName") {
+        let suggested = nsstring_utf8(unsafe { msg0(ps as Id, "nextIdentityName") });
+        if !suggested.is_empty() && !name_taken(&suggested, except_uuid) {
+            return suggested;
+        }
+    }
+    let mut n = 1u32;
+    loop {
+        let candidate = format!("Finger {n}");
+        if !name_taken(&candidate, except_uuid) {
+            return candidate;
+        }
+        n += 1;
+        if n > 64 {
+            return candidate;
+        }
+    }
+}
+
+fn ensure_unique_name(ident: Id) -> String {
+    let uuid = identity_uuid(ident);
+    let current = identity_name(ident);
+    if !current.is_empty() && !name_taken(&current, &uuid) {
+        return current;
+    }
+    let next = next_finger_name(&uuid);
+    if !ident.is_null() {
+        unsafe {
+            msg_void2(
+                ps_class() as Id,
+                "setName:forIdentity:",
+                nsstring(&next),
+                ident,
+            )
+        };
+    }
+    next
+}
+
 fn write_enroll_status(phase: &str, percent: i32, prompt: &str, detail: &str) {
-    let body = format!("phase={phase}\npercent={percent}\nprompt={prompt}\ndetail={detail}\n");
+    write_enroll_named(phase, percent, prompt, detail, "", "");
+}
+
+fn write_enroll_named(
+    phase: &str,
+    percent: i32,
+    prompt: &str,
+    detail: &str,
+    name: &str,
+    uuid: &str,
+) {
+    let mut body = format!("phase={phase}\npercent={percent}\nprompt={prompt}\ndetail={detail}\n");
+    if !name.is_empty() {
+        body.push_str(&format!("name={name}\n"));
+    }
+    if !uuid.is_empty() {
+        body.push_str(&format!("uuid={uuid}\n"));
+    }
     let _ = std::fs::write(ENROLL_STATUS, body);
 }
 
@@ -398,6 +578,11 @@ fn publish_state(st: &EnrollState) {
             percent = 100;
             prompt = "Touch ID is Ready";
             detail = "Your fingerprint can be used to unlock your Mac.";
+        }
+        "name" => {
+            percent = 100;
+            prompt = "Name your fingerprint";
+            detail = "";
         }
         "cancel" => {
             prompt = "Enrollment cancelled.";
@@ -437,8 +622,12 @@ fn apply_progress_info(this: Id, info: Id) {
         st.percent = p;
     }
     let component = unsafe { msg0_i(value_for_key(info, "currentPrimaryComponentID"), "integerValue") };
-    if component >= 2 || st.percent >= 67 {
+    if st.extending || component >= 2 {
         st.phase = "edges".into();
+    }
+    if st.extending && st.percent >= 100 {
+        finish_edges(this);
+        return;
     }
     publish_state(st);
 }
@@ -448,8 +637,12 @@ unsafe extern "C" fn sink_percent(this: Id, _cmd: Sel, _op: Id, percent: isize) 
     if percent > 0 {
         st.percent = percent as i32;
     }
-    if percent >= 67 && st.phase != "ready" {
+    if st.extending && st.phase != "ready" {
         st.phase = "edges".into();
+    }
+    if st.extending && st.percent >= 100 {
+        finish_edges(this);
+        return;
     }
     publish_state(st);
 }
@@ -458,29 +651,78 @@ unsafe extern "C" fn sink_progress_info(this: Id, _cmd: Sel, _op: Id, info: Id) 
     apply_progress_info(this, info);
 }
 
-unsafe extern "C" fn sink_finished(this: Id, _cmd: Sel, _op: Id, _ident: Id) {
+fn retain(obj: Id) -> Id {
+    if obj.is_null() {
+        NIL
+    } else {
+        unsafe { msg0(obj, "retain") }
+    }
+}
+
+unsafe extern "C" fn sink_finished(this: Id, _cmd: Sel, op: Id, ident: Id) {
     let st = sink_state(this);
-    st.phase = "ready".into();
-    st.percent = 100;
-    st.done = 1;
-    publish_state(st);
+    if st.done != 0 {
+        return;
+    }
+    if !ident.is_null() {
+        st.identity = retain(ident);
+    }
+    if !st.extending {
+        // Free Mesa before extend. Starting extend inside this callback
+        // left the first op on the sensor — lift/place then did nothing.
+        if !op.is_null() && responds(op, "cancel") {
+            msg_void0(op, "cancel");
+        }
+        st.want_extend = true;
+        // Settings: _cancelEnrollmentAndRestart: then ~400ms
+        // _showEnrollmentPhaseTwo / _startExtendEnrollOperation.
+        st.extend_after = Some(Instant::now() + Duration::from_millis(400));
+        st.phase = "edges".into();
+        // Same write as phase flip. Leaving place's 100 here makes the
+        // proto treat every rim ring as done for ~400ms.
+        st.percent = 0;
+        publish_state(st);
+        return;
+    }
+    finish_edges(this);
 }
 
 unsafe extern "C" fn sink_failed(this: Id, _cmd: Sel, _op: Id, reason: isize) {
-    errln(&format!("enroll failed reason={reason}"));
     let st = sink_state(this);
-    if reason == 0 {
+    if st.done != 0 {
+        return;
+    }
+    if st.want_extend && !st.extending {
+        errln(&format!("ignore center-op cancel fail reason={reason}"));
+        return;
+    }
+    errln(&format!("enroll failed reason={reason}"));
+    if st.extending {
+        // Center print already committed. Same as Settings skip on phase two.
+        finish_edges(this);
+    } else if reason == 0 {
         st.phase = "cancel".into();
         st.done = 3;
+        publish_state(st);
     } else {
         st.phase = "fail".into();
         st.done = 2;
+        publish_state(st);
     }
-    publish_state(st);
 }
 
 unsafe extern "C" fn sink_interrupted(this: Id, _cmd: Sel) {
     let st = sink_state(this);
+    if st.done != 0 {
+        return;
+    }
+    if st.want_extend && !st.extending {
+        return;
+    }
+    if st.extending && st.edges_updates >= EDGES_DONE_UPDATES {
+        finish_edges(this);
+        return;
+    }
     st.phase = "interrupted".into();
     st.done = 4;
     publish_state(st);
@@ -489,38 +731,125 @@ unsafe extern "C" fn sink_interrupted(this: Id, _cmd: Sel) {
     }
 }
 
-unsafe extern "C" fn sink_result(this: Id, _cmd: Sel, result: Id, _details: Id, _client: Id) {
+unsafe extern "C" fn sink_result(this: Id, _cmd: Sel, result: Id, _details: Id, _client: u64) {
     let code = if responds(result, "integerValue") {
         msg0_i(result, "integerValue")
     } else {
         0
     };
     let st = sink_state(this);
+    if st.done != 0 {
+        return;
+    }
+    if st.want_extend && !st.extending && code >= 6 {
+        return;
+    }
+    if st.extending && st.edges_updates >= EDGES_DONE_UPDATES {
+        finish_edges(this);
+        return;
+    }
     if code == 3 {
-        st.phase = "ready".into();
-        st.percent = 100;
-        st.done = 1;
+        if st.extending {
+            finish_edges(this);
+        }
     } else if code == 1 || code == 2 {
-        if code == 2 {
+        if code == 2 && !st.extending {
             st.phase = "edges".into();
         }
+        publish_state(st);
     } else if code >= 6 {
         st.phase = "fail".into();
         st.done = 2;
+        publish_state(st);
+    }
+}
+
+unsafe extern "C" fn sink_update(this: Id, _cmd: Sel, update: Id, _client: u64) {
+    apply_progress_info(this, update);
+}
+
+fn finish_edges(this: Id) {
+    let st = sink_state(this);
+    if st.done != 0 {
+        return;
+    }
+    // Settings: last hasUpdated → cancel extend → _finishEnrollmentPhaseTwo.
+    // Set done before cancel so fail/interrupt from that cancel is ignored.
+    st.phase = "name".into();
+    st.percent = 100;
+    st.done = 1;
+    st.want_extend = false;
+    publish_state(st);
+    if !st.operation.is_null() && responds(st.operation, "cancel") {
+        unsafe { msg_void0(st.operation, "cancel") };
+    }
+}
+
+fn bump_edges(this: Id, updated: bool) {
+    let st = sink_state(this);
+    if !st.extending || st.done != 0 {
+        return;
+    }
+    st.phase = "edges".into();
+    if updated {
+        st.edges_updates += 1;
+        st.percent = ((st.edges_updates * 100) / EDGES_DONE_UPDATES).min(100);
+    }
+    if st.edges_updates >= EDGES_DONE_UPDATES {
+        finish_edges(this);
+        return;
     }
     publish_state(st);
 }
 
-unsafe extern "C" fn sink_update(this: Id, _cmd: Sel, update: Id, _client: Id) {
-    apply_progress_info(this, update);
+unsafe extern "C" fn sink_extend_updated(this: Id, _cmd: Sel, _op: Id, updated: i8) {
+    // Settings edges progress: BKUI extendEnroll:hasUpdated: (BOOL).
+    sink_state(this).edges_from_has_updated = true;
+    bump_edges(this, updated != 0);
 }
 
-unsafe extern "C" fn sink_status2(this: Id, _cmd: Sel, message: Id, _client: Id) {
-    apply_progress_info(this, message);
+unsafe extern "C" fn sink_status2(this: Id, _cmd: Sel, message: u32, _client: u64) {
+    // BKOperation statusMessage:client: is (unsigned, Q). Old v@:@@ IMP
+    // treated finger-on `1` as an object pointer and killed the helper.
+    // Live Settings 2026-09-05: 74/73 fire with extendEnroll:hasUpdated:
+    // after each edges rest; 63 finger-on, 64/90 lift.
+    let (extending, from_has) = {
+        let st = sink_state(this);
+        (st.extending, st.edges_from_has_updated)
+    };
+    if !extending {
+        return;
+    }
+    match message {
+        73 | 74 if !from_has => bump_edges(this, true),
+        63 | 64 | 73 | 74 | 90 => {
+            let st = sink_state(this);
+            st.phase = "edges".into();
+            publish_state(st);
+        }
+        _ => {}
+    }
 }
 
-unsafe extern "C" fn sink_status3(this: Id, _cmd: Sel, message: Id, _details: Id, _client: Id) {
-    apply_progress_info(this, message);
+unsafe extern "C" fn sink_status3(this: Id, _cmd: Sel, _message: u32, details: Id, _client: u64) {
+    if !details.is_null() && responds(details, "progress") {
+        apply_progress_info(this, details);
+    }
+}
+
+unsafe extern "C" fn sink_match(this: Id, _cmd: Sel, result: Id, details: Id, _client: u64) {
+    let st = sink_state(this);
+    if !st.extending {
+        return;
+    }
+    if !details.is_null() && responds(details, "progress") {
+        apply_progress_info(this, details);
+        return;
+    }
+    if !result.is_null() && st.percent < 20 {
+        st.percent = 20;
+        publish_state(st);
+    }
 }
 
 fn register_sink_class() -> Class {
@@ -559,14 +888,16 @@ fn register_sink_class() -> Class {
             "v@:@q",
         );
         add("operationInterrupted", sink_interrupted as *const (), "v@:");
-        add("enrollResult:details:client:", sink_result as *const (), "v@:@@@");
-        add("enrollUpdate:client:", sink_update as *const (), "v@:@@");
-        add("statusMessage:client:", sink_status2 as *const (), "v@:@@");
+        add("enrollResult:details:client:", sink_result as *const (), "v@:@@Q");
+        add("enrollUpdate:client:", sink_update as *const (), "v@:@Q");
+        add("statusMessage:client:", sink_status2 as *const (), "v@:IQ");
         add(
             "statusMessage:details:client:",
             sink_status3 as *const (),
-            "v@:@@@",
+            "v@:I@Q",
         );
+        add("matchResult:details:client:", sink_match as *const (), "v@:@@Q");
+        add("extendEnroll:hasUpdated:", sink_extend_updated as *const (), "v@:@c");
         objc_registerClassPair(cls);
     }
     cls
@@ -580,6 +911,14 @@ fn new_sink() -> Id {
         done: 0,
         phase: "place".into(),
         operation: NIL,
+        device: NIL,
+        credset: NIL,
+        identity: NIL,
+        extending: false,
+        want_extend: false,
+        extend_after: None,
+        edges_from_has_updated: false,
+        edges_updates: 0,
     });
     ivar_set_id(obj, "_state", Box::into_raw(st) as Id);
     obj
@@ -605,31 +944,9 @@ fn read_password_stdin() -> String {
     buf.trim().to_string()
 }
 
-fn touchid_device(err: &mut Id) -> Id {
-    let mgr = class("BKDeviceManager");
-    if !mgr.is_null() && responds(mgr as Id, "availableDevices") {
-        let devs = unsafe { msg0(mgr as Id, "availableDevices") };
-        for i in 0..array_count(devs) {
-            let dev = array_at(devs, i);
-            if is_kind(dev, "BKDeviceTouchID") {
-                return dev;
-            }
-            let desc = nsstring_utf8(unsafe { msg0(msg0(dev, "class"), "description") });
-            if desc.contains("TouchID") {
-                return dev;
-            }
-        }
-        if array_count(devs) > 0 {
-            return array_at(devs, 0);
-        }
-    }
-    let desc_cls = class("BKDeviceDescriptor");
+fn device_from_descriptor(desc: Id, err: &mut Id) -> Id {
     let device_cls = class("BKDevice");
-    if desc_cls.is_null() || device_cls.is_null() {
-        return NIL;
-    }
-    let desc = unsafe { msg1(desc_cls as Id, "deviceDescriptorForType:", 1isize) };
-    if desc.is_null() {
+    if device_cls.is_null() || desc.is_null() {
         return NIL;
     }
     unsafe {
@@ -642,6 +959,124 @@ fn touchid_device(err: &mut Id) -> Id {
             err,
         )
     }
+}
+
+fn touchid_device(err: &mut Id) -> Id {
+    let ps = ps_class();
+    if !ps.is_null() && responds(ps as Id, "touchIDDevice") {
+        let device = unsafe { msg0(ps as Id, "touchIDDevice") };
+        if is_kind(device, "BKDevice") {
+            return device;
+        }
+    }
+    let mgr = class("BKDeviceManager");
+    if !mgr.is_null() && responds(mgr as Id, "availableDevices") {
+        let items = unsafe { msg0(mgr as Id, "availableDevices") };
+        for i in 0..array_count(items) {
+            let item = array_at(items, i);
+            if is_kind(item, "BKDevice") {
+                return item;
+            }
+            if is_kind(item, "BKDeviceDescriptor") {
+                let device = device_from_descriptor(item, err);
+                if !device.is_null() {
+                    return device;
+                }
+            }
+        }
+    }
+    let desc_cls = class("BKDeviceDescriptor");
+    if desc_cls.is_null() {
+        return NIL;
+    }
+    let desc = unsafe { msg1(desc_cls as Id, "deviceDescriptorForType:", 1isize) };
+    device_from_descriptor(desc, err)
+}
+
+fn start_bk_operation(op: Id, sink: Id, credset: Id, user_id: Option<u32>, identity: Id) -> bool {
+    if op.is_null() {
+        return false;
+    }
+    if let Some(uid) = user_id {
+        if responds(op, "setUserID:") {
+            unsafe { msg_void1(op, "setUserID:", uid) };
+        }
+    }
+    if !identity.is_null() && responds(op, "setIdentity:") {
+        unsafe { msg_void1(op, "setIdentity:", identity) };
+    }
+    if nsdata_len(credset) > 0 && responds(op, "setCredentialSet:") {
+        unsafe { msg_void1(op, "setCredentialSet:", credset) };
+    }
+    if responds(op, "setDelegate:") {
+        unsafe { msg_void1(op, "setDelegate:", sink) };
+    }
+    if responds(op, "setQueue:") {
+        unsafe { msg_void1(op, "setQueue:", std::ptr::addr_of_mut!(_dispatch_main_q) as Id) };
+    }
+    if !responds(op, "startWithError:") {
+        return false;
+    }
+    let mut err = NIL;
+    let started = unsafe {
+        let f: unsafe extern "C" fn(Id, Sel, *mut Id) -> i8 =
+            std::mem::transmute(objc_msgSend as *const ());
+        f(op, sel("startWithError:"), &mut err)
+    } != 0;
+    if !started {
+        errln(&format!("enroll start failed: {}", err_desc(err)));
+    }
+    started
+}
+
+fn start_extend_enroll(sink: Id, ident: Id) -> bool {
+    let mut ident = ident;
+    if ident.is_null() {
+        return false;
+    }
+    let uuid = identity_uuid(ident);
+    if !uuid.is_empty() {
+        let listed = identity_named(&uuid);
+        if !listed.is_null() {
+            ident = listed;
+        }
+    }
+    let st = sink_state(sink);
+    if st.device.is_null() || !responds(st.device, "createExtendEnrollTouchIDOperationWithError:") {
+        return false;
+    }
+    let mut err = NIL;
+    let op = unsafe {
+        let f: unsafe extern "C" fn(Id, Sel, *mut Id) -> Id =
+            std::mem::transmute(objc_msgSend as *const ());
+        f(
+            st.device,
+            sel("createExtendEnrollTouchIDOperationWithError:"),
+            &mut err,
+        )
+    };
+    if op.is_null() {
+        errln(&format!(
+            "createExtendEnrollTouchIDOperation failed: {}",
+            err_desc(err)
+        ));
+        return false;
+    }
+    if !start_bk_operation(op, sink, st.credset, None, ident) {
+        return false;
+    }
+    st.operation = op;
+    st.extending = true;
+    st.want_extend = false;
+    st.extend_after = None;
+    st.phase = "edges".into();
+    st.percent = 0;
+    publish_state(st);
+    let sec = security_shared();
+    if !sec.is_null() && responds(sec, "updateEnrollmentState") {
+        unsafe { msg_void0(sec, "updateEnrollmentState") };
+    }
+    true
 }
 
 fn enroll_lock() -> i32 {
@@ -713,61 +1148,43 @@ fn enroll() -> i32 {
         return 2;
     }
     let sink = new_sink();
-    sink_state(sink).operation = op;
+    {
+        let st = sink_state(sink);
+        st.operation = op;
+        st.device = device;
+        st.credset = credset;
+    }
     SINK.store(sink, Ordering::SeqCst);
     unsafe {
         signal(SIGTERM, Some(enroll_signal));
         signal(SIGINT, Some(enroll_signal));
     }
-    if responds(op, "setUserID:") {
-        unsafe { msg_void1(op, "setUserID:", nsnumber_uid(getuid())) };
-    }
-    if responds(op, "setCredentialSet:") {
-        unsafe { msg_void1(op, "setCredentialSet:", credset) };
-    }
-    if responds(op, "setDelegate:") {
-        unsafe { msg_void1(op, "setDelegate:", sink) };
-    }
-    if responds(op, "setQueue:") {
-        unsafe { msg_void1(op, "setQueue:", std::ptr::addr_of_mut!(_dispatch_main_q) as Id) };
-    }
-    let mut started = false;
-    if responds(op, "startWithError:") {
-        started = unsafe {
-            let f: unsafe extern "C" fn(Id, Sel, *mut Id) -> i8 =
-                std::mem::transmute(objc_msgSend as *const ());
-            f(op, sel("startWithError:"), &mut err)
-        } != 0;
-    } else if responds(op, "startWithReply:") {
-        started = true;
-        let sem = unsafe { dispatch_semaphore_create(0) };
-        let mut reply_err = NIL;
-        let sig = CStr::from_bytes_with_nul(b"v@?@\0").unwrap();
-        let block = stack_block(
-            invoke_id as *const _,
-            sig,
-            IdSlot {
-                value: &mut reply_err,
-                sem,
-            },
-        );
-        unsafe { msg_void1(op, "startWithReply:", block_id(&block)) };
-        let _ = sem;
-        if !reply_err.is_null() {
-            errln(&format!("enroll start reply: {}", err_desc(reply_err)));
-            let st = sink_state(sink);
-            st.phase = "fail".into();
-            st.done = 2;
-            publish_state(st);
-        }
-    }
-    if !started {
-        errln(&format!("enroll start failed: {}", err_desc(err)));
+    // setUserID: is unsigned int (v20@0:8I16), not NSNumber.
+    if !start_bk_operation(op, sink, credset, Some(unsafe { getuid() }), NIL) {
         write_enroll_status("fail", 0, "Touch ID enrollment failed.", "");
         return 2;
     }
     publish_state(sink_state(sink));
     while sink_state(sink).done == 0 {
+        let (want_extend, ident) = {
+            let st = sink_state(sink);
+            let due = st
+                .extend_after
+                .map(|t| Instant::now() >= t)
+                .unwrap_or(true);
+            (st.want_extend && !st.extending && due, st.identity)
+        };
+        if want_extend {
+            sink_state(sink).want_extend = false;
+            sink_state(sink).extend_after = None;
+            if !start_extend_enroll(sink, ident) {
+                let st = sink_state(sink);
+                st.phase = "name".into();
+                st.percent = 100;
+                st.done = 1;
+                publish_state(st);
+            }
+        }
         runloop_spin(0.1);
     }
     let st = sink_state(sink);
@@ -777,11 +1194,22 @@ fn enroll() -> i32 {
             if !sec.is_null() && responds(sec, "updateEnrollmentState") {
                 unsafe { msg_void0(sec, "updateEnrollmentState") };
             }
-            write_enroll_status(
-                "ready",
+            if st.identity.is_null() {
+                let ids = identities();
+                let n = array_count(ids);
+                if n > 0 {
+                    st.identity = array_at(ids, n - 1);
+                }
+            }
+            let name = ensure_unique_name(st.identity);
+            let uuid = identity_uuid(st.identity);
+            write_enroll_named(
+                "name",
                 100,
-                "Touch ID is Ready",
-                "Your fingerprint can be used to unlock your Mac.",
+                "Name your fingerprint",
+                "",
+                &name,
+                &uuid,
             );
             0
         }
@@ -848,34 +1276,48 @@ fn set_window_flag(sel_name: &str, on: bool) -> i32 {
 
 fn set_flag(which: &str, on: bool, password: &str) -> i32 {
     match which {
-        "stores" => {
-            return set_window_flag("setCanUseTouchIDForStores:inWindow:completionHandler:", on)
+        "unlock" | "applepay" => set_biometric_flag(which, on, password),
+        "stores" => set_window_flag("setCanUseTouchIDForStores:inWindow:completionHandler:", on),
+        "autofill" => set_window_flag("setCanUseTouchIDForAutofill:inWindow:completionHandler:", on),
+        "fast-user-switching" => set_window_flag(
+            "setCanUseTouchIDForFastUserSwitching:inWindow:completionHandler:",
+            on,
+        ),
+        _ => {
+            errln(&format!("unknown flag {which}"));
+            1
         }
-        "autofill" => {
-            return set_window_flag("setCanUseTouchIDForAutofill:inWindow:completionHandler:", on)
-        }
-        "fast-user-switching" => {
-            return set_window_flag(
-                "setCanUseTouchIDForFastUserSwitching:inWindow:completionHandler:",
-                on,
-            )
-        }
-        _ => {}
     }
+}
+
+/// Settings wraps these in `handlePasswordIfNecessary` on a real pane
+/// window (`setCanUseTouchIDForComputerUnlock/ApplePay:inWindow:`). That
+/// sheet is username + password. Proto toggles are `on`/`off` — write the
+/// same `PSBiometricIdentity` store without hosting that sheet.
+fn set_biometric_flag(which: &str, on: bool, password: &str) -> i32 {
     let ps = ps_class();
     if ps.is_null() {
         errln("PSBiometricIdentity missing");
         return 2;
     }
-    let data = credentials(password);
+    let data = if password.is_empty() {
+        if on {
+            credentials_interactive()
+        } else {
+            NIL
+        }
+    } else {
+        credentials(password)
+    };
+    if on && data.is_null() {
+        errln("Touch ID auth failed");
+        return 3;
+    }
     let mut err = NIL;
     let sel_name = match which {
         "unlock" => "setUnlockEnabled:forUserId:data:error:",
         "applepay" => "setApplePayEnabled:forUserId:data:error:",
-        _ => {
-            errln(&format!("unknown flag {which}"));
-            return 1;
-        }
+        _ => return 1,
     };
     unsafe {
         let f: unsafe extern "C" fn(Id, Sel, i8, u32, Id, *mut Id) =
@@ -883,10 +1325,77 @@ fn set_flag(which: &str, on: bool, password: &str) -> i32 {
         f(ps as Id, sel(sel_name), on as i8, getuid(), data, &mut err);
     }
     if !err.is_null() {
+        if !on && password.is_empty() {
+            let window_sel = match which {
+                "unlock" => "setCanUseTouchIDForComputerUnlock:inWindow:completionHandler:",
+                "applepay" => "setCanUseTouchIDForApplePay:inWindow:completionHandler:",
+                _ => {
+                    errln(&format!("{which} failed: {}", err_desc(err)));
+                    return 3;
+                }
+            };
+            return set_window_flag(window_sel, false);
+        }
         errln(&format!("{which} failed: {}", err_desc(err)));
         return 3;
     }
+    if which == "unlock" {
+        let sec = security_shared();
+        if !sec.is_null() && responds(sec, "setUserRecordTouchIDUnlockEnabled:") {
+            unsafe { msg_void1(sec, "setUserRecordTouchIDUnlockEnabled:", on as i8) };
+        }
+    }
     0
+}
+
+fn set_watch_window(on: bool, device: Id, mgr: Id) -> i32 {
+    let sec = security_shared();
+    let sel_name = "toggleAutoUnlockState:forDevice:usingManager:inWindow:statusUpdate:";
+    if sec.is_null() || !responds(sec, sel_name) {
+        errln("SecurityShared toggleAutoUnlockState missing");
+        return 2;
+    }
+    let title = CString::new("Apple Watch").unwrap();
+    let window = unsafe { ss2_titled_window(title.as_ptr()) };
+    let sem = unsafe { dispatch_semaphore_create(0) };
+    let mut err = NIL;
+    let sig = CStr::from_bytes_with_nul(b"v@?@\0").unwrap();
+    let block = stack_block(
+        invoke_id as *const _,
+        sig,
+        IdSlot {
+            value: &mut err,
+            sem,
+        },
+    );
+    unsafe {
+        msg_void5(
+            sec,
+            sel_name,
+            on as i8,
+            device,
+            mgr,
+            window,
+            block_id(&block),
+        );
+    }
+    let mut result = 0i32;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+    while unsafe { dispatch_semaphore_wait(sem, DISPATCH_TIME_NOW) } != 0
+        && deadline.elapsed() < std::time::Duration::from_secs(120)
+    {
+        runloop_spin(0.05);
+    }
+    let timed_out = unsafe { dispatch_semaphore_wait(sem, DISPATCH_TIME_NOW) } != 0
+        && deadline.elapsed() >= std::time::Duration::from_secs(120);
+    if timed_out {
+        result = 4;
+    } else if is_kind(err, "NSError") {
+        errln(&format!("{sel_name} failed: {}", err_desc(err)));
+        result = 3;
+    }
+    unsafe { ss2_window_close(window) };
+    result
 }
 
 fn set_watch(on: bool, wanted: &str, password: &str) -> i32 {
@@ -905,19 +1414,18 @@ fn set_watch(on: bool, wanted: &str, password: &str) -> i32 {
     }
     let mgr = alloc_init(class("SFAutoUnlockManager"));
     if on {
-        if password.is_empty() {
-            errln("apple-watch on needs the login password");
-            return 3;
+        if !password.is_empty() {
+            unsafe {
+                msg_void2(
+                    mgr,
+                    "enableAutoUnlockWithDevice:passcode:",
+                    match_dev,
+                    nsstring(password),
+                )
+            };
+            return 0;
         }
-        unsafe {
-            msg_void2(
-                mgr,
-                "enableAutoUnlockWithDevice:passcode:",
-                match_dev,
-                nsstring(password),
-            )
-        };
-        return 0;
+        return set_watch_window(true, match_dev, mgr);
     }
     let sem = unsafe { dispatch_semaphore_create(0) };
     let mut err = NIL;
@@ -1000,7 +1508,30 @@ fn unset_password(oldp: &str) -> i32 {
     0
 }
 
-fn delete_fingerprint(name: &str) -> i32 {
+fn verify_login_password(password: &str) -> bool {
+    if password.is_empty() {
+        return false;
+    }
+    let user = current_adm_user();
+    if user.is_null() {
+        errln("ADMUser missing");
+        return false;
+    }
+    unsafe { msg1_bool(user, "verifyPassword:", nsstring(password)) }
+}
+
+fn delete_fingerprint(name: &str, password: &str) -> i32 {
+    if password.is_empty() {
+        errln("delete-fingerprint needs login password");
+        return 5;
+    }
+    if !verify_login_password(password) {
+        errln(&format!(
+            "verifyPassword rejected for {}",
+            login_name()
+        ));
+        return 6;
+    }
     let ident = identity_named(name);
     if ident.is_null() {
         errln(&format!("fingerprint not found: {name}"));
@@ -1011,12 +1542,22 @@ fn delete_fingerprint(name: &str) -> i32 {
 }
 
 fn rename_fingerprint(current: &str, next: &str) -> i32 {
+    let name = next.trim();
+    if name.is_empty() {
+        errln("fingerprint name empty");
+        return 3;
+    }
     let ident = identity_named(current);
     if ident.is_null() {
         errln(&format!("fingerprint not found: {current}"));
         return 3;
     }
-    unsafe { msg_void2(ps_class() as Id, "setName:forIdentity:", nsstring(next), ident) };
+    let uuid = identity_uuid(ident);
+    if name_taken(name, &uuid) {
+        errln("fingerprint name already used");
+        return 8;
+    }
+    unsafe { msg_void2(ps_class() as Id, "setName:forIdentity:", nsstring(name), ident) };
     0
 }
 
@@ -1024,10 +1565,10 @@ fn usage() {
     errln("ss2-tidmgmt status");
     errln("ss2-tidmgmt password-set <old> <new>");
     errln("ss2-tidmgmt password-unset <old>");
-    errln("ss2-tidmgmt unlock|applepay on|off <password>");
+    errln("ss2-tidmgmt unlock|applepay on|off");
     errln("ss2-tidmgmt stores|autofill|fast-user-switching on|off");
     errln("ss2-tidmgmt apple-watch on|off <id-or-name> [password]");
-    errln("ss2-tidmgmt delete-fingerprint <name-or-uuid>");
+    errln("ss2-tidmgmt delete-fingerprint <name-or-uuid> <password>");
     errln("ss2-tidmgmt rename-fingerprint <name-or-uuid> <new-name>");
     errln("ss2-tidmgmt enroll   # login password on stdin; no Apple GUI");
 }
@@ -1043,8 +1584,12 @@ fn main() {
         "status" => print_status(),
         "password-set" if args.len() >= 4 => set_password(&args[2], &args[3]),
         "password-unset" if args.len() >= 3 => unset_password(&args[2]),
-        "unlock" | "applepay" if args.len() >= 4 => {
-            set_flag(&args[1], args[2] == "on", &args[3])
+        "unlock" | "applepay" if args.len() >= 3 => {
+            set_flag(
+                &args[1],
+                args[2] == "on",
+                args.get(3).map(String::as_str).unwrap_or(""),
+            )
         }
         "stores" | "autofill" | "fast-user-switching" if args.len() >= 3 => {
             set_flag(&args[1], args[2] == "on", "")
@@ -1054,7 +1599,11 @@ fn main() {
             &args[3],
             args.get(4).map(String::as_str).unwrap_or(""),
         ),
-        "delete-fingerprint" if args.len() >= 3 => delete_fingerprint(&args[2]),
+        "delete-fingerprint" if args.len() >= 4 => delete_fingerprint(&args[2], &args[3]),
+        "delete-fingerprint" => {
+            errln("delete-fingerprint needs login password");
+            5
+        }
         "rename-fingerprint" if args.len() >= 4 => rename_fingerprint(&args[2], &args[3]),
         "enroll" => enroll(),
         _ => {

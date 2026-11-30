@@ -1,0 +1,254 @@
+---
+name: macos-settings-re
+description: >
+  Reverse a macOS System Settings pane or control to 100% in system-settings-core
+  (inject, dump, trap, Frida, entitled Rust helper, ss2 + Slint sync). Use when
+  reversing, RE, injecting, dumping views, trapping prefs, attaching Frida,
+  opening an appex, implementing get/apply_field, Touch ID / Wallpaper / Wi-Fi /
+  Screen Time / users, or claiming a section is done. Also use when the user
+  names a Settings English label, a store key, or a nested sheet.
+---
+
+# macOS System Settings → Rust
+
+Read this skill **before** catalog, inject, Frida, crate write, or “100%”.
+Essay + ceiling: `docs/re/LEARNINGS.md`. Loop: `docs/RE-WORKFLOW.md`.
+Inject: `docs/re/views/INJECT-SWIFTUI.md`.
+
+Host: Tahoe 26.5.x, SIP off, arm64e. Product: `system-settings-core`.
+Clients: `ss2` + Slint. Hooks/Frida = discovery only.
+
+## Do first
+
+```
+Task Progress:
+- [ ] Read this skill (now)
+- [ ] vibe_health — say so if HTTP down; do not block
+- [ ] Disk catalog (loctable / Info.plist / strings)
+- [ ] Inject dump host + appex (follow NSRemoteView)
+- [ ] One-control trap + restore
+- [ ] Frida only if store or call order still blank
+- [ ] Ghidra for IMP/ABI only
+- [ ] Implement committed store (helper only if AMFI refuses)
+- [ ] Both-way verify (Settings ↔ crate)
+- [ ] Sync catalog + ss2 + Slint (same tokens)
+- [ ] File docs/re/<id>.md + features.json
+- [ ] Restore host baseline
+```
+
+Skip a layer only when a cheaper layer already named the store.
+
+Wallpaper: **port** `macos-wallpaper-daemon-rse`. Do not re-RE.
+
+## Non-negotiable
+
+1. Product is the **store**, not Apple chrome. Same commit Settings writes.
+2. Open → snapshot → guess is **not** RE. AX + Ghidra name candidates.
+   Inject + Frida + before/after trap name the commit.
+3. Public edge: `on`/`off` + kebab. Store ints stay in the section module.
+4. Prefer crate write (`wifi.rs`). Entitled **Rust** sidecar
+   (`native/*.rs` + `.entitlements`) only when AMFI refuses unsigned
+   (`4097`, empty identities, `NotPrivileged`). No new `.m`/`.swift`.
+5. Live Settings is the spec (loctable English, Frida call order).
+6. Crate-only apply is not done. Last step = clients-sync.
+7. No host defaults (`8amps`, uid `503`, Finger/Watch UUID, `$HOME`).
+   Resolve live user or **error**.
+8. Product Rust never `osascript`. Finish the trace file before product
+   patches. One control per trap. Restore probes.
+
+`sections.json` `pct: 100` can be sidebar inventory. Replacement-ready =
+dump + trap + crate + both-way AX + clients in sync.
+
+## Fastest order
+
+```
+0. vibe_health
+1. Disk catalog          5–15 min   stop: label + bundle exist
+2. Inject dump           5–15 min   stop: nested tree in artifacts/view-dumps/
+3. One-control trap      5–20 min   stop: before/after on one store
+4. Frida if blank       15–45 min   stop: named selector + args
+5. Ghidra IMP/ABI       as needed   HTTP down → strings / .tbd / Malimite
+6. Implement store
+7. Both-way verify + restore
+8. Sync ss2 + Slint
+```
+
+### Commands that work
+
+```text
+open x-apple.systempreferences:<bundle>
+
+# Apple Account devices — AuthKit, not AADeviceList
+# SS2_AAMGMT_DUMP=1 prints AKRemoteDevice selectors; never bake host names
+target/debug/build/system-settings-core-*/out/ss2-aamgmt devices
+
+# Family member Apple Account photos — FAProfilePictureStore, not Images
+# SS2_AAMGMT_DUMP=1 prints FAProfilePictureStore selectors
+target/debug/build/system-settings-core-*/out/ss2-aamgmt family-photos
+
+# Family home extras — FMFSession location token + checklist count (when present)
+# SS2_AAMGMT_DUMP=1 prints FMFSession / FAFamilyViewContext / checklist classes
+target/debug/build/system-settings-core-*/out/ss2-aamgmt family-home
+
+# arm64e Swift dylib — Rust cdylib is rejected by dyld
+bash crates/system-settings-hook/native/build-swiftui-dump.sh
+env DYLD_INSERT_LIBRARIES=$PWD/target/debug/libss2_swiftui_dump.dylib \
+  SS2_VIEW_DUMP_DIR=$PWD/artifacts/view-dumps \
+  SS2_HOOK_LOG=/tmp/ss2-hook.log \
+  SS2_VIEW_DUMP_REQUEST=/tmp/ss2-dump.request \
+  "/System/Applications/System Settings.app/Contents/MacOS/System Settings" &
+echo '<pane>' > /tmp/ss2-dump.request
+
+# Frida: keep stdin open or CLI exits and drops hooks
+# Attach the APPEX pid, not only System Settings (NSRemoteView)
+sleep 86400 | sudo -n /tmp/ss2-frida-tools/bin/frida -p <appex-pid> \
+  -l artifacts/frida/<slice>.js -o /tmp/ss2-re/<slice>.log
+
+# agent-device: open app, then URL. Serial mutate. Confirm bundle id.
+# com.apple.systempreferences — not Agent Device Runner
+```
+
+Re-resolve appex pid after Settings relaunch. First Frida attach can
+recycle the extension.
+
+## What works best (use this ranking)
+
+1. Loctable / AX English first. Do not invent copy.
+2. Inject dump of the **nested** sheet (home AX is the sidebar).
+3. Narrow Frida, persist session, log to file. Method-only. No XPC/notify
+   interpose on an appex unless a prior session proved it safe.
+4. One live user session as spec for stateful sheets (enroll, pairing).
+5. Trap + restore. Host baseline is part of the method.
+6. Entitled Rust twin when AMFI says no. `objc_rt` + `rustc` + codesign.
+7. Ghidra as partner, not opener. `LAPolicy` immediates, IMP encodings.
+8. agent-device for drive/verify only.
+
+**Do not start with:** Ghidra-only ship; AX-only plausible plist; broad
+`log stream`; hook every `BK*`; proto chrome before crate token;
+`osascript` on the product path.
+
+## Failure table
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Catalog says 100% after an OS upgrade, but setters remain withheld | Inventory milestones and GET-only/identify rows were marked verified; old-build proof was treated as current | Preserve historical proof, record current OS/build, inventory missing controls before calculating percentages, and track Rust, Slint and current-build bidirectional acceptance separately in README |
+| Crash on first event | Wrong IMP (`v@:@@` vs `v@:IQ`) | Encoding from live method, not selector words |
+| BiometricKit error 1 | `setUserID:` got `NSNumber` | `unsigned int` / `getuid()` |
+| createEnroll nil | Descriptor as device | `touchIDDevice` or `deviceWithDescriptor:error:` |
+| Edges / op B deaf | Started inside finish cb | Cancel → ~400ms → start; ignore cancel fail |
+| Edges never finish / no name sheet | Waited for extend `finishedWithIdentity:` / `percentCompleted:` — those do **not** fire. Settings: 6× `extendEnroll:hasUpdated:` YES → cancel → `_finishEnrollmentPhaseTwo` | Count hasUpdated YES; at 6 cancel + phase `name`. Ignore fail/interrupt after `done`. Cap-at-95 forever is the bug |
+| Edges glyph flashes “done” | `phase=edges` published with place’s `percent=100` for ~400ms; rim shader treats 100 as every ring lit | Zero percent in the same status write as the phase flip. Rim: inner rings stay at rest until `name` |
+| Proto sidebar ≠ Settings | Flat catalog dump; Passwords / About / Software Update as top-level; no plist groups | `Sidebar124.plist` groups; `shown()` hides hardware-absent; General `hosted_bundles` only as Enter children. No third-party catch-all (Wawona) |
+| Apple Account hub labels wrong | Used AppleIDSettings `NAVIGATION_*` (`Name, Phone, Email` / `Password & Security`) | Live pane is AppleAccountUI `SPYGLASS_SPECIFIER_*`: Personal Information, Sign-In & Security, Payment & Shipping. iCloud nested = iCloudSettings `TITLE_SAVED_TO_ICLOUD` + dataclass toggles |
+| Apple Account devices hardcoded | MobileMeAccounts / informationcache have no device name list | `AADeviceList` + `AAAccountManager` (delegate, `refreshDeviceList`). `initWithAccountManager:` / `initWithAccount:` throw if the manager is not AIDA (`objectForKeyedSubscript:` on NSArray). Never bake this host's device names |
+| Apple Account photo missing | No photo in informationcache / MobileMeAccounts | `~/Library/Caches/AAProfilePicture_<AccountUUID>.png`. UUID = live `MobileMeAccounts` `AccountUUID`. Login `dscl Picture` is fallback only. Never bake this host's UUID |
+| Apple Account photo is 8-ball / login pic | `~/Library/Caches/AAProfilePicture_<UUID>.png` is Setup Assistant's copy of the **local** user picture. Live Settings writes the iCloud photo into the AppleIDSettings container | `~/Library/Containers/com.apple.systempreferences.AppleIDSettings/Data/Library/Caches/com.apple.systempreferences.AppleIDSettings/AAProfilePicture_<AccountUUID>.png`. Never `dscl Picture` / JPEGPhoto. Never SetupAssistant or `~/Library/Caches` root |
+| Family member photo missing / same as login | CircleCache has no image blob. `FamilyCircle/Images` + `getMemberPhoto` are Address Book / login 8-ball | Settings Family uses **`FAProfilePictureStore`**. `initWithFamilyCircle:` then `fetchProfileImagesWithCompletion:` (spin main runloop) then `profilePictureForFamilyMember:pictureDiameter:` (CGFloat `d`). Returns **NSData** (not NSImage). `is-me` GET still AppleIDSettings container. Others: helper `ss2-aamgmt family-photos` → `FamilyCircle/ss2-member-photos/<altDSID>.png`. Public `member-picture:<altDSID>`. Never Images / leftover-assign / `dscl` |
+| Family photos are 8-ball / local login pic | `FamilyCircle/Images/<altDSID>` and `familycircled` `getMemberPhoto` are `fallbackToLocalAddressBook:YES`. `AAUIProfilePictureStore` class is **missing**. `fetchFamilyPhoto…` completion is empty from the helper | Do not use Images or getMemberPhoto. `FAProfilePictureStore` is the live Settings class (AppleIDSettings string `sharedProfilePictureStoreForAccount:` is a different store). Reject bytes equal to `~/Library/Caches/AAProfilePicture_*.png`, SetupAssistant, or `FamilyCircle/Images/*`. Prefetch must `wait_timeout` + runloop spin — semaphore-only on main deadlocks |
+| Apple Account devices empty / -4404 / -7042 | `AADeviceList` still `AppleAccount.Error -4404` after AIDA init. AuthKit `-7042` = `AKDeviceListRequestContext` missing `setAltDSID:`. Default helper TTL 3s can miss the first AuthKit fetch | `AKAppleIDAuthenticationController deviceListWithContext:error:` + context `setAltDSID:` from `ACAccount` `accountPropertyForKey:altDSID`. Result is `AKDeviceListResponse.deviceList` of `AKRemoteDevice` (`name`, `model`, `serialNumber`). Do **not** `valueForKey:` — `NSUnknownKeyException`. Skip `AADeviceList` unless AuthKit empty. `helper_devices` uses a 15s timeout |
+| Apple Account device subtitle is product type | `AKRemoteDevice.model` is `MacBookAir10,1` / `Mac14,2` / `iPhone15,2`. SIMachineAttributes is stale (no Apple Silicon `Mac14,*`). SystemProfiler CPU Names is **this Mac's serial only** | `general::marketing_family`: classic prefix (`MacBookAir`/`iPhone`/`Watch`) then CoreTypes `com.apple.device-model-code` → `com.apple.macbookair-*`. `Mac14,2` → MacBook Air. Do not bake `hw.model` |
+| Family present=off on a Family Mac | Guessed “no second Apple ID” | `FamilyCircle/CircleCache.plist` `is-member-of-family` + `family-members`. Role kebab: organizer/adult/child |
+| Frida ready, no hits | stdin EOF | `sleep 86400 \| frida` or `--eternalize` |
+| Dump stops at remote | Host-only inject | Follow into appex |
+| `nix run` E0583 | Untracked `mod` file | `git add` before flake copy |
+| Empty identities | Strip unsigned helper | `dontStrip`; resign |
+| Remove click flips other row | List shrink + same tap | Defer refresh; match Settings auth |
+| Proto unlock / Watch toggle: `needs login-password` | Crate demanded AUTH / `on,password`. Window setter hosts `handlePasswordIfNecessary` (username + password). Empty `data` is BiometricKit error 1 | Public `on`/`off`. Helper `evaluatePolicy:0x3ef` **with UI** (Touch ID HUD) → `externalizedContext` → `setUnlockEnabled/setApplePayEnabled`. Not proto `auth`. Watch ON: `toggleAutoUnlockState:…inWindow:`. Do not enable Watch in tests |
+| Accent chrome lags / not instant | Wrote `AppleAccentColor` + `AppleColorPreferencesChangedNotification` only. AppKit keeps `globalCachedAccentColor` until `NSColorSetUserAccentColor` | `NSColorSetUserAccentColor(NSUserAccentColor, YES)` (`void (i64, u8)`). Graphite `-1`, Multicolor `-3` (or `-2` if `NSUserAccentHasHardwareColor`). Then Variant string + `AppleAquaColorVariantChanged` + `NSSystemColorPreferencesChangedNotification` + ColorPreferences. Prefs-only is not enough |
+| Proto rows look center-aligned | Slint `HorizontalLayout { alignment: center }` **disables stretch**. Label + value pack in the middle | Field + sidebar rows: `alignment: stretch`. Label `horizontal-alignment: left` + stretch 1. Value `horizontal-alignment: right`. Keep hub photo `center` |
+| VPN / Wi-Fi / Bluetooth proto is a dump | `live()` every crate key + catalog `subsection` (`radio`/`status`/`session`) as group headers. Counts, bundle IDs, dBm, 5 rows × known SSID | Home = Settings English only. VPN: config name + connect `on`/`off`, `Add VPN Configuration…`. Wi-Fi: power, current SSID, `Details…`, Other Networks / Personal Hotspots names, Ask to join, `Advanced…`. Bluetooth: power, Discoverable, My Devices names, `Advanced…`. Nested pages own Details / Advanced. No provider / interface / count rows on home |
+| Family proto is members-only | Treated CircleCache `family-members` as the whole pane. Live home also has Add Member…, Recommended, Subscriptions, Purchase Sharing, Location Sharing | FamilyCircleUI `Localizable.loctable` `en`. Members: `FAMILY_MEMBER_ME_MARKER_FORMAT` `%@ (You)` + `member-display-label`. Add Member… = `family-meta-info.show-add-member-button` (invite XPC withheld). Subscriptions = `SubscriptionFamilyCache.subscriptionLabel.en`. Purchase Sharing = `family-share-payment-enabled` / `PURCHASE_SHARING_SETUP`. Recommended count is `FamilyCircleUI.FamilyChecklistStore` (Swift; `class_copyMethodList` empty). Location GET is FindMyLocate (`FindMyLocateSession` `cachedFriendsSharingLocationsWithMe`, `isFromGroup:`). `FMFSession.sharedInstance` is a **class** method (check meta). `FriendCacheData.data` is encrypted. Ranking JSON is config only. FamilySettings entitlements: `findmylocate.*` + `familycircle.sharing` |
+
+Type encodings. `availableDevices` → `BKDeviceDescriptor`, wrap it.
+Do not start Mesa op B inside op A’s finish callback.
+
+## Playbook — one control
+
+1. **Name** from loctable / live AX (Settings English).
+2. **Dump** the sheet (inject; follow appex).
+3. **Trap** one flip; restore.
+4. **Frida** only if trap missed store or call order.
+5. **Map** store ordinal → kebab / `on`/`off` in the section module.
+6. **Implement** crate `get` / `apply_field`. Helper only if AMFI refuses.
+7. **Prove** Settings → crate and crate → Settings.
+8. **Sync** catalog + `ss2` + Slint. Same tokens.
+9. **File** `docs/re/<id>.md` + `features.json` (`verified` after 7–8).
+10. **Restore** host baseline.
+
+Do not skip 3 or 8. Do not mark verified because proto opened.
+
+## Clients last
+
+| Surface | Must |
+| --- | --- |
+| Crate | `get` / `apply_field` / catalog. Public `on`/`off` + kebab |
+| `ss2` | Same keys + tokens on get/set + usage |
+| Slint | Same rows, Settings English labels, crate tokens as `value` |
+
+## Tools
+
+| Tool | Use | Do not |
+| --- | --- | --- |
+| Inject dylib | View tree + prefs listen | Product apply |
+| Frida | Mystery setters, ops, IMP proof | XPC spray; product path |
+| agent-device | Drive / verify AX | Sole observation channel |
+| GhidraVibe | IMP, immediates, decompile | Block slice if HTTP down |
+| `ss2` / Slint | Public surface | Invent keys; format `Enabled` / `1` |
+| `native/*.rs` | AMFI-gated classes | New Settings `.m`/`.swift` |
+
+MCP: `user-agent-device`, `user-ghidra-vibe` (`vibe_health` first),
+`user-ghidra`, inject scripts under `crates/system-settings-hook/native/`.
+
+## Touch ID (pattern)
+
+Live enroll on the **appex**: `createEnroll` → `setUserID:` uid → place
+`percentCompleted` → `finishedWithIdentity:` →
+`_cancelEnrollmentAndRestart:` → ~400ms → `_startExtendEnrollOperation`
+→ `setCredentialSet:` + `setIdentity:` (no uid) →
+`extendEnroll:hasUpdated:` + `statusMessage` 63/64/73/74/90.
+**Edges end:** 6× `hasUpdated:` YES → Settings **cancels** extend →
+`_finishEnrollmentPhaseTwo`. No extend `finishedWithIdentity:`. Helper
+must count updates and finish; do not wait for percent 100 on the op.
+
+Delete requires login password (`verifyPassword:`). Settings copy:
+`Enter the password for “%@” to remove this fingerprint.`
+
+Do not delete Finger 1. Do not change login password. Do not turn Watch
+on. Delete extra probe prints with password after.
+
+## Host / flake
+
+- Finger 1, login password, Watch **off** — restore or do not touch.
+- Nix flakes copy **git-tracked** files. Stage new `src/*.rs` before
+  `nix run`. Helper filesets must name every `native/*.rs`.
+- No Cursor attribution on commits.
+
+## Living skill — write back this session
+
+This file is the wall log. Next agent reads it first.
+
+When this session learns a **new method**, a **faster/safer path**, or
+hits a wall and finds a route **around or through** it: update **this
+file** before the slice is done. Do not wait for the user to ask. Do
+not leave the workaround only in chat.
+
+Canonical path: `.agents/skills/macos-settings-re/SKILL.md`
+(Cursor/Claude `SKILL.md` are symlinks). Essay: `docs/re/LEARNINGS.md`.
+
+| Learned | Write |
+| --- | --- |
+| Symptom → cause → fix | **Failure table** (one row) |
+| Faster / safer order | **Fastest order** or **What works best** |
+| Command that actually works | **Commands that work** |
+| Host / flake / AMFI / IMP landmine | **Host / flake** or failure table |
+| Longer why / ceiling / ranking change | `docs/re/LEARNINGS.md` |
+
+Rules: append or tighten. Do not erase a still-true row. Keep this
+file under 500 lines; move story to LEARNINGS. One wall → one row
+another agent can act on (symptom, cause, fix).
+
+## More
+
+- Full essay: [learnings.md](learnings.md) (same as `docs/re/LEARNINGS.md`)
+- Rules: `.cursor/rules/re-skill.mdc`, `re-mcp.mdc`, `clients-sync.mdc`,
+  `readability.mdc`, `entitled-rust-helpers.mdc`, `no-host-assumptions.mdc`

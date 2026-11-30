@@ -363,8 +363,22 @@ pub fn set_glass(style: GlassStyle) -> Result<()> {
 }
 
 pub fn set_accent(color: AccentColor) -> Result<()> {
-    // Trapped 2026-09-02: Graphite writes Accent=-1 Aqua=6.
-    // Multicolor *deletes* AppleAccentColor (absent), Aqua stays 1.
+    // AppKit `NSUserAccentColor`: Graphite=-1, Multicolor=-2/-3, named 0…6.
+    // `NSColorSetUserAccentColor` writes Accent+Aqua, updates
+    // `globalCachedAccentColor`, posts `AppleAquaColorVariantChanged`.
+    // Prefs-only left chrome on the previous color until relaunch.
+    let key = match color {
+        AccentColor::Graphite => -1,
+        AccentColor::Multicolor => crate::appkit_color::multicolor_key(),
+        AccentColor::Red => 0,
+        AccentColor::Orange => 1,
+        AccentColor::Yellow => 2,
+        AccentColor::Green => 3,
+        AccentColor::Blue => 4,
+        AccentColor::Purple => 5,
+        AccentColor::Pink => 6,
+    };
+    crate::appkit_color::set_user_accent(key);
     match color {
         AccentColor::Graphite => {
             prefs::set_i32("AppleAquaColorVariant", 6)?;
@@ -374,19 +388,15 @@ pub fn set_accent(color: AccentColor) -> Result<()> {
             prefs::set_i32("AppleAquaColorVariant", 1)?;
             prefs::remove("AppleAccentColor")?;
         }
-        other => {
+        AccentColor::Red
+        | AccentColor::Orange
+        | AccentColor::Yellow
+        | AccentColor::Green
+        | AccentColor::Blue
+        | AccentColor::Purple
+        | AccentColor::Pink => {
             prefs::set_i32("AppleAquaColorVariant", 1)?;
-            let n = match other {
-                AccentColor::Red => 0,
-                AccentColor::Orange => 1,
-                AccentColor::Yellow => 2,
-                AccentColor::Green => 3,
-                AccentColor::Blue => 4,
-                AccentColor::Purple => 5,
-                AccentColor::Pink => 6,
-                _ => 4,
-            };
-            prefs::set_i32("AppleAccentColor", n)?;
+            prefs::set_i32("AppleAccentColor", key as i32)?;
         }
     }
     // Settings also commits AppleAccentColorVariant (RGB string). Leaving it
@@ -399,6 +409,8 @@ pub fn set_accent(color: AccentColor) -> Result<()> {
             }
         }
     }
+    notify::post(notify::APPLE_AQUA_VARIANT)?;
+    notify::post(notify::NS_SYSTEM_COLOR)?;
     notify::post(notify::APPLE_COLOR)
 }
 

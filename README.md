@@ -5,15 +5,1158 @@
 [![Nix](https://img.shields.io/badge/built%20with-nix-5277C3.svg)](./flake.nix)
 [![Slint](https://img.shields.io/badge/ui-slint-2373ad.svg)](https://slint.dev)
 
-A **Rust settings engine** for macOS, plus a tiny Slint lab UI.
+A **Rust settings library** plus **System Settings 2**, a Slint frontend intended to demonstrate every public settings API. Other developers can build their own clients using `system-settings-core` and its C ABI.
 
-The product is `system-settings-core`: the same stores System Settings writes (plist, sqlite, XPC, agents). The Slint window is a prototype that only maps sections the crate already implements. Other languages and UIs consume the C ABI.
+The target is complete functional parity with Apple’s System Settings: every pane, nested sheet, permission, device-specific option and action. Settings behavior belongs in Rust; Slint and `ss2` call the same API. Apple’s SwiftUI/ExtensionKit hosting architecture is a reverse-engineering target, not a frontend dependency.
 
-Not an Apple chrome clone. Every System Settings pane is in the [section map](./docs/SECTIONS.md) and will be reversed to 100%.
+## Completion dashboard
 
-**Author:** [Alex Spaulding](https://github.com/aspauldingcode) ([@aspauldingcode](https://github.com/aspauldingcode))
+**Audit: 2026-11-30. Target: Golden Gate (user-provided name). This host reports macOS 27.2.1, build 26B131 via `sw_vers`.** Previous catalog baseline: Tahoe 26.5.1 (25F80). This update audits repository evidence; it does not certify current-OS runtime behavior.
 
----
+**Replacement readiness: incomplete; percentage unknown until the current-OS control inventory is complete.** No pane is newly certified Golden Gate-complete by this audit. Existing working Touch ID, password, wallpaper and other paths remain real progress; they need version-specific regression proof, not a rewrite from zero.
+
+`docs/sections.json` and the old wave roadmap say `done`/`100%` for inventory milestones. [Remaining-work notes](docs/re/REMAINING.md) explicitly distinguish those flags from replacement readiness. Some feature manifests label identify-only or GET-only rows `verified`. These historical flags must never become a whole-product completion percentage.
+
+| Measure | Current status | Completion requirement |
+| --- | --- | --- |
+| Section coverage | All existing catalog entries tracked below | Current OS sidebar, hosted panes and conditional panes reconciled |
+| Existing controls | Per-feature historical states retained below | Full inventory includes missing controls, not only implemented ones |
+| Rust library | Substantial implementation; partial and withheld paths remain | Every observable operation, state and error has a supported API |
+| Slint demo + ss2 | Existing clients; full parity audit pending | Every public settings API reachable with the same keys, tokens and semantics |
+| Golden Gate | Host version identified; behavioral revalidation pending | Evidence bound to OS build, hardware, account and authorization context |
+| Privacy & Security | Generic permission management exists; complete parity pending | Every category, scope, authorization and actual target-app behavior proven |
+| GhidraVibe | `vibe_health` passed; analysis engine 5.14.2-headless | Use the custom fork’s dyld import/inspection/decompilation for framework RE |
+| Published status | README is the human-facing progress dashboard | Update, commit and push all changes after each progress checkpoint |
+
+## Zero → complete
+
+Stages are gates per control, not estimates of percentage complete. Existing work can enter at the stage its evidence supports. Keep the existing wave ordering; this README catalogs later waves without authorizing premature implementation.
+
+| Gate | Trackable deliverable | Exit evidence | Status |
+| --- | --- | --- | --- |
+| 0 — Foundation | Rust crate, C ABI, Slint, ss2, observers and build tooling | Existing source and foundation manifest | Historical implementation exists; portability audit open |
+| 1 — Version baseline | Record OS/build, app/appex/framework identities, dyld cache, hardware and account conditions | Versioned inventory; Tahoe → Golden Gate added/renamed/moved/removed diff | Host identified; full diff open |
+| 2 — Exhaustive inventory | Sidebar + General children + every nested sheet, picker, action and hidden/conditional branch | Stable feature IDs, labels, option lists and visibility predicates | Historical seed exists; current inventory open |
+| 3 — Reverse behavior | GhidraVibe dyld import/decompile; inject host and remote appex; trace stores/XPC and notifications | Symbol → call → state transition, captured arguments and restoration | Partial historical evidence |
+| 4 — Rust implementation | Reads, writes, actions, progress/cancel, capability errors and required Rust helpers | Working API and persistence/daemon effects; no UI-owned behavior | Partial |
+| 5 — Clients | Catalog, ss2, C ABI and Slint expose the same supported surface | API-to-UI/CLI mapping, nested editors, validation and auth flows | Partial |
+| 6 — Bidirectional proof | Apple Settings change → crate read; crate change → Settings and actual system behavior | Current-build traces, snapshots, negative/cancel tests and restored baseline | Golden Gate pending |
+| 7 — Portability | Hardware/account/region/management variants and supported security configurations | Capability matrix; no host constants; unavailable is distinguished from failure | Pending |
+| 8 — Release | Reproducible package, ABI/API docs, integration checks and full Slint workflow | Clean-machine validation and every required feature accepted | Pending |
+
+A feature is **complete** only after gates 2–7 pass for its declared support matrix. Legitimately read-only status needs read/display proof; a writable setting exposed as GET is incomplete. Launching Apple Settings, a successful database write, an empty device list or an untested private entitlement does not establish parity. Record genuine platform restrictions as blockers; do not silently remove them from scope.
+
+For each feature record: stable ID, parent navigation path, options, applicability, OS/build, binary/cache identity, GhidraVibe symbol/address, runtime trace, Rust API, CLI/C ABI mapping, Slint route, authorization requirements, both-direction proof, remaining blocker and restoration result. Split grouped rows as new controls are discovered.
+
+## Section-by-section work map
+
+Every row is **open for Golden Gate acceptance**. “Historical” reports manifest evidence, not whole-pane completion. “Remaining” is the minimum investigation/implementation backlog; candidates must be confirmed against live Golden Gate before assigning exact labels or tokens. Section links open the existing feature ledger; issue links preserve existing tracking without asserting current GitHub issue state.
+
+| ID / section | Wave / issue | Historical feature states | Remaining to reach full Rust + Slint parity |
+| --- | --- | --- | --- |
+| `foundation` — [Foundation](docs/re/foundation.features.json) | 0 / [#1](https://github.com/aspauldingcode/SystemSettings2/issues/1) | 7 verified | Versioned capability discovery; complete Rust/C ABI contracts; authorization errors; packaging on a clean Mac; API-to-client coverage checks. |
+| `apple-account` — [Apple Account](docs/re/apple-account.features.json) | 6 / [#24](https://github.com/aspauldingcode/SystemSettings2/issues/24) | 2 partial, 12 verified | Personal Information, Sign-In & Security, Payment & Shipping, device detail/removal, sign-out and account lifecycle; nested actions exceed current inventory. |
+| `family` — [Family](docs/re/family.features.json) | 6 / [#25](https://github.com/aspauldingcode/SystemSettings2/issues/25) | 3 catalogued, 4 verified | Invites/removal, roles, recommendations, subscriptions, purchase sharing, location sharing and child controls. |
+| `follow-up` — [Follow-up](docs/re/follow-up.features.json) | 9 / [#50](https://github.com/aspauldingcode/SystemSettings2/issues/50) | 1 verified | Every follow-up type, action/dismissal and account/device-dependent visibility. |
+| `wifi` — [Wi-Fi](docs/re/wifi.features.json) | 2 / [#5](https://github.com/aspauldingcode/SystemSettings2/issues/5) | 101 verified | Recheck all Details tabs, enterprise credentials, hardware-dependent 6E, managed profiles, hotspots, join/forget/cancel paths and new controls. |
+| `bluetooth` — [Bluetooth](docs/re/bluetooth.features.json) | 2 / [#6](https://github.com/aspauldingcode/SystemSettings2/issues/6) | 13 verified | Resolve unentitled power/discoverability no-ops; prove pairing, forgetting, device-specific options and disconnected states. |
+| `network` — [Network](docs/re/network.features.json) | 2 / [#7](https://github.com/aspauldingcode/SystemSettings2/issues/7) | 9 verified | All service types; add/delete/order/locations; full TCP/IP, DNS, proxies, hardware and firewall options. |
+| `vpn` — [VPN](docs/re/vpn.features.json) | 2 / [#8](https://github.com/aspauldingcode/SystemSettings2/issues/8) | 6 verified | Protocol-specific creation/editing, credentials, provider configuration, on-demand rules and connection errors. |
+| `battery` — [Battery](docs/re/battery.features.json) | 2 / [#9](https://github.com/aspauldingcode/SystemSettings2/issues/9) | 1 observed, 13 verified | Usage graphs, battery-health sheets, charging controls, power-source variants and UPS/hardware conditions. |
+| `class-progress` — [Class Progress](docs/re/class-progress.features.json) | 9 / [#52](https://github.com/aspauldingcode/SystemSettings2/issues/52) | 1 verified | Data-sharing controls and education-account/managed-device variants. |
+| `classroom` — [Classroom](docs/re/classroom.features.json) | 9 / [#51](https://github.com/aspauldingcode/SystemSettings2/issues/51) | 1 verified | Enrollment, class/session access, teacher permissions and managed-device variants. |
+| `general` — [General](docs/re/general.features.json) | 1 / [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) | 16 verified | Rebuild hosted-pane inventory and navigation for Golden Gate; include conditional children and deep links. |
+| `accessibility` — [Accessibility](docs/re/accessibility.features.json) | 4 / [#18](https://github.com/aspauldingcode/SystemSettings2/issues/18) | 6 verified | Every vision, hearing, motor and speech subtree: VoiceOver, Zoom, Display, Audio, captions, Voice Control, keyboard, pointer, Switch Control, speech and shortcuts; utility handoffs need explicit contracts. |
+| `appearance` — [Appearance](docs/re/appearance.features.json) | 1 / [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) | 11 verified | Revalidate every theme, Liquid Glass, accent, highlight, icon, sidebar and scrolling option, including dependent states. |
+| `siri` — [Apple Intelligence & Siri](docs/re/siri.features.json) | 4 / [#19](https://github.com/aspauldingcode/SystemSettings2/issues/19) | 5 crate, 3 identified, 2 verified | Keyboard shortcut writes, delete history, ChatGPT/extensions, downloads/languages, Suggestions scopes and availability gates. |
+| `desktop-dock` — [Desktop & Dock](docs/re/desktop-dock.features.json) | 4 / [#14](https://github.com/aspauldingcode/SystemSettings2/issues/14) | 15 verified | Stage Manager, Mission Control, Hot Corners, tiling, Spaces, widgets and default browser; resolve live-state lag. |
+| `displays` — [Displays](docs/re/displays.features.json) | 4 / [#15](https://github.com/aspauldingcode/SystemSettings2/issues/15) | 4 verified | Arrangement, mirroring, scaling/refresh, HDR, color profiles, rotation, Night Shift schedules, external/wireless displays and hardware conditions. |
+| `menu-bar` — [Menu Bar](docs/re/menu-bar.features.json) | 4 / [#16](https://github.com/aspauldingcode/SystemSettings2/issues/16) | 5 verified | Every module and third-party item, clock details, auto-hide conditions and Golden Gate additions. |
+| `spotlight` — [Spotlight](docs/re/spotlight.features.json) | 4 / [#17](https://github.com/aspauldingcode/SystemSettings2/issues/17) | 2 verified | All result categories, privacy exclusions, indexing actions, shortcuts and newly exposed search controls. |
+| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) | 17 verified | Show on all Spaces OFF is recorded Unsupported; per-display/per-Space assignment, provider downloads, dynamic/photo/shuffle options and nested screen-saver controls need complete proof. |
+| `notifications` — [Notifications](docs/re/notifications.features.json) | 3 / [#10](https://github.com/aspauldingcode/SystemSettings2/issues/10) | 8 verified | Per-app delivery, previews, grouping, sounds, summaries, exceptions and usernoted authorization; all nested app options. |
+| `sound` — [Sound](docs/re/sound.features.json) | 3 / [#11](https://github.com/aspauldingcode/SystemSettings2/issues/11) | 4 implemented, 10 verified | Revalidate device switching, balance, alert routing, input processing and device-dependent controls. |
+| `focus` — [Focus](docs/re/focus.features.json) | 3 / [#12](https://github.com/aspauldingcode/SystemSettings2/issues/12) | 6 verified | Activation, create/delete modes, people/apps exceptions, schedules/triggers, filters and cross-device behavior. |
+| `screen-time` — [Screen Time](docs/re/screen-time.features.json) | 3 / [#13](https://github.com/aspauldingcode/SystemSettings2/issues/13) | 7 read, 3 verified | Downtime, App Limits, Always Allowed, communication limits/safety, content/privacy restrictions, child/family contexts and reports; seven manifest rows are read-only. |
+| `lock-screen` — [Lock Screen](docs/re/lock-screen.features.json) | 5 / [#21](https://github.com/aspauldingcode/SystemSettings2/issues/21) | 8 verified | Require-password writes, all timing/power conditions, login-window options, messages and user-switching behavior. |
+| `privacy` — [Privacy & Security](docs/re/privacy.features.json) | 4 / [#20](https://github.com/aspauldingcode/SystemSettings2/issues/20) | 8 verified | Complete permission and security matrix below; generic TCC rows are not full behavioral parity. |
+| `touch-id` — [Touch ID & Password](docs/re/touch-id.features.json) | 5 / [#22](https://github.com/aspauldingcode/SystemSettings2/issues/22) | 10 verified | Revalidate enrollment including edges/cancel/failure, rename/delete, password change, all purpose toggles and Watch authorization on supported hardware. |
+| `users-groups` — [Users & Groups](docs/re/users-groups.features.json) | 5 / [#23](https://github.com/aspauldingcode/SystemSettings2/issues/23) | 1 crate, 11 slint | Prove full user/group CRUD, roles, password/reset flows, automatic-login/FileVault constraints and all avatar editors; Memoji save remains unfinished. |
+| `internet-accounts` — [Internet Accounts](docs/re/internet-accounts.features.json) | 6 / [#27](https://github.com/aspauldingcode/SystemSettings2/issues/27) | 1 verified | Provider sign-in, add/remove accounts, service toggles, credentials and error/re-authentication flows. |
+| `game-center` — [Game Center](docs/re/game-center.features.json) | 6 / [#28](https://github.com/aspauldingcode/SystemSettings2/issues/28) | 1 verified | Sign-in/out, profile, friends, discovery, privacy and invitations. |
+| `icloud` — [iCloud](docs/re/icloud.features.json) | 6 / [#24](https://github.com/aspauldingcode/SystemSettings2/issues/24) | 4 verified | All app dataclasses, storage plans/management, Drive, Photos, passwords/keychain, Private Relay, Hide My Email, recovery and protection controls. |
+| `wallet` — [Wallet & Apple Pay](docs/re/wallet.features.json) | 6 / [#29](https://github.com/aspauldingcode/SystemSettings2/issues/29) | 1 verified | Card add/remove, default card, billing/shipping, transaction details and payment authorization. |
+| `passwords` — [AutoFill & Passwords](docs/re/passwords.features.json) | 8 / [#26](https://github.com/aspauldingcode/SystemSettings2/issues/26) | 1 verified | AutoFill providers, passwords/passkeys, verification-code behavior and explicit Passwords-app handoff scope. |
+| `headphones` — [Headphones](docs/re/headphones.features.json) | 7 / [#30](https://github.com/aspauldingcode/SystemSettings2/issues/30) | 1 verified | Model-specific listening modes, controls, spatial audio, microphone, accessibility, battery and device management. |
+| `keyboard` — [Keyboard](docs/re/keyboard.features.json) | 7 / [#31](https://github.com/aspauldingcode/SystemSettings2/issues/31) | 22 verified | Input Sources CRUD/order, replacements, Dictation options, all shortcuts/remaps, persistent modifier keys and device-specific function keys. |
+| `mouse` — [Mouse](docs/re/mouse.features.json) | 7 / [#32](https://github.com/aspauldingcode/SystemSettings2/issues/32) | 3 verified | All hardware-specific buttons, gestures, scrolling, speed and advanced settings beyond the three recorded controls. |
+| `trackpad` — [Trackpad](docs/re/trackpad.features.json) | 7 / [#33](https://github.com/aspauldingcode/SystemSettings2/issues/33) | 18 verified | All tabs and gestures, force/quiet click hardware support, tutorials and cross-links to accessibility dragging. |
+| `game-controllers` — [Game Controllers](docs/re/game-controllers.features.json) | 7 / [#34](https://github.com/aspauldingcode/SystemSettings2/issues/34) | 1 verified | Pairing, controller profiles, button remapping, per-game overrides and hardware variants. |
+| `cds-dvds` — [CDs & DVDs](docs/re/cds-dvds.features.json) | 7 / [#35](https://github.com/aspauldingcode/SystemSettings2/issues/35) | 1 verified | Insertion actions for every media type; connected-drive conditions. |
+| `printers` — [Printers & Scanners](docs/re/printers.features.json) | 7 / [#36](https://github.com/aspauldingcode/SystemSettings2/issues/36) | 5 slint | Physical-device proof; discovery/add/remove, drivers, queues, options/supplies, scanning and sharing. |
+| `home` — [Home](docs/re/home.features.json) | 9 / [#53](https://github.com/aspauldingcode/SystemSettings2/issues/53) | 2 verified | Per-app Home access, home/hub states and all conditional controls. |
+| `about` — [About](docs/re/about.features.json) | 8 / [#37](https://github.com/aspauldingcode/SystemSettings2/issues/37) | 5 verified | Computer-name changes, hardware/software/storage/display details and all linked destinations. |
+| `software-update` — [Software Update](docs/re/software-update.features.json) | 8 / [#38](https://github.com/aspauldingcode/SystemSettings2/issues/38) | 2 verified | Check/download/install, automatic-update options, beta channels, progress, restart and failure/cancel states; installer write withheld. |
+| `storage` — [Storage](docs/re/storage.features.json) | 8 / [#39](https://github.com/aspauldingcode/SystemSettings2/issues/39) | 3 verified | Category breakdown, recommendations, item review/delete, cloud optimization and storage-management sheets. |
+| `coverage` — [AppleCare & Warranty](docs/re/coverage.features.json) | 8 / [#42](https://github.com/aspauldingcode/SystemSettings2/issues/42) | 1 verified | Coverage details for this Mac and associated devices; eligibility and external support actions. |
+| `airdrop-handoff` — [AirDrop & Handoff](docs/re/airdrop-handoff.features.json) | 8 / [#40](https://github.com/aspauldingcode/SystemSettings2/issues/40) | 2 identified, 2 verified | AirDrop writes, Continuity options, iPhone widgets, AirPlay Receiver authorization, audience/password and related device conditions. |
+| `date-time` — [Date & Time](docs/re/date-time.features.json) | 8 / [#44](https://github.com/aspauldingcode/SystemSettings2/issues/44) | 4 verified | Automatic/manual time, server, timezone, location-driven timezone and clock display options. |
+| `language-region` — [Language & Region](docs/re/language-region.features.json) | 8 / [#43](https://github.com/aspauldingcode/SystemSettings2/issues/43) | 8 verified | Preferred-language CRUD/order, region, per-app languages, all formats and restart prompts. |
+| `login-items` — [Login Items & Extensions](docs/re/login-items.features.json) | 8 / [#41](https://github.com/aspauldingcode/SystemSettings2/issues/41) | 1 identified, 1 verified | Open-at-login add/remove, background-item toggles, all extension categories and entitled BTMManager path. |
+| `sharing` — [Sharing](docs/re/sharing.features.json) | 8 / [#45](https://github.com/aspauldingcode/SystemSettings2/issues/45) | 1 identified, 1 verified | Every service and options sheet: file/screen/media/internet/printer/Bluetooth sharing, remote login/management/events, users/folders/permissions and hostname. |
+| `startup-disk` — [Startup Disk](docs/re/startup-disk.features.json) | 8 / [#48](https://github.com/aspauldingcode/SystemSettings2/issues/48) | 2 verified | Bootable-volume enumeration, authenticated selection, restart and recovery constraints; bless write withheld. |
+| `time-machine` — [Time Machine](docs/re/time-machine.features.json) | 8 / [#46](https://github.com/aspauldingcode/SystemSettings2/issues/46) | 2 verified | Destination add/remove, encryption, scheduling, exclusions, backup lifecycle and restore handoffs; writes withheld. |
+| `profiles` — [Device Management](docs/re/profiles.features.json) | 8 / [#49](https://github.com/aspauldingcode/SystemSettings2/issues/49) | 1 verified | Profile details, installation/removal/enrollment, restrictions and managed/read-only states; empty inventory is not completion. |
+| `transfer-reset` — [Transfer or Reset](docs/re/transfer-reset.features.json) | 8 / [#47](https://github.com/aspauldingcode/SystemSettings2/issues/47) | 1 verified | Migration and Erase All Content and Settings workflows, authorization, preflight and destructive-action validation on disposable systems. |
+
+## Privacy & Security: full replacement checklist
+
+Existing evidence: [Rust backend](crates/system-settings-core/src/privacy.rs), [catalog](crates/system-settings-core/src/catalog.rs), [Slint client](src/main.rs), [RE notes](docs/re/privacy.md). The backend has user/system TCC inventory, generic `grant:`/`add:` operations, deny/revoke, URL parsing and security actions. Slint renders permission groups and app controls. **These are implemented paths, not proof every category works.** The recorded camera probe inserted a database row but did not appear in Apple Settings because the stub was not LaunchServices-visible.
+
+Each category below needs independent Rust / Slint / Golden Gate acceptance. `P/P/—` means partial generic backend and UI present, no current-build acceptance. `—/—/—` means no implementation evidence established in this audit. Exact Golden Gate labels and category presence remain inventory work.
+
+| ID | Category / subtree | Rust / Slint / accepted | Remaining acceptance work |
+| --- | --- | --- | --- |
+| PS-01 | Location Services | P/P/— | Global switch, per-app access, System Services and every nested location/history control; establish actual location daemon/store rather than assuming TCC aliases suffice. |
+| PS-02 | Contacts | P/P/— | All authorization levels, limited-selection editor and changes to the allowed contacts set. |
+| PS-03 | Calendars | P/P/— | All access levels including write-only/full access where present; correct service/schema for this OS. |
+| PS-04 | Reminders | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-05 | Photos | P/P/— | Full, limited and add-only authorization, selected-library items and selection editing. |
+| PS-06 | Bluetooth | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-07 | Local Network | P/P/— | Verify owning daemon and real network access after grant/deny; alias presence alone proves nothing. |
+| PS-08 | Microphone | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-09 | Camera | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-10 | Motion & Fitness | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-11 | Home | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-12 | Speech Recognition | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-13 | Media & Apple Music | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-14 | Files & Folders | P/P/— | Separate Desktop, Documents, Downloads, network and removable volumes per app; retain each scope. |
+| PS-15 | Full Disk Access | P/P/— | Authenticated add/remove/toggle, binary and bundle clients, actual protected-file access and relaunch. |
+| PS-16 | Focus | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-17 | Accessibility | P/P/— | Trusted-client state, add/remove, event-control behavior and privilege boundary. |
+| PS-18 | Input Monitoring | P/P/— | Monitoring versus event posting scopes and real input access after restart. |
+| PS-19 | Remote Desktop | P/P/— | Actual remote screen/audio access and relationship to remote management controls. |
+| PS-20 | Screen & System Audio Recording | P/P/— | Screen-plus-audio versus audio-only, any temporary/persistent choices, reminders and relaunch behavior. |
+| PS-21 | Passkeys Access for Web Browsers | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-22 | Automation | P/P/— | Sender→target pairs and code identities. Current SQL uses indirect_object_identifier=UNUSED; prove and implement target-specific grants. |
+| PS-23 | App Management | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-24 | Developer Tools | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
+| PS-25 | Paste from Other Apps | P/P/— | Every permission choice including prompt behavior where present; do not flatten multi-state choices to bool. |
+| PS-26 | Location System Services | Open | Nested services, details, history and conditional options; no complete implementation evidence. |
+| PS-27 | Analytics & Improvements | Open | Every sharing/improvement toggle and detail view; identify stores and daemon effects. |
+| PS-28 | Apple Advertising | Open | Personalized-ad controls and information dialogs; account/region conditions. |
+| PS-29 | Sensitive Content Warning | Open | Master and app/service scopes, reporting and availability. |
+| PS-30 | Security: application execution | Open | Gatekeeper assessment/unblock code exists; prove exact Allow applications/Open Anyway behavior and auth; quarantine removal alone is not acceptance. |
+| PS-31 | FileVault | Open | GET exists; enable/disable, progress, recovery-key/recovery-user management and authenticated restart remain open. |
+| PS-32 | Lockdown Mode | Open | Preference write exists; prove full activation/deactivation, restart, exceptions and effective system behavior. |
+| PS-33 | Accessories / external devices | Open | Connection authorization choices and hardware/lock-state conditions; inventory current placement. |
+| PS-34 | System software / extensions approval | Open | Blocked system software, extension approval, restart/recovery requirements and managed restrictions; cross-link Login Items & Extensions. |
+| PS-35 | Advanced security options | Open | Inventory every current nested security sheet and administrator requirement; track moved/removed controls explicitly. |
+| PS-36 | Firewall (cross-link Network) | Open | Global write exists; all per-app rules, incoming connections, stealth and authorization need acceptance. |
+| PS-37 | Permission request lifecycle | Open | Do not equate all denied rows with pending requests. Discover request state, prompting, URL routing and return-to-app behavior. |
+| PS-38 | Permission backend correctness | Open | Schema/version detection, correct user/system ownership, code requirements, target identity, limited states, transactions/WAL-safe backup/restore and daemon cache invalidation. |
+| PS-39 | Managed / restricted permissions | Open | MDM decisions, unavailable controls, authorization denial, standard/admin users and supported SIP configurations; never report a blocked write as success. |
+| PS-40 | New Golden Gate categories | Open | Compare current shipped resources and live nested trees against this seed; add every newly discovered category and scope. |
+
+## Existing feature ledger
+
+This preserves **every feature entry in the current repository manifests**, including completed historical slices and unfinished ones. It is a seed, not the final Golden Gate denominator. Historical states are copied verbatim: `verified` = prior claim; `slint` = UI wiring recorded; `crate`/`implemented` = implementation recorded; `identified`/`observed`/`catalogued`/`partial`/`read` retain their limited meaning. Inspect notes before promoting any claim.
+
+Acceptance columns are independent: **R** = full Rust contract accepted, **S** = complete Slint flow accepted, **G** = Golden Gate bidirectional proof. `—` means not audited to that standard, not “no code exists.” Replace with `✓` only with linked evidence. Record legitimate non-applicability with its predicate; absence on one host is not completion.
+
+<details>
+<summary>Foundation — 7 historical feature records</summary>
+
+[Source ledger](docs/re/foundation.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `sip` | SIP detect | verified | — | — | — |
+| `prefs-global` | CFPreferences NSGlobalDomain | verified | — | — | — |
+| `prefs-current-host` | CFPreferences current-user current-host | verified | — | — | — |
+| `notify` | Darwin CFNotificationCenter | verified | — | — | — |
+| `cabi` | C ABI dlopen | verified | — | — | — |
+| `hook` | Listener dylib | verified | — | — | — |
+| `proto-nav` | Slint proto crate-backed nav only | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Apple Account — 14 historical feature records</summary>
+
+[Source ledger](docs/re/apple-account.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `configured` | Signed in | verified | — | — | — |
+| `name` | Name | verified | — | — | — |
+| `email` | Apple Account | verified | — | — | — |
+| `picture` | Picture | verified | — | — | — |
+| `icloud-drive` | iCloud Drive | verified | — | — | — |
+| `news` | News | verified | — | — | — |
+| `optimize-storage` | Optimize Mac Storage | verified | — | — | — |
+| `sign-out` | Sign Out... | verified | — | — | — |
+| `personal-information` | Personal Information | partial | — | — | — |
+| `sign-in-security` | Sign-In & Security | partial | — | — | — |
+| `family` | Family | verified | — | — | — |
+| `payment-shipping` | Payment & Shipping | verified | — | — | — |
+| `icloud` | iCloud | verified | — | — | — |
+| `devices` | Devices | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Family — 7 historical feature records</summary>
+
+[Source ledger](docs/re/family.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Family | verified | — | — | — |
+| `members` | Family members | verified | — | — | — |
+| `add-member` | Add Member… | catalogued | — | — | — |
+| `recommended` | Recommended for Your Family | catalogued | — | — | — |
+| `subscriptions` | Subscriptions | verified | — | — | — |
+| `purchase-sharing` | Purchase Sharing | verified | — | — | — |
+| `location-sharing` | Location Sharing | catalogued | — | — | — |
+
+</details>
+
+<details>
+<summary>Follow-up — 1 historical feature records</summary>
+
+[Source ledger](docs/re/follow-up.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `items` | Follow-up items | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Wi-Fi — 101 historical feature records</summary>
+
+[Source ledger](docs/re/wifi.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `power` | Wi-Fi | verified | — | — | — |
+| `network_name` | Current network | verified | — | — | — |
+| `interface` | Wi-Fi interface | verified | — | — | — |
+| `ip_address` | IP address | verified | — | — | — |
+| `router` | Router | verified | — | — | — |
+| `hardware-address` | Hardware Wi-Fi address | verified | — | — | — |
+| `current-security` | Current network security | verified | — | — | — |
+| `signal-strength` | Signal strength | verified | — | — | — |
+| `current-network-details` | Details… | verified | — | — | — |
+| `current-network-auto-join` | Automatically join this network | verified | — | — | — |
+| `current-network-private-address` | Private Wi-Fi address | verified | — | — | — |
+| `current-network-low-data` | Low data mode | verified | — | — | — |
+| `current-network-limit-ip-tracking` | Limit IP address tracking | verified | — | — | — |
+| `details-summary` | Current network summary | verified | — | — | — |
+| `current-network-wifi-address` | Wi-Fi address | verified | — | — | — |
+| `details-sheet-cancel` | Cancel | verified | — | — | — |
+| `details-sheet-ok` | OK | verified | — | — | — |
+| `details-tcp-ip` | TCP/IP | verified | — | — | — |
+| `details-tcp-ipv4-config` | Configure IPv4 | verified | — | — | — |
+| `details-tcp-ipv4-address` | IP address | verified | — | — | — |
+| `details-tcp-subnet-mask` | Subnet mask | verified | — | — | — |
+| `details-tcp-ipv4-router` | Router | verified | — | — | — |
+| `details-tcp-renew-dhcp-lease` | Renew DHCP Lease | verified | — | — | — |
+| `details-tcp-renew-confirmation` | Renewing the DHCP lease will cause any unsaved changes to be lost | verified | — | — | — |
+| `details-tcp-renew-apply` | Apply | verified | — | — | — |
+| `details-tcp-renew-dont-apply` | Don’t Apply | verified | — | — | — |
+| `details-tcp-renew-cancel` | Cancel | verified | — | — | — |
+| `details-tcp-dhcp-client-id` | DHCP client ID (if required) | verified | — | — | — |
+| `details-tcp-ipv6-config` | Configure IPv6 | verified | — | — | — |
+| `details-tcp-ipv6-addresses` | IPv6 address | verified | — | — | — |
+| `details-tcp-ipv6-prefix-length` | Prefix length | verified | — | — | — |
+| `details-tcp-ipv6-router` | IPv6 Router | verified | — | — | — |
+| `details-dns` | DNS | verified | — | — | — |
+| `details-dns-servers` | Encrypted DNS Servers or IP addresses | verified | — | — | — |
+| `details-dns-add-server` | Add DNS server | verified | — | — | — |
+| `details-dns-remove-server` | Remove DNS server | verified | — | — | — |
+| `details-dns-search-domains` | Search Domains | verified | — | — | — |
+| `details-dns-add-search-domain` | Add search domain | verified | — | — | — |
+| `details-dns-remove-search-domain` | Remove search domain | verified | — | — | — |
+| `details-wins` | WINS | verified | — | — | — |
+| `details-wins-netbios-name` | NetBIOS name | verified | — | — | — |
+| `details-wins-workgroup` | Workgroup | verified | — | — | — |
+| `details-wins-servers` | WINS Servers | verified | — | — | — |
+| `details-wins-add-server` | Add WINS server | verified | — | — | — |
+| `details-wins-remove-server` | Remove WINS server | verified | — | — | — |
+| `details-8021x` | 802.1X | verified | — | — | — |
+| `details-8021x-profiles` | 802.1X profiles | verified | — | — | — |
+| `details-proxies` | Proxies | verified | — | — | — |
+| `details-proxy-auto-discovery` | Auto proxy discovery | verified | — | — | — |
+| `details-proxy-auto-config` | Automatic proxy configuration | verified | — | — | — |
+| `details-proxy-auto-config-url` | Proxy configuration file URL | verified | — | — | — |
+| `details-proxy-http` | Web proxy (HTTP) | verified | — | — | — |
+| `details-proxy-http-server` | Web proxy server | verified | — | — | — |
+| `details-proxy-http-port` | Web proxy port | verified | — | — | — |
+| `details-proxy-http-auth` | Web proxy server requires password | verified | — | — | — |
+| `details-proxy-http-username` | Web proxy username | verified | — | — | — |
+| `details-proxy-http-password` | Web proxy password | verified | — | — | — |
+| `details-proxy-https` | Secure web proxy (HTTPS) | verified | — | — | — |
+| `details-proxy-https-server` | Secure web proxy server | verified | — | — | — |
+| `details-proxy-https-port` | Secure web proxy port | verified | — | — | — |
+| `details-proxy-https-auth` | Secure web proxy server requires password | verified | — | — | — |
+| `details-proxy-https-username` | Secure web proxy username | verified | — | — | — |
+| `details-proxy-https-password` | Secure web proxy password | verified | — | — | — |
+| `details-proxy-socks` | SOCKS proxy | verified | — | — | — |
+| `details-proxy-socks-server` | SOCKS proxy server | verified | — | — | — |
+| `details-proxy-socks-port` | SOCKS proxy port | verified | — | — | — |
+| `details-proxy-socks-auth` | SOCKS proxy server requires password | verified | — | — | — |
+| `details-proxy-socks-username` | SOCKS proxy username | verified | — | — | — |
+| `details-proxy-socks-password` | SOCKS proxy password | verified | — | — | — |
+| `details-proxy-exclude-simple` | Exclude simple hostnames | verified | — | — | — |
+| `details-proxy-bypass` | Bypass proxy settings for these hosts & domains | verified | — | — | — |
+| `details-hardware` | Hardware | verified | — | — | — |
+| `details-hardware-configure` | Configure | verified | — | — | — |
+| `details-hardware-mtu` | MTU | verified | — | — | — |
+| `details-hardware-mtu-custom` | Custom MTU | verified | — | — | — |
+| `ask-to-join-networks` | Ask to join networks | verified | — | — | — |
+| `ask-to-join-hotspots` | Ask to join hotspots | verified | — | — | — |
+| `available-networks` | Other Networks | verified | — | — | — |
+| `personal-hotspots` | Personal Hotspots | verified | — | — | — |
+| `join-network` | Join a listed network | verified | — | — | — |
+| `other-network-join` | Other… / Add a Wi-Fi Network Profile | verified | — | — | — |
+| `other-network-name` | Network Name | verified | — | — | — |
+| `other-network-security` | Security | verified | — | — | — |
+| `other-network-account-name` | Username | verified | — | — | — |
+| `other-network-enterprise-mode` | Mode | verified | — | — | — |
+| `other-network-password` | Password | verified | — | — | — |
+| `other-network-show-password` | Show password | verified | — | — | — |
+| `other-network-submit` | OK | verified | — | — | — |
+| `advanced` | Advanced… | verified | — | — | — |
+| `show-legacy-networks-options` | Show legacy networks and options | verified | — | — | — |
+| `require-admin-network-change` | Change networks | verified | — | — | — |
+| `require-admin-power-toggle` | Turn Wi-Fi on or off | verified | — | — | — |
+| `wifi-mac-address` | Wi-Fi MAC address | verified | — | — | — |
+| `networks` | Known Networks | verified | — | — | — |
+| `known-network-row-menu` | Known network row menu | verified | — | — | — |
+| `forget-network` | Forget This Network… / Remove From List | verified | — | — | — |
+| `copy-network-password` | Copy Password | verified | — | — | — |
+| `run-diagnostics` | Run Diagnostics… | verified | — | — | — |
+| `wifi-6e-mode` | Wi-Fi 6E mode | verified | — | — | — |
+| `managed-profile-indicator` | Managed network profile | verified | — | — | — |
+| `lockdown-join-confirmation` | Lockdown Mode join confirmation | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Bluetooth — 13 historical feature records</summary>
+
+[Source ledger](docs/re/bluetooth.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `power` | Bluetooth | verified | — | — | — |
+| `discoverable` | Discoverable | verified | — | — | — |
+| `controller-address` | Bluetooth address | verified | — | — | — |
+| `controller-chipset` | Chipset | verified | — | — | — |
+| `devices` | My Devices | verified | — | — | — |
+| `device-connect` | Connect | verified | — | — | — |
+| `device-disconnect` | Disconnect | verified | — | — | — |
+| `device-forget` | Forget This Device | verified | — | — | — |
+| `nearby-devices` | Nearby Devices | verified | — | — | — |
+| `serial-ports` | Bluetooth serial ports | verified | — | — | — |
+| `auto-seek-keyboard` | Open Bluetooth setup assistant if no keyboard is detected | verified | — | — | — |
+| `auto-seek-pointing` | Open Bluetooth setup assistant if no mouse or trackpad is detected | verified | — | — | — |
+| `setup-assistant` | Bluetooth Setup Assistant | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Network — 9 historical feature records</summary>
+
+[Source ledger](docs/re/network.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `network-services` | Network services | verified | — | — | — |
+| `active-interface` | Active network interface | verified | — | — | — |
+| `ipv4-address` | IPv4 address | verified | — | — | — |
+| `default-gateway` | Default router | verified | — | — | — |
+| `firewall` | Firewall | verified | — | — | — |
+| `firewall-stealth` | Stealth mode | verified | — | — | — |
+| `firewall-options` | Options… | verified | — | — | — |
+| `service-enable` | Make service active | verified | — | — | — |
+| `service-details` | Details… | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>VPN — 6 historical feature records</summary>
+
+[Source ledger](docs/re/vpn.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `configurations` | VPN configurations | verified | — | — | — |
+| `connection` | Connect or disconnect VPN | verified | — | — | — |
+| `providers` | Installed NetworkExtension providers | verified | — | — | — |
+| `on-demand` | VPN on Demand | verified | — | — | — |
+| `add-configuration` | Add VPN Configuration… | verified | — | — | — |
+| `about-privacy` | About VPNs & Privacy… | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Battery — 14 historical feature records</summary>
+
+[Source ledger](docs/re/battery.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `low-power-mode` | Low Power Mode | verified | — | — | — |
+| `charge-status` | Charge status | verified | — | — | — |
+| `battery-health` | Battery Health | verified | — | — | — |
+| `power-nap` | Power Nap | verified | — | — | — |
+| `slightly-dim-display-on-battery` | Slightly dim the display on battery | verified | — | — | — |
+| `prevent-sleep-on-power-adapter` | Prevent automatic sleeping on power adapter when the display is off | verified | — | — | — |
+| `put-hard-disks-to-sleep` | Put hard disks to sleep when possible | verified | — | — | — |
+| `wake-for-network-access` | Wake for network access | verified | — | — | — |
+| `optimize-video-streaming-on-battery` | Optimize video streaming while on battery | observed | — | — | — |
+| `display-sleep` | Turn display off after | verified | — | — | — |
+| `system-sleep` | Prevent automatic sleeping | verified | — | — | — |
+| `optimized-battery-charging` | Optimized Battery Charging | verified | — | — | — |
+| `battery-usage` | Battery usage history | verified | — | — | — |
+| `ups` | UPS | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Class Progress — 1 historical feature records</summary>
+
+[Source ledger](docs/re/class-progress.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `available` | Class Progress | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Classroom — 1 historical feature records</summary>
+
+[Source ledger](docs/re/classroom.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Classroom | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>General — 16 historical feature records</summary>
+
+[Source ledger](docs/re/general.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `about` | About (Name / model / chip / memory / serial / macOS) | verified | — | — | — |
+| `sip` | SIP status | verified | — | — | — |
+| `hosted-about` | About | verified | — | — | — |
+| `hosted-software-update` | Software Update | verified | — | — | — |
+| `hosted-storage` | Storage | verified | — | — | — |
+| `hosted-coverage` | AppleCare & Warranty | verified | — | — | — |
+| `hosted-airdrop` | AirDrop & Continuity | verified | — | — | — |
+| `hosted-autofill` | AutoFill & Passwords | verified | — | — | — |
+| `hosted-date-time` | Date & Time | verified | — | — | — |
+| `hosted-language` | Language & Region | verified | — | — | — |
+| `hosted-login-items` | Login Items & Extensions | verified | — | — | — |
+| `hosted-sharing` | Sharing | verified | — | — | — |
+| `hosted-startup-disk` | Startup Disk | verified | — | — | — |
+| `hosted-time-machine` | Time Machine | verified | — | — | — |
+| `hosted-profiles` | Device Management | verified | — | — | — |
+| `hosted-transfer` | Transfer or Reset | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Accessibility — 6 historical feature records</summary>
+
+[Source ledger](docs/re/accessibility.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `voiceover` | voiceover | verified | — | — | — |
+| `grayscale` | grayscale | verified | — | — | — |
+| `reduce-transparency` | reduce-transparency | verified | — | — | — |
+| `reduce-motion` | reduce-motion | verified | — | — | — |
+| `increase-contrast` | increase-contrast | verified | — | — | — |
+| `nested-trees` | nested-trees | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Appearance — 11 historical feature records</summary>
+
+[Source ledger](docs/re/appearance.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `theme` | Appearance Light / Dark / Auto | verified | — | — | — |
+| `liquid-glass` | Liquid Glass Clear / Tinted | verified | — | — | — |
+| `accent` | Accent color | verified | — | — | — |
+| `highlight` | Text highlight color | verified | — | — | — |
+| `icon-style` | Icon & widget style | verified | — | — | — |
+| `icon-theme` | Icon theme Light / Dark / Auto | verified | — | — | — |
+| `icon-tint` | Icon, widget & folder color | verified | — | — | — |
+| `sidebar` | Sidebar icon size | verified | — | — | — |
+| `wallpaper-tint` | Tint window background with wallpaper color | verified | — | — | — |
+| `scroll-bars` | Show scroll bars | verified | — | — | — |
+| `scroll-click` | Click in the scroll bar to | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Apple Intelligence & Siri — 10 historical feature records</summary>
+
+[Source ledger](docs/re/siri.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `apple-intelligence` | Turn on Apple Intelligence | crate | — | — | — |
+| `assistant-enabled` | Siri | verified | — | — | — |
+| `listen-for` | Listen for | crate | — | — | — |
+| `keyboard-shortcut` | Keyboard shortcut | identified | — | — | — |
+| `language` | Language | crate | — | — | — |
+| `voice` | Voice | crate | — | — | — |
+| `delete-history` | Delete Siri & Dictation History… | identified | — | — | — |
+| `siri-responses` | Siri responses | crate | — | — | — |
+| `suggestions-privacy` | Siri Suggestions & Privacy… | verified | — | — | — |
+| `chatgpt-extensions` | Extended Apple Intelligence / ChatGPT | identified | — | — | — |
+
+</details>
+
+<details>
+<summary>Desktop & Dock — 15 historical feature records</summary>
+
+[Source ledger](docs/re/desktop-dock.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `size` | Size | verified | — | — | — |
+| `magnification` | Magnification | verified | — | — | — |
+| `orientation` | Dock position on screen | verified | — | — | — |
+| `minimize-effect` | Minimized window animation | verified | — | — | — |
+| `title-bar-double-click` | Window title bar double-click action | verified | — | — | — |
+| `minimize-to-application` | Minimize windows into application icon | verified | — | — | — |
+| `autohide` | Automatically hide and show the Dock | verified | — | — | — |
+| `animate-opening` | Animate opening applications | verified | — | — | — |
+| `show-process-indicators` | Show indicators for open applications | verified | — | — | — |
+| `show-recents` | Show suggested and recent apps in Dock | verified | — | — | — |
+| `tile-margins` | Tiled windows have margins | verified | — | — | — |
+| `tile-option-accelerator` | Hold ⌥ key while dragging windows to tile | verified | — | — | — |
+| `ask-to-keep-changes` | Ask to keep changes when closing documents | verified | — | — | — |
+| `close-windows-when-quitting` | Close windows when quitting an application | verified | — | — | — |
+| `rearrange-spaces` | Automatically rearrange Spaces based on most recent use | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Displays — 4 historical feature records</summary>
+
+[Source ledger](docs/re/displays.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `name` | name | verified | — | — | — |
+| `resolution` | resolution | verified | — | — | — |
+| `auto-brightness` | auto-brightness | verified | — | — | — |
+| `brightness` | brightness | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Menu Bar — 5 historical feature records</summary>
+
+[Source ledger](docs/re/menu-bar.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `wifi-visible` | wifi-visible | verified | — | — | — |
+| `battery-visible` | battery-visible | verified | — | — | — |
+| `clock-visible` | clock-visible | verified | — | — | — |
+| `focus-visible` | focus-visible | verified | — | — | — |
+| `visibility-write` | visibility-write | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Spotlight — 2 historical feature records</summary>
+
+[Source ledger](docs/re/spotlight.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `boot-volume-indexing` | boot-volume-indexing | verified | — | — | — |
+| `index-toggle` | index-toggle | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Wallpaper — 17 historical feature records</summary>
+
+[Source ledger](docs/re/wallpaper.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `all-spaces` | Show on all Spaces | verified | — | — | — |
+| `placement` | Style / Fill Screen | verified | — | — | — |
+| `desktop-image` | Desktop image (current / gallery apply) | verified | — | — | — |
+| `selection` | Wallpaper | verified | — | — | — |
+| `color` | Background color | verified | — | — | — |
+| `shuffle-interval` | Shuffle | verified | — | — | — |
+| `shuffle-randomly` | Randomly | verified | — | — | — |
+| `gradient` | Gradient | verified | — | — | — |
+| `dynamic-style` | Automatic / Light / Dark | verified | — | — | — |
+| `idle-image` | Idle / lock image | verified | — | — | — |
+| `import-photo` | Add Photo… / Choose File… | verified | — | — | — |
+| `saver-delay` | Start Screen Saver… delay | verified | — | — | — |
+| `use-screen-saver` | Use Screen Saver | verified | — | — | — |
+| `saver-mode` | Automatic / Custom screen saver | verified | — | — | — |
+| `clock-large` | Show large clock | verified | — | — | — |
+| `clock-font` | Clock font | verified | — | — | — |
+| `clock-weight` | Weight | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Notifications — 8 historical feature records</summary>
+
+[Source ledger](docs/re/notifications.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `application-inventory` | Application Notifications | verified | — | — | — |
+| `allow-when-sleeping` | Show notifications when display is sleeping | verified | — | — | — |
+| `allow-when-locked` | Show notifications when screen is locked | verified | — | — | — |
+| `allow-when-mirroring` | Show notifications when mirroring or sharing the display | verified | — | — | — |
+| `summarize-previews` | Summarize notification previews | verified | — | — | — |
+| `content-visibility` | Show previews | verified | — | — | — |
+| `sort-order` | Notification grouping / sort | verified | — | — | — |
+| `per-app-alerts` | Per-app Allow Notifications / Banner style | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Sound — 14 historical feature records</summary>
+
+[Source ledger](docs/re/sound.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `alert-sound` | Alert sound | implemented | — | — | — |
+| `play-alert` | Play sound | implemented | — | — | — |
+| `alert-volume` | Alert volume | verified | — | — | — |
+| `boot-chime` | Play sound on startup | verified | — | — | — |
+| `ui-effects` | Play user interface sound effects | verified | — | — | — |
+| `volume-feedback` | Play feedback when volume is changed | verified | — | — | — |
+| `output-device` | Output device | implemented | — | — | — |
+| `output-volume` | Output volume | verified | — | — | — |
+| `output-mute` | Mute | verified | — | — | — |
+| `input-device` | Input device | implemented | — | — | — |
+| `input-volume` | Input volume | verified | — | — | — |
+| `alert-device` | Play sound effects through | verified | — | — | — |
+| `output-balance` | Balance | verified | — | — | — |
+| `ambient-noise-reduction` | Ambient noise reduction | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Focus — 6 historical feature records</summary>
+
+[Source ledger](docs/re/focus.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `mode-inventory` | Focus modes | verified | — | — | — |
+| `active-mode` | Active Focus mode | verified | — | — | — |
+| `share-across-devices` | Share across devices | verified | — | — | — |
+| `focus-status` | Focus status | verified | — | — | — |
+| `add-focus` | Add Focus… | verified | — | — | — |
+| `allowed-people-apps` | Allowed people and apps | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Screen Time — 10 historical feature records</summary>
+
+[Source ledger](docs/re/screen-time.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `app-website-activity` | App & Website Activity | verified | — | — | — |
+| `share-across-devices` | Share across devices | verified | — | — | — |
+| `lock-settings` | Lock Screen Time Settings | verified | — | — | — |
+| `screen-distance` | Screen Distance | read | — | — | — |
+| `communication-limits` | Communication Limits | read | — | — | — |
+| `communication-safety` | Communication Safety | read | — | — | — |
+| `content-privacy` | Content & Privacy | read | — | — | — |
+| `app-limits` | App Limits | read | — | — | — |
+| `downtime` | Downtime | read | — | — | — |
+| `always-allowed` | Always Allowed | read | — | — | — |
+
+</details>
+
+<details>
+<summary>Lock Screen — 8 historical feature records</summary>
+
+[Source ledger](docs/re/lock-screen.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `start-screen-saver` | Start Screen Saver when inactive | verified | — | — | — |
+| `display-off-on-battery` | Turn display off on battery when inactive | verified | — | — | — |
+| `display-off-on-power-adapter` | Turn display off on power adapter when inactive | verified | — | — | — |
+| `require-password` | Require password after screen saver begins or display is turned off | verified | — | — | — |
+| `guest-enabled` | Allow guests | verified | — | — | — |
+| `clock-font` | Clock font | verified | — | — | — |
+| `clock-weight` | Weight | verified | — | — | — |
+| `clock-large` | Show large clock | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Privacy & Security — 8 historical feature records</summary>
+
+[Source ledger](docs/re/privacy.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `tcc-user-inventory` | User TCC grants | verified | — | — | — |
+| `tcc-grant` | Allow permission | verified | — | — | — |
+| `tcc-revoke` | Deny permission | verified | — | — | — |
+| `tcc-add-client` | Add app or binary | verified | — | — | — |
+| `permission-request` | Permission request inbox | verified | — | — | — |
+| `full-disk` | Full Disk Access | verified | — | — | — |
+| `gatekeeper-assessments` | App assessment | verified | — | — | — |
+| `gatekeeper-unblock` | Open Anyway / unblock | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Touch ID & Password — 10 historical feature records</summary>
+
+[Source ledger](docs/re/touch-id.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `password` | Change… | verified | — | — | — |
+| `enroll` | Add Fingerprint | verified | — | — | — |
+| `rename-fingerprint` | Name | verified | — | — | — |
+| `delete-fingerprint` | Remove Fingerprint | verified | — | — | — |
+| `unlock` | Use Touch ID to unlock your Mac | verified | — | — | — |
+| `applepay` | Use Touch ID for Apple Pay | verified | — | — | — |
+| `stores` | Use Touch ID for purchases in iTunes Store, App Store, and Apple Books | verified | — | — | — |
+| `autofill` | Use Touch ID for autofilling passwords | verified | — | — | — |
+| `fast-user-switching` | Use Touch ID for fast user switching | verified | — | — | — |
+| `apple-watch` | Alex's Apple Watch | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Users & Groups — 12 historical feature records</summary>
+
+[Source ledger](docs/re/users-groups.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `guest` | Allow guests to log in to this computer | slint | — | — | — |
+| `guest-shared-folders` | Allow guest users to connect to shared folders | slint | — | — | — |
+| `automatic-login` | Automatically log in as | slint | — | — | — |
+| `allow-admin` | Allow this user to administer this computer | slint | — | — | — |
+| `full-name` | Full name | slint | — | — | — |
+| `add` | Add User… | slint | — | — | — |
+| `remove` | Delete User… | slint | — | — | — |
+| `picture-suggestion` | Suggestions | slint | — | — | — |
+| `picture-emoji` | Emoji | slint | — | — | — |
+| `picture-monogram` | Monogram | slint | — | — | — |
+| `picture-photos` | Photos | slint | — | — | — |
+| `picture-memoji` | Memoji | crate | — | — | — |
+
+</details>
+
+<details>
+<summary>Internet Accounts — 1 historical feature records</summary>
+
+[Source ledger](docs/re/internet-accounts.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Internet Accounts | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Game Center — 1 historical feature records</summary>
+
+[Source ledger](docs/re/game-center.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Game Center | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>iCloud — 4 historical feature records</summary>
+
+[Source ledger](docs/re/icloud.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `configured` | iCloud | verified | — | — | — |
+| `icloud-drive` | iCloud Drive | verified | — | — | — |
+| `optimize-storage` | Optimize Mac Storage | verified | — | — | — |
+| `private-relay` | Private Relay | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Wallet & Apple Pay — 1 historical feature records</summary>
+
+[Source ledger](docs/re/wallet.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Wallet & Apple Pay | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>AutoFill & Passwords — 1 historical feature records</summary>
+
+[Source ledger](docs/re/passwords.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Passwords | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Headphones — 1 historical feature records</summary>
+
+[Source ledger](docs/re/headphones.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `off_listening_mode` | OFF_LISTENING_MODE | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Keyboard — 22 historical feature records</summary>
+
+[Source ledger](docs/re/keyboard.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `key-repeat-rate` | Key repeat rate | verified | — | — | — |
+| `delay-until-repeat` | Delay until repeat | verified | — | — | — |
+| `keyboard-brightness` | Keyboard brightness | verified | — | — | — |
+| `adjust-keyboard-brightness-in-low-light` | Adjust keyboard brightness in low light | verified | — | — | — |
+| `backlight-off-after-inactivity` | Turn keyboard backlight off after inactivity | verified | — | — | — |
+| `press-globe-key-to` | Press 🌐︎ key to | verified | — | — | — |
+| `keyboard-navigation` | Keyboard navigation | verified | — | — | — |
+| `fn-state` | Use F1, F2, etc. keys as standard function keys | verified | — | — | — |
+| `correct-spelling-automatically` | Correct spelling automatically | verified | — | — | — |
+| `capitalize-words-automatically` | Capitalize words automatically | verified | — | — | — |
+| `add-period-with-double-space` | Add period with double-space | verified | — | — | — |
+| `use-smart-quotes-and-dashes` | Use smart quotes and dashes | verified | — | — | — |
+| `show-inline-predictive-text` | Show inline predictive text | verified | — | — | — |
+| `show-input-menu-in-menu-bar` | Show Input menu in menu bar | verified | — | — | — |
+| `automatically-switch-to-documents-input-source` | Automatically switch to a document’s input source | verified | — | — | — |
+| `dictation` | Dictation | verified | — | — | — |
+| `dictation-languages` | Languages | verified | — | — | — |
+| `dictation-shortcut` | Shortcut | verified | — | — | — |
+| `microphone-source` | Microphone source | verified | — | — | — |
+| `shortcuts` | Keyboard Shortcuts… | verified | — | — | — |
+| `modifier-caps-lock` | Caps Lock (⇪) key | verified | — | — | — |
+| `combo` | Shortcut combo | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Mouse — 3 historical feature records</summary>
+
+[Source ledger](docs/re/mouse.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `tracking-speed` | Tracking speed | verified | — | — | — |
+| `scroll-direction` | Natural scrolling | verified | — | — | — |
+| `secondary-click` | Secondary click | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Trackpad — 18 historical feature records</summary>
+
+[Source ledger](docs/re/trackpad.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `tracking-speed` | Tracking speed | verified | — | — | — |
+| `click` | Click | verified | — | — | — |
+| `quiet-click` | Quiet Click | verified | — | — | — |
+| `force-click` | Force Click and haptic feedback | verified | — | — | — |
+| `look-up` | Look up & data detectors | verified | — | — | — |
+| `secondary-click` | Secondary click | verified | — | — | — |
+| `tap-to-click` | Tap to click | verified | — | — | — |
+| `natural-scrolling` | Natural scrolling | verified | — | — | — |
+| `zoom-in-or-out` | Zoom in or out | verified | — | — | — |
+| `smart-zoom` | Smart zoom | verified | — | — | — |
+| `rotate` | Rotate | verified | — | — | — |
+| `swipe-between-pages` | Swipe between pages | verified | — | — | — |
+| `swipe-between-full-screen-applications` | Swipe between full-screen applications | verified | — | — | — |
+| `notification-center` | Notification Center | verified | — | — | — |
+| `mission-control` | Mission Control | verified | — | — | — |
+| `app-expose` | App Exposé | verified | — | — | — |
+| `launchpad` | Launchpad | verified | — | — | — |
+| `show-desktop` | Show Desktop | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Game Controllers — 1 historical feature records</summary>
+
+[Source ledger](docs/re/game-controllers.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Game Controllers | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>CDs & DVDs — 1 historical feature records</summary>
+
+[Source ledger](docs/re/cds-dvds.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `available` | CDs & DVDs | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Printers & Scanners — 5 historical feature records</summary>
+
+[Source ledger](docs/re/printers.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `default` | Default printer | slint | — | — | — |
+| `sharing` | Printer sharing | slint | — | — | — |
+| `add` | Add Printer, Scanner, or Fax… | slint | — | — | — |
+| `remove` | Remove Printer… | slint | — | — | — |
+| `share` | Share this printer on the network | slint | — | — | — |
+
+</details>
+
+<details>
+<summary>Home — 2 historical feature records</summary>
+
+[Source ledger](docs/re/home.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `homes` | Homes | verified | — | — | — |
+| `hubs` | Hubs | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>About — 5 historical feature records</summary>
+
+[Source ledger](docs/re/about.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `computer-name` | Name | verified | — | — | — |
+| `chip` | Chip | verified | — | — | — |
+| `memory` | Memory | verified | — | — | — |
+| `serial` | Serial Number | verified | — | — | — |
+| `macos` | macOS | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Software Update — 2 historical feature records</summary>
+
+[Source ledger](docs/re/software-update.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `recommended` | recommended | verified | — | — | — |
+| `install` | install | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Storage — 3 historical feature records</summary>
+
+[Source ledger](docs/re/storage.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `boot-used` | boot-used | verified | — | — | — |
+| `boot-avail` | boot-avail | verified | — | — | — |
+| `recommendations` | recommendations | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>AppleCare & Warranty — 1 historical feature records</summary>
+
+[Source ledger](docs/re/coverage.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `warranty` | Coverage | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>AirDrop & Handoff — 4 historical feature records</summary>
+
+[Source ledger](docs/re/airdrop-handoff.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `discoverable` | AirDrop | verified | — | — | — |
+| `handoff` | Allow Handoff between this Mac and your iCloud devices | verified | — | — | — |
+| `iphone-widgets` | iPhone Widgets | identified | — | — | — |
+| `airplay-receiver` | AirPlay Receiver | identified | — | — | — |
+
+</details>
+
+<details>
+<summary>Date & Time — 4 historical feature records</summary>
+
+[Source ledger](docs/re/date-time.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `24-hour-time` | 24-hour time | verified | — | — | — |
+| `timezone` | Time zone | verified | — | — | — |
+| `set-time-automatically` | Set time and date automatically | verified | — | — | — |
+| `set-timezone-automatically` | Set time zone automatically using your current location | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Language & Region — 8 historical feature records</summary>
+
+[Source ledger](docs/re/language-region.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `temperature` | Temperature | verified | — | — | — |
+| `measurement` | Measurement system | verified | — | — | — |
+| `first-day-of-week` | First day of week | verified | — | — | — |
+| `live-text` | Live Text | verified | — | — | — |
+| `locale` | Region | verified | — | — | — |
+| `languages` | Preferred Languages | verified | — | — | — |
+| `date-format` | Date format | verified | — | — | — |
+| `number-format` | Number format | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Login Items & Extensions — 2 historical feature records</summary>
+
+[Source ledger](docs/re/login-items.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `open-at-login` | Open at Login | verified | — | — | — |
+| `background` | App Background Activity | identified | — | — | — |
+
+</details>
+
+<details>
+<summary>Sharing — 2 historical feature records</summary>
+
+[Source ledger](docs/re/sharing.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `ssh-loaded` | ssh-loaded | verified | — | — | — |
+| `service-toggle` | service-toggle | identified | — | — | — |
+
+</details>
+
+<details>
+<summary>Startup Disk — 2 historical feature records</summary>
+
+[Source ledger](docs/re/startup-disk.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `current` | current | verified | — | — | — |
+| `set-boot` | set-boot | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Time Machine — 2 historical feature records</summary>
+
+[Source ledger](docs/re/time-machine.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `destinations` | destinations | verified | — | — | — |
+| `add-destination` | add-destination | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Device Management — 1 historical feature records</summary>
+
+[Source ledger](docs/re/profiles.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `installed` | installed | verified | — | — | — |
+
+</details>
+
+<details>
+<summary>Transfer or Reset — 1 historical feature records</summary>
+
+[Source ledger](docs/re/transfer-reset.features.json)
+
+| Feature ID | Control | Historical state | R | S | G |
+| --- | --- | --- | --- | --- | --- |
+| `identify` | Transfer or Reset | verified | — | — | — |
+
+</details>
+
+## Checkpoint validation
+
+Documentation links, all 54 section IDs, all 434 historical feature entries and collapsible-table structure checked on 2026-11-30. GhidraVibe health passed. `cargo check --workspace` is running for the accumulated implementation checkpoint; runtime acceptance remains untested on Golden Gate.
+
+## Updating this dashboard
+
+1. Reconcile current-OS inventory before computing completion. Never use “implemented entries / implemented entries.” Track discovered-but-unimplemented controls too.
+2. Update the feature manifest, RE evidence and relevant README row after every slice. Preserve old-build proof as historical evidence. Keep Rust, ss2 and Slint acceptance separate until all pass.
+3. Keep section IDs and GitHub issue links aligned with `docs/sections.json`. Reconcile stale `done` flags and closed issues during the current-build audit; do not silently treat historical inventory milestones as feature acceptance.
+4. Commit and push **all repository changes after every progress checkpoint**, including status documentation. Verify local HEAD equals the upstream branch and the working tree is clean. If push fails, report unsynced status explicitly; do not force-push away remote work.
+5. Close a section only when every discovered applicable control passes the complete contract. Whole-product 100% requires every section, conditional surface, frontend flow and release gate accepted.
+
+## Reverse-engineering tools
+
+Use **GhidraVibe**, the custom macOS Ghidra fork with dyld shared-cache import, inspection and decompilation. Start with `vibe_health`; import current-build images with Apple symbols, then inspect actual functions. An unloaded program or zero-function overlay is not decompilation evidence. Pair static findings with injected host/appex dumps and focused Frida/store traces; follow remote SwiftUI hosts. Hooks remain discovery tools, never the public implementation.
+
+This README audit used GhidraVibe’s local MCP health check successfully; it did not import/decompile every pane or perform live setting mutations. Those tasks remain explicit gates above.
+
+**Author:** [Alex Spaulding](https://github.com/aspauldingcode)
 
 ## Read first
 
@@ -26,13 +1169,14 @@ Not an Apple chrome clone. Every System Settings pane is in the [section map](./
 | [docs/ROADMAP.md](./docs/ROADMAP.md) | Waves to 100% |
 | [docs/sections.json](./docs/sections.json) | Machine catalog (GitHub issues track this) |
 
-Wave 1: **General** (hub), **Appearance**, **Wallpaper**. Wallpaper ports [macos-wallpaper-daemon-rse](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse).
+Implementation sequencing starts with **General** (hub), **Appearance**, **Wallpaper**. Historical completion claims require the acceptance gates above. Wallpaper ports [macos-wallpaper-daemon-rse](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse).
 
 ## Iterate
 
 ```bash
-nix develop --command cargo run
-nix run
+nix run              # Slint proto
+nix run .#slint      # same
+nix develop --command cargo run -p system-settings
 ```
 
 After `Cargo.lock` changes:

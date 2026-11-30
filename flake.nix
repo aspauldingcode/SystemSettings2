@@ -1,5 +1,5 @@
 {
-  description = "Tiny Slint settings prototype, built with crate2nix";
+  description = "Slint proto + system-settings-core engine for macOS System Settings";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -27,7 +27,7 @@
       packages = forAllSystems (
         system:
         let
-          inherit (self.libFor.${system}) pkgs rustToolchain systemSettings ss2Sign;
+          inherit (self.libFor.${system}) pkgs rustToolchain systemSettings ss2Helpers ss2Sign;
         in
         {
           default = systemSettings;
@@ -37,13 +37,21 @@
           frida-tools = pkgs.frida-tools;
           ss2-sign = ss2Sign;
         }
+        // pkgs.lib.optionalAttrs (ss2Helpers != null) {
+          ss2-helpers = ss2Helpers;
+        }
       );
 
       apps = forAllSystems (system: {
         default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/system-settings";
-          meta.description = "Tiny Slint settings prototype";
+          program = "${self.packages.${system}.system-settings}/bin/system-settings";
+          meta.description = "Slint proto";
+        };
+        slint = {
+          type = "app";
+          program = "${self.packages.${system}.system-settings}/bin/system-settings";
+          meta.description = "Slint proto";
         };
         ldid = {
           type = "app";
@@ -53,7 +61,7 @@
         ss2-sign = {
           type = "app";
           program = "${self.packages.${system}.ss2-sign}/bin/ss2-sign";
-          meta.description = "ldid-sign cargo-built ss2 and system-settings";
+          meta.description = "ldid-sign cargo-built ss2 and Slint proto";
         };
       });
 
@@ -71,6 +79,7 @@
               ss2Sign
             ]
             ++ nativeInputs;
+            LIBCLANG_PATH = "${pkgs.libclang.lib}/lib";
           };
         }
       );
@@ -141,6 +150,7 @@
               pkgs.ldid
               pkgs.frida-tools
               pkgs.sqlite
+              pkgs.libclang
             ]
             ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
               pkgs.fontconfig
@@ -184,12 +194,33 @@
           # Sidecars cargo build.rs writes next to target/debug. Darwin only
           # — entitled Rust twins + a tiny AppKit CGRect shim. ldid stamps
           # the same entitlements the local ad-hoc codesign uses.
+          ss2Native = ./crates/system-settings-core/native;
           ss2Helpers =
             if pkgs.stdenv.hostPlatform.isDarwin then
               pkgs.stdenv.mkDerivation {
                 pname = "ss2-helpers";
                 version = "0.1.0";
-                src = ./crates/system-settings-core/native;
+                # Flake copies of ./native can drop untracked .rs/.m; name
+                # every file so rustc always sees the entitled twins.
+                src = lib.fileset.toSource {
+                  root = ss2Native;
+                  fileset = lib.fileset.unions (
+                    map (name: ss2Native + "/${name}") [
+                      "objc_rt.rs"
+                      "stmgmt.rs"
+                      "aamgmt.rs"
+                      "tidmgmt.rs"
+                      "usermgmt.rs"
+                      "trackpad-demo.rs"
+                      "appkit_abi.m"
+                      "stmgmt.entitlements"
+                      "aamgmt.entitlements"
+                      "tidmgmt.entitlements"
+                      "usermgmt.entitlements"
+                      "tidmgmt.Info.plist"
+                    ]
+                  );
+                };
                 dontConfigure = true;
                 # Strip drops the ad-hoc signature; BiometricKit then
                 # returns zero identities (empty Touch ID list).
@@ -325,6 +356,7 @@
             nativeInputs
             cargoNix
             systemSettings
+            ss2Helpers
             ss2Sign
             ;
         }

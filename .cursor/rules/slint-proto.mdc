@@ -8,7 +8,7 @@ alwaysApply: false
 
 `ui/app.slint` is a lab surface for the Rust crate. It is not the product.
 
-- Sidebar = every `sidebar::SIDEBAR` row in live System Settings order and spelling (Sidebar124.plist + AX). Nested General children stay off the sidebar.
+- Sidebar = `sidebar::shown` rows in live System Settings order, spelling, and plist groups (Sidebar124.plist + AX). Hardware-absent rows stay in the crate catalog but off the proto nav. General hosted children (About, AutoFill & Passwords, …) stay off the sidebar.
 - Every row is crate get/set. No mock values after a field is reversed.
 - After any crate RE slice, proto rows must match the new crate/`ss2` surface before that slice is done (`clients-sync.mdc`).
 - Keep proto chrome (acid yellow / black / cream, monospace). No Cupertino.

@@ -154,6 +154,10 @@ fn compile_trackpad_demo(manifest: &Path, out: &Path, appkit: &Path) {
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
+    // Flake may install entitled helpers in postFixup. Skip rustc/codesign here.
+    if env::var_os("SS2_SKIP_NATIVE_HELPERS").is_some() {
+        return;
+    }
     if cfg!(target_os = "macos") {
         let abi = compile_appkit_abi(&manifest, &out);
         compile_signed_helper(&manifest, &out, "stmgmt", None);

@@ -22,10 +22,8 @@ fn presence(present: bool, detail: &str) -> Presence {
 }
 
 pub fn family() -> Result<Presence> {
-    Ok(presence(
-        false,
-        "no second Apple ID for Family on this host",
-    ))
+    let status = crate::apple_account::get()?;
+    Ok(presence(status.family, "Family Sharing"))
 }
 
 pub fn passwords() -> Result<Presence> {

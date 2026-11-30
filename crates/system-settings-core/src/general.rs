@@ -1,6 +1,7 @@
 //! General hub. Hosted children are wave 8; About fields match Settings → About.
 
-use std::path::PathBuf;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -268,7 +269,7 @@ fn os_marketing_name(product_version: &str) -> String {
 }
 
 fn model_family(model_id: &str) -> String {
-    // MacBookAir10,1 → MacBook Air; Mac14,2 stays Mac.
+    // MacBookAir10,1 → MacBook Air; Mac14,2 stays Mac (About uses SystemProfiler).
     const PAIRS: &[(&str, &str)] = &[
         ("MacBookAir", "MacBook Air"),
         ("MacBookPro", "MacBook Pro"),
@@ -289,6 +290,171 @@ fn model_family(model_id: &str) -> String {
         return "Mac".into();
     }
     model_id.into()
+}
+
+/// Settings device subtitle. `AKRemoteDevice.model` is a product type
+/// (`MacBookAir10,1`, `Mac14,2`, `iPhone15,2`). Prefix table covers
+/// classic ids + phones/watches. Apple Silicon `Mac14,2` needs
+/// CoreTypes `com.apple.device-model-code` → `com.apple.macbookair-*`.
+/// Do not bake this host's `hw.model`.
+pub fn marketing_family(product_type: &str) -> String {
+    let pt = product_type.split('@').next().unwrap_or(product_type).trim();
+    if pt.is_empty() {
+        return String::new();
+    }
+    if let Some(label) = specific_product_family(pt) {
+        return label.into();
+    }
+    if let Some(label) = coretypes_family(pt) {
+        return label;
+    }
+    if pt.starts_with("Mac") {
+        return "Mac".into();
+    }
+    pt.to_string()
+}
+
+fn specific_product_family(product_type: &str) -> Option<&'static str> {
+    const PAIRS: &[(&str, &str)] = &[
+        ("MacBookAir", "MacBook Air"),
+        ("MacBookPro", "MacBook Pro"),
+        ("MacBook", "MacBook"),
+        ("Macmini", "Mac mini"),
+        ("MacPro", "Mac Pro"),
+        ("MacStudio", "Mac Studio"),
+        ("iMacPro", "iMac Pro"),
+        ("iMac", "iMac"),
+        ("Xserve", "Xserve"),
+        ("iPhone", "iPhone"),
+        ("iPad", "iPad"),
+        ("Watch", "Apple Watch"),
+        ("AppleTV", "Apple TV"),
+        ("AudioAccessory", "HomePod"),
+        ("RealityDevice", "Apple Vision Pro"),
+        ("iPod", "iPod touch"),
+    ];
+    for (prefix, label) in PAIRS {
+        if product_type.starts_with(prefix) {
+            return Some(label);
+        }
+    }
+    None
+}
+
+fn uttype_family(identifier: &str) -> Option<&'static str> {
+    let id = identifier.strip_prefix("com.apple.")?;
+    const PAIRS: &[(&str, &str)] = &[
+        ("macbookair", "MacBook Air"),
+        ("macbookpro", "MacBook Pro"),
+        ("macbook", "MacBook"),
+        ("macmini", "Mac mini"),
+        ("macstudio", "Mac Studio"),
+        ("macpro", "Mac Pro"),
+        ("imacpro", "iMac Pro"),
+        ("imac", "iMac"),
+        ("iphone", "iPhone"),
+        ("ipad", "iPad"),
+        ("watch", "Apple Watch"),
+        ("appletv", "Apple TV"),
+        ("homepod", "HomePod"),
+        ("ipod", "iPod touch"),
+        ("reality", "Apple Vision Pro"),
+    ];
+    for (prefix, label) in PAIRS {
+        if id.starts_with(prefix) {
+            return Some(label);
+        }
+    }
+    None
+}
+
+fn coretypes_family(product_type: &str) -> Option<String> {
+    coretypes_map()
+        .get(product_type)
+        .cloned()
+}
+
+fn coretypes_map() -> &'static HashMap<String, String> {
+    static MAP: OnceLock<HashMap<String, String>> = OnceLock::new();
+    MAP.get_or_init(|| {
+        let mut map = HashMap::new();
+        let root = Path::new("/System/Library/CoreServices/CoreTypes.bundle");
+        ingest_coretypes_tree(root, &mut map);
+        map
+    })
+}
+
+fn ingest_coretypes_tree(dir: &Path, map: &mut HashMap<String, String>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            ingest_coretypes_tree(&path, map);
+            continue;
+        }
+        if path.file_name().and_then(|n| n.to_str()) != Some("Info.plist") {
+            continue;
+        }
+        ingest_coretypes_plist(&path, map);
+    }
+}
+
+fn ingest_coretypes_plist(path: &Path, map: &mut HashMap<String, String>) {
+    let Ok(bytes) = std::fs::read(path) else {
+        return;
+    };
+    let Ok(value) = plist::Value::from_reader(std::io::Cursor::new(bytes)) else {
+        return;
+    };
+    let Some(root) = value.as_dictionary() else {
+        return;
+    };
+    let Some(exported) = root
+        .get("UTExportedTypeDeclarations")
+        .and_then(plist::Value::as_array)
+    else {
+        return;
+    };
+    for item in exported {
+        let Some(dict) = item.as_dictionary() else {
+            continue;
+        };
+        let Some(id) = dict
+            .get("UTTypeIdentifier")
+            .and_then(plist::Value::as_string)
+        else {
+            continue;
+        };
+        let Some(family) = uttype_family(id) else {
+            continue;
+        };
+        let Some(tags) = dict
+            .get("UTTypeTagSpecification")
+            .and_then(plist::Value::as_dictionary)
+        else {
+            continue;
+        };
+        let Some(codes) = tags.get("com.apple.device-model-code") else {
+            continue;
+        };
+        let push = |map: &mut HashMap<String, String>, raw: &str| {
+            let base = raw.split('@').next().unwrap_or(raw).trim();
+            if !base.is_empty() {
+                map.entry(base.to_string()).or_insert_with(|| family.to_string());
+            }
+        };
+        if let Some(code) = codes.as_string() {
+            push(map, code);
+        } else if let Some(list) = codes.as_array() {
+            for code in list {
+                if let Some(s) = code.as_string() {
+                    push(map, s);
+                }
+            }
+        }
+    }
 }
 
 /// `~/Library/Preferences/com.apple.SystemProfiler.plist` → CPU Names.
@@ -411,5 +577,29 @@ pub fn apply_field(key: &str, next: &str) -> Result<(), crate::Error> {
             Ok(())
         }
         _ => Err(crate::Error::Unsupported("general field is report-only")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn marketing_family_classic_prefix() {
+        assert_eq!(marketing_family("MacBookAir10,1"), "MacBook Air");
+        assert_eq!(marketing_family("iPhone15,2"), "iPhone");
+        assert_eq!(marketing_family("Watch6,9"), "Apple Watch");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn marketing_family_coretypes_mac14() {
+        let plist = Path::new(
+            "/System/Library/CoreServices/CoreTypes.bundle/Contents/Info.plist",
+        );
+        if !plist.exists() {
+            return;
+        }
+        assert_eq!(marketing_family("Mac14,2"), "MacBook Air");
     }
 }

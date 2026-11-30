@@ -275,17 +275,22 @@ fn set_brightness_value(value: f32) -> Result<()> {
     }
 }
 
-fn brightness_token(value: f32) -> &'static str {
-    BRIGHTNESS
-        .iter()
-        .min_by(|(_, left), (_, right)| {
-            (value - *left)
-                .abs()
-                .partial_cmp(&(value - *right).abs())
-                .unwrap_or(std::cmp::Ordering::Equal)
-        })
-        .map(|(token, _)| *token)
-        .unwrap_or("medium")
+fn brightness_token(value: f32) -> String {
+    format!("{}", (value.clamp(0.0, 1.0) * 100.0).round() as i32)
+}
+
+fn parse_brightness(raw: &str) -> Result<f32> {
+    if let Some((_, value)) = BRIGHTNESS.iter().find(|(token, _)| *token == raw) {
+        return Ok(*value);
+    }
+    let number: f32 = raw
+        .parse()
+        .map_err(|_| Error::Unsupported("brightness 0-100"))?;
+    if number > 1.0 {
+        Ok((number / 100.0).clamp(0.0, 1.0))
+    } else {
+        Ok(number.clamp(0.0, 1.0))
+    }
 }
 
 type ObjcId = *mut c_void;
@@ -480,7 +485,7 @@ pub fn get() -> Result<DisplayStatus> {
         }),
         main,
         automatically_adjust_brightness: auto_brightness() || profiler_auto,
-        brightness: brightness_token(brightness_value().unwrap_or(0.55)).into(),
+        brightness: brightness_token(brightness_value().unwrap_or(0.55)),
         night_shift: if night_shift_enabled() {
             "sunset-to-sunrise".into()
         } else {
@@ -504,14 +509,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "auto-brightness" => {
             prefs::set_bool_app_current_host("com.apple.BezelServices", "dAuto", parse_on_off(next)?)
         }
-        "brightness" => {
-            let value = BRIGHTNESS
-                .iter()
-                .find(|(token, _)| *token == next)
-                .map(|(_, value)| *value)
-                .ok_or(Error::Unsupported("brightness token"))?;
-            set_brightness_value(value)
-        }
+        "brightness" => set_brightness_value(parse_brightness(next)?),
         "night-shift" => match next {
             "off" => set_night_shift(false),
             "sunset-to-sunrise" | "scheduled" | "on" => set_night_shift(true),

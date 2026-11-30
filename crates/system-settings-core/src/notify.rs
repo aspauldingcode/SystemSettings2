@@ -96,6 +96,9 @@ pub fn post_icon_appearance() -> Result<()> {
 
 pub const APPLE_INTERFACE_THEME: &str = "AppleInterfaceThemeChangedNotification";
 pub const APPLE_COLOR: &str = "AppleColorPreferencesChangedNotification";
+/// AppKit `NSColorSetUserAccentColor` posts this (not the ColorPreferences name).
+pub const APPLE_AQUA_VARIANT: &str = "AppleAquaColorVariantChanged";
+pub const NS_SYSTEM_COLOR: &str = "NSSystemColorPreferencesChangedNotification";
 pub const APPLE_SCROLL_BARS: &str = "AppleShowScrollBarsSettingChanged";
 pub const APPLE_SIDEBAR: &str = "AppleSideBarDefaultIconSizeChanged";
 pub const APPLE_DESKTOP_TINT: &str = "AppleReduceDesktopTintingChanged";

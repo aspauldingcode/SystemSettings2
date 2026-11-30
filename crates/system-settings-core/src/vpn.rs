@@ -148,6 +148,11 @@ pub fn apply_field(key: &str, value: &str) -> Result<()> {
         "connect" => connect(value),
         "disconnect" => disconnect(value),
         "remove" => delete_pppoe(value),
+        key if key.starts_with("session:") => match value {
+            "on" => connect(&key["session:".len()..]),
+            "off" => disconnect(&key["session:".len()..]),
+            _ => Err(Error::Unsupported("on/off")),
+        },
         key if key.starts_with("add-pppoe:") => {
             // add-pppoe:<device>:<name>  value = account,password
             let rest = &key["add-pppoe:".len()..];

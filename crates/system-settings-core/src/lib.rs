@@ -26,6 +26,7 @@ pub mod menu_bar;
 pub mod mouse;
 pub mod network;
 pub mod notifications;
+mod appkit_color;
 mod notify;
 mod prefs;
 mod privileged;

@@ -4,7 +4,7 @@ use std::ffi::{CStr, CString};
 use std::os::raw::{c_char, c_void};
 use std::rc::Rc;
 
-use slint::{Model, ModelRc, SharedString, Timer, VecModel};
+use slint::{ModelRc, SharedString, Timer, VecModel};
 use system_settings_core::accessibility;
 use system_settings_core::account_panes;
 use system_settings_core::airdrop;
@@ -46,6 +46,8 @@ use system_settings_core::vpn;
 use system_settings_core::wallpaper;
 use system_settings_core::wifi;
 
+mod single_instance;
+
 slint::include_modules!();
 
 struct SlintEnrollHost;
@@ -72,6 +74,7 @@ enum FileFilter {
 enum Kind {
     Toggle,
     Cycle(&'static [&'static str]),
+    Slider,
     Text,
     Action,
     File(FileFilter),
@@ -88,6 +91,7 @@ struct LiveField {
     label: String,
     group: String,
     hint: String,
+    photo: String,
 }
 
 #[derive(Clone)]
@@ -106,7 +110,10 @@ struct State {
     field: usize,
     child: Option<usize>,
     touch_id_print: String,
+    touch_id_delete: String,
     users_groups_user: String,
+    apple_account_device: String,
+    apple_account_member: String,
 }
 
 fn s(text: &str) -> SharedString {
@@ -329,11 +336,122 @@ fn seed() -> Vec<Page> {
     // Shells only — crate get() / scans run in refresh() for the visible page.
     let pages = vec![
         settings_shell("apple-account"),
+        nested_shell(
+            "apple-account-personal",
+            "Personal Information",
+            "apple-account",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-security",
+            "Sign-In & Security",
+            "apple-account",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-payment",
+            "Payment & Shipping",
+            "apple-account",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-icloud",
+            "iCloud",
+            "icloud",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-family",
+            "Family",
+            "family",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-family-member",
+            "Family",
+            "family",
+            "apple-account-family",
+        ),
+        nested_shell(
+            "apple-account-family-recommended",
+            "Recommended for Your Family",
+            "family",
+            "apple-account-family",
+        ),
+        nested_shell(
+            "apple-account-family-subscriptions",
+            "Subscriptions",
+            "family",
+            "apple-account-family",
+        ),
+        nested_shell(
+            "apple-account-family-purchase-sharing",
+            "Purchase Sharing",
+            "family",
+            "apple-account-family",
+        ),
+        nested_shell(
+            "apple-account-family-location-sharing",
+            "Location Sharing",
+            "family",
+            "apple-account-family",
+        ),
+        nested_shell(
+            "apple-account-media",
+            "Media & Purchases",
+            "apple-account",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-siwa",
+            "Sign in with Apple",
+            "apple-account",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-ckv",
+            "Contact Key Verification",
+            "apple-account",
+            "apple-account",
+        ),
+        nested_shell(
+            "apple-account-device",
+            "Device",
+            "apple-account",
+            "apple-account",
+        ),
         settings_shell("family"),
+        nested_shell("family-member", "Family", "family", "family"),
+        nested_shell(
+            "family-recommended",
+            "Recommended for Your Family",
+            "family",
+            "family",
+        ),
+        nested_shell(
+            "family-subscriptions",
+            "Subscriptions",
+            "family",
+            "family",
+        ),
+        nested_shell(
+            "family-purchase-sharing",
+            "Purchase Sharing",
+            "family",
+            "family",
+        ),
+        nested_shell(
+            "family-location-sharing",
+            "Location Sharing",
+            "family",
+            "family",
+        ),
         settings_shell("follow-up"),
         settings_shell("wifi"),
         nested_shell("wifi-details", "Details", "wifi", "wifi"),
+        nested_shell("wifi-advanced", "Advanced", "wifi", "wifi"),
         settings_shell("bluetooth"),
+        nested_shell("bluetooth-advanced", "Advanced", "bluetooth", "bluetooth"),
         settings_shell("network"),
         settings_shell("vpn"),
         settings_shell("battery"),
@@ -427,7 +545,6 @@ fn seed() -> Vec<Page> {
         settings_shell("game-center"),
         settings_shell("icloud"),
         settings_shell("wallet"),
-        settings_shell("passwords"),
         settings_shell("headphones"),
         settings_shell("keyboard"),
         nested_shell("keyboard-text-input", "Text Input", "keyboard", "keyboard"),
@@ -450,6 +567,12 @@ fn seed() -> Vec<Page> {
         settings_shell("printers"),
         settings_shell("home"),
         hosted("about", "About", "general", Vec::new()),
+        hosted(
+            "passwords",
+            "AutoFill & Passwords",
+            "passwords",
+            Vec::new(),
+        ),
         hosted(
             "software-update",
             "Software Update",
@@ -1006,7 +1129,7 @@ fn display_fields() -> Vec<LiveField> {
             status
                 .as_ref()
                 .map(|display| display.resolution.as_str())
-                .unwrap_or("1680x1050"),
+                .unwrap_or("—"),
             Kind::Cycle(displays::RESOLUTIONS),
             "",
         ),
@@ -1025,8 +1148,8 @@ fn display_fields() -> Vec<LiveField> {
             status
                 .as_ref()
                 .map(|display| display.brightness.as_str())
-                .unwrap_or("medium"),
-            Kind::Cycle(&["dim", "medium", "bright"]),
+                .unwrap_or("—"),
+            Kind::Slider,
             "",
         ),
         row(
@@ -2097,25 +2220,30 @@ fn touch_id_enroll_fields() -> Vec<LiveField> {
             Kind::Action,
             "",
         ));
-    } else if phase == "ready" {
-        if let Some(print) = touch_id::get()
-            .ok()
-            .and_then(|status| status.fingerprints.last().cloned())
-        {
-            let ident = if print.uuid.is_empty() {
-                print.name.clone()
-            } else {
-                print.uuid.clone()
-            };
-            fields.push(row(
-                "Add Fingerprint",
-                "Name",
-                format!("rename-fingerprint:{ident}"),
-                &print.name,
-                Kind::Text,
-                "",
-            ));
-        }
+    } else if phase == "name" {
+        let name = if progress.name.is_empty() {
+            touch_id::next_fingerprint_name(
+                &touch_id::get().map(|s| s.fingerprints).unwrap_or_default(),
+            )
+        } else {
+            progress.name.clone()
+        };
+        fields.push(row(
+            "Add Fingerprint",
+            "Name your fingerprint",
+            "enroll-name",
+            &name,
+            Kind::Text,
+            "",
+        ));
+        fields.push(row(
+            "Add Fingerprint",
+            "Done",
+            "enroll",
+            "done",
+            Kind::Action,
+            "",
+        ));
     }
     fields
 }
@@ -2961,38 +3089,377 @@ fn login_item_fields() -> Vec<LiveField> {
     ]
 }
 
-fn apple_account_fields() -> Vec<LiveField> {
-    let status = apple_account::get().ok();
-    let mut fields = vec![
+fn apple_account_identity(
+    status: Option<&apple_account::AppleAccountStatus>,
+) -> Vec<LiveField> {
+    vec![
         live(
             "configured",
-            on_off(status.as_ref().map(|s| s.configured)),
+            on_off(status.map(|s| s.configured)),
             Kind::Fixed,
         ),
         live(
             "name",
-            status.as_ref().map(|s| s.name.as_str()).unwrap_or("—"),
+            status.map(|s| s.name.as_str()).unwrap_or("—"),
             Kind::Fixed,
         ),
+        live(
+            "email",
+            status.map(|s| s.email.as_str()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+    ]
+}
+
+fn apple_account_hub_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    // Settings hub is photo + name + email, then spyglass. No "Signed in".
+    let mut fields = Vec::new();
+    if let Some(status) = status.as_ref() {
+        fields.push(live("name", status.name.as_str(), Kind::Fixed));
+        fields.push(live("email", status.email.as_str(), Kind::Fixed));
+    }
+    for (key, label) in apple_account::HUB_ACCOUNT {
+        fields.push(row("", label, *key, "›", Kind::Enter, ""));
+    }
+    for (key, label) in apple_account::HUB_SERVICES {
+        fields.push(row("", label, *key, "›", Kind::Enter, ""));
+    }
+    for device in apple_account::devices() {
+        fields.push(row(
+            "Devices",
+            &device.name,
+            format!("device:{}", device.id),
+            &device.model,
+            Kind::Enter,
+            "",
+        ));
+    }
+    fields.push(row(
+        "",
+        "Contact Key Verification",
+        "apple-account-ckv",
+        "›",
+        Kind::Enter,
+        "",
+    ));
+    fields.push(row(
+        "",
+        "Sign Out...",
+        "sign-out",
+        "run",
+        Kind::Action,
+        "",
+    ));
+    fields
+}
+
+fn icloud_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    let mut fields = Vec::new();
+    for (token, label) in apple_account::ICLOUD_PLUS {
+        fields.push(row(
+            "iCloud+ Features",
+            label,
+            *token,
+            "—",
+            Kind::Fixed,
+            "",
+        ));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for token in apple_account::SAVED_TO_ICLOUD
+        .iter()
+        .copied()
+        .chain(apple_account::SERVICES.iter().map(|(id, _, _)| *id))
+    {
+        if !seen.insert(token) {
+            continue;
+        }
+        let on = status
+            .as_ref()
+            .map(|s| apple_account::service_on(s, token))
+            .unwrap_or(false);
+        fields.push(row(
+            "Saved to iCloud",
+            apple_account::service_label(token),
+            token,
+            on_off(Some(on)),
+            Kind::Toggle,
+            "",
+        ));
+    }
+    fields.push(row(
+        "Saved to iCloud",
+        "Optimize Mac Storage",
+        "optimize-storage",
+        on_off(status.as_ref().map(|s| s.optimize_storage)),
+        Kind::Toggle,
+        "",
+    ));
+    fields
+}
+
+fn apple_account_personal_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    let mut fields = apple_account_identity(status.as_ref());
+    fields.push(live(
+        "birthday",
+        status
+            .as_ref()
+            .map(|s| s.birthday.as_str())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("—"),
+        Kind::Fixed,
+    ));
+    fields.push(live(
+        "phone",
+        status
+            .as_ref()
+            .map(|s| s.phone.as_str())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("—"),
+        Kind::Fixed,
+    ));
+    fields
+}
+
+fn apple_account_security_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    vec![
         live(
             "email",
             status.as_ref().map(|s| s.email.as_str()).unwrap_or("—"),
             Kind::Fixed,
         ),
-        live(
-            "optimize-storage",
-            on_off(status.as_ref().map(|s| s.optimize_storage)),
-            Kind::Toggle,
-        ),
-    ];
-    for (token, _, _) in apple_account::SERVICES {
-        let on = status
+        live("recovery-contact", "—", Kind::Fixed),
+        live("legacy-contact", "—", Kind::Fixed),
+    ]
+}
+
+fn apple_account_payment_fields() -> Vec<LiveField> {
+    apple_account_identity(apple_account::get().ok().as_ref())
+}
+
+fn apple_account_media_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    vec![live(
+        "subscriptions",
+        status
             .as_ref()
-            .and_then(|s| s.services.get(*token).copied())
-            .unwrap_or(false);
-        fields.push(live(*token, on_off(Some(on)), Kind::Toggle));
+            .map(|s| s.subscriptions.as_str())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("—"),
+        Kind::Fixed,
+    )]
+}
+
+fn apple_account_siwa_fields() -> Vec<LiveField> {
+    apple_account_identity(apple_account::get().ok().as_ref())
+}
+
+fn apple_account_ckv_fields() -> Vec<LiveField> {
+    vec![live("contact-key-verification", "—", Kind::Fixed)]
+}
+
+fn family_home_prefix(page_id: &str) -> &'static str {
+    if page_id == "family" || page_id.starts_with("family-") {
+        "family"
+    } else {
+        "apple-account-family"
+    }
+}
+
+fn apple_account_family_fields(page_id: &str) -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    let prefix = family_home_prefix(page_id);
+    let mut fields = Vec::new();
+    if let Some(status) = status.as_ref() {
+        for member in &status.members {
+            let mut field = row(
+                "",
+                &member.display_name,
+                format!("member:{}", member.id),
+                &member.role_label,
+                Kind::Enter,
+                "",
+            );
+            field.photo = member.picture.clone();
+            fields.push(field);
+        }
+        if status.add_member {
+            fields.push(row(
+                "",
+                apple_account::ADD_MEMBER_LABEL,
+                "add-member",
+                "run",
+                Kind::Action,
+                "",
+            ));
+        }
+        fields.push(row(
+            "",
+            apple_account::RECOMMENDED_LABEL,
+            format!("{prefix}-recommended"),
+            &status.recommended,
+            Kind::Enter,
+            "",
+        ));
+        fields.push(row(
+            "",
+            apple_account::SUBSCRIPTIONS_LABEL,
+            format!("{prefix}-subscriptions"),
+            &status.subscriptions,
+            Kind::Enter,
+            "",
+        ));
+        fields.push(row(
+            "",
+            apple_account::PURCHASE_SHARING_LABEL,
+            format!("{prefix}-purchase-sharing"),
+            &status.purchase_sharing,
+            Kind::Enter,
+            "",
+        ));
+        fields.push(row(
+            "",
+            apple_account::LOCATION_SHARING_LABEL,
+            format!("{prefix}-location-sharing"),
+            &status.location_sharing,
+            Kind::Enter,
+            "",
+        ));
     }
     fields
+}
+
+fn apple_account_family_member_fields(id: &str) -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    let member = status
+        .as_ref()
+        .and_then(|s| s.members.iter().find(|m| m.id == id));
+    let mut field = row(
+        "",
+        member.map(|m| m.display_name.as_str()).unwrap_or("—"),
+        if id.is_empty() {
+            "member".to_string()
+        } else {
+            format!("member:{id}")
+        },
+        member.map(|m| m.role_label.as_str()).unwrap_or("—"),
+        Kind::Fixed,
+        "",
+    );
+    if let Some(member) = member {
+        field.photo = member.picture.clone();
+    }
+    vec![
+        field,
+        row(
+            "",
+            "Ask To Buy",
+            "ask-to-buy",
+            on_off(member.map(|m| m.ask_to_buy)),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "",
+            apple_account::PURCHASE_SHARING_LABEL,
+            "purchase-sharing",
+            member
+                .map(|m| apple_account::purchase_sharing_status(m.purchase_sharing))
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+    ]
+}
+
+fn apple_account_family_recommended_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    vec![
+        row(
+            "",
+            apple_account::RECOMMENDED_LABEL,
+            "recommended",
+            status
+                .as_ref()
+                .map(|s| s.recommended.as_str())
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "",
+            apple_account::FAMILY_CHECKLIST_SUBTITLE,
+            "family-checklist",
+            "—",
+            Kind::Fixed,
+            "",
+        ),
+    ]
+}
+
+fn apple_account_family_subscriptions_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    vec![row(
+        "",
+        apple_account::SUBSCRIPTIONS_LABEL,
+        "subscriptions",
+        status
+            .as_ref()
+            .map(|s| s.subscriptions.as_str())
+            .unwrap_or("—"),
+        Kind::Fixed,
+        "",
+    )]
+}
+
+fn apple_account_family_purchase_sharing_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    vec![row(
+        "",
+        apple_account::PURCHASE_SHARING_LABEL,
+        "purchase-sharing",
+        status
+            .as_ref()
+            .map(|s| s.purchase_sharing.as_str())
+            .unwrap_or("—"),
+        Kind::Fixed,
+        "",
+    )]
+}
+
+fn apple_account_family_location_sharing_fields() -> Vec<LiveField> {
+    let status = apple_account::get().ok();
+    vec![row(
+        "",
+        apple_account::LOCATION_SHARING_LABEL,
+        "location-sharing",
+        status
+            .as_ref()
+            .map(|s| s.location_sharing.as_str())
+            .unwrap_or("—"),
+        Kind::Fixed,
+        "",
+    )]
+}
+
+fn apple_account_device_fields(id: &str) -> Vec<LiveField> {
+    let device = apple_account::devices().into_iter().find(|d| d.id == id);
+    vec![
+        live(
+            "name",
+            device.as_ref().map(|d| d.name.as_str()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "model",
+            device.as_ref().map(|d| d.model.as_str()).unwrap_or("—"),
+            Kind::Fixed,
+        ),
+    ]
 }
 
 fn profiles_fields() -> Vec<LiveField> {
@@ -3531,6 +3998,14 @@ fn on_off(value: Option<bool>) -> &'static str {
     }
 }
 
+fn dash(value: &str) -> &str {
+    if value.is_empty() {
+        "—"
+    } else {
+        value
+    }
+}
+
 fn notification_fields() -> Vec<LiveField> {
     let status = notifications::get().ok();
     let mut fields = vec![
@@ -3674,54 +4149,28 @@ fn focus_fields() -> Vec<LiveField> {
 }
 
 fn vpn_fields() -> Vec<LiveField> {
-    let vpn = vpn::get().ok();
-    let configuration_count = vpn
-        .as_ref()
-        .map(|status| status.configurations.len())
-        .unwrap_or(0);
-    let provider_count = vpn
-        .as_ref()
-        .map(|status| status.providers.len())
-        .unwrap_or(0);
-    let on_demand = vpn
-        .as_ref()
-        .is_some_and(|status| status.configurations.iter().any(|c| c.on_demand));
-    let mut fields = vec![
-        live(
-            "configurations",
-            &configuration_count.to_string(),
-            Kind::Fixed,
-        ),
-        live("providers", &provider_count.to_string(), Kind::Fixed),
-        live(
-            "on-demand",
-            if on_demand { "on" } else { "off" },
-            Kind::Fixed,
-        ),
-    ];
-    if let Some(status) = vpn {
-        if let Some(provider) = status.providers.into_iter().next() {
-            fields.push(live("provider", &provider, Kind::Fixed));
-        }
+    let status = vpn::get().ok();
+    let mut fields = Vec::new();
+    if let Some(status) = status {
         for configuration in status.configurations {
-            let summary = format!(
-                "{} | on-demand:{}",
-                if configuration.connected {
-                    "connected"
-                } else if configuration.enabled {
-                    "enabled"
-                } else {
-                    "disabled"
-                },
-                if configuration.on_demand { "on" } else { "off" }
-            );
-            fields.push(live(
-                format!("configuration:{}", configuration.name),
-                &summary,
-                Kind::Fixed,
+            fields.push(row(
+                "",
+                &configuration.name,
+                format!("session:{}", configuration.name),
+                on_off(Some(configuration.connected)),
+                Kind::Toggle,
+                "",
             ));
         }
     }
+    fields.push(row(
+        "",
+        "Add VPN Configuration…",
+        "add-configuration",
+        "›",
+        Kind::Fixed,
+        "",
+    ));
     fields
 }
 
@@ -3819,56 +4268,86 @@ fn network_fields() -> Vec<LiveField> {
 fn bluetooth_fields() -> Vec<LiveField> {
     let status = bluetooth::get().ok();
     let mut fields = vec![
-        live(
+        row(
+            "",
+            "Bluetooth",
             "power",
-            if status.as_ref().is_some_and(|value| value.power) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(status.as_ref().map(|value| value.power)),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "",
+            "Discoverable",
             "discoverable",
-            if status.as_ref().is_some_and(|value| value.discoverable) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(status.as_ref().map(|value| value.discoverable)),
             Kind::Toggle,
+            "",
         ),
-        live(
+    ];
+    if let Some(status) = status {
+        for device in status.devices {
+            fields.push(row(
+                "My Devices",
+                &device.name,
+                format!("device:{}", device.address),
+                on_off(Some(device.connected)),
+                Kind::Toggle,
+                "",
+            ));
+        }
+    }
+    fields.push(row(
+        "",
+        "Advanced…",
+        "bluetooth-advanced",
+        "›",
+        Kind::Enter,
+        "",
+    ));
+    fields
+}
+
+fn bluetooth_advanced_fields() -> Vec<LiveField> {
+    let status = bluetooth::get().ok();
+    let mut fields = vec![
+        row(
+            "Advanced",
+            "Bluetooth address",
             "address",
             status
                 .as_ref()
                 .and_then(|value| value.address.as_deref())
                 .unwrap_or("—"),
             Kind::Fixed,
+            "",
         ),
-        live(
-            "devices",
-            &status
-                .as_ref()
-                .map(|value| value.devices.len().to_string())
-                .unwrap_or_else(|| "0".into()),
+        row(
+            "Advanced",
+            "Open Bluetooth setup assistant if no keyboard is detected",
+            "auto-seek-keyboard",
+            on_off(status.as_ref().map(|value| value.auto_seek_keyboard)),
             Kind::Fixed,
+            "",
+        ),
+        row(
+            "Advanced",
+            "Open Bluetooth setup assistant if no mouse or trackpad is detected",
+            "auto-seek-pointing",
+            on_off(status.as_ref().map(|value| value.auto_seek_pointing)),
+            Kind::Fixed,
+            "",
         ),
     ];
     if let Some(status) = status {
-        for device in status.devices {
-            fields.push(live(
-                format!("device:{}", device.address),
-                &format!(
-                    "{} | {} | {}",
-                    device.name,
-                    if device.connected {
-                        "connected"
-                    } else {
-                        "not-connected"
-                    },
-                    device.kind
-                ),
+        if !status.serial_ports.is_empty() {
+            fields.push(row(
+                "Advanced",
+                "Bluetooth serial ports",
+                "serial-ports",
+                &status.serial_ports.join(", "),
                 Kind::Fixed,
+                "",
             ));
         }
     }
@@ -4012,202 +4491,123 @@ fn wifi_fields() -> Vec<LiveField> {
     });
     let scan = wifi::cached_scan().unwrap_or_default();
     wifi::request_scan();
-    let available_networks: Vec<_> = scan
-        .iter()
-        .filter(|network| !network.personal_hotspot)
-        .cloned()
-        .collect();
-    let personal_hotspots: Vec<_> = scan
-        .iter()
-        .filter(|network| network.personal_hotspot)
-        .cloned()
-        .collect();
-    let mut fields = vec![
-        live(
-            "power",
-            if w.as_ref().map(|s| s.power).unwrap_or(true) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
-        ),
-        live(
-            "interface",
-            &w.as_ref().map(|s| s.interface.clone()).unwrap_or_default(),
-            Kind::Fixed,
-        ),
-        live(
-            "current-network",
-            w.as_ref()
-                .and_then(|s| s.current_network.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "current-security",
-            w.as_ref()
-                .and_then(|status| status.current_security.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "signal-strength",
-            &w.as_ref()
-                .and_then(|status| status.signal_strength_dbm)
-                .map(|value| format!("{value} dBm"))
-                .unwrap_or_else(|| "—".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "ipv4-address",
-            w.as_ref()
-                .and_then(|s| s.ipv4_address.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "router",
-            w.as_ref().and_then(|s| s.router.as_deref()).unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "wifi-address",
-            w.as_ref()
-                .and_then(|s| s.wifi_address.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "hardware-address",
-            w.as_ref()
-                .and_then(|s| s.hardware_address.as_deref())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "known-networks",
-            &w.as_ref()
-                .map(|s| s.known_network_count.to_string())
-                .unwrap_or_else(|| "0".into()),
-            Kind::Fixed,
-        ),
-        live(
-            "available-networks",
-            &available_networks.len().to_string(),
-            Kind::Fixed,
-        ),
-        live(
-            "personal-hotspots",
-            &personal_hotspots.len().to_string(),
-            Kind::Fixed,
-        ),
-        live(
-            "ask-to-join-networks",
-            &wifi::ask_join_networks_mode().unwrap_or_else(|_| "notify".into()),
-            Kind::Cycle(&["notify", "ask", "off"]),
-        ),
-        live(
-            "auto-hotspot",
-            &wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
-            Kind::Cycle(&["Automatic", "AskToJoin", "Never"]),
-        ),
-        live(
-            "require-admin-network-change",
-            if wifi::require_admin_network_change_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
-        ),
-        live(
-            "require-admin-power-toggle",
-            if wifi::require_admin_power_toggle_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
-        ),
-        live(
-            "show-legacy-networks",
-            if wifi::legacy_networks_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
-            Kind::Toggle,
-        ),
-        row("", "Details", "wifi-details", "›", Kind::Enter, ""),
-    ];
-    for (index, network) in available_networks.into_iter().enumerate() {
-        fields.push(live(
-            format!("available-network:{index}"),
-            &format!(
-                "{} | {} | {} | {} dBm",
-                network.ssid,
-                network.security,
-                network.channel,
-                network.signal_strength_dbm.unwrap_or_default()
-            ),
-            Kind::Fixed,
-        ));
-    }
-    for (index, network) in personal_hotspots.into_iter().enumerate() {
-        fields.push(live(
-            format!("personal-hotspot:{index}"),
-            &format!(
-                "{} | {} | {} | {} dBm",
-                network.ssid,
-                network.security,
-                network.channel,
-                network.signal_strength_dbm.unwrap_or_default()
-            ),
-            Kind::Fixed,
-        ));
-    }
-    if let Ok(networks) = wifi::known_networks() {
-        for network in networks {
-            fields.push(live(
-                format!("auto-join:{}", network.ssid),
-                on_off(Some(network.auto_join)),
-                Kind::Toggle,
+    let current = w
+        .as_ref()
+        .and_then(|status| status.current_network.clone())
+        .unwrap_or_default();
+    let power = w.as_ref().is_some_and(|status| status.power);
+    let mut fields = vec![row(
+        "",
+        "Wi-Fi",
+        "power",
+        on_off(w.as_ref().map(|status| status.power)),
+        Kind::Toggle,
+        "",
+    )];
+    if power {
+        if !current.is_empty() {
+            fields.push(row(
+                "",
+                &current,
+                "current-network",
+                "connected",
+                Kind::Fixed,
+                "",
             ));
-            fields.push(live(
-                format!("low-data-mode:{}", network.ssid),
-                on_off(Some(network.low_data_mode)),
-                Kind::Toggle,
+            fields.push(row(
+                "",
+                "Details…",
+                "wifi-details",
+                "›",
+                Kind::Enter,
+                "",
             ));
-            fields.push(live(
-                format!("limit-ip-tracking:{}", network.ssid),
-                on_off(Some(network.limit_ip_tracking)),
-                Kind::Toggle,
+        }
+        let other_networks: Vec<_> = scan
+            .iter()
+            .filter(|network| !network.personal_hotspot && network.ssid != current)
+            .cloned()
+            .collect();
+        let personal_hotspots: Vec<_> = scan
+            .iter()
+            .filter(|network| network.personal_hotspot)
+            .cloned()
+            .collect();
+        for network in other_networks {
+            let label = if network.ssid.is_empty() {
+                "—"
+            } else {
+                network.ssid.as_str()
+            };
+            fields.push(row(
+                "Other Networks",
+                label,
+                format!("join-network:{}", network.ssid),
+                dash(&network.security),
+                Kind::Fixed,
+                "",
             ));
-            fields.push(live(
-                format!("private-address:{}", network.ssid),
-                network.private_address_mode.as_deref().unwrap_or("default"),
-                Kind::Cycle(&["default", "fixed", "rotating", "off"]),
-            ));
-            fields.push(live(
-                format!("copy-network-password:{}", network.ssid),
-                "confirm",
-                Kind::Action,
+        }
+        for network in personal_hotspots {
+            let label = if network.ssid.is_empty() {
+                "—"
+            } else {
+                network.ssid.as_str()
+            };
+            fields.push(row(
+                "Personal Hotspots",
+                label,
+                format!("join-network:{}", network.ssid),
+                "—",
+                Kind::Fixed,
+                "",
             ));
         }
     }
+    fields.push(row(
+        "",
+        "Ask to join networks",
+        "ask-to-join-networks",
+        &wifi::ask_join_networks_mode().unwrap_or_else(|_| "notify".into()),
+        Kind::Cycle(&["notify", "ask", "off"]),
+        "",
+    ));
+    fields.push(row(
+        "",
+        "Ask to join hotspots",
+        "auto-hotspot",
+        &wifi::auto_hotspot_mode().unwrap_or_else(|_| "Automatic".into()),
+        Kind::Cycle(&["Automatic", "AskToJoin", "Never"]),
+        "",
+    ));
+    fields.push(row(
+        "",
+        "Advanced…",
+        "wifi-advanced",
+        "›",
+        Kind::Enter,
+        "",
+    ));
     fields
 }
 
 fn wifi_details_fields() -> Vec<LiveField> {
+    let status = wifi::get().ok();
+    let current = status
+        .as_ref()
+        .and_then(|value| value.current_network.clone())
+        .unwrap_or_default();
+    let known = wifi::known_networks()
+        .ok()
+        .and_then(|networks| networks.into_iter().find(|network| network.ssid == current));
     let http = wifi::web_proxy_endpoint_get().ok();
     let https = wifi::secure_web_proxy_endpoint_get().ok();
     let socks = wifi::socks_proxy_endpoint_get().ok();
-    let dns_servers = wifi::dns_servers_get().unwrap_or_default().join(",");
-    let search_domains = wifi::search_domains_get().unwrap_or_default().join(",");
+    let dns_servers = wifi::dns_servers_get().unwrap_or_default().join(", ");
+    let search_domains = wifi::search_domains_get().unwrap_or_default().join(", ");
     let proxy_bypass = wifi::proxy_bypass_domains_get()
         .unwrap_or_default()
-        .join(",");
+        .join(", ");
     let hardware_manual = wifi::hardware_manual_get().unwrap_or(false);
     let hardware_mtu = wifi::hardware_mtu_get().unwrap_or(1500);
     let ipv4_config = wifi::ipv4_config_get().unwrap_or_else(|_| "unknown".into());
@@ -4237,31 +4637,202 @@ fn wifi_details_fields() -> Vec<LiveField> {
     );
     let netbios_name = wifi::netbios_name_get();
     let workgroup = wifi::workgroup_get();
-    let wins_servers = wifi::wins_servers_get().join(",");
-    let profiles_8021x = wifi::profiles_8021x_get().unwrap_or_default().join(",");
+    let wins_servers = wifi::wins_servers_get().join(", ");
+    let profiles_8021x = wifi::profiles_8021x_get().unwrap_or_default().join(", ");
     let managed_wifi_profiles = wifi::managed_wifi_profiles_get()
         .unwrap_or_default()
-        .join(",");
-    vec![
-        live(
+        .join(", ");
+    let mut fields = vec![
+        row(
+            "Summary",
+            "IP address",
+            "ipv4-address",
+            status
+                .as_ref()
+                .and_then(|value| value.ipv4_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "Summary",
+            "Router",
+            "router",
+            status
+                .as_ref()
+                .and_then(|value| value.router.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "Summary",
+            "Wi-Fi address",
+            "wifi-address",
+            status
+                .as_ref()
+                .and_then(|value| value.wifi_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+    ];
+    if let Some(network) = known {
+        fields.extend([
+            row(
+                "Summary",
+                "Automatically join this network",
+                format!("auto-join:{}", network.ssid),
+                on_off(Some(network.auto_join)),
+                Kind::Toggle,
+                "",
+            ),
+            row(
+                "Summary",
+                "Private Wi-Fi address",
+                format!("private-address:{}", network.ssid),
+                network.private_address_mode.as_deref().unwrap_or("default"),
+                Kind::Cycle(&["default", "fixed", "rotating", "off"]),
+                "",
+            ),
+            row(
+                "Summary",
+                "Low data mode",
+                format!("low-data-mode:{}", network.ssid),
+                on_off(Some(network.low_data_mode)),
+                Kind::Toggle,
+                "",
+            ),
+            row(
+                "Summary",
+                "Limit IP address tracking",
+                format!("limit-ip-tracking:{}", network.ssid),
+                on_off(Some(network.limit_ip_tracking)),
+                Kind::Toggle,
+                "",
+            ),
+        ]);
+    }
+    fields.extend([
+        row(
+            "TCP/IP",
+            "Configure IPv4",
+            "ipv4-config",
+            &ipv4_config,
+            Kind::Cycle(&["dhcp", "dhcp-manual", "manual", "off"]),
+            "",
+        ),
+        row(
+            "TCP/IP",
+            "IP address",
+            "ipv4-manual",
+            dash(&ipv4_manual),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "TCP/IP",
+            "Renew DHCP Lease",
+            "renew-dhcp-lease",
+            "run",
+            Kind::Action,
+            "",
+        ),
+        row(
+            "TCP/IP",
+            "DHCP client ID (if required)",
+            "dhcp-client-id",
+            dash(&dhcp_client_id),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "TCP/IP",
+            "Configure IPv6",
+            "ipv6-config",
+            &ipv6_config,
+            Kind::Cycle(&["automatic", "manual", "link-local"]),
+            "",
+        ),
+        row(
+            "TCP/IP",
+            "IPv6 address",
+            "ipv6-manual",
+            dash(&ipv6_manual),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "DNS",
+            "Encrypted DNS Servers or IP addresses",
+            "dns-servers",
+            dash(&dns_servers),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "DNS",
+            "Search Domains",
+            "search-domains",
+            dash(&search_domains),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "WINS",
+            "NetBIOS name",
+            "netbios-name",
+            dash(&netbios_name),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "WINS",
+            "Workgroup",
+            "workgroup",
+            dash(&workgroup),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "WINS",
+            "WINS Servers",
+            "wins-servers",
+            dash(&wins_servers),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "802.1X",
+            "802.1X profiles",
+            "8021x-profiles",
+            if profiles_8021x.is_empty() {
+                "—"
+            } else {
+                &profiles_8021x
+            },
+            Kind::Fixed,
+            "",
+        ),
+        row(
+            "Proxies",
+            "Auto proxy discovery",
             "proxy-auto-discovery",
-            if wifi::proxy_auto_discovery_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(Some(wifi::proxy_auto_discovery_get().unwrap_or(false))),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Automatic proxy configuration",
             "proxy-auto-config",
-            if wifi::proxy_auto_config_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(Some(wifi::proxy_auto_config_get().unwrap_or(false))),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Proxy configuration file URL",
             "proxy-auto-config-url",
             wifi::proxy_auto_config_url_get()
                 .ok()
@@ -4269,103 +4840,124 @@ fn wifi_details_fields() -> Vec<LiveField> {
                 .as_deref()
                 .unwrap_or("—"),
             Kind::Text,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Web proxy (HTTP)",
             "proxy-http",
-            if wifi::web_proxy_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(Some(wifi::web_proxy_get().unwrap_or(false))),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Web proxy server",
             "proxy-http-server",
             http.as_ref()
                 .map(|value| value.server.as_str())
                 .unwrap_or(""),
             Kind::Text,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Web proxy port",
             "proxy-http-port",
             &http
                 .as_ref()
                 .map(|value| value.port.to_string())
                 .unwrap_or_else(|| "0".into()),
             Kind::Text,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Secure web proxy (HTTPS)",
             "proxy-https",
-            if wifi::secure_web_proxy_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(Some(wifi::secure_web_proxy_get().unwrap_or(false))),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Secure web proxy server",
             "proxy-https-server",
             https
                 .as_ref()
                 .map(|value| value.server.as_str())
                 .unwrap_or(""),
             Kind::Text,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Secure web proxy port",
             "proxy-https-port",
             &https
                 .as_ref()
                 .map(|value| value.port.to_string())
                 .unwrap_or_else(|| "0".into()),
             Kind::Text,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "SOCKS proxy",
             "proxy-socks",
-            if wifi::socks_proxy_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(Some(wifi::socks_proxy_get().unwrap_or(false))),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "SOCKS proxy server",
             "proxy-socks-server",
             socks
                 .as_ref()
                 .map(|value| value.server.as_str())
                 .unwrap_or(""),
             Kind::Text,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "SOCKS proxy port",
             "proxy-socks-port",
             &socks
                 .as_ref()
                 .map(|value| value.port.to_string())
                 .unwrap_or_else(|| "0".into()),
             Kind::Text,
+            "",
         ),
-        live("dns-servers", &dns_servers, Kind::Text),
-        live("search-domains", &search_domains, Kind::Text),
-        live("proxy-bypass", &proxy_bypass, Kind::Text),
-        live(
+        row(
+            "Proxies",
+            "Exclude simple hostnames",
             "proxy-exclude-simple",
-            if wifi::proxy_exclude_simple_get().unwrap_or(false) {
-                "on"
-            } else {
-                "off"
-            },
+            on_off(Some(wifi::proxy_exclude_simple_get().unwrap_or(false))),
             Kind::Toggle,
+            "",
         ),
-        live(
+        row(
+            "Proxies",
+            "Bypass proxy settings for these hosts & domains",
+            "proxy-bypass",
+            dash(&proxy_bypass),
+            Kind::Text,
+            "",
+        ),
+        row(
+            "Hardware",
+            "Configure",
             "hardware-config",
-            if hardware_manual {
-                "manual"
-            } else {
-                "automatic"
-            },
+            if hardware_manual { "manual" } else { "automatic" },
             Kind::Cycle(&["automatic", "manual"]),
+            "",
         ),
-        live(
+        row(
+            "Hardware",
+            "MTU",
             "hardware-mtu",
             if hardware_mtu == 1500 {
                 "standard"
@@ -4373,45 +4965,93 @@ fn wifi_details_fields() -> Vec<LiveField> {
                 "custom"
             },
             Kind::Cycle(&["standard", "custom"]),
+            "",
         ),
-        live("hardware-mtu-custom", &hardware_mtu.to_string(), Kind::Text),
-        live(
-            "ipv4-config",
-            &ipv4_config,
-            Kind::Cycle(&["dhcp", "dhcp-manual", "manual", "off"]),
+        row(
+            "Hardware",
+            "Custom MTU",
+            "hardware-mtu-custom",
+            &hardware_mtu.to_string(),
+            Kind::Text,
+            "",
         ),
-        live("ipv4-manual", &ipv4_manual, Kind::Text),
-        live("renew-dhcp-lease", "run", Kind::Action),
-        live("run-diagnostics", "open", Kind::Action),
-        live("dhcp-client-id", &dhcp_client_id, Kind::Text),
-        live(
-            "ipv6-config",
-            &ipv6_config,
-            Kind::Cycle(&["automatic", "manual", "link-local"]),
-        ),
-        live("ipv6-manual", &ipv6_manual, Kind::Text),
-        live("netbios-name", &netbios_name, Kind::Text),
-        live("workgroup", &workgroup, Kind::Text),
-        live("wins-servers", &wins_servers, Kind::Text),
-        live(
-            "8021x-profiles",
-            if profiles_8021x.is_empty() {
-                "none"
-            } else {
-                &profiles_8021x
-            },
+        row(
+            "Hardware",
+            "MAC address",
+            "hardware-address",
+            status
+                .as_ref()
+                .and_then(|value| value.hardware_address.as_deref())
+                .unwrap_or("—"),
             Kind::Fixed,
+            "",
         ),
-        live(
+    ]);
+    if !managed_wifi_profiles.is_empty() {
+        fields.push(row(
+            "802.1X",
+            "Managed network profile",
             "managed-wifi-profiles",
-            if managed_wifi_profiles.is_empty() {
-                "none"
-            } else {
-                &managed_wifi_profiles
-            },
+            &managed_wifi_profiles,
             Kind::Fixed,
+            "",
+        ));
+    }
+    fields
+}
+
+fn wifi_advanced_fields() -> Vec<LiveField> {
+    let status = wifi::get().ok();
+    let mut fields = vec![
+        row(
+            "Advanced",
+            "Change networks",
+            "require-admin-network-change",
+            on_off(Some(wifi::require_admin_network_change_get().unwrap_or(false))),
+            Kind::Toggle,
+            "",
         ),
-    ]
+        row(
+            "Advanced",
+            "Turn Wi-Fi on or off",
+            "require-admin-power-toggle",
+            on_off(Some(wifi::require_admin_power_toggle_get().unwrap_or(false))),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Advanced",
+            "Show legacy networks and options",
+            "show-legacy-networks",
+            on_off(Some(wifi::legacy_networks_get().unwrap_or(false))),
+            Kind::Toggle,
+            "",
+        ),
+        row(
+            "Advanced",
+            "Wi-Fi MAC address",
+            "wifi-address",
+            status
+                .as_ref()
+                .and_then(|value| value.wifi_address.as_deref())
+                .unwrap_or("—"),
+            Kind::Fixed,
+            "",
+        ),
+    ];
+    if let Ok(networks) = wifi::known_networks() {
+        for network in networks {
+            fields.push(row(
+                "Known Networks",
+                &network.ssid,
+                format!("auto-join:{}", network.ssid),
+                on_off(Some(network.auto_join)),
+                Kind::Toggle,
+                "",
+            ));
+        }
+    }
+    fields
 }
 
 fn format_saver_delay(seconds: i32) -> String {
@@ -4479,7 +5119,7 @@ fn sidebar_indices(pages: &[Page]) -> Vec<usize> {
     pages
         .iter()
         .enumerate()
-        .filter(|(_, page)| page.parent.is_none())
+        .filter(|(_, page)| page.parent.is_none() && sidebar::shown(page.id))
         .map(|(index, _)| index)
         .collect()
 }
@@ -4526,6 +5166,7 @@ fn live(key: impl Into<String>, value: &str, kind: Kind) -> LiveField {
         label: String::new(),
         group: String::new(),
         hint: String::new(),
+        photo: String::new(),
     }
 }
 
@@ -4545,6 +5186,7 @@ fn row(
         label: label.into(),
         group: group.into(),
         hint: hint.into(),
+        photo: String::new(),
     }
 }
 
@@ -4615,6 +5257,24 @@ fn nudge(field: &mut LiveField, delta: i32) {
             let i = opts.iter().position(|o| *o == field.value).unwrap_or(0);
             field.value = opts[wrap(i, opts.len(), delta)].into();
         }
+        Kind::Slider => {
+            let current = slider_level(&field.value);
+            let next = (current + delta as f32 * 0.05).clamp(0.0, 1.0);
+            field.value = format!("{}", (next * 100.0).round() as i32);
+        }
+    }
+}
+
+fn slider_level(value: &str) -> f32 {
+    match value {
+        "dim" => 0.25,
+        "medium" => 0.55,
+        "bright" => 0.85,
+        raw => match raw.parse::<f32>() {
+            Ok(number) if number > 1.0 => (number / 100.0).clamp(0.0, 1.0),
+            Ok(number) => number.clamp(0.0, 1.0),
+            Err(_) => 0.55,
+        },
     }
 }
 
@@ -4790,7 +5450,6 @@ fn apply(page_id: &str, field: &LiveField) {
 
 fn presence_status(id: &str) -> Option<system_settings_core::Result<account_panes::Presence>> {
     Some(match id {
-        "family" => account_panes::family(),
         "follow-up" => account_panes::follow_up(),
         "class-progress" => account_panes::class_progress(),
         "classroom" => account_panes::classroom(),
@@ -4808,7 +5467,7 @@ fn presence_status(id: &str) -> Option<system_settings_core::Result<account_pane
     })
 }
 
-fn page_fields(id: &str, print: &str, user: &str) -> Option<Vec<LiveField>> {
+fn page_fields(id: &str, print: &str, user: &str, device: &str, member: &str) -> Option<Vec<LiveField>> {
     if let Some(status) = presence_status(id) {
         return Some(presence_fields(status));
     }
@@ -4840,7 +5499,31 @@ fn page_fields(id: &str, print: &str, user: &str) -> Option<Vec<LiveField>> {
         "users-groups-add" => users_add_fields(),
         "users-groups-picture" => users_picture_fields(user),
         "printers" => printer_fields(),
-        "apple-account" | "icloud" => apple_account_fields(),
+        "apple-account" => apple_account_hub_fields(),
+        "icloud" | "apple-account-icloud" => icloud_fields(),
+        "apple-account-personal" => apple_account_personal_fields(),
+        "apple-account-security" => apple_account_security_fields(),
+        "apple-account-payment" => apple_account_payment_fields(),
+        "apple-account-family" | "family" => apple_account_family_fields(id),
+        "apple-account-family-member" | "family-member" => {
+            apple_account_family_member_fields(member)
+        }
+        "apple-account-family-recommended" | "family-recommended" => {
+            apple_account_family_recommended_fields()
+        }
+        "apple-account-family-subscriptions" | "family-subscriptions" => {
+            apple_account_family_subscriptions_fields()
+        }
+        "apple-account-family-purchase-sharing" | "family-purchase-sharing" => {
+            apple_account_family_purchase_sharing_fields()
+        }
+        "apple-account-family-location-sharing" | "family-location-sharing" => {
+            apple_account_family_location_sharing_fields()
+        }
+        "apple-account-media" => apple_account_media_fields(),
+        "apple-account-siwa" => apple_account_siwa_fields(),
+        "apple-account-ckv" => apple_account_ckv_fields(),
+        "apple-account-device" => apple_account_device_fields(device),
         "wallpaper" => wallpaper_fields(),
         "battery" => battery_fields(),
         "battery-options" => battery_options_fields(),
@@ -4850,7 +5533,9 @@ fn page_fields(id: &str, print: &str, user: &str) -> Option<Vec<LiveField>> {
         "keyboard-shortcuts" => keyboard_shortcuts_fields(),
         "wifi" => wifi_fields(),
         "wifi-details" => wifi_details_fields(),
+        "wifi-advanced" => wifi_advanced_fields(),
         "bluetooth" => bluetooth_fields(),
+        "bluetooth-advanced" => bluetooth_advanced_fields(),
         "network" => network_fields(),
         "vpn" => vpn_fields(),
         "siri" => siri_fields(),
@@ -4932,7 +5617,9 @@ fn refresh(st: &mut State) {
     let id = current_page(st).id;
     let print = st.touch_id_print.clone();
     let user = st.users_groups_user.clone();
-    if let Some(fields) = page_fields(id, &print, &user) {
+    let device = st.apple_account_device.clone();
+    let member = st.apple_account_member.clone();
+    if let Some(fields) = page_fields(id, &print, &user, &device, &member) {
         current_page_mut(st).fields = fields;
     }
     let n = current_page(st).fields.len();
@@ -4968,19 +5655,54 @@ fn cycle_options(opts: &'static [&'static str]) -> ModelRc<SharedString> {
 
 fn paint(ui: &AppWindow, state: &State) {
     let sidebar = &state.sidebar;
-    if ui.get_nav().row_count() == 0 {
-        let nav = sidebar
-            .iter()
-            .map(|&index| {
-                let page = &state.pages[index];
-                NavItem {
-                    id: s(page.id),
-                    label: s(page.label),
-                }
-            })
-            .collect::<Vec<_>>();
-        ui.set_nav(ModelRc::new(VecModel::from(nav)));
-    }
+    let picture = apple_account::picture_path();
+    let account_photo = picture
+        .as_ref()
+        .map(|path| load_cached_image(&path.to_string_lossy()))
+        .unwrap_or_default();
+    let family_photos = apple_account::get()
+        .ok()
+        .map(|status| {
+            status
+                .members
+                .into_iter()
+                .filter(|member| !member.picture.is_empty())
+                .take(3)
+                .map(|member| load_cached_image(&member.picture))
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    let nav = sidebar
+        .iter()
+        .enumerate()
+        .map(|(i, &index)| {
+            let page = &state.pages[index];
+            let group = sidebar::group(page.id);
+            let prev = i
+                .checked_sub(1)
+                .and_then(|j| sidebar.get(j))
+                .and_then(|p| sidebar::group(state.pages[*p].id));
+            let (show_photo, photos) = match page.id {
+                "apple-account" => (
+                    picture.is_some(),
+                    vec![account_photo.clone()],
+                ),
+                "family" => (!family_photos.is_empty(), family_photos.clone()),
+                _ => (false, Vec::new()),
+            };
+            NavItem {
+                id: s(page.id),
+                label: s(page.label),
+                show_group: i > 0 && group != prev,
+                show_photo,
+                photo: photos.first().cloned().unwrap_or_default(),
+                photo_b: photos.get(1).cloned().unwrap_or_default(),
+                photo_c: photos.get(2).cloned().unwrap_or_default(),
+                photo_count: photos.len() as i32,
+            }
+        })
+        .collect::<Vec<_>>();
+    ui.set_nav(ModelRc::new(VecModel::from(nav)));
     let page = current_page(state);
     let mut last_group = String::new();
     let mut fields = Vec::with_capacity(page.fields.len());
@@ -5009,6 +5731,7 @@ fn paint(ui: &AppWindow, state: &State) {
         };
         let (picker, options) = match f.kind {
             Kind::Cycle(opts) => (s(picker_mode(&f.key, opts)), cycle_options(opts)),
+            Kind::Slider => (s("slider"), empty_options()),
             _ => (s(""), empty_options()),
         };
         fields.push(Field {
@@ -5023,6 +5746,13 @@ fn paint(ui: &AppWindow, state: &State) {
             show_group,
             picker,
             options,
+            level: slider_level(shown),
+            show_photo: !f.photo.is_empty(),
+            photo: if f.photo.is_empty() {
+                slint::Image::default()
+            } else {
+                load_cached_image(&f.photo)
+            },
         });
     }
 
@@ -5037,6 +5767,7 @@ fn paint(ui: &AppWindow, state: &State) {
         .map(|page| page.label)
         .unwrap_or("");
 
+    ui.set_slide_field(-1);
     ui.set_fields(ModelRc::new(VecModel::from(fields)));
     ui.set_selected_id(s(page.id));
     ui.set_page_title(s(page.label));
@@ -5045,8 +5776,9 @@ fn paint(ui: &AppWindow, state: &State) {
     ui.set_nav_index(nav_index as i32);
     ui.set_field_index(state.field as i32);
     paint_wallpaper(ui, page.id);
+    paint_account_photo(ui, page.id);
     paint_battery(ui, page.id);
-    paint_enroll(ui, page.id);
+    paint_enroll(ui, page.id, &state.touch_id_delete);
     let (demo_key, demo_value) = page
         .fields
         .get(state.field)
@@ -5055,8 +5787,10 @@ fn paint(ui: &AppWindow, state: &State) {
     paint_trackpad(ui, page.id, demo_key, demo_value);
 }
 
-fn paint_enroll(ui: &AppWindow, page_id: &str) {
-    let show = page_id == "touch-id-enroll";
+fn paint_enroll(ui: &AppWindow, page_id: &str, pending_delete: &str) {
+    let enroll = page_id == "touch-id-enroll";
+    let delete_auth = !pending_delete.is_empty();
+    let show = enroll || delete_auth;
     if !show && !ui.get_show_enroll() {
         return;
     }
@@ -5067,6 +5801,17 @@ fn paint_enroll(ui: &AppWindow, page_id: &str) {
         ui.set_enroll_prompt(s(""));
         ui.set_enroll_detail(s(""));
         ui.set_enroll_password(s(""));
+        ui.set_enroll_name(s(""));
+        return;
+    }
+    if delete_auth && !enroll {
+        ui.set_enroll_window_key(enroll_window_is_key());
+        ui.set_enroll_percent(0);
+        ui.set_enroll_phase(s("auth"));
+        ui.set_enroll_user(s(&touch_id::login_short_name()));
+        ui.set_enroll_prompt(s(&touch_id::delete_password_prompt()));
+        ui.set_enroll_detail(s(""));
+        ui.set_enroll_name(s(""));
         return;
     }
     ui.set_enroll_window_key(enroll_window_is_key());
@@ -5085,6 +5830,16 @@ fn paint_enroll(ui: &AppWindow, page_id: &str) {
         &progress.prompt
     }));
     ui.set_enroll_detail(s(&progress.detail));
+    if phase == "name" && ui.get_enroll_name().is_empty() {
+        let name = if progress.name.is_empty() {
+            touch_id::next_fingerprint_name(
+                &touch_id::get().map(|s| s.fingerprints).unwrap_or_default(),
+            )
+        } else {
+            progress.name
+        };
+        ui.set_enroll_name(s(&name));
+    }
 }
 
 fn paint_battery(ui: &AppWindow, page_id: &str) {
@@ -5233,10 +5988,51 @@ fn load_cached_image(path: &str) -> slint::Image {
         if let Some(img) = cache.get(path) {
             return img.clone();
         }
-        let img = slint::Image::load_from_path(std::path::Path::new(path)).unwrap_or_default();
+        let img = load_image_file(std::path::Path::new(path));
         cache.insert(path.to_string(), img.clone());
         img
     })
+}
+
+fn load_image_file(path: &std::path::Path) -> slint::Image {
+    let named = path.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| {
+        matches!(
+            ext.to_ascii_lowercase().as_str(),
+            "png" | "jpg" | "jpeg" | "gif" | "bmp" | "webp"
+        )
+    });
+    if named {
+        if let Ok(img) = slint::Image::load_from_path(path) {
+            if img.size().width > 0 {
+                return img;
+            }
+        }
+    }
+    let Ok(bytes) = std::fs::read(path) else {
+        return slint::Image::default();
+    };
+    let ext = if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
+        "png"
+    } else if bytes.starts_with(&[0xff, 0xd8]) {
+        "jpg"
+    } else {
+        return slint::Image::default();
+    };
+    let dest = std::env::temp_dir().join(format!(
+        "ss2-img-{}-{}.{}",
+        std::process::id(),
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("photo")
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+            .collect::<String>(),
+        ext
+    ));
+    if std::fs::write(&dest, bytes).is_err() {
+        return slint::Image::default();
+    }
+    slint::Image::load_from_path(&dest).unwrap_or_default()
 }
 
 fn retain_cached_images(keep: &[String]) {
@@ -5245,6 +6041,23 @@ fn retain_cached_images(keep: &[String]) {
             .borrow_mut()
             .retain(|path, _| keep.iter().any(|k| k == path));
     });
+}
+
+fn paint_account_photo(ui: &AppWindow, page_id: &str) {
+    let show = matches!(page_id, "apple-account" | "apple-account-personal");
+    ui.set_show_account_photo(show);
+    if !show {
+        return;
+    }
+    let path = apple_account::get()
+        .ok()
+        .map(|s| s.picture)
+        .filter(|p| !p.is_empty());
+    if let Some(path) = path {
+        ui.set_account_photo(load_cached_image(&path));
+    } else {
+        ui.set_account_photo(slint::Image::default());
+    }
 }
 
 fn paint_wallpaper(ui: &AppWindow, page_id: &str) {
@@ -5331,6 +6144,10 @@ fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>) {
 }
 
 fn main() -> Result<(), slint::PlatformError> {
+    let _instance = single_instance::acquire().unwrap_or_else(|| {
+        eprintln!("System Settings 2 is already running.");
+        std::process::exit(1);
+    });
     let pages = seed();
     let sidebar = sidebar_indices(&pages);
     let (nav, child) = open_page_from_args(&pages);
@@ -5342,7 +6159,10 @@ fn main() -> Result<(), slint::PlatformError> {
         field: 0,
         child,
         touch_id_print: String::new(),
+        touch_id_delete: String::new(),
         users_groups_user: String::new(),
+        apple_account_device: String::new(),
+        apple_account_member: String::new(),
     }));
     // First frame: sidebar only. Page stores (Wi-Fi scan, helpers, profiler)
     // load on the next tick so the window appears immediately.
@@ -5377,6 +6197,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     st.sidebar[wrap(pos, st.sidebar.len(), delta)]
                 };
                 st.child = None;
+                st.touch_id_delete.clear();
                 st.field = 0;
                 refresh(&mut st);
                 paint(&ui, &st);
@@ -5441,33 +6262,83 @@ fn main() -> Result<(), slint::PlatformError> {
                         } else if let Some(name) = key.strip_prefix("user:") {
                             st.users_groups_user = name.to_string();
                             enter_section(&mut st, "users-groups-user");
+                        } else if let Some(name) = key.strip_prefix("device:") {
+                            st.apple_account_device = name.to_string();
+                            enter_section(&mut st, "apple-account-device");
+                        } else if let Some(name) = key.strip_prefix("member:") {
+                            st.apple_account_member = name.to_string();
+                            let member_page = if current_page(&st).id == "family"
+                                || current_page(&st).id.starts_with("family-")
+                            {
+                                "family-member"
+                            } else {
+                                "apple-account-family-member"
+                            };
+                            enter_section(&mut st, member_page);
                         } else {
                             enter_section(&mut st, &key);
                         }
                         refresh(&mut st);
                         paint(&ui, &st);
                     }
-                    Some(Kind::Toggle | Kind::Cycle(_) | Kind::Action) => {
+                    Some(Kind::Action) => {
                         let mut st = s.borrow_mut();
                         let i = st.field;
                         let mut enroll = false;
                         let mut enroll_run = false;
-                        if let Some(f) = current_page_mut(&mut st).fields.get_mut(i) {
-                            nudge(f, delta);
+                        let mut delete_ident = None;
+                        if let Some(f) = current_page(&st).fields.get(i) {
                             let snapshot = f.clone();
                             enroll = snapshot.key == "enroll";
                             enroll_run = enroll && snapshot.value == "run";
-                            apply(&page_id, &snapshot);
+                            delete_ident = snapshot
+                                .key
+                                .strip_prefix("delete-fingerprint:")
+                                .map(str::to_string)
+                                .or_else(|| {
+                                    (snapshot.key == "delete-fingerprint")
+                                        .then(|| snapshot.value.clone())
+                                });
+                            if delete_ident.is_none() {
+                                apply(&page_id, &snapshot);
+                            }
                         }
                         if enroll {
+                            st.touch_id_delete.clear();
                             enter_section(&mut st, "touch-id-enroll");
+                        }
+                        if let Some(ident) = delete_ident {
+                            st.touch_id_delete = ident;
+                        }
+                        drop(st);
+                        // Rebuild on the next tick. Same-click layout shrink
+                        // (Remove Fingerprint) used to land on unlock/applepay
+                        // and apply off without a password.
+                        let s = s.clone();
+                        let w = w.clone();
+                        Timer::single_shot(std::time::Duration::from_millis(16), move || {
+                            if let Some(ui) = w.upgrade() {
+                                let mut st = s.borrow_mut();
+                                st.field = 0;
+                                refresh(&mut st);
+                                paint(&ui, &st);
+                                drop(st);
+                                if enroll_run || touch_id::enroll_in_progress() {
+                                    schedule_enroll_refresh(&ui, &s);
+                                }
+                            }
+                        });
+                    }
+                    Some(Kind::Toggle | Kind::Cycle(_) | Kind::Slider) => {
+                        let mut st = s.borrow_mut();
+                        let i = st.field;
+                        if let Some(f) = current_page_mut(&mut st).fields.get_mut(i) {
+                            nudge(f, delta);
+                            let snapshot = f.clone();
+                            apply(&page_id, &snapshot);
                         }
                         refresh(&mut st);
                         paint(&ui, &st);
-                        drop(st);
-                        if enroll_run || touch_id::enroll_in_progress() {
-                            schedule_enroll_refresh(&ui, &s);
-                        }
                     }
                     Some(Kind::File(filter)) => {
                         // Drop State before the Cocoa modal. Apply + paint on
@@ -5531,7 +6402,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 if let Some(field) = current_page_mut(&mut st).fields.get_mut(index) {
                     let next = value.to_string();
                     let accept = match field.kind {
-                        Kind::Text => true,
+                        Kind::Text | Kind::Slider => true,
                         Kind::Cycle(opts) => opts.iter().any(|token| *token == next),
                         _ => false,
                     };
@@ -5539,6 +6410,9 @@ fn main() -> Result<(), slint::PlatformError> {
                         field.value = next;
                         let snapshot = field.clone();
                         apply(&page_id, &snapshot);
+                        if matches!(snapshot.kind, Kind::Slider) {
+                            return;
+                        }
                         if snapshot.key == "auth" {
                             return;
                         }
@@ -5570,6 +6444,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 if let Some(&nav) = st.sidebar.get(index as usize) {
                     st.nav = nav;
                     st.child = None;
+                    st.touch_id_delete.clear();
                     st.field = 0;
                     refresh(&mut st);
                     paint(&ui, &st);
@@ -5597,9 +6472,10 @@ fn main() -> Result<(), slint::PlatformError> {
         let w = ui.as_weak();
         ui.on_leave_section(move || {
             if let Some(ui) = w.upgrade() {
-                touch_id::cancel_enroll();
+                let _ = touch_id::apply_field("enroll", "done");
                 let mut st = s.borrow_mut();
                 st.child = None;
+                st.touch_id_delete.clear();
                 st.field = 0;
                 refresh(&mut st);
                 paint(&ui, &st);
@@ -5616,6 +6492,26 @@ fn main() -> Result<(), slint::PlatformError> {
                 if password.is_empty() {
                     return;
                 }
+                let pending = s.borrow().touch_id_delete.clone();
+                if !pending.is_empty() {
+                    match touch_id::apply_field(
+                        &format!("delete-fingerprint:{pending}"),
+                        &password,
+                    ) {
+                        Ok(()) => {
+                            let mut st = s.borrow_mut();
+                            st.touch_id_delete.clear();
+                            ui.set_enroll_password(SharedString::from(""));
+                            refresh(&mut st);
+                            paint(&ui, &st);
+                        }
+                        Err(e) => {
+                            ui.set_enroll_detail(SharedString::from(e.to_string()));
+                            ui.set_enroll_password(SharedString::from(""));
+                        }
+                    }
+                    return;
+                }
                 if let Err(e) = touch_id::start_graphical_enroll::<SlintEnrollHost>(&password) {
                     eprintln!("touch-id enroll -> {e}");
                 }
@@ -5626,6 +6522,26 @@ fn main() -> Result<(), slint::PlatformError> {
                 if touch_id::enroll_in_progress() {
                     schedule_enroll_refresh(&ui, &s);
                 }
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_finish_enroll(move |name| {
+            if let Some(ui) = w.upgrade() {
+                let name = name.to_string();
+                if !name.trim().is_empty() {
+                    if let Err(e) = touch_id::apply_field("enroll-name", &name) {
+                        ui.set_enroll_detail(SharedString::from(e.to_string()));
+                        return;
+                    }
+                }
+                let _ = touch_id::apply_field("enroll", "done");
+                let mut st = s.borrow_mut();
+                st.child = None;
+                st.field = 0;
+                refresh(&mut st);
+                paint(&ui, &st);
             }
         });
     };

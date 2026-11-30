@@ -5,6 +5,15 @@ alwaysApply: true
 
 # Reverse engineering
 
+**Skill first.** Any RE / inject / Frida / trap / pane 100% / store implement:
+read `.cursor/skills/macos-settings-re/SKILL.md` and follow it.
+Essay: `docs/re/LEARNINGS.md`. Do not skip to crate write.
+
+**Skill last.** New method, faster path, or wall + workaround this session:
+append/improve `.agents/skills/macos-settings-re/SKILL.md` (and LEARNINGS
+if needed) before claiming done. Same wall must not eat the next agent.
+See `re-skill.mdc`.
+
 A control is **not** implemented — and a section is **not** 100% — until it has been reversed against **live** System Settings with **in-process** observation, not only sidebar open + AX click + Ghidra skim.
 
 ## Non-negotiable

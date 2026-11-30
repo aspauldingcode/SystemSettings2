@@ -5,18 +5,77 @@
   "wave": 6,
   "title": "Family",
   "appex": "/System/Library/ExtensionKit/Extensions/FamilySettings.appex",
-  "home": {},
+  "home": {
+    "members": "member:<altDSID>",
+    "add-member": "Add Member…",
+    "recommended": "Recommended for Your Family",
+    "subscriptions": "Subscriptions",
+    "purchase-sharing": "Purchase Sharing",
+    "location-sharing": "Location Sharing"
+  },
   "features": [
     {
       "id": "identify",
       "label": "Family",
       "kind": "nav",
-      "sources": [
-        "sections.json"
-      ],
+      "sources": ["sections.json", "FamilySettings InfoPlist.loctable"],
       "store": null,
       "state": "verified",
-      "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Sidebar + Apple Account nested. English Family."
+    },
+    {
+      "id": "members",
+      "label": "Family members",
+      "kind": "nav",
+      "sources": ["FamilyCircle/CircleCache.plist", "FamilyCircleUI FAMILY_MEMBER_ME_MARKER_FORMAT"],
+      "store": "circle.family-members",
+      "state": "verified",
+      "notes": "GET. Title first+(You) or member-display-label. Role kebab organizer/adult/child/parent-guardian. Photo FAProfilePictureStore."
+    },
+    {
+      "id": "add-member",
+      "label": "Add Member…",
+      "kind": "action",
+      "sources": ["FamilyCircleUI ADD_MEMBER_BUTTON_MACOS", "family-meta-info"],
+      "store": "circle.family-meta-info.show-add-member-button",
+      "state": "catalogued",
+      "notes": "GET enabled. Invite XPC withheld."
+    },
+    {
+      "id": "recommended",
+      "label": "Recommended for Your Family",
+      "kind": "nav",
+      "sources": ["FamilyCircleUI RECOMMENDED_FOR_YOUR_FAMILY", "FAMILY_CHECKLIST_ITEMS_LEFT_NEW", "FamilyChecklistRankingConfigCache.json"],
+      "store": "FamilyCircleUI checklist (not CircleCache)",
+      "state": "catalogued",
+      "notes": "Home row. Count via ss2-aamgmt family-home when present; else —."
+    },
+    {
+      "id": "subscriptions",
+      "label": "Subscriptions",
+      "kind": "nav",
+      "sources": ["FamilyCircleUI SUBSCRIPTIONS"],
+      "store": "com.apple.FamilyCircle SubscriptionFamilyCache.subscriptionLabel.en",
+      "state": "verified",
+      "notes": "GET subtitle."
+    },
+    {
+      "id": "purchase-sharing",
+      "label": "Purchase Sharing",
+      "kind": "nav",
+      "sources": ["FamilyCircleUI PURCHASE_SHARING_SETUP"],
+      "store": "family-meta-info.family-share-payment-enabled + PurchaseSharingFamilyCache.subscription",
+      "state": "verified",
+      "notes": "GET subtitle Set up Purchase Sharing / Enabled. Apply withheld."
+    },
+    {
+      "id": "location-sharing",
+      "label": "Location Sharing",
+      "kind": "nav",
+      "sources": ["FamilyCircleUI SHARING_WITH_ALL_FAMILY", "FMFSession"],
+      "store": "FMFSession vs family member count",
+      "state": "catalogued",
+      "notes": "GET via ss2-aamgmt family-home. FriendCacheData encrypted. Apply withheld."
     }
   ]
 }

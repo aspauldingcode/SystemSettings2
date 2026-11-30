@@ -34,6 +34,16 @@ extern "C" {
     ) -> i8;
     pub fn object_setInstanceVariable(obj: Id, name: *const c_char, value: *mut c_void) -> *mut c_void;
     pub fn object_getInstanceVariable(obj: Id, name: *const c_char, out: *mut *mut c_void) -> *mut c_void;
+    pub fn class_copyMethodList(cls: Class, out_count: *mut u32) -> *mut *mut c_void;
+    pub fn method_getName(method: *mut c_void) -> Sel;
+    pub fn method_getTypeEncoding(method: *mut c_void) -> *const c_char;
+    pub fn sel_getName(name: Sel) -> *const c_char;
+    pub fn object_getClass(obj: Id) -> Class;
+    pub fn objc_copyClassList(out_count: *mut u32) -> *mut Class;
+    pub fn class_getName(cls: Class) -> *const c_char;
+    pub fn class_respondsToSelector(cls: Class, name: Sel) -> i8;
+    pub fn class_getInstanceMethod(cls: Class, name: Sel) -> *mut c_void;
+    pub fn class_getClassMethod(cls: Class, name: Sel) -> *mut c_void;
 }
 
 #[link(name = "System", kind = "dylib")]
@@ -77,6 +87,70 @@ pub fn sel(name: &str) -> Sel {
 pub fn class(name: &str) -> Class {
     let c = CString::new(name).unwrap();
     unsafe { objc_getClass(c.as_ptr()) }
+}
+
+pub fn class_name(cls: Class) -> String {
+    if cls.is_null() {
+        return String::new();
+    }
+    unsafe {
+        let p = class_getName(cls);
+        if p.is_null() {
+            return String::new();
+        }
+        CStr::from_ptr(p).to_string_lossy().into_owned()
+    }
+}
+
+pub fn method_encoding(cls: Class, name: &str, class_method: bool) -> String {
+    if cls.is_null() {
+        return String::new();
+    }
+    let m = unsafe {
+        if class_method {
+            class_getClassMethod(cls, sel(name))
+        } else {
+            class_getInstanceMethod(cls, sel(name))
+        }
+    };
+    if m.is_null() {
+        return String::new();
+    }
+    unsafe {
+        let enc = method_getTypeEncoding(m);
+        if enc.is_null() {
+            String::new()
+        } else {
+            CStr::from_ptr(enc).to_string_lossy().into_owned()
+        }
+    }
+}
+
+pub fn class_responds(cls: Class, name: &str) -> bool {
+    if cls.is_null() {
+        return false;
+    }
+    unsafe { class_respondsToSelector(cls, sel(name)) != 0 }
+}
+
+pub fn each_class(mut visit: impl FnMut(Class, &str)) {
+    let mut n = 0u32;
+    let list = unsafe { objc_copyClassList(&mut n) };
+    if list.is_null() {
+        return;
+    }
+    for i in 0..n as usize {
+        let cls = unsafe { *list.add(i) };
+        let name = class_name(cls);
+        if !name.is_empty() {
+            visit(cls, &name);
+        }
+    }
+    unsafe { free(list as *mut c_void) };
+}
+
+extern "C" {
+    fn free(p: *mut c_void);
 }
 
 pub fn load(path: &str) {
@@ -157,6 +231,12 @@ pub unsafe fn msg_void4<A, B, C, D>(obj: Id, name: &str, a: A, b: B, c: C, d: D)
     f(obj, sel(name), a, b, c, d);
 }
 
+pub unsafe fn msg_void5<A, B, C, D, E>(obj: Id, name: &str, a: A, b: B, c: C, d: D, e: E) {
+    let f: unsafe extern "C" fn(Id, Sel, A, B, C, D, E) =
+        std::mem::transmute(objc_msgSend as *const ());
+    f(obj, sel(name), a, b, c, d, e);
+}
+
 pub fn responds(obj: Id, name: &str) -> bool {
     if obj.is_null() {
         return false;
@@ -223,6 +303,18 @@ pub fn nsdata_len(obj: Id) -> usize {
         return 0;
     }
     unsafe { msg0_i(obj, "length") as usize }
+}
+
+pub fn nsdata_bytes(obj: Id) -> Vec<u8> {
+    let n = nsdata_len(obj);
+    if n == 0 || obj.is_null() {
+        return Vec::new();
+    }
+    let p = unsafe { msg0(obj, "bytes") } as *const u8;
+    if p.is_null() {
+        return Vec::new();
+    }
+    unsafe { std::slice::from_raw_parts(p, n).to_vec() }
 }
 
 pub fn nsnumber_uid(uid: u32) -> Id {
@@ -315,9 +407,20 @@ pub fn wait_or_spin(sem: Sem, on_main: bool) {
 }
 
 pub fn wait_timeout_ns(sem: Sem, secs: i64) -> bool {
-    unsafe {
-        let t = dispatch_time(DISPATCH_TIME_NOW, secs * NSEC_PER_SEC);
-        dispatch_semaphore_wait(sem, t) == 0
+    if unsafe { pthread_main_np() != 0 } {
+        let slices = (secs * 20).max(1);
+        for _ in 0..slices {
+            if unsafe { dispatch_semaphore_wait(sem, DISPATCH_TIME_NOW) } == 0 {
+                return true;
+            }
+            runloop_spin(0.05);
+        }
+        false
+    } else {
+        unsafe {
+            let t = dispatch_time(DISPATCH_TIME_NOW, secs * NSEC_PER_SEC);
+            dispatch_semaphore_wait(sem, t) == 0
+        }
     }
 }
 
@@ -399,6 +502,24 @@ pub struct IdIdSlot {
     pub a: *mut Id,
     pub b: *mut Id,
     pub sem: Sem,
+}
+
+pub unsafe extern "C" fn invoke_id_id_id(block: *mut Block<IdIdSlot>, a: Id, b: Id, c: Id) {
+    let d = &(*block).data;
+    let pick = if !a.is_null() {
+        a
+    } else if !b.is_null() {
+        b
+    } else {
+        c
+    };
+    if !d.a.is_null() {
+        *d.a = pick;
+    }
+    if !d.b.is_null() {
+        *d.b = if !a.is_null() { b } else { c };
+    }
+    dispatch_semaphore_signal(d.sem);
 }
 
 pub unsafe extern "C" fn invoke_id_id(block: *mut Block<IdIdSlot>, a: Id, b: Id) {

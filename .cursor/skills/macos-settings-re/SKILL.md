@@ -1,0 +1,1 @@
+../../../.agents/skills/macos-settings-re/SKILL.md

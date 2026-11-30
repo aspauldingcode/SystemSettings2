@@ -1,4 +1,9 @@
-# Completion roadmap
+# Historical wave roadmap
+
+> These completion flags record Tahoe inventory milestones, not full replacement
+> readiness. See the [README completion dashboard](../README.md#completion-dashboard)
+> for the Golden Gate acceptance gates, per-section gaps and per-feature tracking.
+> Current host audit: macOS 27.2.1 (26B131), 2026-11-30.
 
 Source of truth: [`sections.json`](./sections.json). GitHub milestones match the waves below. Every pane goes to **100%**.
 

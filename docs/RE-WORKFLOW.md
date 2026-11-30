@@ -5,6 +5,10 @@ Target: macOS Tahoe **26.5.1 (25F80)**. SIP is disabled on the development host.
 **100% is not** “opened the pane in agent-device and skimmed Ghidra.”  
 **100% is** inject + observe everything (views, prefs, XPC, Frida hooks as needed) + trap + implement + verify both ways.
 
+What this loop taught (ranking, failure modes, ceiling): [`docs/re/LEARNINGS.md`](re/LEARNINGS.md).
+
+Agents: read [`.agents/skills/macos-settings-re/SKILL.md`](../.agents/skills/macos-settings-re/SKILL.md) first (Cursor: `.cursor/skills/macos-settings-re/SKILL.md`). New wall/workaround: append that skill before done.
+
 ## 1. Catalog (disk)
 
 For each sidebar bundle id in `docs/sections.json`:

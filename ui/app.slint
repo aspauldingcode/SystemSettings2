@@ -3,6 +3,12 @@ import { LineEdit } from "std-widgets.slint";
 export struct NavItem {
     id: string,
     label: string,
+    show-group: bool,
+    show-photo: bool,
+    photo: image,
+    photo-b: image,
+    photo-c: image,
+    photo-count: int,
 }
 
 export struct Field {
@@ -15,9 +21,12 @@ export struct Field {
     revealed: bool,
     editable: bool,
     show-group: bool,
-    // "" = toggle/fixed/text; "chips" = all tokens visible; "menu" = ContextMenuArea
+    // "" = toggle/fixed/text; "chips" = tokens in-row; "menu" = Slint popup; "slider" = 0-1 level
     picker: string,
     options: [string],
+    level: float,
+    show-photo: bool,
+    photo: image,
 }
 
 export struct WallpaperTile {
@@ -32,6 +41,116 @@ export struct WallpaperTile {
 export struct BatteryBar {
     value: int,
     charging: bool,
+}
+
+component NavAvatar inherits Rectangle {
+    in property <image> photo;
+    in property <length> size;
+    in property <color> matte: #0e0e0e;
+    width: size;
+    height: size;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: size / 2;
+    clip: true;
+    background: matte;
+    Image {
+        width: size;
+        height: size;
+        source: photo;
+        image-fit: cover;
+        horizontal-stretch: 0;
+        vertical-stretch: 0;
+    }
+}
+
+component NavPhotoStack inherits Rectangle {
+    in property <image> photo;
+    in property <image> photo-b;
+    in property <image> photo-c;
+    in property <int> count;
+    in property <length> size;
+    in property <color> matte: #0e0e0e;
+    width: count > 1 ? size * 1.55 : size;
+    height: size;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    if count >= 1: NavAvatar {
+        x: 0px;
+        y: count > 1 ? size * 0.11 : 0px;
+        photo: photo;
+        size: count > 1 ? size * 0.78 : size;
+        matte: matte;
+    }
+    if count >= 2: NavAvatar {
+        x: size * 0.42;
+        y: size * 0.11;
+        photo: photo-b;
+        size: size * 0.78;
+        matte: matte;
+    }
+    if count >= 3: NavAvatar {
+        x: size * 0.78;
+        y: size * 0.16;
+        photo: photo-c;
+        size: size * 0.68;
+        matte: matte;
+    }
+}
+
+component PrintRing inherits Rectangle {
+    background: transparent;
+    in property <color> mark;
+    in property <float> lit;
+    border-width: 1.5px;
+    border-color: mark;
+    border-radius: 3px;
+    opacity: lit;
+}
+
+component FingerprintMark inherits Rectangle {
+    in property <int> percent;
+    in property <string> phase;
+    in property <color> mark;
+    background: transparent;
+    property <float> fill: max(0.0, min(1.0, percent / 100.0));
+    property <bool> rim: phase == "edges";
+    property <bool> done: phase == "name" || phase == "ready";
+    property <length> side: min(self.width, self.height);
+    property <length> ox: (self.width - side) / 2;
+    property <length> oy: (self.height - side) / 2;
+
+    function lit(place-at: float, place-span: float, edge-at: float, edge-span: float, rest: float, peak: float) -> float {
+        if root.done {
+            return peak;
+        }
+        if root.rim {
+            // Place already captured the core. Do not let a leftover 100%
+            // from the center pass light every ring.
+            if place-at < 1.0 {
+                return rest;
+            }
+            return rest + (peak - rest) * max(0.0, min(1.0, (root.fill - edge-at) / edge-span));
+        }
+        return 0.07 + (peak - 0.07) * max(0.0, min(1.0, (root.fill - place-at) / place-span));
+    }
+
+    function band(inset: float) -> length {
+        return root.side * inset;
+    }
+
+    PrintRing { mark: mark; lit: root.lit(1.0, 1.0, 0.00, 0.34, 0.08, 0.88);
+        x: ox + band(0.04); y: oy + band(0.04); width: side * 0.92; height: side * 0.92; }
+    PrintRing { mark: mark; lit: root.lit(1.0, 1.0, 0.34, 0.33, 0.08, 0.86);
+        x: ox + band(0.14); y: oy + band(0.14); width: side * 0.72; height: side * 0.72; }
+    PrintRing { mark: mark; lit: root.lit(1.0, 1.0, 0.67, 0.33, 0.08, 0.84);
+        x: ox + band(0.24); y: oy + band(0.24); width: side * 0.52; height: side * 0.52; }
+    PrintRing { mark: mark; lit: root.lit(0.50, 0.28, 0.0, 1.0, 0.36, 0.90);
+        x: ox + band(0.34); y: oy + band(0.34); width: side * 0.32; height: side * 0.32; }
+    PrintRing { mark: mark; lit: root.lit(0.22, 0.26, 0.0, 1.0, 0.38, 0.92);
+        x: ox + band(0.42); y: oy + band(0.42); width: side * 0.16; height: side * 0.16; }
+    PrintRing { mark: mark; lit: root.lit(0.00, 0.24, 0.0, 1.0, 0.40, 0.96);
+        x: ox + band(0.47); y: oy + band(0.47); width: side * 0.06; height: side * 0.06; }
 }
 
 export component AppWindow inherits Window {
@@ -49,6 +168,8 @@ export component AppWindow inherits Window {
     in-out property <[WallpaperTile]> wallpaper-tiles;
     in-out property <image> wallpaper-preview;
     in-out property <bool> show-wallpaper: false;
+    in-out property <image> account-photo;
+    in-out property <bool> show-account-photo: false;
     in-out property <image> trackpad-demo;
     in-out property <bool> show-trackpad: false;
     in-out property <bool> show-battery: false;
@@ -60,10 +181,12 @@ export component AppWindow inherits Window {
     in-out property <string> enroll-detail: "";
     in-out property <string> enroll-password: "";
     in-out property <string> enroll-user: "";
+    in-out property <string> enroll-name: "";
     property <bool> enroll-auth: show-enroll && (enroll-phase == "" || enroll-phase == "auth");
+    property <bool> enroll-name-stage: show-enroll && enroll-phase == "name";
 
     changed enroll-window-key => {
-        if !root.enroll-window-key && root.show-enroll && !root.enroll-auth {
+        if !root.enroll-window-key && root.show-enroll && !root.enroll-auth && !root.enroll-name-stage {
             root.enroll-unfocused();
         }
     }
@@ -80,6 +203,8 @@ export component AppWindow inherits Window {
     in-out property <int> field-index: 0;
     in-out property <bool> drill: false;
     in-out property <bool> nested: false;
+    in-out property <int> slide-field: -1;
+    in-out property <float> slide-level: 0;
 
     callback move-nav(int);
     callback move-field(int);
@@ -91,6 +216,7 @@ export component AppWindow inherits Window {
     callback leave-section();
     callback enroll-unfocused();
     callback run-enroll(string);
+    callback finish-enroll(string);
     callback pick-wallpaper(string);
 
     property <color> ink: #0e0e0e;
@@ -128,7 +254,7 @@ export component AppWindow inherits Window {
         height: 100%;
 
         key-pressed(event) => {
-            if root.enroll-auth {
+            if root.enroll-auth || root.enroll-name-stage {
                 if event.text == Key.Escape {
                     root.go-back();
                     accept
@@ -251,52 +377,54 @@ export component AppWindow inherits Window {
 
             if list-view: Rectangle {
                 background: ink;
-                TouchArea {
-                    scroll-event(event) => {
-                        if event.delta-y != 0 || event.delta-x != 0 {
-                            root.move-nav((event.delta-x + event.delta-y) > 0 ? 1 : -1);
-                            accept
-                        } else {
-                            reject
-                        }
-                    }
-                    clicked => {
-                        keys.focus();
-                    }
+                Flickable {
+                    viewport-width: self.width;
+                    viewport-height: list-nav-body.preferred-height;
 
-                    Flickable {
-                        viewport-width: self.width;
-                        viewport-height: nav.length * (row-h + gap);
-
-                        VerticalLayout {
+                    list-nav-body := VerticalLayout {
+                        width: 100%;
                             padding: gap * 2;
                             spacing: gap;
                             alignment: start;
 
-                            for item[i] in nav: TouchArea {
-                                height: row-h;
-                                clicked => {
-                                    root.open-page(i);
-                                }
+                            for item[i] in nav: VerticalLayout {
+                                spacing: 0;
+                                if item.show-group: Rectangle { height: unit * 0.85; }
+                                TouchArea {
+                                    height: row-h;
+                                    clicked => {
+                                        root.open-page(i);
+                                    }
 
-                                Rectangle {
-                                    background: i == root.nav-index ? mark : transparent;
-                                    HorizontalLayout {
-                                        padding-left: unit * 0.6;
-                                        padding-right: unit * 0.6;
-                                        Text {
-                                            text: item.label;
-                                            color: i == root.nav-index ? ink : paper;
-                                            font-size: unit;
-                                            vertical-alignment: center;
-                                            horizontal-stretch: 1;
-                                            overflow: elide;
-                                        }
-                                        Text {
-                                            text: ">";
-                                            color: i == root.nav-index ? ink : mute;
-                                            font-size: unit;
-                                            vertical-alignment: center;
+                                        Rectangle {
+                                        background: i == root.nav-index ? mark : transparent;
+                                        HorizontalLayout {
+                                            padding-left: unit * 0.6;
+                                            padding-right: unit * 0.6;
+                                            spacing: unit * 0.35;
+                                            alignment: stretch;
+                                            if item.show-photo: NavPhotoStack {
+                                                photo: item.photo;
+                                                photo-b: item.photo-b;
+                                                photo-c: item.photo-c;
+                                                count: item.photo-count;
+                                                size: unit * 1.35;
+                                                matte: i == root.nav-index ? mark : ink;
+                                            }
+                                            Text {
+                                                text: item.label;
+                                                color: i == root.nav-index ? ink : paper;
+                                                font-size: unit;
+                                                vertical-alignment: center;
+                                                horizontal-stretch: 1;
+                                                overflow: elide;
+                                            }
+                                            Text {
+                                                text: ">";
+                                                color: i == root.nav-index ? ink : mute;
+                                                font-size: unit;
+                                                vertical-alignment: center;
+                                            }
                                         }
                                     }
                                 }
@@ -304,7 +432,6 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
-            }
 
             if !list-view: HorizontalLayout {
                 spacing: 0;
@@ -314,55 +441,55 @@ export component AppWindow inherits Window {
                     background: ink;
                     horizontal-stretch: 0;
 
-                    TouchArea {
-                        scroll-event(event) => {
-                            if event.delta-y != 0 {
-                                root.move-nav(event.delta-y > 0 ? 1 : -1);
-                                accept
-                            } else if event.delta-x != 0 {
-                                root.move-nav(event.delta-x > 0 ? 1 : -1);
-                                accept
-                            } else {
-                                reject
-                            }
-                        }
-                        clicked => {
-                            keys.focus();
-                        }
+                    Flickable {
+                        viewport-width: self.width;
+                        viewport-height: side-nav-body.preferred-height;
 
-                        Flickable {
-                            viewport-width: self.width;
-                            viewport-height: nav.length * (row-h + gap);
-
-                            VerticalLayout {
+                        side-nav-body := VerticalLayout {
+                                width: 100%;
                                 padding: gap * 2;
                                 spacing: gap;
                                 alignment: start;
 
-                                for item[i] in nav: TouchArea {
-                                    height: row-h;
-                                    clicked => {
-                                        root.open-page(i);
-                                    }
+                                for item[i] in nav: VerticalLayout {
+                                    spacing: 0;
+                                    if item.show-group: Rectangle { height: unit * 0.85; }
+                                    TouchArea {
+                                        height: row-h;
+                                        clicked => {
+                                            root.open-page(i);
+                                        }
 
-                                    Rectangle {
-                                        background: i == root.nav-index ? mark : transparent;
-                                        Text {
-                                            x: unit * 0.45;
-                                            width: parent.width - unit * 0.7;
-                                            height: 100%;
-                                            text: item.label;
-                                            color: i == root.nav-index ? ink : paper;
-                                            font-size: unit * 0.92;
-                                            vertical-alignment: center;
-                                            overflow: elide;
+                                        Rectangle {
+                                            background: i == root.nav-index ? mark : transparent;
+                                            HorizontalLayout {
+                                                padding-left: unit * 0.45;
+                                                padding-right: unit * 0.25;
+                                                spacing: unit * 0.3;
+                                                alignment: stretch;
+                                                if item.show-photo: NavPhotoStack {
+                                                    photo: item.photo;
+                                                    photo-b: item.photo-b;
+                                                    photo-c: item.photo-c;
+                                                    count: item.photo-count;
+                                                    size: unit * 1.25;
+                                                    matte: i == root.nav-index ? mark : ink;
+                                                }
+                                                Text {
+                                                    text: item.label;
+                                                    color: i == root.nav-index ? ink : paper;
+                                                    font-size: unit * 0.92;
+                                                    vertical-alignment: center;
+                                                    horizontal-stretch: 1;
+                                                    overflow: elide;
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
                 if !narrow: Rectangle {
                     width: gap * 2;
@@ -374,26 +501,12 @@ export component AppWindow inherits Window {
                     background: paper;
                     horizontal-stretch: 1;
 
-                    TouchArea {
-                        scroll-event(event) => {
-                            if event.delta-x != 0 {
-                                root.nudge-value(event.delta-x > 0 ? 1 : -1);
-                                accept
-                            } else if event.delta-y != 0 {
-                                root.move-field(event.delta-y > 0 ? 1 : -1);
-                                accept
-                            } else {
-                                reject
-                            }
-                        }
-                        clicked => {
-                            keys.focus();
-                        }
+                    Flickable {
+                        viewport-width: self.width;
+                        viewport-height: page-body.preferred-height;
 
-                        Flickable {
-                            viewport-width: self.width;
-
-                            VerticalLayout {
+                        page-body := VerticalLayout {
+                                width: 100%;
                                 padding: unit;
                                 spacing: unit * 0.45;
                                 alignment: start;
@@ -404,6 +517,15 @@ export component AppWindow inherits Window {
                                     font-size: unit * 1.45;
                                     font-weight: 700;
                                     overflow: elide;
+                                }
+
+                                if show-account-photo: HorizontalLayout {
+                                    alignment: center;
+                                    NavAvatar {
+                                        photo: root.account-photo;
+                                        size: unit * 5.6;
+                                        matte: paper;
+                                    }
                                 }
 
                                 if show-wallpaper: Rectangle {
@@ -433,43 +555,19 @@ export component AppWindow inherits Window {
                                 }
 
                                 if show-enroll: Rectangle {
-                                    height: root.enroll-auth ? unit * 9.4 : unit * 14.2;
+                                    height: root.enroll-auth ? unit * 9.4 : (root.enroll-name-stage ? unit * 13.6 : unit * 14.2);
                                     background: ink;
-                                    // Mesa-style sensor: ink well, mark ring fills with phase %.
-                                    if !root.enroll-auth: Rectangle {
-                                        x: (parent.width - unit * 8.4) / 2;
-                                        y: unit * 0.55;
-                                        width: unit * 8.4;
-                                        height: unit * 8.4;
-                                        background: #1a1a1a;
-                                        Rectangle {
-                                            x: unit * 0.35;
-                                            y: unit * 0.35;
-                                            width: parent.width - unit * 0.7;
-                                            height: parent.height - unit * 0.7;
-                                            background: mark;
-                                            opacity: max(0.12, min(1.0, enroll-percent / 100));
-                                        }
-                                        Rectangle {
-                                            x: unit * 1.55;
-                                            y: unit * 1.55;
-                                            width: parent.width - unit * 3.1;
-                                            height: parent.height - unit * 3.1;
-                                            background: ink;
-                                        }
-                                        Text {
-                                            width: 100%;
-                                            height: 100%;
-                                            text: enroll-percent > 0 ? enroll-percent + "%" : "ID";
-                                            color: mark;
-                                            font-size: unit * 1.15;
-                                            font-weight: 700;
-                                            horizontal-alignment: center;
-                                            vertical-alignment: center;
-                                        }
+                                    if !root.enroll-auth: FingerprintMark {
+                                        x: (parent.width - self.width) / 2;
+                                        y: unit * 0.28;
+                                        width: root.enroll-name-stage ? unit * 4.2 : unit * 6.6;
+                                        height: root.enroll-name-stage ? unit * 5.5 : unit * 8.6;
+                                        percent: enroll-percent;
+                                        phase: enroll-phase;
+                                        mark: root.mark;
                                     }
                                     Text {
-                                        y: root.enroll-auth ? unit * 0.55 : unit * 9.2;
+                                        y: root.enroll-auth ? unit * 0.55 : (root.enroll-name-stage ? unit * 5.85 : unit * 9.2);
                                         width: parent.width - unit * 1.2;
                                         x: unit * 0.6;
                                         text: enroll-prompt;
@@ -511,6 +609,46 @@ export component AppWindow inherits Window {
                                             root.run-enroll(text);
                                         }
                                     }
+                                    enroll-name-edit := LineEdit {
+                                        visible: root.enroll-name-stage;
+                                        x: unit;
+                                        y: unit * 7.55;
+                                        width: parent.width - unit * 2;
+                                        height: unit * 2.1;
+                                        font-size: unit * 0.9;
+                                        placeholder-text: "Finger";
+                                        text <=> enroll-name;
+                                        changed visible => {
+                                            if self.visible {
+                                                self.focus();
+                                            }
+                                        }
+                                        accepted(text) => {
+                                            root.finish-enroll(text);
+                                        }
+                                    }
+                                    if root.enroll-name-stage: TouchArea {
+                                        x: unit;
+                                        y: unit * 9.85;
+                                        width: parent.width - unit * 2;
+                                        height: unit * 1.7;
+                                        clicked => {
+                                            root.finish-enroll(enroll-name);
+                                        }
+                                        Rectangle {
+                                            background: mark;
+                                            Text {
+                                                width: 100%;
+                                                height: 100%;
+                                                text: "Done";
+                                                color: ink;
+                                                font-weight: 700;
+                                                font-size: unit * 0.85;
+                                                horizontal-alignment: center;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                    }
                                     if root.enroll-auth: TouchArea {
                                         x: unit;
                                         y: unit * 5.5;
@@ -534,7 +672,7 @@ export component AppWindow inherits Window {
                                         }
                                     }
                                     Text {
-                                        y: root.enroll-auth ? unit * 7.4 : unit * 10.5;
+                                        y: root.enroll-auth ? unit * 7.4 : (root.enroll-name-stage ? unit * 11.75 : unit * 10.5);
                                         width: parent.width - unit * 1.2;
                                         x: unit * 0.6;
                                         text: enroll-detail;
@@ -543,7 +681,7 @@ export component AppWindow inherits Window {
                                         horizontal-alignment: center;
                                         wrap: word-wrap;
                                     }
-                                    if !root.enroll-auth: Text {
+                                    if !root.enroll-auth && !root.enroll-name-stage: Text {
                                         y: unit * 12.6;
                                         width: 100%;
                                         text: enroll-phase;
@@ -603,19 +741,44 @@ export component AppWindow inherits Window {
                                     }
                                 }
 
-                                if !root.enroll-auth: VerticalLayout {
-                                for field[i] in fields: cmenu := ContextMenuArea {
-                                    enabled: field.picker == "menu";
-                                    Menu {
-                                        for opt in field.options: MenuItem {
-                                            title: opt;
-                                            enabled: field.writable;
-                                            checkable: true;
-                                            checked: opt == field.value;
-                                            activated => {
-                                                root.pick-field(i);
-                                                root.commit-field(i, opt);
-                                                keys.focus();
+                                if !root.enroll-auth && !root.enroll-name-stage: VerticalLayout {
+                                for field[i] in fields: VerticalLayout {
+                                    popup := PopupWindow {
+                                        close-on-click: true;
+                                        Rectangle {
+                                            background: paper;
+                                            border-width: 1px;
+                                            border-color: ink;
+                                            VerticalLayout {
+                                                padding: unit * 0.2;
+                                                spacing: 0;
+                                                for opt in field.options: TouchArea {
+                                                    mouse-cursor: pointer;
+                                                    clicked => {
+                                                        if field.writable {
+                                                            root.pick-field(i);
+                                                            root.commit-field(i, opt);
+                                                        }
+                                                        popup.close();
+                                                        keys.focus();
+                                                    }
+                                                    Rectangle {
+                                                        background: opt == field.value ? mark : transparent;
+                                                        HorizontalLayout {
+                                                            padding-left: unit * 0.45;
+                                                            padding-right: unit * 0.55;
+                                                            padding-top: unit * 0.22;
+                                                            padding-bottom: unit * 0.22;
+                                                            Text {
+                                                                text: opt;
+                                                                color: ink;
+                                                                font-size: unit * 0.82;
+                                                                font-weight: opt == field.value ? 700 : 500;
+                                                                vertical-alignment: center;
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -624,36 +787,28 @@ export component AppWindow inherits Window {
                                     enabled: !field.editable;
                                     height: show-battery && field.group == "Usage History"
                                         ? row-h + unit * 20.5 + (field.show-group ? unit * 2.2 : 0px) + (field.picker == "chips" ? unit * 1.7 : 0px)
-                                        : (field.show-group ? row-h + unit * (field.hint == "" ? 1.35 : 2.15) : row-h) + (field.picker == "chips" ? unit * 1.7 : 0px);
+                                        : (field.show-group ? row-h + unit * (field.hint == "" ? 1.95 : 2.75) : row-h) + (field.picker == "chips" ? unit * 1.7 : 0px);
                                     clicked => {
                                         root.pick-field(i);
                                         if field.picker == "menu" {
-                                            cmenu.show({x: self.mouse-x, y: self.mouse-y});
+                                            popup.show();
                                         } else if field.writable && field.picker == "" {
                                             root.nudge-value(1);
                                         }
                                         keys.focus();
-                                    }
-                                    scroll-event(event) => {
-                                        root.pick-field(i);
-                                        if field.picker == "" && field.writable && (event.delta-x != 0 || event.delta-y != 0) {
-                                            root.nudge-value((event.delta-x + event.delta-y) > 0 ? 1 : -1);
-                                            accept
-                                        } else {
-                                            reject
-                                        }
                                     }
 
                                     VerticalLayout {
                                         spacing: 0;
                                         if field.show-group && field.group != "": VerticalLayout {
                                             spacing: unit * 0.08;
-                                            padding-top: unit * 0.15;
+                                            padding-top: unit * 0.85;
+                                            padding-bottom: unit * 0.12;
                                             Text {
                                                 text: field.group;
-                                                color: ink;
-                                                font-size: unit * 0.98;
-                                                font-weight: 700;
+                                                color: mute;
+                                                font-size: unit * 0.72;
+                                                font-weight: 600;
                                                 vertical-alignment: center;
                                                 overflow: elide;
                                             }
@@ -671,12 +826,20 @@ export component AppWindow inherits Window {
                                                 padding-left: unit * 0.5;
                                                 padding-right: unit * 0.4;
                                                 spacing: unit * 0.45;
+                                                alignment: stretch;
+
+                                                if field.show-photo: NavAvatar {
+                                                    photo: field.photo;
+                                                    size: unit * 1.25;
+                                                    matte: i == root.field-index ? mark : paper;
+                                                }
 
                                                 Text {
                                                     text: field.key;
-                                                    color: i == root.field-index ? ink : mute;
+                                                    color: i == root.field-index ? ink : ink;
                                                     font-size: unit * 0.92;
                                                     vertical-alignment: center;
+                                                    horizontal-alignment: left;
                                                     horizontal-stretch: 1;
                                                     overflow: elide;
                                                 }
@@ -698,12 +861,57 @@ export component AppWindow inherits Window {
                                                     }
                                                 }
 
-                                                if !field.editable && field.picker != "chips": Text {
+                                                if field.picker == "slider": TouchArea {
+                                                    width: unit * 9.2;
+                                                    height: row-h;
+                                                    horizontal-stretch: 0;
+                                                    mouse-cursor: pointer;
+                                                    moved => {
+                                                        if self.pressed && field.writable {
+                                                            root.pick-field(i);
+                                                            root.slide-field = i;
+                                                            root.slide-level = max(0.0, min(1.0, self.mouse-x / max(1px, self.width)));
+                                                            root.commit-field(i, "\{round(root.slide-level * 100)}");
+                                                        }
+                                                    }
+                                                    clicked => {
+                                                        root.pick-field(i);
+                                                        if field.writable {
+                                                            root.slide-field = i;
+                                                            root.slide-level = max(0.0, min(1.0, self.mouse-x / max(1px, self.width)));
+                                                            root.commit-field(i, "\{round(root.slide-level * 100)}");
+                                                        }
+                                                    }
+                                                    Rectangle {
+                                                        y: (parent.height - unit * 0.22) / 2;
+                                                        height: unit * 0.22;
+                                                        width: 100%;
+                                                        background: mute;
+                                                        Rectangle {
+                                                            width: parent.width * (root.slide-field == i ? root.slide-level : field.level);
+                                                            height: 100%;
+                                                            background: i == root.field-index ? ink : mark;
+                                                        }
+                                                    }
+                                                    Rectangle {
+                                                        x: max(0px, min(parent.width - unit * 0.55, parent.width * (root.slide-field == i ? root.slide-level : field.level) - unit * 0.28));
+                                                        y: (parent.height - unit * 0.55) / 2;
+                                                        width: unit * 0.55;
+                                                        height: unit * 0.55;
+                                                        border-radius: unit * 0.28;
+                                                        background: ink;
+                                                        horizontal-stretch: 0;
+                                                        vertical-stretch: 0;
+                                                    }
+                                                }
+
+                                                if !field.editable && field.picker != "chips" && field.picker != "slider": Text {
                                                     text: field.picker == "menu" ? field.value + " ▾" : field.value;
                                                     color: i == root.field-index ? ink : (field.writable ? ink : mute);
                                                     font-size: unit * 0.92;
-                                                    font-weight: field.writable ? 700 : 500;
+                                                    font-weight: field.writable ? 600 : 400;
                                                     vertical-alignment: center;
+                                                    horizontal-alignment: right;
                                                     horizontal-stretch: 0;
                                                     overflow: elide;
                                                 }
@@ -876,7 +1084,6 @@ export component AppWindow inherits Window {
                                 }
                             }
                         }
-                    }
                 }
             }
         }

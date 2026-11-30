@@ -4,9 +4,13 @@ How Cursor agents and MCP servers work on System Settings 2.
 
 ## Role
 
-You are building a **Rust library** (`system-settings-core`) that replaces macOS System Settings backends, then wiring a **Slint proto** to slices that already exist. You are not restyling Apple Settings.
+You are building a **Rust library** (`system-settings-core`) that replaces macOS System Settings backends, then wiring a **Slint proto UI** (`system-settings`) to slices that already exist. `nix run` / `nix run .#slint` launches Slint. You are not restyling Apple Settings.
 
 Read `.cursor/rules/` and `docs/` before writing code. Section list: `docs/sections.json`. Waves: `docs/ROADMAP.md`.
+
+**RE skill (mandatory).** Before reverse-engineering a pane, control, sheet, store, inject, Frida attach, trap, or crate `get` / `apply_field`, read and follow [`.agents/skills/macos-settings-re/SKILL.md`](.agents/skills/macos-settings-re/SKILL.md) (Cursor copy: `.cursor/skills/macos-settings-re/SKILL.md`). Essay: [`docs/re/LEARNINGS.md`](docs/re/LEARNINGS.md). Open → snapshot → guess is not 100%.
+
+**RE skill is living.** If this session learns a new method, a faster path, or hits a wall and then finds a route around or through it, append or tighten that skill (and LEARNINGS if the story needs more than one table row) **before the slice is done**. Do not wait to be asked. Do not leave the workaround only in chat. Next agent must not hit the same wall. Canonical file: `.agents/skills/macos-settings-re/SKILL.md`.
 
 Public get/set (crate, `ss2`, Slint) uses **`on`/`off`** and kebab-case option names. Store ints (`0`/`1`/`2`) stay inside the section module. Labels match live Settings English. Rule: `.cursor/rules/readability.mdc`.
 
@@ -71,3 +75,15 @@ Section work tracks milestones and issues created from `docs/sections.json`. Whe
 ## Out of scope until the crate says so
 
 Swift, SwiftUI, AppKit UI, Apple chrome, and sections not on the current wave — except catalog/docs.
+
+## Publish every progress checkpoint
+
+After every progress checkpoint, update the README completion dashboard and the
+relevant feature/evidence records, then commit and push **all repository changes**.
+The upstream repository is the continuously available status page. Verify the
+working tree is clean and local HEAD matches upstream after pushing. If a push
+fails, report the unsynced checkpoint explicitly and resolve it without discarding
+remote work. Historical inventory percentages are not replacement-readiness scores.
+
+GhidraVibe (the custom macOS fork with dyld inspection/decompilation) is required
+for native framework analysis; follow the ghidra-vibe skill and check `vibe_health`.

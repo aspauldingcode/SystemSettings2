@@ -97,23 +97,23 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             };
             run_helper(&["password-unset", &old])
         }
-        "unlock" => set_unlock_flag("unlock", next),
-        "applepay" | "apple-pay" => set_unlock_flag("applepay", next),
+        "unlock" => set_window_flag("unlock", next),
+        "applepay" | "apple-pay" => set_window_flag("applepay", next),
         "autofill" => set_window_flag("autofill", next),
         "fast-user-switching" => set_window_flag("fast-user-switching", next),
         "stores" => set_window_flag("stores", next),
         "enroll" => start_enroll(next),
-        "delete-fingerprint" => delete_fingerprint(next),
-        key if let Some(rest) = key.strip_prefix("delete-fingerprint:") => delete_fingerprint(rest),
+        "enroll-name" => set_enroll_name(next),
+        "delete-fingerprint" => delete_fingerprint(next, ""),
+        key if let Some(rest) = key.strip_prefix("delete-fingerprint:") => {
+            delete_fingerprint(rest, next)
+        }
         "rename-fingerprint" => {
             let (current, name) = split_pair(next, "rename-fingerprint current,new")?;
-            run_helper(&["rename-fingerprint", &current, &name])
+            rename_fingerprint(&current, &name)
         }
         key if let Some(current) = key.strip_prefix("rename-fingerprint:") => {
-            if next.is_empty() {
-                return Err(Error::Unsupported("rename-fingerprint needs a name"));
-            }
-            run_helper(&["rename-fingerprint", current, next])
+            rename_fingerprint(current, next)
         }
         key if let Some(wanted) = key.strip_prefix("apple-watch:") => set_watch(wanted, next),
         _ => Err(Error::Unsupported("touch-id field")),
@@ -146,11 +146,6 @@ fn change_password(next: &str) -> Result<()> {
     run_helper(&["password-set", &old, &new])
 }
 
-fn set_unlock_flag(which: &str, next: &str) -> Result<()> {
-    let (on, password) = flag_and_password(next)?;
-    run_helper(&[which, on, &password])
-}
-
 fn set_window_flag(which: &str, next: &str) -> Result<()> {
     let flag = next.split(',').next().unwrap_or(next);
     let on = on_off(flag)?;
@@ -165,49 +160,58 @@ fn set_watch(wanted: &str, next: &str) -> Result<()> {
     let on = on_off(flag)?;
     if on == "on" {
         let password = if password.is_empty() {
-            slot(&AUTH).ok_or(Error::Unsupported(
-                "apple-watch on needs login-password or on,password",
-            ))?
+            slot(&AUTH).unwrap_or_default()
         } else {
             remember(&AUTH, &password);
             password
         };
-        run_helper(&["apple-watch", "on", wanted, &password])
+        if password.is_empty() {
+            run_helper(&["apple-watch", "on", wanted])
+        } else {
+            run_helper(&["apple-watch", "on", wanted, &password])
+        }
     } else {
         run_helper(&["apple-watch", "off", wanted])
     }
 }
 
-fn delete_fingerprint(spec: &str) -> Result<()> {
-    let name = spec
-        .split_once(',')
-        .map(|(name, password)| {
-            remember(&AUTH, password);
-            name
-        })
-        .unwrap_or(spec)
-        .trim();
-    if name.is_empty() {
-        return Err(Error::Unsupported("delete-fingerprint needs a name"));
-    }
-    run_helper(&["delete-fingerprint", name])
+fn is_delete_action_token(value: &str) -> bool {
+    matches!(value, "" | "remove" | "run" | "delete")
 }
 
-fn flag_and_password(next: &str) -> Result<(&'static str, String)> {
-    let (flag, password) = next
+/// Settings `handlePasswordIfNecessary` before `removeIdentity:`.
+/// Public: `delete-fingerprint <name>,<password>` or `auth` then the name.
+/// Action tokens (`remove` / `run`) are not a password.
+fn delete_fingerprint(spec: &str, next: &str) -> Result<()> {
+    let (name, inline) = spec
         .split_once(',')
-        .map(|(flag, password)| (flag, password.to_string()))
-        .unwrap_or((next, String::new()));
-    let on = on_off(flag)?;
-    let password = if password.is_empty() {
-        slot(&AUTH).ok_or(Error::Unsupported(
-            "Touch ID writes need login-password or on,password",
-        ))?
+        .map(|(name, password)| (name.trim(), password.to_string()))
+        .unwrap_or((spec.trim(), String::new()));
+    if name.is_empty() || is_delete_action_token(name) {
+        return Err(Error::Unsupported("delete-fingerprint needs a name"));
+    }
+    let password = if !is_delete_action_token(&inline) {
+        remember(&AUTH, &inline);
+        inline
+    } else if !is_delete_action_token(next) {
+        remember(&AUTH, next);
+        next.to_string()
     } else {
-        remember(&AUTH, &password);
-        password
+        slot(&AUTH).ok_or(Error::Unsupported(
+            "delete-fingerprint needs the login password",
+        ))?
     };
-    Ok((on, password))
+    run_helper(&["delete-fingerprint", name, &password])
+}
+
+/// Live Settings English (`Localizable.loctable`): password sheet for Remove.
+pub fn delete_password_prompt() -> String {
+    let user = login_short_name();
+    if user.is_empty() {
+        "Enter the password for this user to remove this fingerprint.".into()
+    } else {
+        format!("Enter the password for “{user}” to remove this fingerprint.")
+    }
 }
 
 fn on_off(value: &str) -> Result<&'static str> {
@@ -367,6 +371,87 @@ pub struct EnrollProgress {
     pub percent: i32,
     pub prompt: String,
     pub detail: String,
+    pub name: String,
+    pub uuid: String,
+}
+
+/// Lowest unused `Finger n` (Finger 1, Finger 2, …). Skips names already
+/// on other prints so the post-enroll default never conflicts.
+pub fn next_fingerprint_name(existing: &[Fingerprint]) -> String {
+    let mut n = 1u32;
+    loop {
+        let candidate = format!("Finger {n}");
+        if !existing.iter().any(|print| print.name == candidate) {
+            return candidate;
+        }
+        n += 1;
+        if n > 64 {
+            return candidate;
+        }
+    }
+}
+
+fn name_in_use(name: &str, except_uuid: &str) -> bool {
+    let Ok(status) = get() else {
+        return false;
+    };
+    status.fingerprints.iter().any(|print| {
+        print.name == name && print.uuid != except_uuid && print.name != except_uuid
+    })
+}
+
+fn rename_fingerprint(current: &str, next: &str) -> Result<()> {
+    let name = next.trim();
+    if name.is_empty() {
+        return Err(Error::Unsupported("rename-fingerprint needs a name"));
+    }
+    let status = get()?;
+    let except = status
+        .fingerprints
+        .iter()
+        .find(|print| print.uuid == current || print.name == current)
+        .map(|print| print.uuid.as_str())
+        .unwrap_or(current);
+    if name_in_use(name, except) {
+        return Err(Error::Unsupported("fingerprint name already used"));
+    }
+    run_helper(&["rename-fingerprint", current, name])
+}
+
+fn set_enroll_name(next: &str) -> Result<()> {
+    let progress = enroll_progress();
+    if progress.phase != "name" {
+        return Err(Error::Unsupported(
+            "name your fingerprint after place and edges",
+        ));
+    }
+    let name = next.trim();
+    if name.is_empty() || name == progress.name {
+        return Ok(());
+    }
+    let current = if !progress.uuid.is_empty() {
+        progress.uuid.as_str()
+    } else {
+        progress.name.as_str()
+    };
+    if current.is_empty() {
+        return Err(Error::Unsupported("rename-fingerprint needs a name"));
+    }
+    rename_fingerprint(current, name)?;
+    write_enroll_named(
+        "name",
+        100,
+        "Name your fingerprint",
+        "",
+        name,
+        &progress.uuid,
+    );
+    Ok(())
+}
+
+fn dismiss_enroll_wizard() {
+    cancel_enroll();
+    let _ = std::fs::remove_file("/tmp/ss2-tidmgmt-enroll.status");
 }
 
 /// BiometricKitUI `en.ENROLL_INTERRUPTED` (2026-09-05 loctable).
@@ -427,6 +512,8 @@ fn parse_enroll_progress(text: &str, running: bool) -> EnrollProgress {
         percent: 0,
         prompt: String::new(),
         detail: String::new(),
+        name: String::new(),
+        uuid: String::new(),
     };
     for line in text.lines() {
         let Some((key, value)) = line.split_once('=') else {
@@ -437,6 +524,8 @@ fn parse_enroll_progress(text: &str, running: bool) -> EnrollProgress {
             "percent" => progress.percent = value.parse().unwrap_or(0),
             "prompt" => progress.prompt = value.to_string(),
             "detail" => progress.detail = value.to_string(),
+            "name" => progress.name = value.to_string(),
+            "uuid" => progress.uuid = value.to_string(),
             _ => {}
         }
     }
@@ -462,7 +551,24 @@ pub fn enroll_in_progress() -> bool {
 }
 
 fn write_enroll_status(phase: &str, percent: i32, prompt: &str, detail: &str) {
-    let body = format!("phase={phase}\npercent={percent}\nprompt={prompt}\ndetail={detail}\n");
+    write_enroll_named(phase, percent, prompt, detail, "", "");
+}
+
+fn write_enroll_named(
+    phase: &str,
+    percent: i32,
+    prompt: &str,
+    detail: &str,
+    name: &str,
+    uuid: &str,
+) {
+    let mut body = format!("phase={phase}\npercent={percent}\nprompt={prompt}\ndetail={detail}\n");
+    if !name.is_empty() {
+        body.push_str(&format!("name={name}\n"));
+    }
+    if !uuid.is_empty() {
+        body.push_str(&format!("uuid={uuid}\n"));
+    }
     let _ = std::fs::write("/tmp/ss2-tidmgmt-enroll.status", body);
 }
 
@@ -482,6 +588,10 @@ fn start_enroll(next: &str) -> Result<()> {
         return Err(Error::Unsupported(
             "enroll=run requires start_graphical_enroll (GUI must implement EnrollFocusHost: interrupt on unfocus)",
         ));
+    }
+    if next == "done" {
+        dismiss_enroll_wizard();
+        return Ok(());
     }
     if next == "cancel" {
         cancel_enroll();
@@ -537,7 +647,7 @@ pub fn enroll_unfocused() {
     let phase = progress.phase.as_str();
     if matches!(
         phase,
-        "auth" | "ready" | "cancel" | "fail" | "interrupted"
+        "auth" | "ready" | "name" | "cancel" | "fail" | "interrupted"
     ) {
         return;
     }
@@ -550,6 +660,9 @@ pub fn enroll_unfocused() {
 }
 
 fn helper_error(output: &std::process::Output) -> String {
+    if output.status.code() == Some(6) {
+        return "Password was not accepted.".into();
+    }
     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
     if stderr.is_empty() {
         format!("ss2-tidmgmt failed with {}", output.status)
@@ -637,6 +750,44 @@ mod tests {
         assert_eq!(progress.prompt, "Place Your Finger");
     }
 
+    #[test]
+    fn next_finger_name_skips_taken() {
+        let existing = vec![
+            Fingerprint {
+                name: "Finger 1".into(),
+                uuid: "a".into(),
+            },
+            Fingerprint {
+                name: "Finger 3".into(),
+                uuid: "b".into(),
+            },
+        ];
+        assert_eq!(next_fingerprint_name(&existing), "Finger 2");
+        let sequential = vec![
+            Fingerprint {
+                name: "Finger 1".into(),
+                uuid: "a".into(),
+            },
+            Fingerprint {
+                name: "Finger 2".into(),
+                uuid: "b".into(),
+            },
+        ];
+        assert_eq!(next_fingerprint_name(&sequential), "Finger 3");
+    }
+
+    #[test]
+    fn parses_name_stage() {
+        let progress = parse_enroll_progress(
+            "phase=name\npercent=100\nprompt=Name your fingerprint\ndetail=\nname=Finger 3\nuuid=ABC\n",
+            false,
+        );
+        assert_eq!(progress.phase, "name");
+        assert_eq!(progress.name, "Finger 3");
+        assert_eq!(progress.uuid, "ABC");
+        assert_eq!(progress.prompt, "Name your fingerprint");
+    }
+
     struct TestEnrollHost;
 
     impl EnrollFocusHost for TestEnrollHost {
@@ -666,5 +817,49 @@ mod tests {
         let path = helper_path().expect("ss2-tidmgmt.app");
         assert!(path.is_file());
         assert!(is_bundled_helper(&path));
+    }
+
+    #[test]
+    fn delete_fingerprint_requires_login_password() {
+        remember(&AUTH, "");
+        let err = apply_field("delete-fingerprint", "Finger 1").unwrap_err();
+        assert!(
+            err.to_string().contains("login password"),
+            "bare name must refuse: {err}"
+        );
+        remember(&AUTH, "");
+        let err = apply_field("delete-fingerprint:ABC", "remove").unwrap_err();
+        assert!(
+            err.to_string().contains("login password"),
+            "action token must refuse: {err}"
+        );
+        remember(&AUTH, "");
+        let err = apply_field("delete-fingerprint", "remove").unwrap_err();
+        assert!(
+            err.to_string().contains("name"),
+            "action as name must refuse: {err}"
+        );
+    }
+
+    #[test]
+    fn use_touch_id_toggles_are_on_off() {
+        remember(&AUTH, "");
+        assert_eq!(on_off("on").unwrap(), "on");
+        assert_eq!(on_off("off").unwrap(), "off");
+        let flag = "on,not-a-secret".split(',').next().unwrap();
+        assert_eq!(on_off(flag).unwrap(), "on");
+    }
+
+    #[test]
+    fn delete_password_prompt_uses_live_user() {
+        let prompt = delete_password_prompt();
+        assert!(
+            prompt.contains("to remove this fingerprint."),
+            "{prompt}"
+        );
+        let user = login_short_name();
+        if !user.is_empty() {
+            assert!(prompt.contains(&user), "{prompt}");
+        }
     }
 }

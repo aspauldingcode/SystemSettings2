@@ -29,6 +29,15 @@
       "state": "verified"
     },
     {
+      "id": "picture",
+      "label": "Picture",
+      "kind": "read",
+      "sources": ["AAProfilePicture AppleIDSettings container"],
+      "store": "Containers/com.apple.systempreferences.AppleIDSettings/…/AAProfilePicture_<AccountUUID>.png",
+      "state": "verified",
+      "notes": "UUID from live MobileMeAccounts AccountUUID. ~/Library/Caches copy is Setup Assistant local pic. No dscl. Do not bake host UUID. Write withheld."
+    },
+    {
       "id": "icloud-drive",
       "label": "iCloud Drive",
       "kind": "toggle",
@@ -59,12 +68,64 @@
     },
     {
       "id": "sign-out",
-      "label": "Sign Out",
+      "label": "Sign Out...",
       "kind": "read",
-      "sources": ["crate"],
+      "sources": ["ax:Sign Out...", "AppleAccountUI:SIGN_OUT"],
       "store": null,
       "state": "verified",
       "notes": "Withheld. Irreversible on the only Apple Account."
+    },
+    {
+      "id": "personal-information",
+      "label": "Personal Information",
+      "kind": "read",
+      "sources": ["ax", "AppleAccountUI:SPYGLASS_SPECIFIER_PERSONAL_INFORMATION"],
+      "store": "name + email GET; birthday/phone not in informationcache",
+      "state": "partial"
+    },
+    {
+      "id": "sign-in-security",
+      "label": "Sign-In & Security",
+      "kind": "read",
+      "sources": ["ax", "AppleAccountUI:SPYGLASS_SPECIFIER_SIGNIN_AND_SECURITY"],
+      "store": null,
+      "state": "partial",
+      "notes": "Password / 2FA writes withheld. Recovery Contact / Legacy Contact GET —."
+    },
+    {
+      "id": "family",
+      "label": "Family",
+      "kind": "read",
+      "sources": ["FamilyCircle/CircleCache.plist"],
+      "store": "circle.is-member-of-family + family-members role kebab",
+      "state": "verified",
+      "notes": "member-picture:<altDSID> from FAProfilePictureStore (ss2-aamgmt family-photos). is-me GET uses AppleIDSettings AAProfile. Never FamilyCircle/Images or getMemberPhoto (local 8-ball)."
+    },
+    {
+      "id": "payment-shipping",
+      "label": "Payment & Shipping",
+      "kind": "read",
+      "sources": ["ax", "AppleAccountUI:SPYGLASS_SPECIFIER_PAYMENT_AND_SHIPPING"],
+      "store": null,
+      "state": "verified",
+      "notes": "Withheld."
+    },
+    {
+      "id": "icloud",
+      "label": "iCloud",
+      "kind": "toggle",
+      "sources": ["ax", "iCloudSettings:TITLE_SAVED_TO_ICLOUD"],
+      "store": "same dataclasses as apple-account icloud-* tokens",
+      "state": "verified"
+    },
+    {
+      "id": "devices",
+      "label": "Devices",
+      "kind": "read",
+      "sources": ["AuthKit:AKRemoteDevice", "ss2-aamgmt devices"],
+      "store": "AKDeviceListRequestContext.setAltDSID: + deviceListWithContext:error: → AKDeviceListResponse.deviceList",
+      "state": "verified",
+      "notes": "AADeviceList still AppleAccount.Error -4404. Public key device:<serial>=name|family (MacBook Air, iPhone). Store model is product type; crate maps via CoreTypes + prefix. Do not bake host names."
     }
   ]
 }

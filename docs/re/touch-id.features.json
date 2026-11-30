@@ -34,11 +34,15 @@
         "SecurityShared performFingerprintAdditionChecksInWindow:",
         "LAPolicyTouchIDEnrollment",
         "SecurityShared presentEnrollmentSheetInWindow:withData:",
-        "BiometricKitUI getEnrollUIViewController:bundleName:"
+        "BiometricKitUI getEnrollUIViewController:bundleName:",
+        "PSBiometricIdentity touchIDDevice",
+        "BKDevice deviceWithDescriptor:error:",
+        "BKDeviceTouchID createExtendEnrollTouchIDOperationWithError:",
+        "BKUIFingerprintEnrollViewController _startExtendEnrollOperation"
       ],
       "store": "Secure Enclave / biometrickitd (no userland ridge data)",
       "state": "verified",
-      "notes": "Headless BKEnrollTouchIDOperation (same as BKUI startEnrollOperation). Password via proto auth / helper stdin → LAPolicyTouchIDEnrollment 0x3ef → LAContext externalizedContext (getCredentialsData:ctp: fallback). No Apple Add Fingerprint window. Progress from enrollOperation:percentCompleted: not AX. GUI enroll requires EnrollFocusHost; window unfocus during place/edges is ENROLL_INTERRUPTED (Touch ID enrollment was interrupted.)."
+      "notes": "Headless BKEnroll then ~400ms after cancel → BKExtendEnroll (setCredentialSet + setIdentity, no setUserID). Edges listen via extendEnroll:hasUpdated: + statusMessage 74/73/63/64/90. 6× hasUpdated YES → cancel extend → _finishEnrollmentPhaseTwo (no extend finishedWithIdentity:). Then phase name: unique Finger n. Password via proto auth / helper stdin → LAPolicy 0x3ef. GUI enroll requires EnrollFocusHost; unfocus during place/edges is ENROLL_INTERRUPTED."
     },
     {
       "id": "rename-fingerprint",
@@ -47,24 +51,31 @@
       "sources": ["PSBiometricIdentity setName:forIdentity:"],
       "store": "biometrickitd",
       "state": "verified",
-      "notes": "Public key rename-fingerprint:<uuid-or-name>. Proved 2026-09-05: Finger 2 → Index → Finger 2. Do not rename Finger 1 in tests."
+      "notes": "Public key rename-fingerprint:<uuid-or-name>. Duplicate names refused. Proved 2026-09-05: Finger 2 → Index → Finger 2. Do not rename Finger 1 in tests."
     },
     {
       "id": "delete-fingerprint",
       "label": "Remove Fingerprint",
       "kind": "action",
-      "sources": ["PSBiometricIdentity removeIdentity:"],
+      "sources": [
+        "PasswordManager handlePasswordIfNecessary:withTitle:inWindow:",
+        "PSBiometricIdentity removeIdentity:"
+      ],
       "store": "biometrickitd",
       "state": "verified",
-      "notes": "Home has Finger 1 + Finger 2. Do not purge Finger 1 in tests."
+      "notes": "Settings password sheet: Enter the password for “user” to remove this fingerprint. Crate + helper refuse without ADMUser verifyPassword:. Public delete-fingerprint <name>,<password> or auth then name. Action tokens remove/run are not a password. Do not purge Finger 1 in tests."
     },
     {
       "id": "unlock",
       "label": "Use Touch ID to unlock your Mac",
       "kind": "toggle",
-      "sources": ["PSBiometricIdentity setUnlockEnabled:forUserId:data:error:"],
+      "sources": [
+        "PSBiometricIdentity setUnlockEnabled:forUserId:data:error:",
+        "SecurityShared setUserRecordTouchIDUnlockEnabled:"
+      ],
       "store": "biometrickitd protected configuration",
-      "state": "verified"
+      "state": "verified",
+      "notes": "Public on/off. Not a secret. Settings hosts handlePasswordIfNecessary around the same write; proto does not."
     },
     {
       "id": "applepay",
@@ -72,7 +83,8 @@
       "kind": "toggle",
       "sources": ["PSBiometricIdentity setApplePayEnabled:forUserId:data:error:"],
       "store": "biometrickitd",
-      "state": "verified"
+      "state": "verified",
+      "notes": "Public on/off. Not a secret. Settings hosts handlePasswordIfNecessary around the same write; proto does not."
     },
     {
       "id": "stores",
@@ -104,6 +116,7 @@
       "kind": "toggle",
       "sources": [
         "SFAutoUnlockManager eligibleAutoUnlockDevicesWithCompletionHandler:",
+        "SecurityShared toggleAutoUnlockState:forDevice:usingManager:inWindow:statusUpdate:",
         "disableAutoUnlockForDevice:completionHandler:"
       ],
       "store": "Sharing.framework auto unlock",

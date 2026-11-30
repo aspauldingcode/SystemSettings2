@@ -95,10 +95,11 @@ Usage:
   ss2 set wallpaper gradient on|off
   ss2 get wallpaper gallery
   ss2 set wifi <key> <value>
-  ss2 set bluetooth <key> <value>
+  ss2 set bluetooth power|discoverable|device:<address> on|off
   ss2 set battery <key> <value>
   ss2 set network <key> <value>
   ss2 set vpn connect|disconnect|remove <configuration-name>
+  ss2 set vpn session:<name> on|off
   ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
   ss2 set profiles install <mobileconfig-path>
@@ -140,7 +141,7 @@ Keyboard keys:   key-repeat-rate|delay-until-repeat|press-globe-key-to|…
                  combo:<id> option-command-d (remap)
                  restore-defaults run
                  modifier-caps-lock|control|option|command|globe GET
-Displays keys:   resolution 1680x1050|…; brightness dim|medium|bright
+Displays keys:   resolution 1680x1050|…; brightness 0-100 (dim|medium|bright)
 Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
                  icon-theme sidebar wallpaper-tint scroll-bars scroll-click
 Wallpaper keys:  placement saver-delay saver-mode
@@ -187,7 +188,7 @@ Siri:            assistant-enabled dictation-enabled apple-intelligence
                  listen-for language voice siri-responses;
                  learn-from:<bundle> show-suggestions:<bundle>
                  keyboard-shortcut / delete-history are GET
-Displays:        brightness dim|medium|bright; night-shift; true-tone;
+Displays:        brightness 0-100; night-shift; true-tone;
                  auto-brightness; resolution 1680x1050|1440x900|…
 Date & Time:     24-hour-time on|off; timezone / clock / automatic GET
 Language:        temperature celsius|fahrenheit; measurement metric|us|uk
@@ -198,10 +199,10 @@ Bluetooth:       power discoverable on|off; connect disconnect forget <address>
 Screen Time:     app-website-activity / enabled, share-across-devices,
                  lock-passcode, lock-settings off
 Touch ID:        password old,new | password run (after auth + new-password + verify)
-                 unlock|applepay on,password
-                 stores|autofill|fast-user-switching on|off
+                 unlock|applepay|stores|autofill|fast-user-switching on|off
                  apple-watch:<id> on|off
-                 enroll <password> | delete-fingerprint <name>
+                 enroll <password> | enroll done | enroll-name <name>
+                 delete-fingerprint <name>,<password>
                  rename-fingerprint:<name-or-uuid> <new>
 Users & Groups:  guest, guest-shared-folders on|off
                  automatic-login off|<user>[,password]
@@ -226,6 +227,9 @@ Printers:        default <name>, sharing on|off
                  remove:<name> run
                  share:<name> on|off
 Apple Account:   optimize-storage, icloud-drive, photos, mail, …
+                 private-relay / hide-my-email / custom-email (GET —)
+                 family on|off, member:<id>, member-picture:<id>, device:<id>, picture
+                 add-member, recommended, purchase-sharing, location-sharing (GET)
 Privacy keys:    add:<service> <bundle-or-path>
                  grant:kTCCService*:client on|off
                  add-client service,path-or-bundle
@@ -1484,6 +1488,13 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             );
             print_one("stores", key, if status.stores { "on" } else { "off" });
             print_one("remaining", key, status.remaining);
+            let progress = touch_id::enroll_progress();
+            if !progress.phase.is_empty() {
+                print_one("enroll-phase", key, &progress.phase);
+            }
+            if !progress.name.is_empty() {
+                print_one("enroll-name", key, &progress.name);
+            }
             if key.is_none() || key == Some("enrolled") {
                 for print in status.fingerprints {
                     println!("fingerprint.{}={}", print.name, print.uuid);
@@ -1782,21 +1793,121 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 if status.configured { "on" } else { "off" },
             );
-            print_one("name", key, status.name);
-            print_one("email", key, status.email);
+            print_one("name", key, status.name.as_str());
+            print_one("email", key, status.email.as_str());
+            print_one(
+                "picture",
+                key,
+                if status.picture.is_empty() {
+                    "—"
+                } else {
+                    status.picture.as_str()
+                },
+            );
+            print_one(
+                "birthday",
+                key,
+                if status.birthday.is_empty() {
+                    "—"
+                } else {
+                    status.birthday.as_str()
+                },
+            );
+            print_one(
+                "phone",
+                key,
+                if status.phone.is_empty() {
+                    "—"
+                } else {
+                    status.phone.as_str()
+                },
+            );
+            print_one("family", key, if status.family { "on" } else { "off" });
+            print_one("add-member", key, if status.add_member { "on" } else { "off" });
+            print_one("recommended", key, status.recommended.as_str());
+            print_one(
+                "subscriptions",
+                key,
+                if status.subscriptions.is_empty() {
+                    "—"
+                } else {
+                    status.subscriptions.as_str()
+                },
+            );
+            print_one("purchase-sharing", key, status.purchase_sharing.as_str());
+            print_one("location-sharing", key, status.location_sharing.as_str());
             print_one(
                 "optimize-storage",
                 key,
                 if status.optimize_storage { "on" } else { "off" },
             );
+            for (token, _) in apple_account::ICLOUD_PLUS {
+                print_one(token, key, "—");
+            }
             for (token, _, _) in apple_account::SERVICES {
                 print_one(
                     token,
                     key,
-                    if status.services.get(*token).copied().unwrap_or(false) {
+                    if apple_account::service_on(&status, token) {
                         "on"
                     } else {
                         "off"
+                    },
+                );
+            }
+            for member in &status.members {
+                print_one(
+                    &format!("member:{}", member.id),
+                    key,
+                    format!("{}|{}", member.display_name, member.role),
+                );
+                print_one(
+                    &format!("member-picture:{}", member.id),
+                    key,
+                    if member.picture.is_empty() {
+                        "—"
+                    } else {
+                        member.picture.as_str()
+                    },
+                );
+            }
+            for device in apple_account::devices() {
+                print_one(
+                    &format!("device:{}", device.id),
+                    key,
+                    format!("{}|{}", device.name, device.model),
+                );
+            }
+        }
+        "family" => {
+            let status = apple_account::get().map_err(|e| e.to_string())?;
+            print_one("family", key, if status.family { "on" } else { "off" });
+            print_one("add-member", key, if status.add_member { "on" } else { "off" });
+            print_one("recommended", key, status.recommended.as_str());
+            print_one(
+                "subscriptions",
+                key,
+                if status.subscriptions.is_empty() {
+                    "—"
+                } else {
+                    status.subscriptions.as_str()
+                },
+            );
+            print_one("purchase-sharing", key, status.purchase_sharing.as_str());
+            print_one("location-sharing", key, status.location_sharing.as_str());
+            for member in &status.members {
+                print_one(
+                    &format!("member:{}", member.id),
+                    key,
+                    format!("{}|{}", member.display_name, member.role),
+                );
+                print_one(
+                    &format!("member-picture:{}", member.id),
+                    key,
+                    if member.picture.is_empty() {
+                        "—"
+                    } else {
+                        member.picture.as_str()
                     },
                 );
             }
@@ -1817,7 +1928,6 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let status = sharing_pane::get().map_err(|e| e.to_string())?;
             print_one("ssh", key, if status.ssh_loaded { "on" } else { "off" });
         }
-        "family" => print_presence(account_panes::family().map_err(|e| e.to_string())?, key),
         "passwords" => print_presence(account_panes::passwords().map_err(|e| e.to_string())?, key),
         "internet-accounts" => print_presence(
             account_panes::internet_accounts().map_err(|e| e.to_string())?,

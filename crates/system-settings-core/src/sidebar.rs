@@ -1,178 +1,66 @@
 //! Live System Settings sidebar on Tahoe 26.5.1 (25F80).
 //!
-//! Order is `Sidebar124.plist`: `ordered_content` stays in plist order;
-//! `sortable_content` is shown alphabetically by Settings English (AX
-//! 2026-09-04 / `artifacts/view-dumps/boot-1788435151-swiftui.txt`).
-//! Hardware-absent rows (VPN, Classroom, Headphones, …) stay in this list
-//! so clients match the catalog, not only the current machine.
+//! Groups are `Sidebar124.plist` sections. `ordered_content` stays in plist
+//! order; group 4 `sortable_content` is Settings English A–Z after General
+//! (AX 2026-09-04). Hardware-absent rows stay in [`SIDEBAR`] so `ss2` /
+//! catalog match — proto calls [`shown`] so the nav matches live Settings
+//! on this Mac (no Follow-up / VPN / Classroom / Mouse / … when absent).
+//!
+//! General `hosted_bundles` (About, AutoFill & Passwords, …) are **not**
+//! sidebar rows. Third-party catch-all panes (Wawona, …) are not shipped.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SidebarPane {
     pub id: &'static str,
     pub title: &'static str,
+    /// `Sidebar124.plist` group index (0 = Apple Account / Family).
+    pub group: u8,
+}
+
+const fn pane(id: &'static str, title: &'static str, group: u8) -> SidebarPane {
+    SidebarPane { id, title, group }
 }
 
 pub const SIDEBAR: &[SidebarPane] = &[
-    SidebarPane {
-        id: "apple-account",
-        title: "Apple Account",
-    },
-    SidebarPane {
-        id: "family",
-        title: "Family",
-    },
-    SidebarPane {
-        id: "follow-up",
-        title: "Follow-up",
-    },
-    SidebarPane {
-        id: "wifi",
-        title: "Wi-Fi",
-    },
-    SidebarPane {
-        id: "bluetooth",
-        title: "Bluetooth",
-    },
-    SidebarPane {
-        id: "network",
-        title: "Network",
-    },
-    SidebarPane {
-        id: "vpn",
-        title: "VPN",
-    },
-    SidebarPane {
-        id: "battery",
-        title: "Battery",
-    },
-    SidebarPane {
-        id: "class-progress",
-        title: "Class Progress",
-    },
-    SidebarPane {
-        id: "classroom",
-        title: "Classroom",
-    },
-    SidebarPane {
-        id: "general",
-        title: "General",
-    },
-    SidebarPane {
-        id: "accessibility",
-        title: "Accessibility",
-    },
-    SidebarPane {
-        id: "appearance",
-        title: "Appearance",
-    },
-    SidebarPane {
-        id: "siri",
-        title: "Apple Intelligence & Siri",
-    },
-    SidebarPane {
-        id: "desktop-dock",
-        title: "Desktop & Dock",
-    },
-    SidebarPane {
-        id: "displays",
-        title: "Displays",
-    },
-    SidebarPane {
-        id: "menu-bar",
-        title: "Menu Bar",
-    },
-    SidebarPane {
-        id: "spotlight",
-        title: "Spotlight",
-    },
-    SidebarPane {
-        id: "wallpaper",
-        title: "Wallpaper",
-    },
-    SidebarPane {
-        id: "notifications",
-        title: "Notifications",
-    },
-    SidebarPane {
-        id: "sound",
-        title: "Sound",
-    },
-    SidebarPane {
-        id: "focus",
-        title: "Focus",
-    },
-    SidebarPane {
-        id: "screen-time",
-        title: "Screen Time",
-    },
-    SidebarPane {
-        id: "lock-screen",
-        title: "Lock Screen",
-    },
-    SidebarPane {
-        id: "privacy",
-        title: "Privacy & Security",
-    },
-    SidebarPane {
-        id: "touch-id",
-        title: "Touch ID & Password",
-    },
-    SidebarPane {
-        id: "users-groups",
-        title: "Users & Groups",
-    },
-    SidebarPane {
-        id: "internet-accounts",
-        title: "Internet Accounts",
-    },
-    SidebarPane {
-        id: "game-center",
-        title: "Game Center",
-    },
-    SidebarPane {
-        id: "icloud",
-        title: "iCloud",
-    },
-    SidebarPane {
-        id: "wallet",
-        title: "Wallet & Apple Pay",
-    },
-    SidebarPane {
-        id: "passwords",
-        title: "Passwords",
-    },
-    SidebarPane {
-        id: "headphones",
-        title: "Headphones",
-    },
-    SidebarPane {
-        id: "keyboard",
-        title: "Keyboard",
-    },
-    SidebarPane {
-        id: "mouse",
-        title: "Mouse",
-    },
-    SidebarPane {
-        id: "trackpad",
-        title: "Trackpad",
-    },
-    SidebarPane {
-        id: "game-controllers",
-        title: "Game Controllers",
-    },
-    SidebarPane {
-        id: "cds-dvds",
-        title: "CDs & DVDs",
-    },
-    SidebarPane {
-        id: "printers",
-        title: "Printers & Scanners",
-    },
-    SidebarPane {
-        id: "home",
-        title: "Home",
-    },
+    pane("apple-account", "Apple Account", 0),
+    pane("family", "Family", 0),
+    pane("follow-up", "Follow-up", 1),
+    pane("wifi", "Wi-Fi", 2),
+    pane("bluetooth", "Bluetooth", 2),
+    pane("network", "Network", 2),
+    pane("vpn", "VPN", 2),
+    pane("battery", "Battery", 2),
+    pane("class-progress", "Class Progress", 3),
+    pane("classroom", "Classroom", 3),
+    pane("general", "General", 4),
+    pane("accessibility", "Accessibility", 4),
+    pane("appearance", "Appearance", 4),
+    pane("siri", "Apple Intelligence & Siri", 4),
+    pane("desktop-dock", "Desktop & Dock", 4),
+    pane("displays", "Displays", 4),
+    pane("menu-bar", "Menu Bar", 4),
+    pane("spotlight", "Spotlight", 4),
+    pane("wallpaper", "Wallpaper", 4),
+    pane("notifications", "Notifications", 5),
+    pane("sound", "Sound", 5),
+    pane("focus", "Focus", 5),
+    pane("screen-time", "Screen Time", 5),
+    pane("lock-screen", "Lock Screen", 6),
+    pane("privacy", "Privacy & Security", 6),
+    pane("touch-id", "Touch ID & Password", 6),
+    pane("users-groups", "Users & Groups", 6),
+    pane("internet-accounts", "Internet Accounts", 7),
+    pane("game-center", "Game Center", 7),
+    pane("icloud", "iCloud", 7),
+    pane("wallet", "Wallet & Apple Pay", 7),
+    pane("headphones", "Headphones", 8),
+    pane("keyboard", "Keyboard", 8),
+    pane("mouse", "Mouse", 8),
+    pane("trackpad", "Trackpad", 8),
+    pane("game-controllers", "Game Controllers", 8),
+    pane("cds-dvds", "CDs & DVDs", 8),
+    pane("printers", "Printers & Scanners", 8),
+    pane("home", "Home", 9),
 ];
 
 pub fn title(id: &str) -> &'static str {
@@ -181,6 +69,39 @@ pub fn title(id: &str) -> &'static str {
         .find(|pane| pane.id == id)
         .map(|pane| pane.title)
         .unwrap_or("—")
+}
+
+pub fn group(id: &str) -> Option<u8> {
+    SIDEBAR
+        .iter()
+        .find(|pane| pane.id == id)
+        .map(|pane| pane.group)
+}
+
+/// Whether live Settings would show this row on the current Mac.
+pub fn shown(id: &str) -> bool {
+    match id {
+        "follow-up" => present(crate::account_panes::follow_up()),
+        "vpn" => vpn_shown(),
+        "class-progress" => present(crate::account_panes::class_progress()),
+        "classroom" => present(crate::account_panes::classroom()),
+        "headphones" => present(crate::account_panes::headphones()),
+        "mouse" => crate::mouse::attached(),
+        "game-controllers" => present(crate::account_panes::game_controllers()),
+        "cds-dvds" => present(crate::account_panes::cds_dvds()),
+        "home" => present(crate::account_panes::home()),
+        _ => SIDEBAR.iter().any(|pane| pane.id == id),
+    }
+}
+
+fn present(result: crate::Result<crate::account_panes::Presence>) -> bool {
+    result.map(|p| p.present).unwrap_or(false)
+}
+
+fn vpn_shown() -> bool {
+    crate::vpn::get()
+        .map(|status| !status.configurations.is_empty() || !status.providers.is_empty())
+        .unwrap_or(false)
 }
 
 #[cfg(test)]
@@ -224,7 +145,6 @@ mod tests {
                 "game-center",
                 "icloud",
                 "wallet",
-                "passwords",
                 "headphones",
                 "keyboard",
                 "mouse",
@@ -238,5 +158,12 @@ mod tests {
         assert_eq!(title("siri"), "Apple Intelligence & Siri");
         assert_eq!(title("menu-bar"), "Menu Bar");
         assert_eq!(title("icloud"), "iCloud");
+        assert_eq!(group("apple-account"), Some(0));
+        assert_eq!(group("wifi"), Some(2));
+        assert_eq!(group("general"), Some(4));
+        assert_eq!(group("notifications"), Some(5));
+        assert_eq!(group("touch-id"), Some(6));
+        assert_eq!(group("keyboard"), Some(8));
+        assert!(!ids.contains(&"passwords"));
     }
 }

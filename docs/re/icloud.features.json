@@ -10,9 +10,31 @@
       "kind": "read",
       "sources": ["ax:iCloud", "Sidebar124.plist"],
       "store": "AppleIDSettings:icloud — same MobileMeAccounts inventory as Apple Account",
-      "state": "verified",
-      "home": null,
-      "notes": "Sidebar row only. Writes stay on the Apple Account pane."
+      "state": "verified"
+    },
+    {
+      "id": "icloud-drive",
+      "label": "iCloud Drive",
+      "kind": "toggle",
+      "sources": ["iCloudSettings:APP_NAME_DRIVE", "MobileMeAccounts CloudDesktop"],
+      "store": "ACAccountStore com.apple.Dataclass.CloudDesktop",
+      "state": "verified"
+    },
+    {
+      "id": "optimize-storage",
+      "label": "Optimize Mac Storage",
+      "kind": "toggle",
+      "sources": ["com.apple.bird optimize-storage"],
+      "store": "com.apple.bird optimize-storage 0/1",
+      "state": "verified"
+    },
+    {
+      "id": "private-relay",
+      "label": "Private Relay",
+      "kind": "read",
+      "sources": ["iCloudSettings:PRIVATE_RELAY"],
+      "store": "com.apple.networkserviceproxy NSKeyedArchiver — GET",
+      "state": "verified"
     }
   ]
 }

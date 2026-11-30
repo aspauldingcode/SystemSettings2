@@ -905,6 +905,11 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "connect" => connect(next),
         "disconnect" => disconnect(next),
         "forget" => forget(next),
+        key if key.starts_with("device:") => match next {
+            "on" => connect(&key["device:".len()..]),
+            "off" => disconnect(&key["device:".len()..]),
+            _ => Err(Error::Unsupported("on/off")),
+        },
         _ => Err(Error::Unsupported("bluetooth field")),
     }
 }

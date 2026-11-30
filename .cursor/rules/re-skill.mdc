@@ -1,0 +1,42 @@
+---
+description: Load macos-settings-re skill before RE; append every new wall/workaround
+alwaysApply: true
+---
+
+# RE skill (mandatory)
+
+Before catalog, inject, dump, Frida, trap, Ghidra, pane 100%, store
+guess, `get` / `apply_field`, entitled helper, or “this control is done”:
+
+1. Read **`.cursor/skills/macos-settings-re/SKILL.md`**
+   (same file: `.agents/skills/macos-settings-re/SKILL.md`).
+2. Follow that playbook. Do not skip to crate write.
+3. Essay / failure table: `docs/re/LEARNINGS.md`.
+
+## Living skill — write back this session
+
+If this session learns a new method, a faster path, or hits a wall and
+then finds a route **around or through** it: **update the skill before
+the slice is done.** Next agent must not hit the same wall.
+
+Write the canonical file only:
+
+`.agents/skills/macos-settings-re/SKILL.md`
+
+Cursor / Claude copies are symlinks. Also append `docs/re/LEARNINGS.md`
+when the story needs more than one table row.
+
+| Learned | Where |
+| --- | --- |
+| Symptom → cause → fix | Skill **Failure table** |
+| Faster / safer order | Skill **Fastest order** or **What works best** |
+| Command that actually works | Skill **Commands that work** |
+| Host / flake / AMFI / IMP landmine | Skill **Host / flake** or failure table |
+| Longer why / ceiling | `docs/re/LEARNINGS.md` |
+
+Do not wait for the user to ask. Do not leave the workaround only in
+chat. Do not rewrite history — append or tighten. Keep SKILL.md under
+500 lines; move essay to LEARNINGS.
+
+Open → snapshot → guess is not RE. Crate-only apply is not done.
+Wallpaper: port `macos-wallpaper-daemon-rse`.

@@ -4,7 +4,7 @@
     "version": "26.5.1",
     "build": "25F80",
     "sidebar": "/System/Applications/System Settings.app/Contents/Resources/Sidebar124.plist",
-    "note": "Live sidebar is Sidebar124.plist: ordered_content in plist order; sortable_content alphabetized by Settings English (AX 2026-09-04). General hosted_bundles plus AutoFill & Passwords stay off the sidebar."
+    "note": "Live sidebar is Sidebar124.plist: ordered_content in plist order; sortable_content alphabetized by Settings English (AX 2026-09-04). General hosted_bundles (including AutoFill & Passwords) stay off the sidebar. Proto nav uses sidebar::shown so hardware-absent rows match live Settings."
   },
   "definition_of_done": [
     "Every control labeled in Localizable.loctable / searchTerms is in the crate API",
@@ -634,13 +634,13 @@
     },
     {
       "id": "passwords",
-      "title": "Passwords",
+      "title": "AutoFill & Passwords",
       "bundle": "com.apple.Passwords-Settings.extension",
       "url": "x-apple.systempreferences:com.apple.Passwords-Settings.extension",
-      "group": "accounts",
-      "wave": 6,
-      "kind": "sidebar",
-      "parent": null,
+      "group": "general-hosted",
+      "wave": 8,
+      "kind": "hosted",
+      "parent": "general",
       "status": "done",
       "pct": 100,
       "github": {
