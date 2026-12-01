@@ -409,9 +409,134 @@ pub struct PrivacyStatus {
     pub user_grants: Vec<TccGrant>,
     pub system_grants: Vec<TccGrant>,
     pub gatekeeper_assessments: bool,
+    pub gatekeeper_source: String,
     pub firewall: bool,
     pub filevault: bool,
     pub lockdown_mode: bool,
+    pub personalized_ads: Option<bool>,
+    pub share_mac_analytics: Option<bool>,
+    pub share_with_app_developers: Option<bool>,
+    pub location_access_days: Option<i64>,
+}
+
+/// Golden Gate Analytics & Improvements store. `crashreporterd` writes
+/// `AutoSubmit` (Share Mac Analytics) and `ThirdPartyDataSubmit` (Share with
+/// app developers); the pane calls `CRSetIsAutoSubmitEnabled:` over them.
+const DIAG_HISTORY: &str =
+    "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist";
+const DIAG_HISTORY_DOMAIN: &str =
+    "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory";
+
+/// Apple Advertising store (`LimitAdTracking` / `ADTrackingTransparency`).
+const ADLIB_APP: &str = "com.apple.AdLib";
+const ADLIB_PERSONALIZED: &str = "allowApplePersonalizedAdvertising";
+
+fn diag_history_flag(flag: &str) -> Option<bool> {
+    plist::Value::from_file(DIAG_HISTORY)
+        .ok()
+        .and_then(plist::Value::into_dictionary)
+        .and_then(|dictionary| {
+            dictionary
+                .get(flag)
+                .and_then(plist::Value::as_boolean)
+        })
+}
+
+fn set_diag_history_flag(flag: &str, on: bool) -> Result<()> {
+    let value = if on { "true" } else { "false" };
+    let status = Command::new("/usr/bin/defaults")
+        .args(["write", DIAG_HISTORY_DOMAIN, flag, "-bool", value])
+        .status()?;
+    if status.success() {
+        return Ok(());
+    }
+    privileged::run(
+        "/usr/bin/defaults",
+        &["write", DIAG_HISTORY_DOMAIN, flag, "-bool", value],
+    )
+}
+
+/// `spctl --status --verbose` is the only current-build read for the
+/// "Allow applications from" radio: assessments + Developer ID are separate.
+pub fn gatekeeper_source() -> String {
+    let output = Command::new("/usr/sbin/spctl")
+        .args(["--status", "--verbose"])
+        .output();
+    let text = output
+        .map(|out| {
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            )
+        })
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let assessments = text.contains("assessments enabled");
+    let developer_id = text.contains("developer id enabled");
+    match (assessments, developer_id) {
+        (false, _) => "anywhere",
+        (true, true) => "app-store-and-developers",
+        (true, false) => "app-store",
+    }
+    .to_string()
+}
+
+pub fn set_gatekeeper_source(source: &str) -> Result<()> {
+    match source {
+        // Settings' "Anywhere" is a global assessment switch.
+        "anywhere" => privileged::run("/usr/sbin/spctl", &["--global-disable"]),
+        "app-store-and-developers" => privileged::run("/usr/sbin/spctl", &["--global-enable"]),
+        // Not exposed by `spctl`: Golden Gate stores the Developer ID half in
+        // SecAssessment, so there is no proven CLI write yet.
+        "app-store" => Err(Error::Unsupported(
+            "App Store-only Gatekeeper needs SecAssessmentControl; not proven",
+        )),
+        _ => Err(Error::Unsupported(
+            "gatekeeper source must be app-store, app-store-and-developers or anywhere",
+        )),
+    }
+}
+
+pub fn personalized_ads() -> Option<bool> {
+    prefs::get_bool_app(ADLIB_APP, ADLIB_PERSONALIZED)
+        .ok()
+        .flatten()
+}
+
+pub fn set_personalized_ads(on: bool) -> Result<()> {
+    prefs::set_bool_app(ADLIB_APP, ADLIB_PERSONALIZED, on)
+}
+
+pub fn share_mac_analytics() -> Option<bool> {
+    diag_history_flag("AutoSubmit")
+}
+
+pub fn set_share_mac_analytics(on: bool) -> Result<()> {
+    set_diag_history_flag("AutoSubmit", on)
+}
+
+pub fn share_with_app_developers() -> Option<bool> {
+    diag_history_flag("ThirdPartyDataSubmit")
+}
+
+pub fn set_share_with_app_developers(on: bool) -> Result<()> {
+    set_diag_history_flag("ThirdPartyDataSubmit", on)
+}
+
+/// `LocationAccessRecordsAge` is the retention window written by
+/// `CLLocationAccessRecorder`; `0` is the shipped default.
+pub fn location_access_days() -> Option<i64> {
+    prefs::get_i32_app("com.apple.locationaccessstored", "LocationAccessRecordsAge")
+        .ok()
+        .flatten()
+        .map(i64::from)
+}
+
+pub fn set_location_access_days(_days: i64) -> Result<()> {
+    Err(Error::Unsupported(
+        "Location Access Report writes go through CLLocationAccessRecorder",
+    ))
 }
 
 pub fn services() -> Vec<(&'static str, &'static str)> {
@@ -598,9 +723,14 @@ pub fn get() -> Result<PrivacyStatus> {
         user_grants,
         system_grants,
         gatekeeper_assessments: gatekeeper_assessments(),
+        gatekeeper_source: gatekeeper_source(),
         firewall: firewall_on(),
         filevault: filevault_on(),
         lockdown_mode: lockdown_on(),
+        personalized_ads: personalized_ads(),
+        share_mac_analytics: share_mac_analytics(),
+        share_with_app_developers: share_with_app_developers(),
+        location_access_days: location_access_days(),
     })
 }
 
@@ -865,6 +995,23 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             set_grant(service, client, false)
         }
         "unblock" => unblock(next),
+        "gatekeeper-source" => set_gatekeeper_source(next),
+        "advertising-personalized" => {
+            set_personalized_ads(matches!(next, "on" | "allow" | "1" | "true"))
+        }
+        "analytics-share-mac" => {
+            set_share_mac_analytics(matches!(next, "on" | "allow" | "1" | "true"))
+        }
+        "analytics-share-developers" => {
+            set_share_with_app_developers(matches!(next, "on" | "allow" | "1" | "true"))
+        }
+        "location-access-report" => {
+            // A read-only category until the recorder write path is proven.
+            let days = next
+                .parse::<i64>()
+                .map_err(|_| Error::Unsupported("location access report expects days"))?;
+            set_location_access_days(days)
+        }
         "firewall" => {
             let flag = if matches!(next, "on") { "on" } else { "off" };
             privileged::run(

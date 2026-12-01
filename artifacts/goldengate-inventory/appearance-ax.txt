@@ -1,0 +1,157 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 150 visible nodes (156 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled]
+@e39 [cell] "General"
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled] [selected]
+@e45 [cell] "Appearance" [selected]
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Appearance" [disabled]
+@e89 [scroll-area] "Appearance" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e90 [element(3)] "Appearance"
+@e91 [text] "Appearance"
+@e92 [button] "Light"
+@e93 [button] "Dark"
+@e94 [button] "Auto" [selected]
+@e95 [text] "Liquid Glass"
+@e96 [scroll-area] "Apple Park" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e97 [image] "Apple Park"
+@e98 [text] "Welcome to Apple Park"
+@e99 [text] "Cupertino, California"
+@e100 [text] "Learn about the design and history of Apple Park, and discover its unique nature and beauty."
+@e101 [element(47)] "0"
+@e102 [element(63)] "0" [disabled]
+@e103 [button] [disabled]
+@e104 [button] "Capsule Shape On A Rectangle With A Liquid Glass Effect"
+@e105 [slider] "Liquid Glass Tint Amount"
+@e106 [element(63)]
+@e107 [button] "Capsule Shape On A Rectangle"
+@e108 [text] "Theme"
+@e109 [element(3)] "Color"
+@e110 [text] "Color"
+@e111 [button] "Multicolor"
+@e112 [button] "Blue"
+@e113 [button] "Purple"
+@e114 [button] "Pink"
+@e115 [button] "Red"
+@e116 [button] "Orange"
+@e117 [button] "Yellow"
+@e118 [button] "Green"
+@e119 [button] "Graphite"
+@e120 [text] "Blue" [disabled]
+@e121 [text] "Text highlight color"
+@e122 [element(14)] "Choose Color…"
+@e123 [element(3)] "Icon & widget style"
+@e124 [text] "Icon & widget style"
+@e125 [button] "Default"
+@e126 [button] "Dark"
+@e127 [button] "Clear" [selected]
+@e128 [button] "Tinted"
+@e129 [element(11)] "Light"
+@e130 [element(10)] "Light" [selected]
+@e131 [element(10)] "Dark"
+@e132 [element(10)] "Auto"
+@e133 [text] "Folder color"
+@e134 [element(14)] "Folder color"
+@e135 [text] "Windows"
+@e136 [element(3)] "Sidebar icon size"
+@e137 [text] "Sidebar icon size"
+@e138 [element(14)] "Medium"
+@e139 [text] "Tint window background with wallpaper color"
+@e140 [switch] "1"
+@e141 [element(3)] "Show scroll bars"
+@e142 [element(11)] "Show scroll bars"
+@e143 [text] "Show scroll bars"
+@e144 [element(10)] "Automatically based on mouse or trackpad" [selected]
+@e145 [element(47)] "0"
+@e146 [element(63)] "0" [disabled]
+@e147 [button] [disabled]
+@e148 [search] "Go Back" [disabled] [editable]
+@e149 [element(3)] "Go Back" [disabled]
+@e150 [element(3)] "Go Back"
+@e151 [button] "Go Back"
+@e152 [element(16)] "Go Forward" [disabled]
+@e153 [button] "_XCUI:CloseWindow"
+@e154 [button] "_XCUI:ZoomWindow"
+@e155 [button] "_XCUI:MinimizeWindow"
+@e156 [text] "Appearance"
+[off-screen above] 6 interactive items

@@ -1,0 +1,147 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 141 visible nodes (147 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled]
+@e39 [cell] "General"
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled] [selected]
+@e63 [cell] "Wallpaper" [selected]
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Question Mark In A Dashed Square" [disabled]
+@e89 [image] "Question Mark In A Dashed Square"
+@e90 [scroll-area] "Wallpaper" [disabled] [scrollable]
+@e91 [element(3)] "Wallpaper"
+@e92 [text] "Wallpaper"
+@e93 [button] "Screen Saver…"
+@e94 [button] "Clock Appearance…"
+@e95 [scroll-area] "Wallpapers" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e96 [text] "Dynamic Wallpapers"
+@e97 [button] "Show All"
+@e98 [scroll-area] "Dynamic Wallpapers" [disabled] [scrollable]
+@e99 [cell] "Dynamic Wallpapers"
+@e100 [button] "Golden Gate"
+@e101 [button] "Tahoe"
+@e102 [button] "Sequoia"
+@e103 [button] "Macintosh"
+@e104 [text] "Your Photos"
+@e105 [button] "Show All"
+@e106 [scroll-area] "Your Photos" [disabled] [scrollable]
+@e107 [cell] "Your Photos"
+@e108 [element(16)] ";"
+@e109 [button] "Your Photos"
+@e110 [button] "dark"
+@e111 [button] "light"
+@e112 [text] "Landscape"
+@e113 [button] "Show All"
+@e114 [scroll-area] "Landscape" [disabled] [scrollable]
+@e115 [cell] "Landscape"
+@e116 [button] "Golden Gate Sunset"
+@e117 [button] "Tahoe Day"
+@e118 [button] "Sequoia Sunrise"
+@e119 [button] "Sonoma Horizon"
+@e120 [text] "Cityscape"
+@e121 [button] "Show All"
+@e122 [scroll-area] "Cityscape" [disabled] [scrollable]
+@e123 [cell] "Cityscape"
+@e124 [button] "Dubai Skyline"
+@e125 [button] "Los Angeles Overpass"
+@e126 [button] "London Evening"
+@e127 [button] "New York Night"
+@e128 [text] "Underwater"
+@e129 [button] "Show All"
+@e130 [scroll-area] "Underwater" [disabled] [scrollable]
+@e131 [cell] "Underwater"
+@e132 [button] "Alaskan Jellies Light"
+@e133 [button] "California Dolphin Pod"
+@e134 [button] "California Kelp Forest"
+@e135 [button] "Tahiti Coast"
+@e136 [element(47)] "0"
+@e137 [element(63)] "0" [disabled]
+@e138 [button] [disabled]
+@e139 [search] "Go Back" [disabled] [editable]
+@e140 [element(3)] "Go Back" [disabled]
+@e141 [element(3)] "Go Back"
+@e142 [button] "Go Back"
+@e143 [element(16)] "Go Forward" [disabled]
+@e144 [button] "_XCUI:CloseWindow"
+@e145 [button] "_XCUI:ZoomWindow"
+@e146 [button] "_XCUI:MinimizeWindow"
+@e147 [text] "Wallpaper"
+[off-screen above] 6 interactive items

@@ -1,0 +1,155 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 149 visible nodes (155 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled]
+@e39 [cell] "General"
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled] [selected]
+@e60 [cell] "Spotlight" [selected]
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Spotlight" [disabled]
+@e89 [scroll-area] "Spotlight" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e90 [element(3)] "Spotlight"
+@e91 [text] "Spotlight"
+@e92 [text] "Spotlight helps you quickly find things on your computer and shows suggestions from the Internet, Music, App Store, movie showtimes, locations nearby, and more."
+@e93 [element(3)] "Show Related Content"
+@e94 [text] "Show Related Content"
+@e95 [switch] "1"
+@e96 [element(3)] "Allow content from Apple partners to be shown when searching or when looking up text or objects and photos. %@"
+@e97 [link] "About Search & Privacy…"
+@e98 [element(3)] "Reset Quick Keys"
+@e99 [text] "Reset Quick Keys"
+@e100 [text] "Restore Spotlight Quick Keys to their default settings."
+@e101 [button] "Reset Quick Keys…"
+@e102 [text] "Spotlight Search History"
+@e103 [button] "Delete Search History…"
+@e104 [element(3)] "Help Apple Improve Search"
+@e105 [text] "Help Apple Improve Search"
+@e106 [switch] "1"
+@e107 [text] "Help improve Search by allowing Apple to store your Safari, Siri, Spotlight, Lookup, and #images search queries. The information collected is stored in a way that does not identify you and is used to improve search results."
+@e108 [element(3)] "Searches include general knowledge queries and requests to do things like play music and get directions. %@"
+@e109 [link] "About Search & Privacy…"
+@e110 [element(3)] "Results from System"
+@e111 [text] "Results from System"
+@e112 [text] "Allows items and their content to appear in Spotlight."
+@e113 [scroll-area] "Apps" [disabled] [scrollable]
+@e114 [element(29)] "Apps"
+@e115 [element(30)] "Apps" [disabled]
+@e116 [cell] "Apps"
+@e117 [text] "Apps"
+@e118 [checkbox] "1"
+@e119 [element(30)] "Files" [disabled]
+@e120 [cell] "Files"
+@e121 [text] "Files"
+@e122 [button] "Info"
+@e123 [checkbox] "1"
+@e124 [element(30)] "Folders" [disabled]
+@e125 [cell] "Folders"
+@e126 [text] "Folders"
+@e127 [checkbox] "1"
+@e128 [element(30)] "iPhone Apps" [disabled]
+@e129 [cell] "iPhone Apps"
+@e130 [text] "iPhone Apps"
+@e131 [checkbox] "1"
+@e132 [element(30)] "Menu Items" [disabled]
+@e133 [cell] "Menu Items"
+@e134 [text] "Menu Items"
+@e135 [checkbox] "1"
+@e136 [element(28)] "ListColumn" [disabled]
+@e137 [element(3)] "Results from Clipboard"
+@e138 [text] "Results from Clipboard"
+@e139 [text] "Allow Spotlight to search and display items you’ve copied to your clipboard. Personal and sensitive information may appear in search results."
+@e140 [checkbox] "0"
+@e141 [text] "Clipboard history is available in Spotlight"
+@e142 [element(14)] "8 hours" [disabled]
+@e143 [button] "Clear Clipboard History" [disabled]
+@e144 [element(47)] "0"
+@e145 [element(63)] "0" [disabled]
+@e146 [button] [disabled]
+@e147 [search] "Go Back" [disabled] [editable]
+@e148 [element(3)] "Go Back" [disabled]
+@e149 [element(3)] "Go Back"
+@e150 [button] "Go Back"
+@e151 [element(16)] "Go Forward" [disabled]
+@e152 [button] "_XCUI:CloseWindow"
+@e153 [button] "_XCUI:ZoomWindow"
+@e154 [button] "_XCUI:MinimizeWindow"
+@e155 [text] "Spotlight"
+[off-screen above] 6 interactive items

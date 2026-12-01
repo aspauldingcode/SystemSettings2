@@ -1,0 +1,145 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 140 visible nodes (146 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled] [selected]
+@e39 [cell] "General" [selected]
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Preferred Languages" [disabled]
+@e89 [scroll-area] "Preferred Languages" [disabled] [scrollable]
+@e90 [element(3)] "Preferred Languages"
+@e91 [text] "Preferred Languages"
+@e92 [scroll-area] "English" [disabled] [scrollable]
+@e93 [element(29)] "English"
+@e94 [element(30)] "English" [disabled]
+@e95 [cell] "English"
+@e96 [text] "English"
+@e97 [text] "English (US) — Primary"
+@e98 [element(28)] "ListColumn" [disabled]
+@e99 [button] "Add"
+@e100 [button] "Remove" [disabled]
+@e101 [element(3)] "Monday, November 30, 2026 at 9:52:46 AM MST"
+@e102 [text] "Monday, November 30, 2026 at 9:52:46 AM MST"
+@e103 [text] "11/30/26, 9:52 AM"
+@e104 [text] "$12,345.67"
+@e105 [text] "4,567.89"
+@e106 [text] "Region"
+@e107 [element(14)] "United States"
+@e108 [text] "Calendar"
+@e109 [element(14)] "Gregorian"
+@e110 [element(11)] "Temperature"
+@e111 [text] "Temperature"
+@e112 [element(10)] "Celsius (°C)"
+@e113 [element(10)] "Fahrenheit (°F)" [selected]
+@e114 [element(11)] "Measurement system"
+@e115 [text] "Measurement system"
+@e116 [element(10)] "Metric"
+@e117 [element(10)] "US" [selected]
+@e118 [element(10)] "UK"
+@e119 [text] "First day of week"
+@e120 [element(14)] "Sunday"
+@e121 [text] "Date format"
+@e122 [element(14)] "8/19/26"
+@e123 [text] "Number format"
+@e124 [element(14)] "1,234,567.89"
+@e125 [element(3)] "Live Text"
+@e126 [text] "Live Text"
+@e127 [text] "Select text in images to copy or take action."
+@e128 [switch] "1"
+@e129 [element(3)] "Applications"
+@e130 [text] "Applications"
+@e131 [text] "Customize language settings for the following applications:"
+@e132 [scroll-area] [disabled] [scrollable]
+@e133 [element(29)]
+@e134 [button] "Add"
+@e135 [button] "Remove" [disabled]
+@e136 [button] "Translation Languages…"
+@e137 [button] "Help"
+@e138 [search] "Go Back" [disabled] [editable]
+@e139 [element(3)] "Go Back" [disabled]
+@e140 [element(3)] "Go Back"
+@e141 [button] "Go Back"
+@e142 [element(16)] "Go Forward" [disabled]
+@e143 [button] "_XCUI:CloseWindow"
+@e144 [button] "_XCUI:ZoomWindow"
+@e145 [button] "_XCUI:MinimizeWindow"
+@e146 [text] "Language & Region"
+[off-screen above] 6 interactive items

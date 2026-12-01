@@ -53,3 +53,132 @@ Firewall or Lockdown on.
 - System TCC writes use `sudo -n /usr/bin/sqlite3` (no AppleScript).
 - Live grant/unblock verify is backup-first and not flipped unattended
   against this host's imagent rows.
+
+## Golden Gate current-build evidence (2026-11-30)
+
+Host: macOS 27.2.1 (26B131). Code identity:
+`/System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex`
+(universal x86_64 + arm64e + arm64e.x1; thin arm64e slice imported).
+
+GhidraVibe chain used: `vibe_health` → `import_file` (load_program) →
+`search_strings` / `list_functions` → `decompile_function`. This is static
+symbol/string evidence; it does not prove runtime behavior.
+
+### Privacy UI model
+
+| Finding | Value |
+| --- | --- |
+| Source paths | `SecurityPref/Extension/Privacy/TCCService.swift`, `TCCServiceBase.swift`, `TCCServiceEntry.swift`, `TCCServiceView.swift` |
+| Loader | `loadVisibleTCCServices()`, `loadTCCServices(completion:)`, `TCCServiceList not found!` |
+| Descriptor init | `init(tccService:locNameKey:withAuthRecord:applyAccessMap:itemAtPath:detailsButtonTitle:hasPicker:hideControl:controlType:detailsButtonAlwaysEnabled:)` |
+| TCC keys seen | Calendar, Photos, ScreenCapture, AppleEvents, Accessibility, Microphone, Camera, SystemPolicyAllFiles, Automation, DeveloperTools, SystemPolicyDocumentsFolder |
+| Developer Tools views | `ProcessorTraceView`, `RDMAOverThunderboltView` |
+| Privacy TCC rows | `SecurityPrivacyExtension.TCCService<Name>` types |
+
+The descriptor's `hasPicker`, `hideControl`, `controlType` and
+`detailsButtonAlwaysEnabled` are per-category UI semantics. A generic TCC
+allow/deny row cannot reproduce them.
+
+### Security body symbols
+
+| Area | Current-build symbols |
+| --- | --- |
+| FileVault | `FileVault.FileVaultManager.enable(using:)`, `.disable(using:)`, `.status`, `.recoveryKey(mechanism:)`, `.createRecoveryKey`, `.deleteRecoveryKey`, `.emptyPasswordUsers`; `FileVault.RecoveryKey.Mechanism` = personal / institutional / mobileDeviceManagement |
+| Lockdown Mode | `LockdownMode.LockdownModeManager.shared`, `.enabled`, `.setEnabled(_:options:completion:)`, `.threatNotificationDate`; `LockdownModeFeatureFlags.contactExemptions` |
+| Sensitive Content | `CommunicationSafetySettingsUI.NudityDetectionRootModel.shared`, `NudityDetectionAppsRootView`, `CommunicationTrust.BlockList` |
+| Restriction UI | `Settings.SettingsRestrictionView` |
+
+### Golden Gate category inventory (appex resources, 2026-11-30)
+
+`TCCServiceList.plist` is the authoritative visible-category list Settings
+builds from. Golden Gate ships **28 entries**, not the 24 generic TCC groups in
+`privacy.rs`. `SectionServiceList.plist` puts Location Services in its own
+section and the remaining subtitled rows in a second section: Photos, Files &
+Folders, Contacts, Media, Passkeys, Calendars, Full Disk Access, Reminders, Home.
+
+| # | Settings row | TCC service | UI class / descriptor flags | Crate gap |
+| --- | --- | --- | --- | --- |
+| 1 | Location Services | `kTCCServiceLocation` + Liverpool | `PrivacyLocationService` | System Services, Significant Locations, history, location daemon |
+| 2 | Contacts | `kTCCServiceAddressBook` | loctable row | limited-selection editor |
+| 3 | Calendars | `kTCCServiceCalendar` | `PrivacyCalendarService` | full/write-only scopes |
+| 4 | Reminders | `kTCCServiceReminders` | loctable row | scopes and reset |
+| 5 | Photos | `kTCCServicePhotos` + `PhotosAdd` | `PrivacyPhotosService` | Full / Limited / Add Only picker and selection editing |
+| 6 | Bluetooth | `kTCCServiceBluetoothAlways` | `requiresAdmin`, `supportsAddDeleteAction` | admin authorization and add/delete |
+| 7 | Local Network | `kTCCServiceLocalNetwork` | `PrivacyLocalNetworkService` | owning daemon and effective network state |
+| 8 | Microphone | `kTCCServiceMicrophone` | `TCCServiceMicrophone` | generic row only |
+| 9 | Camera | `kTCCServiceCamera` | `TCCServiceCamera` | generic row only |
+| 10 | Motion & Fitness | `kTCCServiceMotion` | loctable row | generic row only |
+| 11 | Home | `kTCCServiceWillow` | `com.apple.Home.PrivacySettingsExtension`, `requiresAdmin` | extension handoff |
+| 12 | Speech Recognition | `kTCCServiceSpeechRecognition` | loctable row | generic row only |
+| 13 | Media & Apple Music | `kTCCServiceMediaLibrary` | `requiresAdmin`, add/delete | admin authorization |
+| 14 | Files & Folders | combined folder services | `TCCServiceSystemPolicyAllFiles` class entry | per-folder scopes and combined UI |
+| 15 | Full Disk Access | `kTCCServiceSystemPolicyAllFiles` | `requiresAdmin`, add/delete | authenticated add/remove and relaunch |
+| 16 | Focus | `kTCCServiceFocusStatus` | loctable row | generic row only |
+| 17 | Accessibility | `kTCCServiceAccessibility` + `PostEvent` | `TCCServiceAccessibility` | trust prompt and event scopes |
+| 18 | Input Monitoring | `kTCCServiceListenEvent` | `requiresAdmin`, add/delete | restart/relaunch behavior |
+| 19 | Remote Desktop | `kTCCServiceRemoteDesktop` | `requiresAdmin` | real remote access proof |
+| 20 | Screen & System Audio Recording | `kTCCServiceScreenCapture` + `AudioCapture` | `PrivacyRecordingService` | screen vs audio-only and relaunch |
+| 21 | Passkeys Access for Web Browsers | `kTCCServiceWebBrowserPublicKeyCredential` | loctable row | generic row only |
+| 22 | Automation | `kTCCServiceAppleEvents` | `TCCServiceAutomation` | sender→target pairs; current SQL uses `UNUSED` |
+| 23 | App Management | `kTCCServiceSystemPolicyAppBundles` | `requiresAdmin`, add/delete | admin authorization |
+| 24 | Developer Tools | `kTCCServiceDeveloperTool` | `TCCServiceDeveloperTools` | Processor Trace / RDMA subviews |
+| 25 | Paste from Other Apps | `kTCCServicePasteboard` | `PrivacyPasteboardService` | multi-state choices, not a bool |
+| 26 | Analytics & Improvements | none (not TCC) | `PrivacyAnalyticsService` | **no crate implementation** |
+| 27 | Apple Advertising | none (not TCC) | `PrivacyAdvertisingService` | **no crate implementation** |
+| 28 | Location Access Report | none (not TCC) | `LocationAccessReportService` | **no crate implementation** |
+
+Security body rows that Golden Gate labels in `Localizable.loctable`:
+**Allow applications from** (App Store & Known Developers / App Store /
+Anywhere), **FileVault**, **Lockdown Mode**, **Sensitive Content Warning**,
+**Accessories / Allow accessories to connect / Ask for New Accessories**,
+**Background Security Improvements**, **System Extensions**, **Profiles /
+Show Profiles…**, **Apple Intelligence Report**, **Advanced…**, and
+**Privacy Indicators**. The crate currently covers only Gatekeeper status,
+global Firewall state, FileVault status (GET) and the Lockdown preference.
+
+### Security store leads (static, Golden Gate)
+
+Thin arm64e slice of `SecurityPrivacyExtension`; imported classes/selectors and
+linked frameworks. These identify the next runtime target — they do not prove a
+write path.
+
+| Area | Framework / symbols | Store lead |
+| --- | --- | --- |
+| Analytics & Improvements | `CoreAnalytics.framework`; `_shareMacAnalytics`, `_iCloudAnalyticsEnabled`, `_isShareMacAnalyticsManaged`, `updateICloudAnalytics()`, `setSiriDataSharingOptInStatus:propagateToHomeAccessories:source:reason:completion:`; `com.apple.SubmitDiagInfo`, `CRSetIsAutoSubmitEnabled:` | `com.apple.SubmitDiagInfo` + CoreAnalytics; iCloud analytics is a separate account-scoped state |
+| Apple Advertising | `LimitAdTracking.framework`; `_OBJC_CLASS_$_ADTrackingTransparency`, `ADUserTransparencySheet`; `_personalizedAds`, `setPersonalizedAds:`, `PersonalizedAdsPreferenceDidChange`, `shouldShowPersonalizedAdsToggle` | `ADTrackingTransparency` is the current API; toggle visibility is conditional |
+| Sensitive Content Warning | `CommunicationSafetySettingsUI.framework`, `CommunicationTrust.framework`; `PrivacyNudityDetectionService`, `_OBJC_CLASS_$_NudityDetectionPreferencesHelper`, `nudityDetectionFeatureEnabled`, `nudityDetectionRowEnabled` | Communication Safety settings model, not TCC |
+| Accessories | `InputAccessoriesSettings.framework`; `inputAccessories`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Accessory connection policy lives outside TCC |
+| System Extensions | `SystemExtensions.framework`; `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | systemextensionsd approval queue |
+| Background Security Improvements | hosted `SecurityImprovementsExtension.appex` (`com.apple.SecurityImprovements-Settings.extension`); `BackgroundSecurityImprovements`, `_securityImprovementsItem` | separate appex with install/remove/restart states |
+| Location Access Report | `LocationAccessStore.framework`, `CoreLocation`; `CLLocationAccessRecorder`, `_locationAccessRecorder`, `exportLocationAccessActivity:`, `getLocationAccessRecordingIntervalState`, `setLocationAccessRecordAsActiveForDays:completionHandler:`, `LocationAccessReportEnabledChanged` | `LocationAccessStore` + `CLLocationAccessRecorder` |
+| FileVault key store | `SFFileVaultRecoveryKeyStore`, `SFFileVaultRecoveryKeySaveRequest`, `_fileVaultRecoveryKeyStore` | SecurityInterface key store in addition to `fdesetup` |
+| Gatekeeper | `SecAssessmentControl`, `com.apple.security.assessment.UIRecordRejectDidChangeNotification` | assessment UI record; unblock is not just quarantine removal |
+| Privacy Indicators | `PrivacyIndicator`, `PrivacyIndicatorToggle` | toggle exists in the pane; store not yet identified |
+
+### Confirmed on-disk stores (Golden Gate 27.2.1)
+
+Read directly on this host after the appex symbol pass. These are store
+locations, not yet two-way Settings proofs.
+
+| Category | Store | Key / value | Crate |
+| --- | --- | --- | --- |
+| Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); root:admin, group-writable | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers` |
+| Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`) | `privacy::personalized_ads` / `set_personalized_ads` |
+| Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
+| Gatekeeper source | `/usr/sbin/spctl --status --verbose` | `assessments enabled` + `developer id enabled`; Anywhere = assessments off | `privacy::gatekeeper_source`; `set_gatekeeper_source` only proves `anywhere` / `app-store-and-developers` |
+| iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
+| Sensitive Content Warning | `com.apple.messages.commsafety` (user) | domain exists on this host; key set not yet proven | — |
+
+`SecurityPrivacyExtension` has no on-disk binary for linked private frameworks
+(`LimitAdTracking`, `CommunicationSafetySettingsUI`, `InputAccessoriesSettings`,
+`LocationAccessStore`, `CoreAnalytics`): they resolve from the dyld shared
+cache, so symbols come from the appex import list and GhidraVibe dyld import.
+
+### Wall
+
+`dyld_import_image` (WallpaperSettingsUI) and `run_analysis`
+(SecurityPrivacyExtension) both exceeded the MCP server's 120 s timeout on
+this host; the DSC loader reports more than 100 address segments. Use
+`import_file` on a thin slice for symbol/string work, and `decompile_function`
+by address for stubs. Real function decompilation still needs an analysis run
+longer than 120 s (headless task or a raised server deadline).

@@ -404,8 +404,8 @@ mod tests {
         assert!(!g.about.model_id.is_empty());
         assert!(!g.about.model_name.is_empty());
         assert_eq!(g.sip, "off");
-        assert!(g.about.os_version.starts_with("26."));
-        assert_eq!(g.about.os_name, "macOS Tahoe");
+        assert!(g.about.os_version.starts_with("27."));
+        assert_eq!(g.about.os_name, "macOS Golden Gate");
         assert_eq!(g.about.model_name, "MacBook Air");
         assert_eq!(g.about.model_year, "M1, 2020");
         assert_eq!(g.about.chip, "Apple M1");

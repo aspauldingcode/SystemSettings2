@@ -63,11 +63,39 @@ codesign -d --entitlements :- .../ss2-tidmgmt    com.apple.private.biometrickit.
 codesign --verify --verbose=2 .../ss2-stmgmt     valid on disk; satisfies its Designated Requirement
 ```
 
+## Full Slint package
+
+`nix build .#system-settings -o result-ss2` completed (buildPhase 35 s, exit 0).
+`result-ss2/bin/system-settings` is the wrapper script; the executable is
+`bin/.system-settings-wrapped`, which `codesign -d --entitlements :-` shows with
+the Bluetooth, Wi-Fi, `com.apple.private.tcc.allow` and AuthorizationServices
+entries, and `codesign --verify --verbose=2` reports valid on disk. The
+`SS2_*_HELPER` variables point at the signed helpers in the same store path.
+
+## Restricted entitlement: Screen Time (2026-11-30)
+
+`ss2-stmgmt enable on` exits **137** (SIGKILL) on Golden Gate 27.2.1. Isolated:
+
+| Signature | Entitlements | Result |
+| --- | --- | --- |
+| ad-hoc (current build) | full `stmgmt.entitlements` | SIGKILL at exec |
+| ad-hoc | `com.apple.private.screen-time` only | SIGKILL at exec |
+| ad-hoc | none | runs; XPC returns `ScreenTimeSettingsServiceClientError 0` |
+| Developer ID Application (G6EJA4DJKW) | full `stmgmt.entitlements` | execs; SIGKILL on `setScreenTimeEnabled:error:` |
+
+So the private Screen Time entitlement is now AMFI-restricted: it cannot be
+carried by an ad-hoc or ordinary Developer ID signature. Touch ID, Apple
+Account and user helpers still run with their private entitlements. Screen
+Time **reads** work through `ss2 get screen-time`; **writes** are blocked until
+Apple grants the entitlement or AMFI is bypassed at boot
+(`amfi_get_out_of_my_way=1`, requires reboot). Do not strip the entitlement and
+report the clean `error 0` denial as success.
+
 ## Open build work
 
 | Item | State |
 | --- | --- |
-| `nix build .#system-settings` full Slint package | run recorded in README checkpoint |
+| `nix build .#system-settings` full Slint package | **passes**: buildPhase 35 s, helpers re-signed; wrapped binary carries entitlements |
 | `nix run` launch smoke on Golden Gate | open |
 | Entitled-helper runtime smoke (Touch ID list, Screen Time read) on Golden Gate | open |
 | Clean-machine build (no host state) | open |

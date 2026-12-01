@@ -1,0 +1,130 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 125 visible nodes (131 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled] [selected]
+@e39 [cell] "General" [selected]
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "AirDrop" [disabled]
+@e89 [scroll-area] "AirDrop" [disabled] [scrollable]
+@e90 [text] "AirDrop"
+@e91 [element(3)] "AirDrop"
+@e92 [text] "AirDrop"
+@e93 [text] "AirDrop lets you share instantly with people nearby. You can be discoverable in AirDrop to receive from everyone or only people in your contacts."
+@e94 [element(14)] "Contacts Only"
+@e95 [text] "Known AirDrop Contacts"
+@e96 [text] "You will automatically appear for 30 days to people you have shared a one-time code with."
+@e97 [button] "Manage…"
+@e98 [button] "About AirDrop & Privacy…"
+@e99 [text] "Continuity"
+@e100 [element(3)] "Allow Handoff between this Mac and your iCloud devices"
+@e101 [text] "Allow Handoff between this Mac and your iCloud devices"
+@e102 [switch] "1"
+@e103 [text] "Widgets & iPhone Mirroring"
+@e104 [element(3)] "iPhone Widgets"
+@e105 [text] "iPhone Widgets"
+@e106 [switch] "1"
+@e107 [button] "Notifications & Live Activities"
+@e108 [text] "iPhone"
+@e109 [text] "This iPhone will be used for iPhone Mirroring and widgets."
+@e110 [text] "STARDUST" [disabled]
+@e111 [text] "AirPlay"
+@e112 [element(3)] "AirPlay Receiver"
+@e113 [text] "AirPlay Receiver"
+@e114 [text] "AirPlay Receiver allows nearby Apple devices to send video and audio content to your Mac with AirPlay."
+@e115 [switch] "1"
+@e116 [text] "Allow AirPlay for"
+@e117 [text] "Only devices signed in to your Apple Account can see and AirPlay to this computer."
+@e118 [element(14)] "Current User"
+@e119 [text] "Require password"
+@e120 [switch] "1"
+@e121 [button] "Set…"
+@e122 [button] "Help"
+@e123 [search] "Go Back" [disabled] [editable]
+@e124 [element(3)] "Go Back" [disabled]
+@e125 [element(3)] "Go Back"
+@e126 [button] "Go Back"
+@e127 [element(16)] "Go Forward" [disabled]
+@e128 [button] "_XCUI:CloseWindow"
+@e129 [button] "_XCUI:ZoomWindow"
+@e130 [button] "_XCUI:MinimizeWindow"
+@e131 [text] "AirDrop & Continuity"
+[off-screen above] 6 interactive items

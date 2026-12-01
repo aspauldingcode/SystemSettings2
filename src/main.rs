@@ -1562,18 +1562,55 @@ fn privacy_fields() -> Vec<LiveField> {
     }
 
     fields.push(row(
+        "Analytics & Improvements",
+        "Share Mac Analytics",
+        "analytics-share-mac",
+        on_off(status.as_ref().and_then(|value| value.share_mac_analytics)),
+        Kind::Toggle,
+        "Help Apple improve its products and services.",
+    ));
+    fields.push(row(
+        "Analytics & Improvements",
+        "Share with App Developers",
+        "analytics-share-developers",
+        on_off(
+            status
+                .as_ref()
+                .and_then(|value| value.share_with_app_developers),
+        ),
+        Kind::Toggle,
+        "",
+    ));
+    fields.push(row(
+        "Apple Advertising",
+        "Personalized Ads",
+        "advertising-personalized",
+        on_off(status.as_ref().and_then(|value| value.personalized_ads)),
+        Kind::Toggle,
+        "Apple Delivered Advertising",
+    ));
+    let location_days = status
+        .as_ref()
+        .and_then(|value| value.location_access_days)
+        .map(|days| format!("{days} days"))
+        .unwrap_or_else(|| "Unavailable".into());
+    fields.push(row(
+        "Location Access Report",
+        "Keep report",
+        "location-access-report",
+        &location_days,
+        Kind::Fixed,
+        "Location access activity is recorded by the system location daemon.",
+    ));
+    fields.push(row(
         "Security",
         "Allow applications from",
-        "gatekeeper",
-        if status
+        "gatekeeper-source",
+        status
             .as_ref()
-            .is_some_and(|value| value.gatekeeper_assessments)
-        {
-            "App Store & Known Developers"
-        } else {
-            "Anywhere"
-        },
-        Kind::Fixed,
+            .map(|value| value.gatekeeper_source.as_str())
+            .unwrap_or("unavailable"),
+        Kind::Cycle(&["app-store", "app-store-and-developers", "anywhere"]),
         "",
     ));
     fields.push(row(
@@ -5231,6 +5268,7 @@ fn picker_mode(key: &str, opts: &[&str]) -> &'static str {
                 | "resolution"
                 | "zoom"
                 | "cursor-size"
+                | "gatekeeper-source"
         )
     {
         "menu"

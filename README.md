@@ -26,7 +26,7 @@ The target is complete functional parity with Apple’s System Settings: every p
 | Golden Gate | Host version identified; behavioral revalidation pending | Evidence bound to OS build, hardware, account and authorization context |
 | Privacy & Security | Generic permission management exists; complete parity pending | Every category, scope, authorization and actual target-app behavior proven |
 | GhidraVibe | `vibe_health` passed; analysis engine 5.14.2-headless | Use the custom fork’s dyld import/inspection/decompilation for framework RE |
-| Build (Golden Gate) | rustc 1.100.1 + SDK 27.2: workspace green; five entitled helpers compile; Nix helpers build and carry entitlements | Full Nix app package + launch smoke + clean-machine build |
+| Build (Golden Gate) | rustc 1.100.1 + SDK 27.2: workspace green; five helpers compile; `nix build .#system-settings` passes and the wrapped binary carries entitlements | GUI launch smoke + clean-machine build |
 | Published status | README is the human-facing progress dashboard | Update, commit and push all changes after each progress checkpoint |
 
 <!-- github-roadmap:start -->
@@ -78,20 +78,20 @@ For each feature record: stable ID, parent navigation path, options, applicabili
 
 ## What already exists (historical evidence)
 
-These 434 records in 54 ledgers are pre-Golden-Gate implementation evidence from the prior audits. They are preserved to show real work already landed — Touch ID, password, wallpaper, Wi-Fi, keyboard, trackpad, privacy SQL and more — but none of them is current-build acceptance. Replacement readiness is therefore not "zero code"; it is the separate 0/100 acceptance dashboard above.
+These 438 records in 54 ledgers are pre-Golden-Gate implementation evidence from the prior audits plus the four Golden Gate privacy stores added on 2026-11-30. They are preserved to show real work already landed — Touch ID, password, wallpaper, Wi-Fi, keyboard, trackpad, privacy SQL and more — but none of them is current-build acceptance. Replacement readiness is therefore not "zero code"; it is the separate 0/100 acceptance dashboard above.
 
 | Historical state | Records | Meaning |
 | --- | --- | --- |
 | `verified` | 388 | Claimed two-way/observed proof on the prior build; must be re-proven on Golden Gate |
 | `slint` | 16 | UI path recorded, backend proof incomplete |
+| `read` | 8 | GET-only display path; write/action not established |
 | `identified` | 7 | Control/mechanism named, implementation not established |
-| `read` | 7 | GET-only display path; write/action not established |
 | `crate` | 6 | Rust API recorded, client/bidirectional proof missing |
+| `partial` | 5 | Some states or actions recorded, remainder unknown |
 | `implemented` | 4 | Code landed for the old baseline without a current-build proof |
 | `catalogued` | 3 | Inventory entry only |
-| `partial` | 2 | Some states or actions recorded, remainder unknown |
 | `observed` | 1 | Seen at runtime, not implemented |
-| **Total** | **434** | Every ledger is linked from the section map below |
+| **Total** | **438** | Every ledger is linked from the section map below |
 
 ## Section-by-section work map
 
@@ -158,6 +158,10 @@ Every row is **open for Golden Gate acceptance**. “Historical” reports manif
 
 Existing evidence: [Rust backend](crates/system-settings-core/src/privacy.rs), [catalog](crates/system-settings-core/src/catalog.rs), [Slint client](src/main.rs), [RE notes](docs/re/privacy.md). The backend has user/system TCC inventory, generic `grant:`/`add:` operations, deny/revoke, URL parsing and security actions. Slint renders permission groups and app controls. **These are implemented paths, not proof every category works.** The recorded camera probe inserted a database row but did not appear in Apple Settings because the stub was not LaunchServices-visible.
 
+Golden Gate builds this pane from `loadVisibleTCCServices()` and a per-category descriptor (`hasPicker`, `hideControl`, `controlType`, `detailsButtonAlwaysEnabled`, `itemAtPath`, …), not from a generic allow/deny matrix. Current-build Swift paths, TCC keys, FileVault/Lockdown/Sensitive-Content symbols and the decompilation wall are recorded in [Golden Gate current-build evidence](docs/re/privacy.md#golden-gate-current-build-evidence-2026-11-30). That names the model; it does not yet prove any category's runtime behavior.
+
+The required Rust surface — category state, client identity, grant/deny/reset/remove, pickers, scopes, authorization, request lifecycle and managed overrides — is specified in the [Privacy & Security API contract](docs/re/privacy-api-contract.md). `TCCServiceList.plist` on Golden Gate ships **28 rows**, including three non-TCC services with no crate implementation: Analytics & Improvements, Apple Advertising and Location Access Report.
+
 Each category below needs independent Rust / Slint / Golden Gate acceptance. `P/P/—` means partial generic backend and UI present, no current-build acceptance. `—/—/—` means no implementation evidence established in this audit. Exact Golden Gate labels and category presence remain inventory work.
 
 | ID | Category / subtree | Rust / Slint / accepted | Remaining acceptance work |
@@ -188,10 +192,10 @@ Each category below needs independent Rust / Slint / Golden Gate acceptance. `P/
 | [PS-24](https://github.com/aspauldingcode/SystemSettings2/issues/131) | Developer Tools | P/P/— | Inventory every option; prove app identity, allow/deny/reset/remove where supported, authorization, actual app behavior and Slint errors/cancel. |
 | [PS-25](https://github.com/aspauldingcode/SystemSettings2/issues/132) | Paste from Other Apps | P/P/— | Every permission choice including prompt behavior where present; do not flatten multi-state choices to bool. |
 | [PS-26](https://github.com/aspauldingcode/SystemSettings2/issues/133) | Location System Services | Open | Nested services, details, history and conditional options; no complete implementation evidence. |
-| [PS-27](https://github.com/aspauldingcode/SystemSettings2/issues/134) | Analytics & Improvements | Open | Every sharing/improvement toggle and detail view; identify stores and daemon effects. |
-| [PS-28](https://github.com/aspauldingcode/SystemSettings2/issues/135) | Apple Advertising | Open | Personalized-ad controls and information dialogs; account/region conditions. |
+| [PS-27](https://github.com/aspauldingcode/SystemSettings2/issues/134) | Analytics & Improvements | P/P/— | `AutoSubmit` and `ThirdPartyDataSubmit` read/write in `privacy.rs`; iCloud/Siri analytics, managed state and Settings two-way proof still open. |
+| [PS-28](https://github.com/aspauldingcode/SystemSettings2/issues/135) | Apple Advertising | P/P/— | `com.apple.AdLib allowApplePersonalizedAdvertising` read/write; toggle-visibility rules, info sheet and Settings two-way proof still open. |
 | [PS-29](https://github.com/aspauldingcode/SystemSettings2/issues/136) | Sensitive Content Warning | Open | Master and app/service scopes, reporting and availability. |
-| [PS-30](https://github.com/aspauldingcode/SystemSettings2/issues/137) | Security: application execution | Open | Gatekeeper assessment/unblock code exists; prove exact Allow applications/Open Anyway behavior and auth; quarantine removal alone is not acceptance. |
+| [PS-30](https://github.com/aspauldingcode/SystemSettings2/issues/137) | Security: application execution | P/P/— | Gatekeeper assessment/unblock code exists; `spctl --status --verbose` now reads App Store / Known Developers / Anywhere. App Store-only write, auth and Settings two-way proof remain open. |
 | [PS-31](https://github.com/aspauldingcode/SystemSettings2/issues/138) | FileVault | Open | GET exists; enable/disable, progress, recovery-key/recovery-user management and authenticated restart remain open. |
 | [PS-32](https://github.com/aspauldingcode/SystemSettings2/issues/139) | Lockdown Mode | Open | Preference write exists; prove full activation/deactivation, restart, exceptions and effective system behavior. |
 | [PS-33](https://github.com/aspauldingcode/SystemSettings2/issues/140) | Accessories / external devices | Open | Connection authorization choices and hardware/lock-state conditions; inventory current placement. |
@@ -201,7 +205,7 @@ Each category below needs independent Rust / Slint / Golden Gate acceptance. `P/
 | [PS-37](https://github.com/aspauldingcode/SystemSettings2/issues/144) | Permission request lifecycle | Open | Do not equate all denied rows with pending requests. Discover request state, prompting, URL routing and return-to-app behavior. |
 | [PS-38](https://github.com/aspauldingcode/SystemSettings2/issues/145) | Permission backend correctness | Open | Schema/version detection, correct user/system ownership, code requirements, target identity, limited states, transactions/WAL-safe backup/restore and daemon cache invalidation. |
 | [PS-39](https://github.com/aspauldingcode/SystemSettings2/issues/146) | Managed / restricted permissions | Open | MDM decisions, unavailable controls, authorization denial, standard/admin users and supported SIP configurations; never report a blocked write as success. |
-| [PS-40](https://github.com/aspauldingcode/SystemSettings2/issues/147) | New Golden Gate categories | Open | Compare current shipped resources and live nested trees against this seed; add every newly discovered category and scope. |
+| [PS-40](https://github.com/aspauldingcode/SystemSettings2/issues/147) | New Golden Gate categories | Open | Confirmed from shipped resources: Location Access Report (`LocationAccessStore`), Privacy Indicators, Background Security Improvements (separate `SecurityImprovementsExtension`), Apple Intelligence Report, and Profiles/extension rows. Implement and prove each; keep scanning nested trees for more. |
 
 ## Existing feature ledger
 
@@ -1185,9 +1189,13 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 
 ## Checkpoint validation
 
-Documentation links, all 54 section IDs, all 434 historical feature entries and collapsible-table structure checked on 2026-11-30. GhidraVibe health passed (engine 5.14.2-headless); its MCP `import_file`, `search_strings` and `decompile_function` calls were exercised against the current-build `SecurityPrivacyExtension` slice.
+Documentation links, all 54 section IDs, all 438 historical feature entries and collapsible-table structure checked on 2026-11-30. GhidraVibe health passed (engine 5.14.2-headless); its MCP `import_file`, `search_strings` and `decompile_function` calls were exercised against the current-build `SecurityPrivacyExtension` slice.
 
-Build gate: `cargo check --workspace` passes on rustc 1.100.1 (LLVM 23.1.5) with the macOS 27.2 SDK, and all five entitled helpers compile. The previous `invalid_runtime_symbol_definitions` stop was a fixed-arity `open` in `native/objc_rt.rs`; it now mirrors libSystem's variadic prototype. `nix build .#ss2-helpers` also passes after replacing nixpkgs `ldid` — which fails to sign on this macOS (assert, exit 1) and was silently ignored by Nix `postFixup` — with ad-hoc `codesign`; `codesign -d` shows the biometric/Screen Time/authorization entitlements and `codesign --verify` passes. Evidence: [Golden Gate build evidence](docs/re/golden-gate-build.md). The full `nix build .#system-settings` package and a launch smoke were not complete at commit time and are not claimed.
+Build gate: `cargo check --workspace` passes on rustc 1.100.1 (LLVM 23.1.5) with the macOS 27.2 SDK, and all five entitled helpers compile. The previous `invalid_runtime_symbol_definitions` stop was a fixed-arity `open` in `native/objc_rt.rs`; it now mirrors libSystem's variadic prototype. `nix build .#ss2-helpers` also passes after replacing nixpkgs `ldid` — which fails to sign on this macOS (assert, exit 1) and was silently ignored by Nix `postFixup` — with ad-hoc `codesign`; `codesign -d` shows the biometric/Screen Time/authorization entitlements and `codesign --verify` passes. Evidence: [Golden Gate build evidence](docs/re/golden-gate-build.md). `nix build .#system-settings` also passes; the wrapped binary (`bin/.system-settings-wrapped`) carries the Bluetooth, Wi-Fi, TCC and AuthorizationServices entitlements and `codesign --verify` succeeds. A GUI launch smoke and a clean-machine build remain open.
+
+Test gate: `cargo test -p system-settings-core --lib` gives **106 passed, 7 failed**. All seven failures are host-fixture assertions that encode the previous Tahoe host’s personal state, not product regressions: appearance tinted, battery on AC, dock tile 40, `America/Los_Angeles`, clock font `soft`/361, a destructive Screen Time roundtrip, and a wallpaper clock-font assertion. Two real Golden Gate drifts found this pass were fixed: `about` had no marketing name for major 27 (`macOS` instead of `macOS Golden Gate`), and the new `gatekeeper-source` SET key was missing from the Slint proto. The wallpaper placement write itself works (`set wallpaper placement fit` → read-back `fit`).
+
+Helper gate: Touch ID, Apple Account and user helpers still run ad-hoc with their private entitlements. **Screen Time writes are blocked on Golden Gate**: `ss2-stmgmt enable on` is SIGKILLed (137) because AMFI now restricts `com.apple.private.screen-time`; a Developer ID signature execs but is killed on the first `STManagementState` call, and stripping the entitlement yields `ScreenTimeSettingsServiceClientError 0`. Reads still work. Evidence: [Golden Gate build evidence](docs/re/golden-gate-build.md#restricted-entitlement-screen-time-2026-11-30). This is a platform restriction to track, not a silent gap.
 
 No runtime settings acceptance was performed in this checkpoint; existing Touch ID, password and wallpaper paths still need current-build regression proof.
 

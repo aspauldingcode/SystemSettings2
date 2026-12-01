@@ -1,0 +1,121 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 115 visible nodes (121 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled] [selected]
+@e39 [cell] "General" [selected]
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "General" [disabled]
+@e89 [scroll-area] "General" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e90 [button] "General"
+@e91 [text] "Manage your overall setup and preferences for Mac, such as software updates, device language, AirDrop, and more."
+@e92 [element(3)] "About"
+@e93 [button] "About"
+@e94 [button] "Software Update"
+@e95 [button] "Storage"
+@e96 [element(3)] "AppleCare & Warranty"
+@e97 [button] "AppleCare & Warranty"
+@e98 [element(3)] "AirDrop & Continuity"
+@e99 [button] "AirDrop & Continuity"
+@e100 [element(3)] "AutoFill & Passwords"
+@e101 [button] "AutoFill & Passwords"
+@e102 [button] "Date & Time"
+@e103 [button] "Language & Region"
+@e104 [button] "Login Items & Extensions"
+@e105 [button] "Sharing"
+@e106 [button] "Startup Disk"
+@e107 [button] "Time Machine"
+@e108 [element(3)] "Device Management"
+@e109 [button] "Device Management"
+@e110 [element(47)] "0"
+@e111 [element(63)] "0" [disabled]
+@e112 [button] [disabled]
+@e113 [search] "Go Back" [disabled] [editable]
+@e114 [element(3)] "Go Back" [disabled]
+@e115 [element(3)] "Go Back"
+@e116 [element(16)] "Go Back" [disabled]
+@e117 [element(16)] "Go Forward" [disabled]
+@e118 [button] "_XCUI:CloseWindow"
+@e119 [button] "_XCUI:ZoomWindow"
+@e120 [button] "_XCUI:MinimizeWindow"
+@e121 [text]
+[off-screen above] 6 interactive items

@@ -1,0 +1,127 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 122 visible nodes (128 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled]
+@e39 [cell] "General"
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Payment Cards" [disabled]
+@e89 [scroll-area] "Payment Cards" [disabled] [scrollable]
+@e90 [text] "Payment Cards"
+@e91 [element(3)] "Verified Apple Pay has been disabled because the security settings of this Mac were modified."
+@e92 [text] "Verified Apple Pay has been disabled because the security settings of this Mac were modified."
+@e93 [text] "Debit or Credit Card"
+@e94 [button] "Add Card…"
+@e95 [button] "Learn More"
+@e96 [element(3)] "AutoFill Cards, 2"
+@e97 [button] "AutoFill Cards, 2"
+@e98 [text] "Saved debit and credit card numbers used to autofill information on forms and websites."
+@e99 [text] "Payment Details"
+@e100 [element(3)] "Transaction defaults"
+@e101 [text] "Transaction defaults"
+@e102 [text] "Choose the default payment information you want to use when making a purchase with Apple Pay. Addresses and payment options can be changed at the time of transaction."
+@e103 [text] "Shipping Address"
+@e104 [element(14)] "United States"
+@e105 [text] "Email"
+@e106 [element(14)] "oldstrumpet321@gmail.com"
+@e107 [text] "Hide My Email"
+@e108 [switch] "0"
+@e109 [text] "Forwards To: aspauldingcode@gmail.com"
+@e110 [text] "Create a unique, random address that forwards to your personal inbox and can be deleted at any time. If you need to reference or manage this email address, you can find it in iCloud Settings."
+@e111 [link] "iCloud Settings" [disabled]
+@e112 [text] "Phone"
+@e113 [element(14)] "(406) 241-2293"
+@e114 [element(3)] "Add Orders to Wallet"
+@e115 [text] "Add Orders to Wallet"
+@e116 [text] "Orders from participating merchants will be automatically added to Wallet on your iPhone."
+@e117 [switch] "1"
+@e118 [button] "See how your data is managed…"
+@e119 [button] "Help"
+@e120 [search] "Go Back" [disabled] [editable]
+@e121 [element(3)] "Go Back" [disabled]
+@e122 [element(3)] "Go Back"
+@e123 [button] "Go Back"
+@e124 [element(16)] "Go Forward" [disabled]
+@e125 [button] "_XCUI:CloseWindow"
+@e126 [button] "_XCUI:ZoomWindow"
+@e127 [button] "_XCUI:MinimizeWindow"
+@e128 [text] "Wallet & Apple Pay"
+[off-screen above] 6 interactive items

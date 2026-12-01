@@ -101,6 +101,50 @@
       "store": "remove quarantine xattr; optional spctl --add --label SS2",
       "state": "verified",
       "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+    },
+    {
+      "id": "analytics-improvements",
+      "label": "Analytics & Improvements",
+      "kind": "toggle",
+      "sources": [
+        "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist"
+      ],
+      "store": "AutoSubmit (Share Mac Analytics), ThirdPartyDataSubmit (Share with App Developers)",
+      "state": "partial",
+      "notes": "Golden Gate store confirmed on disk (root:admin, group-writable). Rust read/write added; iCloud/Siri analytics and the CRSetIsAutoSubmitEnabled notification are not implemented, and Settings two-way proof is pending."
+    },
+    {
+      "id": "apple-advertising",
+      "label": "Apple Advertising",
+      "kind": "toggle",
+      "sources": [
+        "store:com.apple.AdLib"
+      ],
+      "store": "allowApplePersonalizedAdvertising",
+      "state": "partial",
+      "notes": "Toggle store confirmed in com.apple.AdLib. Toggle visibility depends on ADTrackingTransparency state; the ad-targeting info sheet and Settings two-way proof are missing."
+    },
+    {
+      "id": "location-access-report",
+      "label": "Location Access Report",
+      "kind": "read",
+      "sources": [
+        "store:com.apple.locationaccessstored"
+      ],
+      "store": "LocationAccessRecordsAge, LastRecordingTime",
+      "state": "read",
+      "notes": "Read-only in the crate. The appex writes through CLLocationAccessRecorder / setLocationAccessRecordAsActiveForDays:completionHandler:, which is not implemented."
+    },
+    {
+      "id": "gatekeeper-source",
+      "label": "Allow applications from",
+      "kind": "cycle",
+      "sources": [
+        "spctl:--status --verbose"
+      ],
+      "store": "spctl assessments + Developer ID state",
+      "state": "partial",
+      "notes": "Read distinguishes App Store, App Store & Known Developers and Anywhere. Writes cover Anywhere and App Store & Known Developers; App Store-only uses SecAssessmentControl and is not proven."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

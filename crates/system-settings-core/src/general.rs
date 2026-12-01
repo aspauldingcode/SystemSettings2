@@ -257,6 +257,7 @@ fn os_marketing_name(product_version: &str) -> String {
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
     let codename = match major {
+        27 => "Golden Gate",
         26 => "Tahoe",
         15 => "Sequoia",
         14 => "Sonoma",

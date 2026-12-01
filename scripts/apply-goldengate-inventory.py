@@ -63,7 +63,7 @@ def main():
         b = text.index(END) + len(END)
         text = text[:a] + block + text[b:]
     else:
-        anchor = 'Every row is **open for Golden Gate acceptance**.'
+        anchor = '| ID / section |'
         text = text.replace(anchor, block + '\n\n' + anchor, 1)
 
     rows = text.splitlines()

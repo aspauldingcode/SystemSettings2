@@ -1,0 +1,158 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 152 visible nodes (158 total)
+Warning: possible repeated nav subtree detected.
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled]
+@e18 [cell] "Family"
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled] [selected]
+@e36 [cell] "Battery" [selected]
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled]
+@e39 [cell] "General"
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Low Power Mode" [disabled]
+@e89 [scroll-area] "Low Power Mode" [disabled] [scrollable]
+@e90 [element(3)] "Low Power Mode"
+@e91 [text] "Low Power Mode"
+@e92 [element(14)] "Never"
+@e93 [element(3)] "Battery Health"
+@e94 [text] "Battery Health"
+@e95 [button] "Show Detail"
+@e96 [text] "Normal"
+@e97 [text] "Charging"
+@e98 [button] "Show Detail"
+@e99 [element(3)] "Usage History Scale"
+@e100 [element(11)] "Usage History Scale"
+@e101 [element(10)] "Last 24 Hours"
+@e102 [element(10)] "Last 10 Days"
+@e103 [text] "Fully Charged"
+@e104 [text] "11/28/26, 5:07 PM"
+@e105 [text] "Battery Level"
+@e106 [element(3)] "Battery level 44%, 12 AM to 1 AM"
+@e107 [other] "Battery level 44%, 12 AM to 1 AM"
+@e108 [other] "Battery level 44%, 1 AM to 2 AM"
+@e109 [other] "Battery level 44%, 2 AM to 3 AM"
+@e110 [other] "Battery level 44%, 3 AM to 4 AM"
+@e111 [other] "Battery level 44%, 4 AM to 5 AM"
+@e112 [other] "Battery level 44%, 5 AM to 6 AM"
+@e113 [other] "Battery level 44%, 6 AM to 7 AM"
+@e114 [other] "Battery level varied between 43% and 44%, 7 AM to 8 AM"
+@e115 [other] "Battery level 43%, 8 AM to 9 AM"
+@e116 [other] "Battery level 43%, 9 AM to 10 AM"
+@e117 [other] "Battery level 43%, 10 AM to 11 AM"
+@e118 [other] "Battery level 43%, 11 AM to 12 PM"
+@e119 [other] "Battery level varied between 38% and 42%, 12 PM to 1 PM"
+@e120 [other] "Battery level varied between 37% and 38%, 1 PM to 2 PM"
+@e121 [other] "Battery level 37%, 2 PM to 3 PM"
+@e122 [other] "Battery level 37%, 3 PM to 4 PM"
+@e123 [other] "Battery level 37%, 4 PM to 5 PM"
+@e124 [other] "Battery level 37%, 5 PM to 6 PM"
+@e125 [other] "Battery level 36%, 6 PM to 7 PM"
+@e126 [other] "Battery level varied between 36% and 39%, charging 9 minutes, 7 PM to 8 PM"
+@e127 [other] "Battery level varied between 55% and 91%, charging 1 hour, 8 PM to 9 PM"
+@e128 [other] "Battery level varied between 99% and 100%, charging 20 minutes, 9 PM to 10 PM"
+@e129 [other] "No data"
+@e130 [other] "No data"
+@e131 [other] "Charging from 7:50 PM to 9:20 PM, 1 hour, 30 minutes"
+@e132 [other] "Nov 30, 2026 at 6:00 PM to Nov 30, 2026 at 9:00 PM"
+@e133 [text] "Screen On Usage"
+@e134 [element(3)] "No data"
+@e135 [other] "No data"
+@e136 [other] "No data"
+@e137 [other] "No data"
+@e138 [other] "No data"
+@e139 [other] "Usage 8 minutes, 12 PM to 1 PM, November 30"
+@e140 [other] "No data"
+@e141 [other] "No data"
+@e142 [other] "No data"
+@e143 [other] "Usage 5 minutes, 7 PM to 8 PM, November 30"
+@e144 [other] "Usage 1 hour, 8 PM to 9 PM, November 30"
+@e145 [other] "Usage 25 minutes, 9 PM to 10 PM, November 30"
+@e146 [other] "No data"
+@e147 [button] "Options…"
+@e148 [button] "Help"
+@e149 [search] "Go Back" [disabled] [editable]
+@e150 [element(3)] "Go Back" [disabled]
+@e151 [element(3)] "Go Back"
+@e152 [button] "Go Back"
+@e153 [element(16)] "Go Forward" [disabled]
+@e154 [button] "_XCUI:CloseWindow"
+@e155 [button] "_XCUI:ZoomWindow"
+@e156 [button] "_XCUI:MinimizeWindow"
+@e157 [text] "Battery"
+@e158 [text] "￼ Fully Charged"
+[off-screen above] 6 interactive items

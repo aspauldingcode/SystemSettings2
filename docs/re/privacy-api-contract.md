@@ -1,0 +1,161 @@
+# Privacy & Security — replacement API contract
+
+Golden Gate build 26B131. Target: every Privacy & Security interaction Apple
+Settings exposes must be reachable through `system-settings-core` and shown by
+the Slint client, without launching Apple Settings.
+
+Source evidence: [`privacy.rs`](../../crates/system-settings-core/src/privacy.rs),
+[`catalog.rs`](../../crates/system-settings-core/src/catalog.rs),
+`SecurityPrivacyExtension.appex` resources, and
+[Golden Gate current-build evidence](privacy.md#golden-gate-current-build-evidence-2026-11-30).
+
+## What “supported” means
+
+A TCC `INSERT` is not category support. Each category is accepted only when all
+applicable operations below have a typed Rust API, a Slint flow, and a
+bidirectional current-build proof:
+
+| Operation | Contract |
+| --- | --- |
+| `state` | Read and, where Settings writes it, set the category-level switch |
+| `clients` | List effective clients with code identity, access state and scope |
+| `grant` / `deny` | Write the same authorization Settings writes, then invalidate caches |
+| `reset` / `remove` | Distinguish “ask next time” from deleting the client row |
+| `picker` | Add a bundle/binary through the same identity check Settings uses |
+| `scope` | Preserve limited selection, folder scopes, add-only and multi-state choices |
+| `detail` | Nested list, report, history or per-app detail sheet |
+| `authorize` | Administrator/password/Touch ID gate where the category requires it |
+| `request` | Pending-request state, prompt behavior and return-to-app routing |
+| `managed` | Profile/MDM override, unavailable state and blocked-write errors |
+
+Public edge stays `on`/`off` plus kebab-case tokens. Store integers stay inside
+the section module.
+
+## Target API surface
+
+These names are the contract to implement; nothing here is claimed complete
+because a function exists today.
+
+```rust
+pub struct PrivacyStatus {
+    pub categories: Vec<PrivacyCategory>,
+    pub security: SecurityStatus,
+}
+
+pub struct PrivacyCategory {
+    pub id: CategoryId,              // location, camera, automation, analytics, ...
+    pub title: String,               // live Settings English
+    pub state: Option<bool>,         // category-level switch where present
+    pub requires_admin: bool,
+    pub supports_add_delete: bool,
+    pub managed_by: Option<String>,  // profile identifier
+    pub clients: Vec<ClientAccess>,
+    pub picker: Option<PickerState>, // limited / add-only / folder scopes
+    pub report: Option<ReportState>, // history / analytics / advertising info
+}
+
+pub struct ClientAccess {
+    pub client: String,              // bundle id or absolute binary path
+    pub display_name: String,
+    pub code_requirement: Option<Vec<u8>>,
+    pub state: AccessState,          // allowed | denied | limited | ask | add_only
+    pub scope: Vec<Scope>,           // folder, photo selection, automation target
+    pub last_modified: Option<i64>,
+}
+
+pub enum AccessState { Allowed, Denied, Limited, Ask, AddOnly }
+
+pub enum Scope {
+    Folder(FolderScope),
+    PhotoSelection(Vec<String>),
+    AutomationTarget(String),
+    ScreenAndAudio,
+    AudioOnly,
+}
+
+pub fn category(id: CategoryId) -> Result<PrivacyCategory>;
+pub fn set_category(id: CategoryId, on: bool) -> Result<()>;
+pub fn set_client(id: CategoryId, client: &str, state: AccessState) -> Result<()>;
+pub fn reset_client(id: CategoryId, client: &str) -> Result<()>;
+pub fn remove_client(id: CategoryId, client: &str) -> Result<()>;
+pub fn set_scope(id: CategoryId, client: &str, scope: Vec<Scope>) -> Result<()>;
+pub fn add_client(id: CategoryId, path: &str) -> Result<ClientAccess>;
+pub fn pending_requests() -> Result<Vec<PermissionRequest>>;
+pub fn resolve_request(request: &PermissionRequest, state: AccessState) -> Result<()>;
+```
+
+## Current coverage
+
+`present` means a generic code path exists; it does not mean the category is
+correct. `missing` is the minimum work before the row can leave `—`.
+
+| PS | Category | Present now | Missing |
+| --- | --- | --- | --- |
+| 01 | Location Services | Generic TCC rows | Category state, System Services, Significant Locations, history, owning location daemon |
+| 02 | Contacts | Generic TCC rows | Limited-contact selection and edit |
+| 03 | Calendars | Generic TCC rows | Full/write-only scopes |
+| 04 | Reminders | Generic TCC rows | Scopes, reset semantics |
+| 05 | Photos | Generic TCC rows | Full / Limited / Add Only picker and selection editing |
+| 06 | Bluetooth | Generic TCC rows | Admin gate, add/delete, effective Bluetooth state |
+| 07 | Local Network | Generic TCC rows | Owning daemon and real network effect |
+| 08 | Microphone | Generic TCC rows | Detail and relaunch behavior |
+| 09 | Camera | Generic TCC rows | Detail and relaunch behavior |
+| 10 | Motion & Fitness | Generic TCC rows | Detail and effective sensor access |
+| 11 | Home | Generic TCC rows | Home extension handoff |
+| 12 | Speech Recognition | Generic TCC rows | Detail and effective recognition |
+| 13 | Media & Apple Music | Generic TCC rows | Admin gate and add/delete |
+| 14 | Files & Folders | Generic folder services | Combined desktop/documents/downloads/network/removable UI and per-scope rows |
+| 15 | Full Disk Access | Generic TCC rows | Authenticated add/remove, bundle + binary identity, relaunch |
+| 16 | Focus | Generic TCC rows | Detail and effective Focus status |
+| 17 | Accessibility | Generic TCC rows | Trust prompt, event posting, privilege boundary |
+| 18 | Input Monitoring | Generic TCC rows | Admin gate, restart/relaunch, listen-vs-post scopes |
+| 19 | Remote Desktop | Generic TCC rows | Admin gate and real remote access |
+| 20 | Screen & System Audio Recording | Generic TCC rows | Screen-plus-audio vs audio-only, reminders, relaunch |
+| 21 | Passkeys Access for Web Browsers | Generic TCC rows | Detail |
+| 22 | Automation | Generic sender grant | Sender→target pairs and per-target identity; current SQL writes `UNUSED` |
+| 23 | App Management | Generic TCC rows | Admin gate and add/delete |
+| 24 | Developer Tools | Generic TCC rows | Processor Trace / RDMA subviews |
+| 25 | Paste from Other Apps | Generic bool grant | Multi-state choices (`ask`, `allow`, `deny`) and prompt behavior |
+| 26 | Location System Services | None | Nested service rows, details, history, conditional options |
+| 27 | Analytics & Improvements | `AutoSubmit` + `ThirdPartyDataSubmit` read/write via `DiagnosticMessagesHistory.plist` | iCloud/Siri analytics, managed-profile state, `CRSetIsAutoSubmitEnabled` notification parity, live Settings proof |
+| 28 | Apple Advertising | `com.apple.AdLib` `allowApplePersonalizedAdvertising` read/write | Toggle-visibility rules, the ad-targeting information sheet, identifier-for-advertising state, live Settings proof |
+| 29 | Sensitive Content Warning | None | Master/app scopes, reporting, availability |
+| 30 | Allow applications from | `spctl --status --verbose` read; `anywhere` / `app-store-and-developers` write | App Store-only via `SecAssessmentControl`, authenticated change, live Settings proof |
+| 31 | FileVault | Status GET | Enable/disable, progress, recovery key/user management, authenticated restart |
+| 32 | Lockdown Mode | Preference write | Full activation/deactivation, restart, exceptions, effective system behavior |
+| 33 | Accessories | None | Accessory connection policy and lock-state conditions |
+| 34 | System Extensions | None | Blocked-software approval, restart/recovery requirements, managed restrictions |
+| 35 | Advanced security options | None | Current nested security sheets and admin requirements |
+| 36 | Firewall | Global on/off | Per-app rules, incoming connections, stealth, authorization |
+| 37 | Request lifecycle | Denied-row heuristic | Real pending state, prompting, routing and return-to-app |
+| 38 | Backend correctness | User/system split, backup, tccd reload | Schema/version detection, transactions, WAL-safe backup, code-requirement identity, cache invalidation |
+| 39 | Managed / restricted | None | Profile/MDM decisions, blocked writes, standard/admin users, SIP states |
+| 40 | New Golden Gate categories | Resources identified | Location Access Report, Privacy Indicators, Background Security Improvements, Apple Intelligence Report, Profiles/Extension rows |
+
+## Golden Gate deltas found in shipped resources
+
+`TCCServiceList.plist` lists 28 entries. Beyond the 24 generic groups already in
+`privacy.rs`, Golden Gate adds three non-TCC services that still appear in the
+pane and one report service:
+
+- `PrivacyAnalyticsService` — Analytics & Improvements
+- `PrivacyAdvertisingService` — Apple Advertising
+- `LocationAccessReportService` — Location Access Report
+
+Security labels present in `Localizable.loctable` but not implemented:
+Sensitive Content Warning, Accessories / Allow accessories to connect / Ask for
+New Accessories, Background Security Improvements, System Extensions, Profiles,
+Apple Intelligence Report, Advanced…, Privacy Indicators.
+
+Live English labels and per-category flags (`requiresAdmin`,
+`supportsAddDeleteAction`, `extensionID`) are recorded in
+[the category inventory](privacy.md#golden-gate-category-inventory-appex-resources-2026-11-30).
+
+## Acceptance sequence per category
+
+1. Capture the category view and nested sheet with `scripts/privacy-inventory.py`.
+2. Name the current-build store or daemon (GhidraVibe symbol + runtime trace).
+3. Implement the typed Rust operations above, including authorization errors.
+4. Sync the catalog key, `ss2` tokens and Slint row/editor.
+5. Prove Apple Settings → crate and crate → Settings plus the actual app effect.
+6. Restore the host baseline and record the evidence path.

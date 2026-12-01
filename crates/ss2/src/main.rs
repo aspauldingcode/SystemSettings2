@@ -1369,6 +1369,39 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     "Anywhere"
                 },
             );
+            print_one("gatekeeper-source", key, &status.gatekeeper_source);
+            print_one(
+                "analytics-share-mac",
+                key,
+                status
+                    .share_mac_analytics
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "analytics-share-developers",
+                key,
+                status
+                    .share_with_app_developers
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "advertising-personalized",
+                key,
+                status
+                    .personalized_ads
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "location-access-report",
+                key,
+                status
+                    .location_access_days
+                    .map(|days| days.to_string())
+                    .unwrap_or_else(|| "unknown".into()),
+            );
             print_one(
                 "firewall",
                 key,

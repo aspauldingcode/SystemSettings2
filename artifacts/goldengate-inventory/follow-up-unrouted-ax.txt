@@ -1,0 +1,126 @@
+Page: System Settings
+App: com.apple.systempreferences
+Snapshot: 121 visible nodes (127 total)
+@e1 [application] "231.5" [disabled]
+@e2 [element(55)]
+@e9 [window] "231.5" [disabled]
+@e10 [element(3)] "Sidebar" [disabled]
+@e11 [element(64)] "Sidebar" [disabled]
+@e12 [scroll-area] "Sidebar" [disabled] [scrollable]
+  [content below scroll-area hidden]
+@e13 [element(29)] "Sidebar"
+@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
+@e15 [cell] "Alex Spaulding, Apple Account"
+@e16 [button] "Alex Spaulding, Apple Account"
+@e17 [element(30)] "Family" [disabled] [selected]
+@e18 [cell] "Family" [selected]
+@e19 [button] "Family"
+@e20 [element(30)] "Software Update Available" [disabled]
+@e21 [cell] "Software Update Available"
+@e22 [button] "Software Update Available"
+@e23 [element(30)] "Wi-Fi" [disabled]
+@e24 [cell] "Wi-Fi"
+@e25 [button] "Wi-Fi"
+@e26 [element(30)] "Bluetooth" [disabled]
+@e27 [cell] "Bluetooth"
+@e28 [button] "Bluetooth"
+@e29 [element(30)] "Network" [disabled]
+@e30 [cell] "Network"
+@e31 [button] "Network"
+@e32 [element(30)] "VPN" [disabled]
+@e33 [cell] "VPN"
+@e34 [button] "VPN"
+@e35 [element(30)] "Battery" [disabled]
+@e36 [cell] "Battery"
+@e37 [button] "Battery"
+@e38 [element(30)] "General" [disabled]
+@e39 [cell] "General"
+@e40 [button] "General"
+@e41 [element(30)] "Accessibility" [disabled]
+@e42 [cell] "Accessibility"
+@e43 [button] "Accessibility"
+@e44 [element(30)] "Appearance" [disabled]
+@e45 [cell] "Appearance"
+@e46 [button] "Appearance"
+@e47 [element(30)] "Desktop & Dock" [disabled]
+@e48 [cell] "Desktop & Dock"
+@e49 [button] "Desktop & Dock"
+@e50 [element(30)] "Displays" [disabled]
+@e51 [cell] "Displays"
+@e52 [button] "Displays"
+@e53 [element(30)] "Menu Bar" [disabled]
+@e54 [cell] "Menu Bar"
+@e55 [button] "Menu Bar"
+@e56 [element(30)] "Siri" [disabled]
+@e57 [cell] "Siri"
+@e58 [button] "Siri"
+@e59 [element(30)] "Spotlight" [disabled]
+@e60 [cell] "Spotlight"
+@e61 [button] "Spotlight"
+@e62 [element(30)] "Wallpaper" [disabled]
+@e63 [cell] "Wallpaper"
+@e64 [button] "Wallpaper"
+@e65 [element(30)] "Notifications" [disabled]
+@e66 [cell] "Notifications"
+@e67 [button] "Notifications"
+@e68 [element(30)] "Sound" [disabled]
+@e69 [cell] "Sound"
+@e70 [button] "Sound"
+@e71 [element(30)] "Focus" [disabled]
+@e72 [cell] "Focus"
+@e73 [button] "Focus"
+@e74 [element(30)] "Screen Time" [disabled]
+@e75 [cell] "Screen Time"
+@e76 [button] "Screen Time"
+@e77 [element(30)] "Lock Screen" [disabled]
+@e78 [cell] "Lock Screen"
+@e79 [button] "Lock Screen"
+@e80 [element(28)] "ListColumn" [disabled]
+@e81 [element(47)] "0"
+@e82 [element(63)] "0" [disabled]
+@e83 [button] [disabled]
+@e84 [element(3)] "Search" [disabled]
+@e85 [search] "Search" [editable]
+@e86 [button] "Search"
+@e87 [element(65)] "231.5" [disabled]
+@e88 [element(3)] "Su Su, Adult" [disabled]
+@e89 [scroll-area] "Su Su, Adult" [disabled] [scrollable]
+@e90 [element(3)] "Su Su, Adult"
+@e91 [button] "Su Su, Adult"
+@e92 [button] "Alex (You), Organizer"
+@e93 [text] "See what family members can access and share, and manage child account settings and parental controls. Invitations sent using third-party messaging services may not be shown."
+@e94 [button] "Add Member…"
+@e95 [element(3)] "Do More with Family"
+@e96 [text] "Do More with Family"
+@e97 [text] "Update important information for each family member and review recommendations."
+@e98 [button] "Close"
+@e99 [element(3)] "Recommended for Your Family, 7 active items"
+@e100 [button] "Recommended for Your Family, 7 active items"
+@e101 [element(3)] "Subscriptions, No shared subscriptions"
+@e102 [button] "Subscriptions, No shared subscriptions"
+@e103 [button] "Purchase Sharing, Set up Purchase Sharing"
+@e104 [button] "Location Sharing, Sharing with all family"
+@e105 [element(3)] "Apple uses details about your Apple Account, payments, and family group to enable the sharing of subscriptions, purchases, and locations; create a child account; and set up parental controls. Apple may use details about your family group to send relevant communications. See how your data is managed…"
+@e106 [text] "Apple uses details about your Apple Account, payments, and family group to enable the sharing of subscriptions, purchases, and locations; create a child account; and set up parental controls. Apple may use details about your family group to send relevant communications. See how your data is managed…"
+@e107 [button] "Help"
+@e108 [search] "Go Back" [disabled] [editable]
+@e109 [element(3)] "Go Back" [disabled]
+@e110 [element(3)] "Go Back"
+@e111 [button] "Go Back"
+@e112 [element(16)] "Go Forward" [disabled]
+@e113 [button] "_XCUI:CloseWindow" [disabled]
+@e114 [button] "_XCUI:ZoomWindow"
+@e115 [button] "_XCUI:MinimizeWindow"
+@e116 [text] "Family"
+@e117 [element(5)] "Welcome Back to Family Sharing" [disabled]
+@e118 [element(3)] "Welcome Back to Family Sharing" [disabled]
+@e119 [element(3)] "Welcome Back to Family Sharing"
+@e120 [scroll-area] "Welcome Back to Family Sharing" [disabled] [scrollable]
+@e121 [image]
+@e122 [text] "Welcome Back to Family Sharing"
+@e123 [text] "Share access to subscriptions, purchases, and more with your Family Sharing group. Adults can also set up child accounts and manage parental controls."
+@e124 [button] "Personal Data Use, Apple uses details about your Apple Account, payments, and family group to enable the sharing of subscriptions, purchases, and locations; create a child account; and set up parental controls. Apple may use details about your family group to send relevant communications. See how your data is managed…"
+@e125 [element(3)] "Cancel"
+@e126 [button] "Cancel"
+@e127 [button] "Continue"
+[off-screen above] 6 interactive items
