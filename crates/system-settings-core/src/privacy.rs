@@ -924,6 +924,57 @@ fn reload_tccd() {
     let _ = Command::new("/usr/bin/killall").args(["tccd"]).status();
 }
 
+/// Settings "Ask Next Time": keep the client row but return it to prompt
+/// state (`auth_value=0`, user-set reason). Distinct from deleting the row.
+pub fn reset_client(service: &str, client: &str) -> Result<()> {
+    let service = resolve_service(service)?;
+    let (client, client_type) = resolve_client(client);
+    let path = db_for_service(&service);
+    if !path.exists() {
+        return Err(Error::Unsupported("TCC.db missing"));
+    }
+    let _ = backup_db(&path)?;
+    let service_sql = sql_literal(&service)?;
+    let client_sql = sql_literal(&client)?;
+    let sql = format!(
+        "UPDATE access SET auth_value=0, auth_reason=3, \
+         last_modified=CAST(strftime('%s','now') AS INTEGER) \
+         WHERE service='{service_sql}' AND client='{client_sql}' AND client_type={client_type};"
+    );
+    if path.starts_with("/Library/") {
+        sqlite_privileged(&path, &sql)?;
+    } else {
+        sqlite(&path, &sql)?;
+    }
+    reload_tccd();
+    Ok(())
+}
+
+/// Settings "Remove": delete the client row entirely so the app must request
+/// access again from scratch. Not the same as denying or resetting.
+pub fn remove_client(service: &str, client: &str) -> Result<()> {
+    let service = resolve_service(service)?;
+    let (client, client_type) = resolve_client(client);
+    let path = db_for_service(&service);
+    if !path.exists() {
+        return Err(Error::Unsupported("TCC.db missing"));
+    }
+    let _ = backup_db(&path)?;
+    let service_sql = sql_literal(&service)?;
+    let client_sql = sql_literal(&client)?;
+    let sql = format!(
+        "DELETE FROM access WHERE service='{service_sql}' AND client='{client_sql}' \
+         AND client_type={client_type};"
+    );
+    if path.starts_with("/Library/") {
+        sqlite_privileged(&path, &sql)?;
+    } else {
+        sqlite(&path, &sql)?;
+    }
+    reload_tccd();
+    Ok(())
+}
+
 pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
     let service = resolve_service(service)?;
     let csreq = csreq_blob(client);
@@ -972,14 +1023,26 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         let (service, client) = rest
             .split_once(':')
             .ok_or(Error::Unsupported("grant key is service:client"))?;
-        return set_grant(
-            service,
-            client,
-            matches!(next, "on" | "allow" | "1" | "true"),
-        );
+        return match next {
+            "ask" | "reset" => reset_client(service, client),
+            "remove" => remove_client(service, client),
+            other => set_grant(service, client, matches!(other, "on" | "allow" | "1" | "true")),
+        };
     }
     if let Some(service) = key.strip_prefix("add:") {
         return set_grant(service, next, true);
+    }
+    if let Some(rest) = key.strip_prefix("reset:") {
+        let (service, client) = rest
+            .split_once(':')
+            .ok_or(Error::Unsupported("reset key is service:client"))?;
+        return reset_client(service, client);
+    }
+    if let Some(rest) = key.strip_prefix("remove:") {
+        let (service, client) = rest
+            .split_once(':')
+            .ok_or(Error::Unsupported("remove key is service:client"))?;
+        return remove_client(service, client);
     }
     match key {
         "add-client" => {

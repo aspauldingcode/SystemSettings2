@@ -1569,6 +1569,8 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item("privacy", "tcc", "grant", "Allow", Access::Set, false),
     item("privacy", "tcc", "revoke", "No Access", Access::Set, false),
+    item("privacy", "tcc", "reset", "Ask Next Time", Access::Set, false),
+    item("privacy", "tcc", "remove", "Remove", Access::Set, false),
     item(
         "privacy",
         "Analytics & Improvements",
@@ -3476,6 +3478,8 @@ pub fn all_in_sidebar_order() -> Vec<&'static CatalogItem> {
 
 const PREFIX_KEYS: &[(&str, &str, &str)] = &[
     ("privacy", "grant:", "grant"),
+    ("privacy", "reset:", "reset"),
+    ("privacy", "remove:", "remove"),
     ("notifications", "app:", "app"),
     ("focus", "visible:", "visible"),
     ("focus", "dims-lock-screen:", "dims-lock-screen"),
@@ -3893,6 +3897,18 @@ mod tests {
         let grant = find("privacy", "grant:kTCCServiceCamera:com.foo").expect("grant prefix");
         assert_eq!(grant.access, Access::Set);
         assert_eq!(find("privacy", "add:camera").unwrap().subsection, "Camera");
+        assert_eq!(
+            find("privacy", "reset:kTCCServiceCamera:com.foo")
+                .unwrap()
+                .access,
+            Access::Set
+        );
+        assert_eq!(
+            find("privacy", "remove:kTCCServiceCamera:com.foo")
+                .unwrap()
+                .access,
+            Access::Set
+        );
         assert_eq!(
             find("privacy", "gatekeeper").unwrap().label,
             "Allow applications from"

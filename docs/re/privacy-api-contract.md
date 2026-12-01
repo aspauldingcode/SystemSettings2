@@ -31,6 +31,20 @@ bidirectional current-build proof:
 Public edge stays `on`/`off` plus kebab-case tokens. Store integers stay inside
 the section module.
 
+## Implemented this pass (2026-11-30)
+
+| Contract item | Rust | ss2 / catalog | Slint |
+| --- | --- | --- | --- |
+| `grant` / `deny` | `set_grant` | `grant:<service>:<client>` = `on` / `off` | per-client menu |
+| `reset` (ask next time) | `reset_client` | `reset:<service>:<client>`, or `grant:…` = `ask` | per-client menu `ask` |
+| `remove` | `remove_client` | `remove:<service>:<client>`, or `grant:…` = `remove` | per-client menu `remove` |
+| analytics / advertising / location report | read + write (location read-only) | `analytics-share-mac`, `analytics-share-developers`, `advertising-personalized`, `location-access-report` | toggles / fixed row |
+| Gatekeeper source | `gatekeeper_source` / `set_gatekeeper_source` | `gatekeeper-source` | cycle |
+
+Still open from the contract: category-level `state`, scopes (limited photos,
+folder scopes, automation target pairs), picker identity checks, managed/MDM
+overrides, authorization gates, request lifecycle, and the per-app detail sheet.
+
 ## Target API surface
 
 These names are the contract to implement; nothing here is claimed complete

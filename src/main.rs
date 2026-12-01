@@ -1503,7 +1503,7 @@ fn privacy_fields() -> Vec<LiveField> {
                 &name,
                 grant.key(),
                 if grant.allowed() { "on" } else { "off" },
-                Kind::Toggle,
+                Kind::Cycle(&["on", "off", "ask", "remove"]),
                 if first { group.summary } else { "" },
             ));
             first = false;
@@ -1555,7 +1555,7 @@ fn privacy_fields() -> Vec<LiveField> {
                 &privacy::client_display_name(&grant.client),
                 grant.key(),
                 if grant.allowed() { "on" } else { "off" },
-                Kind::Toggle,
+                Kind::Cycle(&["on", "off", "ask", "remove"]),
                 hint,
             ));
         }
@@ -5237,6 +5237,7 @@ fn field_writable(field: &LiveField, meta: Option<&catalog::CatalogItem>) -> boo
 
 fn picker_mode(key: &str, opts: &[&str]) -> &'static str {
     if key.starts_with("hot-corner")
+        || key.starts_with("grant:")
         || opts.len() > 4
         || matches!(
             key,

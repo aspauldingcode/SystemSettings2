@@ -54,6 +54,22 @@ Firewall or Lockdown on.
 - Live grant/unblock verify is backup-first and not flipped unattended
   against this host's imagent rows.
 
+## Reset vs remove (2026-11-30)
+
+`privacy.rs` now distinguishes the two destructive-looking operations Settings
+keeps separate:
+
+| Operation | Rust | Store effect | Public keys |
+| --- | --- | --- | --- |
+| Deny | `set_grant(service, client, false)` | `auth_value=0`, `auth_reason=3` | `grant:<service>:<client>` = `off` |
+| Ask next time | `reset_client` | `UPDATE access SET auth_value=0, auth_reason=3` (row kept) | `reset:<service>:<client>`, or `grant:…` = `ask` |
+| Remove | `remove_client` | `DELETE FROM access …` (row gone) | `remove:<service>:<client>`, or `grant:…` = `remove` |
+
+Both paths back up the database first and reload `tccd`; system services use the
+privileged `sqlite3` path. Slint renders each client as an `on / off / ask /
+remove` menu so the demo exercises all four operations. This is a demo mapping,
+not Settings' detail-sheet parity; the per-app sheet remains a Slint gap.
+
 ## Golden Gate current-build evidence (2026-11-30)
 
 Host: macOS 27.2.1 (26B131). Code identity:
@@ -173,6 +189,19 @@ locations, not yet two-way Settings proofs.
 (`LimitAdTracking`, `CommunicationSafetySettingsUI`, `InputAccessoriesSettings`,
 `LocationAccessStore`, `CoreAnalytics`): they resolve from the dyld shared
 cache, so symbols come from the appex import list and GhidraVibe dyld import.
+
+### Golden Gate follow-up stores (2026-11-30, second pass)
+
+| Row | Live source | Finding |
+| --- | --- | --- |
+| Sensitive Content Warning | `CommunicationSafetySettingsUI.framework` loctable + `NudityDetectionRootModel.shared`, `nudityDetectionRowEnabled`, `nudityDetectionOnOffLabel` | Not TCC. Localizable text says “enabled by Communication Safety in Screen Time settings.” App/service scopes: Messages, Mail, Photos, FaceTime. The crate reads `screen_time.communication_safety_*`; writes hit the same AMFI-restricted Screen Time entitlement as App & Website Activity. |
+| Background Security Improvements | `SecurityImprovementsExtension.appex`; strings `com.apple.SoftwareUpdate`, `autoUpdateEnabled`, `_ddmEnforcedInstallDate`, `installDidBegin`, `startInstall:`, `fetchInstalledProduct:` | Separate ExtensionKit appex. “Automatically Install” is a Software Update preference; install/remove is a Software Update/`SUUpdateService` flow with restart, not a privacy store. |
+| Privacy Indicators | `SLSAllowPrivacyIndicatorSuppression`, `SLSGetSuppressPrivacyIndicatorOnExternalDisplays`, `SLSSetSuppressPrivacyIndicatorOnExternalDisplays` | SkyLight/WindowServer control for external-display privacy indicators. No matching key found in user or system preference plists on this host; needs a live SkyLight trace. |
+| Accessories | `InputAccessoriesSettings.shared`, `status`, `content`, `available`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Framework-backed connection policy; no on-disk store found. |
+| Apple Intelligence Report | `AppleIntelligenceReporting.framework` | Report-generation framework; no local preference domain found. Treat as a report/handoff surface until a store is proven. |
+| System Extensions | `SystemExtensions.framework` `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | Approval queue lives with `systemextensionsd`; cross-link Login Items & Extensions. |
+
+These are store leads, not writes. None is claimed accepted.
 
 ### Wall
 
