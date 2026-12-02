@@ -149,8 +149,9 @@ Anywhere), **FileVault**, **Lockdown Mode**, **Sensitive Content Warning**,
 **Accessories / Allow accessories to connect / Ask for New Accessories**,
 **Background Security Improvements**, **System Extensions**, **Profiles /
 Show Profiles…**, **Apple Intelligence Report**, **Advanced…**, and
-**Privacy Indicators**. The crate currently covers only Gatekeeper status,
-global Firewall state, FileVault status (GET) and the Lockdown preference.
+**Privacy Indicators**. The crate covers Gatekeeper status, global Firewall
+state, FileVault status (GET), the Lockdown preference, and Background Security
+Improvements.
 
 ### Security store leads (static, Golden Gate)
 
@@ -165,7 +166,7 @@ write path.
 | Sensitive Content Warning | `CommunicationSafetySettingsUI.framework`, `CommunicationTrust.framework`; `PrivacyNudityDetectionService`, `_OBJC_CLASS_$_NudityDetectionPreferencesHelper`, `nudityDetectionFeatureEnabled`, `nudityDetectionRowEnabled` | Communication Safety settings model, not TCC |
 | Accessories | `InputAccessoriesSettings.framework`; `inputAccessories`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Accessory connection policy lives outside TCC |
 | System Extensions | `SystemExtensions.framework`; `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | systemextensionsd approval queue |
-| Background Security Improvements | hosted `SecurityImprovementsExtension.appex` (`com.apple.SecurityImprovements-Settings.extension`); `BackgroundSecurityImprovements`, `_securityImprovementsItem` | separate appex with install/remove/restart states |
+| Background Security Improvements | hosted `SecurityImprovementsExtension.appex` (`com.apple.SecurityImprovements-Settings.extension`); `BackgroundSecurityImprovements`, `_securityImprovementsItem` | `SplatEnabled` in the Software Update system domain (confirmed below) |
 | Location Access Report | `LocationAccessStore.framework`, `CoreLocation`; `CLLocationAccessRecorder`, `_locationAccessRecorder`, `exportLocationAccessActivity:`, `getLocationAccessRecordingIntervalState`, `setLocationAccessRecordAsActiveForDays:completionHandler:`, `LocationAccessReportEnabledChanged` | `LocationAccessStore` + `CLLocationAccessRecorder` |
 | FileVault key store | `SFFileVaultRecoveryKeyStore`, `SFFileVaultRecoveryKeySaveRequest`, `_fileVaultRecoveryKeyStore` | SecurityInterface key store in addition to `fdesetup` |
 | Gatekeeper | `SecAssessmentControl`, `com.apple.security.assessment.UIRecordRejectDidChangeNotification` | assessment UI record; unblock is not just quarantine removal |
@@ -185,6 +186,7 @@ locations, not yet two-way Settings proofs.
 | Gatekeeper source | `/usr/sbin/spctl --status --verbose` | `assessments enabled` + `developer id enabled`; Anywhere = assessments off | `privacy::gatekeeper_source`; `set_gatekeeper_source` only proves `anywhere` / `app-store-and-developers` |
 | iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
 | Sensitive Content Warning | `com.apple.messages.commsafety` (user) | domain exists on this host; key set not yet proven | — |
+| Background Security Improvements | `/Library/Preferences/com.apple.SoftwareUpdate.plist` | `SplatEnabled` boolean (absent = Apple default, enabled); system domain, root-owned | `security_improvements::enabled` / `set_enabled`; verified two-way in Settings |
 
 `SecurityPrivacyExtension` has no on-disk binary for linked private frameworks
 (`LimitAdTracking`, `CommunicationSafetySettingsUI`, `InputAccessoriesSettings`,
@@ -196,7 +198,7 @@ cache, so symbols come from the appex import list and GhidraVibe dyld import.
 | Row | Live source | Finding |
 | --- | --- | --- |
 | Sensitive Content Warning | `CommunicationSafetySettingsUI.framework` loctable + `NudityDetectionRootModel.shared`, `nudityDetectionRowEnabled`, `nudityDetectionOnOffLabel` | Not TCC. Localizable text says “enabled by Communication Safety in Screen Time settings.” App/service scopes: Messages, Mail, Photos, FaceTime. The crate reads `screen_time.communication_safety_*`; writes hit the same AMFI-restricted Screen Time entitlement as App & Website Activity. |
-| Background Security Improvements | `SecurityImprovementsExtension.appex`; strings `com.apple.SoftwareUpdate`, `autoUpdateEnabled`, `_ddmEnforcedInstallDate`, `installDidBegin`, `startInstall:`, `fetchInstalledProduct:` | Separate ExtensionKit appex. “Automatically Install” is a Software Update preference; install/remove is a Software Update/`SUUpdateService` flow with restart, not a privacy store. |
+| Background Security Improvements | `SecurityImprovementsExtension.appex`; `SUOSUSplatController` (`autoUpdateEnabled`, `setAutoUpdate:completion:`, `autoUpdateManaged`) from `OSUpdate.framework` | Confirmed store: `/Library/Preferences/com.apple.SoftwareUpdate.plist` key `SplatEnabled`. Enabling writes it without auth; disabling prompts for an administrator password. Install/remove remains a `SUUpdateService` flow with restart. |
 | Privacy Indicators | `SLSAllowPrivacyIndicatorSuppression`, `SLSGetSuppressPrivacyIndicatorOnExternalDisplays`, `SLSSetSuppressPrivacyIndicatorOnExternalDisplays` | SkyLight/WindowServer control for external-display privacy indicators. No matching key found in user or system preference plists on this host; needs a live SkyLight trace. |
 | Accessories | `InputAccessoriesSettings.shared`, `status`, `content`, `available`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Framework-backed connection policy; no on-disk store found. |
 | Apple Intelligence Report | `AppleIntelligenceReporting.framework` | Report-generation framework; no local preference domain found. Treat as a report/handoff surface until a store is proven. |
@@ -257,6 +259,37 @@ Host baseline was restored (Location Services on, Safari `never`).
 Still open for PS-01/PS-26: System Services detail rows and their conditional
 options, Significant Locations, location history, and the Add (`+`) picker’s
 bundle identity check.
+
+### Background Security Improvements store (2026-12-02)
+
+The privacy root row is a Software Update flag, not a TCC service and not the
+`autoUpdateEnabled` selector the first appex string pass suggested.
+
+| Evidence | Result |
+| --- | --- |
+| `SecurityImprovementsExtension.appex` AX row | switch `AutoUpdateSection`; enabling has no sheet, disabling opens `DisableAutoUpdateConfirmationAlert` (“Turn off Background Security Improvements?”) |
+| Disable confirmation → `SecurityAgent` | “Background Security Improvements is trying to modify your Privacy & Security settings. Enter your password to continue with “Background Security Improvements”.” → disable is administrator-authorized |
+| `defaults write /Library/Preferences/com.apple.SoftwareUpdate SplatEnabled -bool false` + `killall cfprefsd` + reopen pane | `AutoUpdateSection=0`; `SplatEnabled=1` restores `AutoUpdateSection=1` |
+| Settings switch on → store | `SplatEnabled` flips `0 → 1` with no authorization sheet |
+| `ss2 set privacy security-improvements off` → Settings | pane switch `0`; `on` → `1` |
+
+`OSUpdate.framework` (dyld shared cache) confirms the controller:
+`SUOSUSplatController` with `autoUpdateEnabled`, `autoUpdateManaged`,
+`setAutoUpdate:completion:`, plus notification names `AutoUpdateOptIn`,
+`AutoUpdateEnrolled`, `SplatAutoUpdateScheduled`. `SplatEnabled` is the
+persisted flag those selectors read and write.
+
+The crate reads the system domain directly (`defaults read
+/Library/Preferences/com.apple.SoftwareUpdate SplatEnabled`) because
+`CFPreferencesCopyAppValue` on the user domain does not merge it; writes use
+`sudo -n defaults write` followed by `killall cfprefsd`.
+
+**AX note:** the confirmation sheet is a `ViewBridge` remote view. Its
+`Turn Off` button is visible in the host AX tree but
+`AXUIElementPerformAction(kAXPressAction)` returns `-25205`
+(`kAXErrorCannotComplete`). A coordinate click on the button works: it closes
+the sheet and raises the `SecurityAgent` password prompt. Confirm the prompt by
+dumping `SecurityAgent`’s AX tree, not the Settings window.
 
 ### Wall
 

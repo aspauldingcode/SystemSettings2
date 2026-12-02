@@ -1,0 +1,578 @@
+# ss2 recursive view dump
+# label=boot
+# pid=39026
+# time=2026-12-02 09:29:33 +0000
+
+## NSWindow count=1
+
+### WINDOW title= class=SwiftUI.AppKitWindow visible=1 sheet=0
+  VIEW class=_TtGC7SwiftUIP10$1acf637c023AppKitWindowHostingViewGVS_15ModifiedContentGS1_GS1_GVS_P10$1acf39cd417SceneBridgeReaderGVS_16SubscriptionViewGC7Combine18PassthroughSubjectP_Os5Never_V11SettingsApp27SettingsNavigationSplitView__VS7_P10$103182f5823FirstAppearanceModifier_VS7_P10$103182ee425NonBlockingSheetsModifier_VS_12RootModifier__ frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+    VIEW class=_TtGC7SwiftUI22AppKitPlatformViewHostGVS_P10$1acf661f432PlatformViewRepresentableAdaptorVVS_19NavigationSplitCoreP10$1acf5832428NavigationSplitRepresentable__ frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+      VIEW class=NSView frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+        VIEW class=NSSplitView frame=(0.0,0.0 740.0x881.0) hidden=0 ident=Main, SidebarNavigationSplitView
+          VIEW class=_NSSplitViewItemViewWrapper frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+            VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVCVS_19NavigationSplitCoreP10$1acf5821426NavigationSplitCoordinator10ColumnViewGVS_22NavigationPaneModifierVS_21ContainerStyleContext___ frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+              VIEW class=_TtGC7SwiftUI22AppKitPlatformViewHostGVS_P10$1acf661f432PlatformViewRepresentableAdaptorV8Settings40_SettingsHostViewControllerRepresentable__ frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+                VIEW class=_EXHostView frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+                  VIEW class=NSRemoteView frame=(0.0,0.0 740.0x881.0) hidden=0 ident=
+          VIEW class=NSTitlebarBackgroundView frame=(0.0,0.0 232.0x52.0) hidden=0 ident=
+          VIEW class=NSTitlebarBackgroundView frame=(232.0,0.0 508.0x52.0) hidden=0 ident=
+            VIEW class=NSScrollPocket frame=(0.0,0.0 508.0x52.0) hidden=0 ident=
+              VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PocketMask frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                  VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=1 ident=shapeView
+              VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PocketBlur frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PortalView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+              VIEW class=NSHardPocketView frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                VIEW class=_TtC6AppKitP33_EC3F85FAB7755D56E669206D2B17725B26_NSLayerBasedFillColorView frame=(0.0,0.0 0.0x1.0) hidden=0 ident=
+              VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B19LuminanceAdjustment frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                  VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                    VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B12BackdropView frame=(0.0,0.0 0.0x0.0) hidden=1 ident=backgroundReplay
+                    VIEW class=_NSScrollViewContentBackgroundView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=backgroundColorReplay
+                      VIEW class=NSVisualEffectView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                  VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                    VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=darkeningView
+                    VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=lighteningView
+                VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PortalView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+          VIEW class=_NSSplitViewShadowView frame=(232.0,0.0 12.0x881.0) hidden=0 ident=
+          VIEW class=_NSSplitViewItemViewWrapper frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+            VIEW class=NSGlassEffectView frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+              VIEW class=_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16417ContentHolderView frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+                VIEW class=NSView frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+                  VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVCVS_19NavigationSplitCoreP10$1acf5821426NavigationSplitCoordinator10ColumnViewGVS_22NavigationPaneModifierVS_19SidebarStyleContext___ frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+                    VIEW class=_TtGC7SwiftUI22AppKitPlatformViewHostGVS_24OutlineListRepresentableGOS_19SelectionManagerBoxO11SettingsApp33SettingsSidebarListItemIdentifier___ frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+                      VIEW class=SwiftUI.ListCoreScrollView frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+                        VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B12BackdropView frame=(0.0,0.0 232.0x98.0) hidden=0 ident=Background source for 0x0000007bef2bde00
+                        VIEW class=SwiftUI.ListCoreClipView frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+                          VIEW class=SwiftUI.SwiftUIOutlineListView frame=(0.0,0.0 232.0x1177.0) hidden=0 ident= enabled=1
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,0.0 232.0x46.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x46.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x46.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x46.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,46.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,136.0 232.0x0.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x0.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableHeaderView frame=(14.0,0.0 216.0x0.0) hidden=0 ident=ListHeader
+                                VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_24HeaderForSectionModifier__ frame=(0.0,0.0 216.0x0.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,136.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,168.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,200.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,232.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,264.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,309.0 232.0x0.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x0.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableHeaderView frame=(14.0,0.0 216.0x0.0) hidden=0 ident=ListHeader
+                                VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_24HeaderForSectionModifier__ frame=(0.0,0.0 216.0x0.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,309.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=NSVisualEffectView frame=(10.0,0.0 212.0x32.0) hidden=0 ident=
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,341.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,373.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,405.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,437.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,469.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,501.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,533.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,565.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,610.0 232.0x0.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x0.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableHeaderView frame=(14.0,0.0 216.0x0.0) hidden=0 ident=ListHeader
+                                VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_24HeaderForSectionModifier__ frame=(0.0,0.0 216.0x0.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,610.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,642.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,674.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,706.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,751.0 232.0x0.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x0.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableHeaderView frame=(14.0,0.0 216.0x0.0) hidden=0 ident=ListHeader
+                                VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_24HeaderForSectionModifier__ frame=(0.0,0.0 216.0x0.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,751.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,783.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,91.0 232.0x32.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x32.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableCellView frame=(16.0,0.0 200.0x32.0) hidden=0 ident=ListCell
+                                VIEW class=_TtGC7SwiftUI15CellHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_19CellContentModifier__ frame=(0.0,0.0 200.0x32.0) hidden=0 ident=
+                            VIEW class=SwiftUI.ListTableRowView frame=(0.0,91.0 232.0x0.0) hidden=0 ident=ListRow
+                              VIEW class=_NSTableRowSeparatorDrawingView frame=(0.0,0.0 232.0x0.0) hidden=0 ident=
+                              VIEW class=SwiftUI.ListTableHeaderView frame=(14.0,0.0 216.0x0.0) hidden=0 ident=ListHeader
+                                VIEW class=_TtGC7SwiftUI13NSHostingViewGVS_15ModifiedContentVS_14_ViewList_ViewVS_24HeaderForSectionModifier__ frame=(0.0,0.0 216.0x0.0) hidden=0 ident=
+                        VIEW class=NSScrollPocket frame=(0.0,0.0 232.0x98.0) hidden=0 ident=
+                          VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PocketMask frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                            VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                              VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=1 ident=shapeView
+                          VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PocketBlur frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                            VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PortalView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                          VIEW class=NSHardPocketView frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                            VIEW class=_TtC6AppKitP33_EC3F85FAB7755D56E669206D2B17725B26_NSLayerBasedFillColorView frame=(0.0,0.0 0.0x1.0) hidden=0 ident=
+                          VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B19LuminanceAdjustment frame=(0.0,0.0 0.0x0.0) hidden=1 ident=
+                            VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                              VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                                VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B12BackdropView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=backgroundReplay
+                                VIEW class=_NSScrollViewContentBackgroundView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=backgroundColorReplay
+                              VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                                VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=darkeningView
+                                VIEW class=NSView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=lighteningView
+                            VIEW class=_TtCC6AppKit14NSScrollPocketP33_EC3F85FAB7755D56E669206D2B17725B10PortalView frame=(0.0,0.0 0.0x0.0) hidden=0 ident=
+                        VIEW class=NSScroller frame=(215.0,98.0 17.0x783.0) hidden=0 ident= enabled=1
+                  VIEW class=_NSSplitViewItemAccessoryViewWrapper frame=(0.0,783.0 232.0x46.0) hidden=0 ident=
+                    VIEW class=NSSplitViewItemAccessoryClipView frame=(0.0,0.0 232.0x46.0) hidden=0 ident=
+                      VIEW class=NSTitlebarSeparatorView frame=(2.0,45.0 228.0x1.0) hidden=1 ident=
+                      VIEW class=NSView frame=(0.0,0.0 232.0x46.0) hidden=0 ident=
+                        VIEW class=_TtGC7SwiftUI13NSHostingViewVVS_24AppKitSearchFieldAdaptorP10$1acfa2ac421NavigationSearchField_ frame=(10.0,9.0 212.0x28.0) hidden=0 ident=
+                          VIEW class=_TtGC7SwiftUI22AppKitPlatformViewHostGVS_P10$1acf4f71832PlatformViewRepresentableAdaptorVS_24AppKitSearchFieldAdaptor__ frame=(0.0,0.0 212.0x28.0) hidden=0 ident=
+                            VIEW class=SwiftUI.AppKitSearchField frame=(0.0,0.0 212.0x28.0) hidden=0 ident= enabled=1
+                              VIEW class=_TtGC6AppKit18_NSCoreHostingViewVS_17AppKitSearchField_ frame=(0.0,0.0 212.0x28.0) hidden=0 ident=
+                                VIEW class=_TtGC6AppKit22NSCorePlatformViewHostGVS_32PlatformViewRepresentableAdaptorVVS_P10$19cd08c2426SearchFieldAccessoryButton39SearchFieldAccessoryButtonRepresentable__ frame=(3.0,0.5 25.0x28.0) hidden=0 ident=
+                                  VIEW class=NSButton frame=(0.0,-2.5 25.5x34.0) hidden=0 ident= enabled=1 button=search state=0
+                                    VIEW class=NSButtonImageView frame=(5.0,9.5 16.0x15.0) hidden=0 ident=
+                                VIEW class=_TtGC6AppKit22NSCorePlatformViewHostGVS_32PlatformViewRepresentableAdaptorVVS_P10$19cd08c2426SearchFieldAccessoryButton39SearchFieldAccessoryButtonRepresentable__ frame=(204.5,10.0 15.0x9.0) hidden=0 ident=
+                                  VIEW class=_NSSearchFieldClearButton frame=(0.0,-3.0 15.0x15.0) hidden=1 ident= enabled=1 state=1
+                                    VIEW class=NSButtonImageView frame=(0.0,0.0 15.0x15.0) hidden=0 ident=
+                              VIEW class=AppKit.NSSimpleLabel frame=(26.0,6.0 180.0x20.0) hidden=0 ident=
+              VIEW class=_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$19ccf9b508RootView_ frame=(0.0,0.0 232.0x881.0) hidden=0 ident=
+          VIEW class=NSSplitDividerView frame=(231.5,0.0 0.5x881.0) hidden=0 ident=
+          VIEW class=_NSSplitViewCollapsedInteractionsView frame=(0.0,0.0 15.0x881.0) hidden=0 ident=
+          VIEW class=_NSSplitViewCollapsedInteractionsView frame=(725.0,0.0 15.0x881.0) hidden=0 ident=
+
+# view_nodes=190
+
+## Accessibility tree
+AX role=AXApplication title=System Settings
+  AX role=AXWindow subrole=AXStandardWindow title= id=Main
+    AX role=AXGroup subrole=AXHostingView
+      AX role=AXSplitGroup id=Main, SidebarNavigationSplitView
+        AX role=AXGroup subrole=AXHostingView
+          AX role=AXScrollArea
+            AX role=AXOutline desc=Sidebar id=com.apple.settings.sidebar.collectionView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Alex Spaulding, Apple Account id=com.apple.systempreferences.AppleIDSettings*AppleIDSettings
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Family id=com.apple.settings.family
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton value=1 desc=Software Update Available id=com.apple.settings.followUpItemDirectLoadSystemSettingsExtension.FOLLOWUP_SINGLE_ACTION_com.apple.SoftwareUpdateServices.followup:com.apple.Software-Update-Settings.extension.com.apple.Software-Update-Settings.extension
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Wi-Fi id=com.apple.settings.wifi
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Bluetooth id=com.apple.settings.bluetooth
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Network id=com.apple.settings.network
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=VPN id=com.apple.settings.vpn
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Battery id=com.apple.settings.battery
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=General id=com.apple.settings.general
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Accessibility id=com.apple.settings.accessibility
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Appearance id=com.apple.settings.appearance
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Desktop & Dock id=com.apple.settings.desktopAndDock
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Displays id=com.apple.settings.displayAndBrightness
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Menu Bar id=com.apple.settings.controlCenter
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Siri id=com.apple.settings.siri
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Spotlight id=com.apple.settings.search
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Wallpaper id=com.apple.settings.wallpaper
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Notifications id=com.apple.settings.notifications
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Sound id=com.apple.settings.sounds
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Focus id=com.apple.settings.focus
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Screen Time id=com.apple.settings.screenTime
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Lock Screen id=com.apple.settings.lockScreen
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Privacy & Security id=com.apple.settings.privacyAndSecurity
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Touch ID & Password id=com.apple.settings.passcodeAndBiometrics
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Users & Groups id=com.apple.settings.usersAndGroups
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Game Center id=com.apple.settings.gameCenter
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=iCloud id=com.apple.settings.iCloud
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Internet Accounts id=com.apple.settings.internetAccounts
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Wallet & Apple Pay id=com.apple.settings.walletAndApplePay
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXGroup subrole=AXHostingView
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Keyboard id=com.apple.settings.keyboard
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Trackpad id=com.apple.settings.trackpad
+              AX role=AXRow subrole=AXOutlineRow
+                AX role=AXCell
+                  AX role=AXButton desc=Printers & Scanners id=com.apple.settings.printerAndScanner
+              AX role=AXColumn id=ListColumn
+            AX role=AXScrollBar value=0
+              AX role=AXValueIndicator value=0
+              AX role=AXButton subrole=AXIncrementArrow
+              AX role=AXButton subrole=AXDecrementArrow
+              AX role=AXButton subrole=AXIncrementPage
+              AX role=AXButton subrole=AXDecrementPage
+        AX role=AXGroup subrole=AXHostingView
+          AX role=AXTextField subrole=AXSearchField
+            AX role=AXButton title= desc=Search
+        AX role=AXSplitter value=231.5
+        AX role=AXGroup subrole=AXHostingView
+          AX role=AXGroup subrole=AXHostingView
+            AX role=AXScrollArea
+              AX role=AXButton id=com.apple.systempreferences.general.featureDescription
+                AX role=AXStaticText value=General
+                AX role=AXStaticText value=Manage your overall setup and preferences for Mac, such as software updates, device language, AirDrop, and more.
+              AX role=AXGroup
+                AX role=AXButton desc=About id=com.apple.systempreferences.general.about
+                AX role=AXButton desc=Software Update id=com.apple.systempreferences.general.softwareUpdate
+                AX role=AXButton desc=Storage id=com.apple.systempreferences.general.storage
+              AX role=AXGroup
+                AX role=AXButton desc=AppleCare & Warranty id=com.apple.systempreferences.general.appleCareAndWarranty
+              AX role=AXGroup
+                AX role=AXButton desc=AirDrop & Continuity id=com.apple.systempreferences.general.airDropAndHandoff
+              AX role=AXGroup
+                AX role=AXButton desc=AutoFill & Passwords id=com.apple.systempreferences.general.passwords
+                AX role=AXButton desc=Date & Time id=com.apple.systempreferences.general.dateAndTime
+                AX role=AXButton desc=Language & Region id=com.apple.systempreferences.general.languageAndRegion
+                AX role=AXButton desc=Login Items & Extensions id=com.apple.systempreferences.general.loginItems
+                AX role=AXButton desc=Sharing id=com.apple.systempreferences.general.sharing
+                AX role=AXButton desc=Startup Disk id=com.apple.systempreferences.general.startupDisk
+                AX role=AXButton desc=Time Machine id=com.apple.systempreferences.general.timeMachine
+              AX role=AXGroup
+                AX role=AXButton desc=Device Management id=com.apple.systempreferences.general.deviceManagement
+              AX role=AXGroup
+                AX role=AXButton desc=Transfer or Reset id=com.apple.systempreferences.general.transferOrReset
+              AX role=AXScrollBar value=0
+                AX role=AXValueIndicator value=0
+                AX role=AXButton subrole=AXIncrementArrow
+                AX role=AXButton subrole=AXDecrementArrow
+                AX role=AXButton subrole=AXIncrementPage
+                AX role=AXButton subrole=AXDecrementPage
+    AX role=AXToolbar
+      AX role=AXGroup
+        AX role=AXGroup
+          AX role=AXMenuButton subrole=AXSegment desc=Go Back id=chevron.backward
+          AX role=AXMenuButton subrole=AXSegment desc=Go Forward id=chevron.forward
+    AX role=AXButton subrole=AXCloseButton
+    AX role=AXButton subrole=AXZoomButton
+      AX role=AXGroup
+    AX role=AXButton subrole=AXMinimizeButton
+    AX role=AXStaticText
+  AX role=AXMenuBar
+    AX role=AXMenuBarItem title=Apple
+      AX role=AXMenu
+        AX role=AXMenuItem title=About This Mac id=_aboutThisMacRequested:
+        AX role=AXMenuItem title=System Information id=_systemInformationRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=System Settings…, 1 update id=_systemSettingsRequested:
+        AX role=AXMenuItem title=App Store…, 2 updates id=_appStoreRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Recent Items id=_recentsRequested:
+          AX role=AXMenu
+            AX role=AXMenuItem title=Applications
+            AX role=AXMenuItem title=Dictionary id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Dictionary” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=GhidraVibe id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “GhidraVibe” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=System Settings id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “System Settings” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=UIKitCompatibility id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “UIKitCompatibility” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Documents
+            AX role=AXMenuItem title=apple-sharpener id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “apple-sharpener” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=canvas-light@2x.png id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “canvas-light@2x.png” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=deepseek-harness-0.2.2-rc.5-mac-arm64.dmg id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “deepseek-harness-0.2.2-rc.5-mac-arm64.dmg” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=exact-Wawona-xcode27-and-1-more-workspace.code-workspace id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “exact-Wawona-xcode27-and-1-more-workspace.code-workspace” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=opencode-desktop-mac-arm64.dmg id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “opencode-desktop-mac-arm64.dmg” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=PositEdit id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “PositEdit” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=RocketLeague-Hackathon-FilmCraft id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “RocketLeague-Hackathon-FilmCraft” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=wawona-watchos.png id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “wawona-watchos.png” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Wawona-xcode27-exact-workspace.code-workspace id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Wawona-xcode27-exact-workspace.code-workspace” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=Whisperer id=_recentItemRequested:
+            AX role=AXMenuItem title=Show “Whisperer” in Finder id=_recentItemRequested:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Servers
+            AX role=AXMenuItem title=Macintosh HD id=_recentItemRequested:
+            AX role=AXMenuItem title=OrbStack id=_recentItemRequested:
+            AX role=AXMenuItem title=OrbStack id=_recentItemRequested:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Clear Menu id=_clearRecentItemsRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Force Quit… id=_forceQuitPanelRequested:
+        AX role=AXMenuItem title=Force Quit System Settings id=_forceQuitRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Sleep id=_sleepRequested:
+        AX role=AXMenuItem title=Restart… id=_restartRequested:
+        AX role=AXMenuItem title=Restart id=_restartNowRequested:
+        AX role=AXMenuItem title=Shut Down… id=_shutDownRequested:
+        AX role=AXMenuItem title=Shut Down id=_shutDownNowRequested:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Lock Screen id=_lockScreenRequested:
+        AX role=AXMenuItem title=Log Out 8amps… id=_logOutRequested:
+        AX role=AXMenuItem title=Log Out 8amps id=_logOutNowRequested:
+        AX role=AXMenuItem title=
+    AX role=AXMenuBarItem title=System Settings
+      AX role=AXMenu
+        AX role=AXMenuItem title=About System Settings id=orderFrontStandardAboutPanel:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Services
+          AX role=AXMenu
+            AX role=AXMenuItem title=Activity Monitor id=_processRequest:
+            AX role=AXMenuItem title=Allocations & Leaks id=_processRequest:
+            AX role=AXMenuItem title=File Activity id=_processRequest:
+            AX role=AXMenuItem title=System Trace id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Active Application id=_processRequest:
+            AX role=AXMenuItem title=Time Profile App Under Mouse id=_processRequest:
+            AX role=AXMenuItem title=Time Profile Entire System id=_processRequest:
+            AX role=AXMenuItem title=Toggle Instruments Recording id=_processRequest:
+            AX role=AXMenuItem title=Services Settings… id=_configureServicesMenu:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Hide System Settings id=hide:
+        AX role=AXMenuItem title=Hide Others id=hideOtherApplications:
+        AX role=AXMenuItem title=Show All id=unhideAllApplications:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Quit System Settings id=terminate:
+    AX role=AXMenuBarItem title=Edit
+      AX role=AXMenu
+        AX role=AXMenuItem title=Undo id=undo:
+        AX role=AXMenuItem title=Redo id=redo:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Cut id=cut:
+        AX role=AXMenuItem title=Copy id=copy:
+        AX role=AXMenuItem title=Paste id=paste:
+        AX role=AXMenuItem title=Delete id=delete:
+        AX role=AXMenuItem title=Select All id=selectAll:
+        AX role=AXMenuItem title= id=_NSMenuItemLegacyWritingToolsSeparatorIdentifier
+        AX role=AXMenuItem title=Writing Tools id=__NSTextViewContextSubmenuIdentifierWritingTools
+          AX role=AXMenu
+            AX role=AXMenuItem title=Show Writing Tools id=showWritingTools:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Proofread id=showWritingTools:
+            AX role=AXMenuItem title=Rewrite id=showWritingTools:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Make Friendly id=showWritingTools:
+            AX role=AXMenuItem title=Make Professional id=showWritingTools:
+            AX role=AXMenuItem title=Make Concise id=showWritingTools:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Summarize id=showWritingTools:
+            AX role=AXMenuItem title=Create Key Points id=showWritingTools:
+            AX role=AXMenuItem title=Make List id=showWritingTools:
+            AX role=AXMenuItem title=Make Table id=showWritingTools:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Compose… id=showWritingTools:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=AutoFill id=_NSMenuItemAutoFillIdentifier
+          AX role=AXMenu
+            AX role=AXMenuItem title=Contact… id=_handleInsertFromContactsCommand:
+            AX role=AXMenuItem title=Passwords… id=_handleInsertFromPasswordsCommand:
+            AX role=AXMenuItem title=Credit Card… id=_handleInsertFromCreditCardsCommand:
+        AX role=AXMenuItem title=Start Dictation id=startDictation:
+        AX role=AXMenuItem title=Emoji & Symbols id=orderFrontCharacterPalette:
+    AX role=AXMenuBarItem title=View
+      AX role=AXMenu
+        AX role=AXMenuItem title=Back
+        AX role=AXMenuItem title=Forward
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Search id=menuAction:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Enter Full Screen id=toggleFullScreen:
+    AX role=AXMenuBarItem title=Window
+      AX role=AXMenu
+        AX role=AXMenuItem title=Close id=performClose:
+        AX role=AXMenuItem title=Close All id=closeAll:
+        AX role=AXMenuItem title=Minimize id=performMiniaturize:
+        AX role=AXMenuItem title=Minimize All id=miniaturizeAll:
+        AX role=AXMenuItem title=Zoom id=performZoom:
+        AX role=AXMenuItem title=Zoom All id=zoomAll:
+        AX role=AXMenuItem title=Fill id=_zoomFill:
+        AX role=AXMenuItem title=Center id=_zoomCenter:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Move & Resize
+          AX role=AXMenu
+            AX role=AXMenuItem title=Halves
+            AX role=AXMenuItem title=Left id=_zoomLeft:
+            AX role=AXMenuItem title=Right id=_zoomRight:
+            AX role=AXMenuItem title=Top id=_zoomTop:
+            AX role=AXMenuItem title=Bottom id=_zoomBottom:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Quarters
+            AX role=AXMenuItem title=Top Left id=_zoomTopLeft:
+            AX role=AXMenuItem title=Top Right id=_zoomTopRight:
+            AX role=AXMenuItem title=Bottom Left id=_zoomBottomLeft:
+            AX role=AXMenuItem title=Bottom Right id=_zoomBottomRight:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Arrange
+            AX role=AXMenuItem title=Left & Right id=_zoomLeftAndRight:
+            AX role=AXMenuItem title=Left & Quarters id=_zoomLeftThreeUp:
+            AX role=AXMenuItem title=Right & Left id=_zoomRightAndLeft:
+            AX role=AXMenuItem title=Right & Quarters id=_zoomRightThreeUp:
+            AX role=AXMenuItem title=Top & Bottom id=_zoomTopAndBottom:
+            AX role=AXMenuItem title=Top & Quarters id=_zoomTopThreeUp:
+            AX role=AXMenuItem title=Bottom & Top id=_zoomBottomAndTop:
+            AX role=AXMenuItem title=Bottom & Quarters id=_zoomBottomThreeUp:
+            AX role=AXMenuItem title=Quarters id=_zoomQuarters:
+            AX role=AXMenuItem title=
+            AX role=AXMenuItem title=Return to Previous Size id=_zoomUntile:
+        AX role=AXMenuItem title=Full Screen Tile
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=Bring All to Front id=arrangeInFront:
+        AX role=AXMenuItem title=Arrange in Front id=alternateArrangeInFront:
+        AX role=AXMenuItem title=Remove Window from Set id=_removeWindowFromStageManagerSet:
+    AX role=AXMenuBarItem title=Help
+      AX role=AXMenu
+        AX role=AXMenuItem title=System Settings Help id=showHelp:
+        AX role=AXMenuItem title=Mac User Guide id=menuAction:
+        AX role=AXMenuItem title=
+        AX role=AXMenuItem title=User Manual id=menuAction:
+        AX role=AXMenuItem title=macOS Support id=menuAction:
+        AX role=AXMenuItem title=MacBook Air Specifications id=menuAction:
+        AX role=AXMenuItem title=Hardware Support id=menuAction:
+
+# ax_nodes=374

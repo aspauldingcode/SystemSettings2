@@ -144,7 +144,8 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 37 | Request lifecycle | Denied-row heuristic | Real pending state, prompting, routing and return-to-app |
 | 38 | Backend correctness | User/system split, backup, tccd reload | Schema/version detection, transactions, WAL-safe backup, code-requirement identity, cache invalidation |
 | 39 | Managed / restricted | None | Profile/MDM decisions, blocked writes, standard/admin users, SIP states |
-| 40 | New Golden Gate categories | Resources identified | Location Access Report, Privacy Indicators, Background Security Improvements, Apple Intelligence Report, Profiles/Extension rows |
+| 40 | New Golden Gate categories | Resources identified | Location Access Report, Privacy Indicators, Apple Intelligence Report, Profiles/Extension rows |
+| 41 | Background Security Improvements | `SplatEnabled` in `/Library/Preferences/com.apple.SoftwareUpdate` read/write; `ss2`/Slint toggle | Authenticated disable end-to-end, managed/DDM state, install/rollback progress, restart behavior |
 
 ## Golden Gate deltas found in shipped resources
 
@@ -158,8 +159,9 @@ pane and one report service:
 
 Security labels present in `Localizable.loctable` but not implemented:
 Sensitive Content Warning, Accessories / Allow accessories to connect / Ask for
-New Accessories, Background Security Improvements, System Extensions, Profiles,
-Apple Intelligence Report, Advanced…, Privacy Indicators.
+New Accessories, System Extensions, Profiles, Apple Intelligence Report,
+Advanced…, Privacy Indicators. Background Security Improvements is implemented
+as PS-41 (`SplatEnabled`).
 
 Live English labels and per-category flags (`requiresAdmin`,
 `supportsAddDeleteAction`, `extensionID`) are recorded in

@@ -35,6 +35,7 @@ pub mod printers;
 pub mod privacy;
 pub mod profiles;
 pub mod screen_time;
+pub mod security_improvements;
 mod sharing;
 pub mod sharing_pane;
 pub mod sidebar;

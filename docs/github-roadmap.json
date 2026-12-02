@@ -57,7 +57,7 @@
     {
       "id": "GG-05",
       "title": "Golden Gate 05 — Privacy & Security",
-      "scope": "All 40 Privacy & Security categories and cross-cutting requirements.",
+      "scope": "All 41 Privacy & Security categories and cross-cutting requirements.",
       "depends_on": [
         "GG-00",
         "GG-01"
@@ -1314,6 +1314,18 @@
       "section": "privacy",
       "issue": 147,
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/147",
+      "state": "open",
+      "state_reason": null
+    },
+    {
+      "id": "PS-41",
+      "title": "[Golden Gate][PS-41] Background Security Improvements",
+      "scope": "Prove SplatEnabled in the Software Update system domain through Rust, ss2 and Slint; complete authenticated disable, managed/DDM state, install/rollback progress and restart behavior.",
+      "milestone": "GG-05",
+      "kind": "privacy",
+      "section": "privacy",
+      "issue": 155,
+      "url": "https://github.com/aspauldingcode/SystemSettings2/issues/155",
       "state": "open",
       "state_reason": null
     },

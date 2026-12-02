@@ -232,6 +232,56 @@ static void CFPreferencesSetAppValue_hook(CFStringRef key, CFTypeRef value,
 
 DYLD_INTERPOSE(CFPreferencesSetAppValue_hook, CFPreferencesSetAppValue);
 
+static void log_pref_value(CFStringRef key, CFTypeRef value) {
+  char msg[512];
+  char kbuf[128] = {0};
+  if (key) CFStringGetCString(key, kbuf, sizeof(kbuf), kCFStringEncodingUTF8);
+  if (value && CFGetTypeID(value) == CFBooleanGetTypeID()) {
+    snprintf(msg, sizeof(msg), "pref key=%s value=%d", kbuf, CFBooleanGetValue(value) ? 1 : 0);
+  } else {
+    snprintf(msg, sizeof(msg), "pref key=%s value=%@", kbuf, value);
+  }
+  log_line(msg);
+}
+
+static void CFPreferencesSetValue_hook(CFStringRef key, CFTypeRef value,
+                                       CFStringRef applicationID,
+                                       CFStringRef userName, CFStringRef hostName) {
+  log_pref_value(key, value);
+  CFPreferencesSetValue(key, value, applicationID, userName, hostName);
+}
+
+DYLD_INTERPOSE(CFPreferencesSetValue_hook, CFPreferencesSetValue);
+
+static void CFPreferencesSetMultiple_hook(CFDictionaryRef keysToSet,
+                                          CFArrayRef keysToRemove,
+                                          CFStringRef applicationID,
+                                          CFStringRef userName,
+                                          CFStringRef hostName) {
+  char msg[256];
+  char abuf[128] = {0};
+  if (applicationID)
+    CFStringGetCString(applicationID, abuf, sizeof(abuf), kCFStringEncodingUTF8);
+  snprintf(msg, sizeof(msg), "pref set-multiple app=%s keys=%ld remove=%ld", abuf,
+           keysToSet ? (long)CFDictionaryGetCount(keysToSet) : 0L,
+           keysToRemove ? (long)CFArrayGetCount(keysToRemove) : 0L);
+  log_line(msg);
+  if (keysToSet) {
+    CFIndex n = CFDictionaryGetCount(keysToSet);
+    const void **keys = calloc((size_t)n, sizeof(void *));
+    const void **values = calloc((size_t)n, sizeof(void *));
+    CFDictionaryGetKeysAndValues(keysToSet, keys, values);
+    for (CFIndex i = 0; i < n; i++) {
+      log_pref_value((CFStringRef)keys[i], (CFTypeRef)values[i]);
+    }
+    free(keys);
+    free(values);
+  }
+  CFPreferencesSetMultiple(keysToSet, keysToRemove, applicationID, userName, hostName);
+}
+
+DYLD_INTERPOSE(CFPreferencesSetMultiple_hook, CFPreferencesSetMultiple);
+
 __attribute__((constructor)) static void ss2_init(void) {
   char msg[256];
   snprintf(msg, sizeof(msg), "ss2-hook loaded pid=%d arm64e", getpid());

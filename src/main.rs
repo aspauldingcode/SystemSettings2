@@ -1674,6 +1674,19 @@ fn privacy_fields() -> Vec<LiveField> {
     ));
     fields.push(row(
         "Security",
+        "Background Security Improvements",
+        "security-improvements",
+        on_off(Some(
+            status
+                .as_ref()
+                .map(|value| value.security_improvements)
+                .unwrap_or(true),
+        )),
+        Kind::Toggle,
+        "Install security improvements without waiting for a full macOS update.",
+    ));
+    fields.push(row(
+        "Security",
         "Open Anyway",
         "unblock",
         "",

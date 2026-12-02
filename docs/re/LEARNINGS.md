@@ -425,3 +425,30 @@ CircleCache. `~/Library/Caches/com.apple.findmy.fmfcore/FriendCacheData.data`
 is `signature` + `encryptedData`. Member title is
 `FAMILY_MEMBER_ME_MARKER_FORMAT` (`%@ (You)`), not first+last.
 Invite / purchase / location writes are XPC — GET only this pass.
+
+---
+
+## 16. Background Security Improvements is a Software Update flag
+
+The appex strings said `com.apple.SoftwareUpdate` and `autoUpdateEnabled`,
+so the first pass looked for that key in the user and system domains. It is
+not there. The persisted flag is **`SplatEnabled`** in
+`/Library/Preferences/com.apple.SoftwareUpdate.plist`, and the controller is
+`SUOSUSplatController` in the dyld-shared-cache `OSUpdate.framework`
+(`autoUpdateEnabled`, `autoUpdateManaged`, `setAutoUpdate:completion:`).
+
+`CFPreferencesCopyAppValue` on `com.apple.SoftwareUpdate` does not merge the
+any-user `/Library/Preferences` value, so read the system domain explicitly:
+`defaults read /Library/Preferences/com.apple.SoftwareUpdate SplatEnabled`.
+Write with `sudo -n defaults write … -bool` and `killall cfprefsd`; a pane
+relaunch then shows the change. Enabling is unauthenticated. Disabling raises
+`DisableAutoUpdateConfirmationAlert`, then `SecurityAgent` (“Background
+Security Improvements is trying to modify your Privacy & Security settings.”).
+
+AX lesson: the confirmation sheet is a `ViewBridge` remote view. Its
+`Turn Off` button is in the host AX tree with `AXEnabled=true`, but
+`AXUIElementPerformAction(kAXPressAction)` returns `-25205`. A real
+`CGEvent` click at the button center works and raises `SecurityAgent`. The
+Settings sheet closes while authorization is pending, so the switch staying
+put is not proof the action was lost — check `pgrep -x SecurityAgent` and dump
+that process’s AX tree.

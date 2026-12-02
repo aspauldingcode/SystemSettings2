@@ -427,6 +427,10 @@ pub struct PrivacyStatus {
     pub location_enabled: Option<bool>,
     /// Per-app Location Services rows from `locationd` `clients.plist`.
     pub location_clients: Vec<crate::location::Client>,
+    /// Background Security Improvements (`SplatEnabled`, Software Update
+    /// domain). Enabling is unauthenticated in Settings; disabling prompts for
+    /// an administrator password.
+    pub security_improvements: bool,
 }
 
 /// Golden Gate Analytics & Improvements store. `crashreporterd` writes
@@ -743,6 +747,7 @@ pub fn get() -> Result<PrivacyStatus> {
         location_access_days: location_access_days(),
         location_enabled: crate::location::global_enabled(),
         location_clients: crate::location::clients().unwrap_or_default(),
+        security_improvements: crate::security_improvements::enabled(),
     })
 }
 
@@ -1096,6 +1101,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             crate::location::set_global_enabled(matches!(next, "on" | "allow" | "1" | "true"))
         }
         "location-add" => crate::location::add_client(next),
+        "security-improvements" => crate::security_improvements::set_enabled(matches!(
+            next,
+            "on" | "allow" | "1" | "true"
+        )),
         "gatekeeper-source" => set_gatekeeper_source(next),
         "advertising-personalized" => {
             set_personalized_ads(matches!(next, "on" | "allow" | "1" | "true"))

@@ -19,6 +19,7 @@ func axChildren(_ el: AXUIElement) -> [AXUIElement] {
     kAXWindowsAttribute as CFString,
     "AXChildrenInNavigationOrder" as CFString,
     "AXContents" as CFString,
+    "AXSheets" as CFString,
   ] {
     if let kids = axAttr(el, name) as? [AXUIElement] {
       for kid in kids where !out.contains(where: { CFEqual($0, kid) }) {
@@ -99,6 +100,27 @@ guard let target = find(app, role: role, needle: needle, depth: 0, count: &count
 }
 let err = AXUIElementPerformAction(target, kAXPressAction as CFString)
 if err != .success {
+  // Remote-view proxies often reject AXPress. Fall back to a real click at
+  // the element's center, which the hosting view routes to the extension.
+  var point = CGPoint.zero
+  var size = CGSize.zero
+  if let value = axAttr(target, kAXPositionAttribute as CFString) {
+    AXValueGetValue(value as! AXValue, .cgPoint, &point)
+  }
+  if let value = axAttr(target, kAXSizeAttribute as CFString) {
+    AXValueGetValue(value as! AXValue, .cgSize, &size)
+  }
+  if size.width > 0, size.height > 0 {
+    let center = CGPoint(x: point.x + size.width / 2, y: point.y + size.height / 2)
+    let source = CGEventSource(stateID: .hidSystemState)
+    CGEvent(mouseEventSource: source, mouseType: .mouseMoved, mouseCursorPosition: center, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(80_000)
+    CGEvent(mouseEventSource: source, mouseType: .leftMouseDown, mouseCursorPosition: center, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(80_000)
+    CGEvent(mouseEventSource: source, mouseType: .leftMouseUp, mouseCursorPosition: center, mouseButton: .left)?.post(tap: .cghidEventTap)
+    print("clicked \(role) \(needle) at \(Int(center.x)),\(Int(center.y))")
+    exit(0)
+  }
   fputs("press failed: \(err.rawValue)\n", stderr)
   exit(4)
 }

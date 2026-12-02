@@ -1434,6 +1434,15 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 if status.firewall { "on" } else { "off" },
             );
             print_one(
+                "security-improvements",
+                key,
+                if status.security_improvements {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            print_one(
                 "filevault",
                 key,
                 if status.filevault { "on" } else { "off" },
