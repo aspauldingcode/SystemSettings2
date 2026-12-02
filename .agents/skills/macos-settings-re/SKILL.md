@@ -173,6 +173,7 @@ recycle the extension.
 | AX dump empty / only `AXWindows` | Settings was not frontmost; a background app reports no children | `open -a "System Settings"` first, then dump. Traverse `AXWindows` / `AXChildrenInNavigationOrder` / `AXContents`. `ss2-ax-dump.swift` does this; `ss2-ax-press.swift 'AXButton|id'` presses by role + id/desc |
 | SwiftUI dump has no English labels | Only class names / frames printed | `SS2SwiftUIDump.swift` prints `axlabel` / `axvalue` / `tip`; use them for Settings English, not guessed copy |
 | Frida ready, no hits | stdin EOF | `sleep 86400 \| frida` or `--eternalize` |
+| GhidraVibe `dyld_import_image` succeeds but returns `loaded=false` / `open_program` says GUI-only | Imported program is in a separate headless project; the compatibility bridge's fallback still targets the active project | Keep it headless: `POST /open_project` to `http://127.0.0.1:8089` with `{"path":"<project_gpr>"}`, then `POST /load_program_from_project` with `{"path":"/<program>"}`. Import with `analyze=false` first. If full DSC auto-analysis stalls, stop that headless job and use the imported string inventory plus the specific live store/policy query; leave call-site claims open until decompilation or runtime evidence exists. |
 | Dump stops at remote | Host-only inject | Follow into appex |
 | `nix run` E0583 | Untracked `mod` file | `git add` before flake copy |
 | Empty identities | Strip unsigned helper | `dontStrip`; resign |

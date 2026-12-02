@@ -145,7 +145,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 38 | Backend correctness | User/system split, backup, tccd reload | Schema/version detection, transactions, WAL-safe backup, code-requirement identity, cache invalidation |
 | 39 | Managed / restricted | None | Profile/MDM decisions, blocked writes, standard/admin users, SIP states |
 | 40 | New Golden Gate categories | Resources identified | Location Access Report, Privacy Indicators, Apple Intelligence Report, Profiles/Extension rows |
-| 41 | Background Security Improvements | `SplatEnabled` in `/Library/Preferences/com.apple.SoftwareUpdate` read/write; `ss2`/Slint toggle | Authenticated disable end-to-end, managed/DDM state, install/rollback progress, restart behavior |
+| 41 | Background Security Improvements | `SplatEnabled` in `/Library/Preferences/com.apple.SoftwareUpdate` read/write; `ss2`/Slint toggle; auth right observed; Apple DDM fields identified | Prove controller-to-right call path and supported interactive disable; map resolved `RapidSecurityResponse.Enable`, `EnableRollback`, `AutomaticActions.InstallSecurityUpdate`, enforcement and local `autoUpdateManaged`; prove install/rollback progress and restart behavior |
 
 ## Golden Gate deltas found in shipped resources
 

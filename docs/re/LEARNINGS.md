@@ -75,6 +75,7 @@ Apple private-framework work; they are not “learn SwiftUI.”
 | **Client sync as a completion condition** | Three surfaces, one vocabulary. Leftover proto `Fixed` / raw store `1` means the slice is still open. |
 | **Host hygiene** | Finger 1, login password, Watch off, Dock, Stage Manager — restore or do not touch. Probe extras get deleted. |
 | **Flake/source hygiene** | Nix flakes copy **git-tracked** files. Untracked `src/single_instance.rs` → `mod` in tracked `main.rs` → E0583. `git add` before `nix run`. Helper filesets must name every `.rs`. |
+| **Headless Ghidra project routing** | A DSC image imported successfully with `analyze=false`, but the bridge returned `loaded=false` because headless `GET /open_program` is GUI-only and its fallback looked in the currently active project | `POST /open_project` with the returned `project_gpr`, then `POST /load_program_from_project` with `/<program>` on `127.0.0.1:8089`. This remains headless. Full OSUpdate auto-analysis exceeded five minutes on this host; stop the stuck job, use imported strings and narrow store/policy queries, and keep call-site claims unproven until decompile/runtime evidence exists. |
 
 ---
 

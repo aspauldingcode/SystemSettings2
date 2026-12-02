@@ -272,6 +272,7 @@ The privacy root row is a Software Update flag, not a TCC service and not the
 | `defaults write /Library/Preferences/com.apple.SoftwareUpdate SplatEnabled -bool false` + `killall cfprefsd` + reopen pane | `AutoUpdateSection=0`; `SplatEnabled=1` restores `AutoUpdateSection=1` |
 | Settings switch on → store | `SplatEnabled` flips `0 → 1` with no authorization sheet |
 | `ss2 set privacy security-improvements off` → Settings | pane switch `0`; `on` → `1` |
+| `security authorizationdb read com.apple.SoftwareUpdate.modify-splat-settings` | Authorization right exists; comment says it is checked when modifying Splat settings in Privacy & Security; rule is `root-or-entitled-admin-or-app-specific-admin` |
 
 `OSUpdate.framework` (dyld shared cache) confirms the controller:
 `SUOSUSplatController` with `autoUpdateEnabled`, `autoUpdateManaged`,
@@ -290,6 +291,59 @@ The crate reads the system domain directly (`defaults read
 (`kAXErrorCannotComplete`). A coordinate click on the button works: it closes
 the sheet and raises the `SecurityAgent` password prompt. Confirm the prompt by
 dumping `SecurityAgent`’s AX tree, not the Settings window.
+
+**Authorization boundary:** the crate's current write uses `sudo -n` against
+the same root-owned store. This proves the store contract, but it does not
+reproduce Settings' interactive Authorization Services flow. OSUpdate strings
+include the authorization right and `SUOSUSplatController` setter, while the
+headless Ghidra import's full auto-analysis exceeded five minutes before a
+call-site could be established. Do not claim the setter consumes that right
+based on string proximity alone. The right policy is recorded evidence; the
+controller-to-right call path and managed/DDM state remain open.
+
+```mermaid
+flowchart LR
+  click[User disables toggle] --> auth[Authorization right]
+  auth --> writer[Settings authorized writer]
+  writer --> store[Software Update SplatEnabled]
+  store --> cache[cfprefsd refresh]
+  cache --> view[Settings row reflects off]
+  crate[SS2 current sudo-n writer] -. same store, different auth path .-> store
+```
+
+The unfinished edge is `Authorization right` → `Settings authorized writer`:
+the policy is observed, but its controller call site and an equivalent
+supported product authorization path have not been proven.
+
+### Background Security Improvements management surface
+
+Apple's current declarative software-update schema distinguishes three policy
+paths that must not be collapsed into the `SplatEnabled` user preference:
+
+- `RapidSecurityResponse.Enable` controls whether a Background Security
+  Improvement is offered for user installation.
+- `RapidSecurityResponse.EnableRollback` controls whether rollback is offered.
+- `AutomaticActions.InstallSecurityUpdate` controls automatic security-update
+  installation (`Allowed`, `AlwaysOn`, or `AlwaysOff`).
+- A specific software-update enforcement declaration can still install an
+  update independently of user interaction settings.
+
+```mermaid
+flowchart LR
+  pref[SplatEnabled user preference] --> toggle[Settings automatic-install toggle]
+  userPolicy[RapidSecurityResponse.Enable] --> offer[Offer for user installation]
+  rollbackPolicy[RapidSecurityResponse.EnableRollback] --> rollback[Offer rollback]
+  autoPolicy[AutomaticActions.InstallSecurityUpdate] --> install[Automatic installation]
+  enforced[Specific update enforcement] --> install
+```
+
+These schema relationships come from Apple's [SoftwareUpdateSettings
+declaration](https://developer.apple.com/documentation/devicemanagement/softwareupdatesettings),
+[automatic actions object](https://developer.apple.com/documentation/devicemanagement/softwareupdatesettingsautomaticactionsobject),
+and [rapid security response object](https://developer.apple.com/documentation/devicemanagement/softwareupdatesettingsrapidsecurityresponseobject).
+They define the MDM/DDM contract, but do not identify the local resolved-policy
+store read by `autoUpdateManaged`. Mapping and live managed-device acceptance
+remain open.
 
 ### Wall
 
