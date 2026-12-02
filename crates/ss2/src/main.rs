@@ -1403,6 +1403,32 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .unwrap_or_else(|| "unknown".into()),
             );
             print_one(
+                "location-enabled",
+                key,
+                status
+                    .location_enabled
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "location-clients",
+                key,
+                status
+                    .location_clients
+                    .iter()
+                    .filter(|client| !client.system && !client.hidden)
+                    .count(),
+            );
+            for client in &status.location_clients {
+                if client.system || client.hidden {
+                    continue;
+                }
+                let location_key = client.public_key();
+                if key.is_some_and(|want| want.starts_with("location:")) {
+                    print_one(&location_key, key, client.access.token());
+                }
+            }
+            print_one(
                 "firewall",
                 key,
                 if status.firewall { "on" } else { "off" },

@@ -11,6 +11,23 @@ func axAttr(_ el: AXUIElement, _ attr: CFString) -> CFTypeRef? {
   return err == .success ? value : nil
 }
 
+func axChildren(_ el: AXUIElement) -> [AXUIElement] {
+  var out: [AXUIElement] = []
+  for name in [
+    kAXChildrenAttribute as CFString,
+    kAXWindowsAttribute as CFString,
+    "AXChildrenInNavigationOrder" as CFString,
+    "AXContents" as CFString,
+  ] as [CFString] {
+    if let kids = axAttr(el, name) as? [AXUIElement] {
+      for kid in kids where !out.contains(where: { CFEqual($0, kid) }) {
+        out.append(kid)
+      }
+    }
+  }
+  return out
+}
+
 func dump(_ el: AXUIElement, depth: Int, file: FileHandle, count: inout Int) {
   if count > 25000 { return }
   count += 1
@@ -28,7 +45,7 @@ func dump(_ el: AXUIElement, depth: Int, file: FileHandle, count: inout Int) {
   line += "\n"
   if let data = line.data(using: .utf8) { file.write(data) }
 
-  if let children = axAttr(el, kAXChildrenAttribute as CFString) as? [AXUIElement] {
+  if let children = axChildren(el) as [AXUIElement]? {
     for child in children {
       dump(child, depth: depth + 1, file: file, count: &count)
     }

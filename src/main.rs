@@ -1490,7 +1490,42 @@ fn privacy_fields() -> Vec<LiveField> {
         grants.dedup_by(|a, b| a.service == b.service && a.client == b.client);
 
         let mut first = true;
+        if group.title == "Location Services" {
+            if let Some(status) = &status {
+                fields.push(row(
+                    group.title,
+                    "Location Services",
+                    "location-enabled",
+                    if status.location_enabled.unwrap_or(false) {
+                        "on"
+                    } else {
+                        "off"
+                    },
+                    Kind::Toggle,
+                    group.summary,
+                ));
+                first = false;
+                for client in status
+                    .location_clients
+                    .iter()
+                    .filter(|client| !client.system && !client.hidden)
+                {
+                    fields.push(row(
+                        group.title,
+                        &client.name,
+                        client.public_key(),
+                        client.access.token(),
+                        Kind::Cycle(&["allow", "ask", "never"]),
+                        "",
+                    ));
+                }
+            }
+        }
         for grant in grants {
+            if group.title == "Location Services" {
+                // `locationd` is authoritative; any leftover TCC row is stale.
+                continue;
+            }
             used.insert(format!("{}:{}", grant.service, grant.client));
             let mut name = privacy::client_display_name(&grant.client);
             if let Some(scope) = privacy::service_scope_label(&grant.service) {

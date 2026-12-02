@@ -164,6 +164,7 @@ fn main() {
         compile_signed_helper(&manifest, &out, "aamgmt", None);
         compile_signed_helper(&manifest, &out, "tidmgmt", Some(&abi));
         compile_signed_helper(&manifest, &out, "usermgmt", Some(&abi));
+        compile_signed_helper(&manifest, &out, "locread", None);
         compile_trackpad_demo(&manifest, &out, &abi);
     }
 }

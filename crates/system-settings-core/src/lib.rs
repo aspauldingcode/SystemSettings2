@@ -20,6 +20,7 @@ pub mod general;
 pub mod inject;
 pub mod keyboard;
 pub mod language_region;
+pub mod location;
 pub mod lock_screen;
 pub mod login_items;
 pub mod menu_bar;

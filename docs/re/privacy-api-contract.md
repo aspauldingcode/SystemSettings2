@@ -105,7 +105,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 
 | PS | Category | Present now | Missing |
 | --- | --- | --- | --- |
-| 01 | Location Services | Generic TCC rows | Category state, System Services, Significant Locations, history, owning location daemon |
+| 01 | Location Services | `locationd` store: `clients.plist` tri-state `Authorized` per app/service, ByHost master switch, `ss2-locread` authoritative read, two-way Settings proof | System Services detail rows, Significant Locations, history, Add picker identity check |
 | 02 | Contacts | Generic TCC rows | Limited-contact selection and edit |
 | 03 | Calendars | Generic TCC rows | Full/write-only scopes |
 | 04 | Reminders | Generic TCC rows | Scopes, reset semantics |
@@ -130,7 +130,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 23 | App Management | Generic TCC rows | Admin gate and add/delete |
 | 24 | Developer Tools | Generic TCC rows | Processor Trace / RDMA subviews |
 | 25 | Paste from Other Apps | Generic bool grant | Multi-state choices (`ask`, `allow`, `deny`) and prompt behavior |
-| 26 | Location System Services | None | Nested service rows, details, history, conditional options |
+| 26 | Location System Services | Master switch plus `isSystemService` rows from the same `clients.plist` | Nested service details, conditional options, history |
 | 27 | Analytics & Improvements | `AutoSubmit` + `ThirdPartyDataSubmit` read/write via `DiagnosticMessagesHistory.plist` | iCloud/Siri analytics, managed-profile state, `CRSetIsAutoSubmitEnabled` notification parity, live Settings proof |
 | 28 | Apple Advertising | `com.apple.AdLib` `allowApplePersonalizedAdvertising` read/write | Toggle-visibility rules, the ad-targeting information sheet, identifier-for-advertising state, live Settings proof |
 | 29 | Sensitive Content Warning | None | Master/app scopes, reporting, availability |

@@ -180,6 +180,7 @@ locations, not yet two-way Settings proofs.
 | --- | --- | --- | --- |
 | Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); root:admin, group-writable | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers` |
 | Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`) | `privacy::personalized_ads` / `set_personalized_ads` |
+| Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
 | Gatekeeper source | `/usr/sbin/spctl --status --verbose` | `assessments enabled` + `developer id enabled`; Anywhere = assessments off | `privacy::gatekeeper_source`; `set_gatekeeper_source` only proves `anywhere` / `app-store-and-developers` |
 | iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
@@ -202,6 +203,60 @@ cache, so symbols come from the appex import list and GhidraVibe dyld import.
 | System Extensions | `SystemExtensions.framework` `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | Approval queue lives with `systemextensionsd`; cross-link Login Items & Extensions. |
 
 These are store leads, not writes. None is claimed accepted.
+
+### Location Services store (2026-12-02)
+
+Location Services is **not TCC**. `tccd` has no location grant; the pane is
+backed by `locationd`. The crate therefore owns the real daemon store instead
+of synthesising a `kTCCServiceLocation` row.
+
+| Piece | Location | Shape |
+| --- | --- | --- |
+| Per-app / per-service access | `/var/db/locationd/clients.plist` | dictionary keyed by client key; each value is a dictionary with `BundleId`, `BundlePath` (or `Executable`), tri-state `Authorized`, `isSystemService`, `SuppressShowingInSettings` |
+| Master switch | `/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.<UUID>.plist` and `...notbackedup.<UUID>.plist` | `LocationServicesEnabled` boolean |
+
+`Authorized` is tri-state by **presence**, not by value:
+
+| Store | Settings meaning | Public token |
+| --- | --- | --- |
+| `Authorized = true` | Allow | `allow` |
+| key absent | Ask | `ask` |
+| `Authorized = false` | Never | `never` |
+
+Golden Gate’s per-app Location row is an **on/off switch**, not a three-way
+popup, so `ask` renders as off. System Services rows are the same dictionary
+entries with `isSystemService = true`; `SuppressShowingInSettings = true` hides
+a duplicate (for example the second Safari storage token).
+
+Files are `0644` owned by `_locationd` (clients) and `0600` in a `0700` ByHost
+directory, so reads fall back to privileged `ls`/`plutil` when the user cannot
+stat them. Writes backup, install with owner `_locationd`, then restart
+`locationd` and `cfprefsd`. The restart order matters: writing the plist and
+restarting only `locationd` leaves it reading a stale `cfprefsd` cache, so the
+crate restarts `locationd`, waits, then restarts `cfprefsd`.
+
+The authoritative master-state read comes from a read-only helper
+(`native/locread.rs`, `ss2-locread`) that asks
+`CLLocationManager.locationServicesEnabled`; the crate does not trust the plist
+value alone. Settings gates the master toggle behind an administrator
+authorization sheet (“Enter your password to continue with Privacy &
+Security.”), which per-app switches do not require. The crate’s write is
+non-interactive: it uses passwordless `sudo -n` where available and returns an
+explicit error when `locationd` keeps the old effective state.
+
+Two-way proof on this host (27.2.1 / 26B131):
+
+| Crate write | Settings after reload |
+| --- | --- |
+| `ss2 set privacy location:com.apple.Safari allow` | `Safari_Toggle = 1` |
+| `ss2 set privacy location:com.apple.Safari never` | `Safari_Toggle = 0` |
+| `ss2 set privacy location-enabled off` | privacy root row `Location Services, Off`, pane switch `0` |
+
+Host baseline was restored (Location Services on, Safari `never`).
+
+Still open for PS-01/PS-26: System Services detail rows and their conditional
+options, Significant Locations, location history, and the Add (`+`) picker’s
+bundle identity check.
 
 ### Wall
 

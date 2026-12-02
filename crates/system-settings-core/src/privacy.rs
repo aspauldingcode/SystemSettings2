@@ -28,6 +28,12 @@ const SYSTEM_SERVICES: &[&str] = &[
     "kTCCServiceListenEvent",
 ];
 
+/// Location Services lives in `locationd`, not `TCC.db`. Every TCC-shaped
+/// entry point routes to the location store instead of writing a fake grant.
+fn is_location_service(service: &str) -> bool {
+    matches!(service, "kTCCServiceLocation" | "kTCCServiceLiverpool")
+}
+
 /// Short name → `kTCCService*` plus Apple Settings `Privacy_*` URL tokens.
 const SERVICE_ALIASES: &[(&str, &str)] = &[
     ("camera", "kTCCServiceCamera"),
@@ -417,6 +423,10 @@ pub struct PrivacyStatus {
     pub share_mac_analytics: Option<bool>,
     pub share_with_app_developers: Option<bool>,
     pub location_access_days: Option<i64>,
+    /// Master Location Services switch (`locationd`, not TCC).
+    pub location_enabled: Option<bool>,
+    /// Per-app Location Services rows from `locationd` `clients.plist`.
+    pub location_clients: Vec<crate::location::Client>,
 }
 
 /// Golden Gate Analytics & Improvements store. `crashreporterd` writes
@@ -731,6 +741,8 @@ pub fn get() -> Result<PrivacyStatus> {
         share_mac_analytics: share_mac_analytics(),
         share_with_app_developers: share_with_app_developers(),
         location_access_days: location_access_days(),
+        location_enabled: crate::location::global_enabled(),
+        location_clients: crate::location::clients().unwrap_or_default(),
     })
 }
 
@@ -928,6 +940,9 @@ fn reload_tccd() {
 /// state (`auth_value=0`, user-set reason). Distinct from deleting the row.
 pub fn reset_client(service: &str, client: &str) -> Result<()> {
     let service = resolve_service(service)?;
+    if is_location_service(&service) {
+        return crate::location::set_access(client, crate::location::Access::Ask);
+    }
     let (client, client_type) = resolve_client(client);
     let path = db_for_service(&service);
     if !path.exists() {
@@ -954,6 +969,10 @@ pub fn reset_client(service: &str, client: &str) -> Result<()> {
 /// access again from scratch. Not the same as denying or resetting.
 pub fn remove_client(service: &str, client: &str) -> Result<()> {
     let service = resolve_service(service)?;
+    if is_location_service(&service) {
+        // Location Services has no "remove" row; return it to prompt state.
+        return crate::location::set_access(client, crate::location::Access::Ask);
+    }
     let (client, client_type) = resolve_client(client);
     let path = db_for_service(&service);
     if !path.exists() {
@@ -977,6 +996,16 @@ pub fn remove_client(service: &str, client: &str) -> Result<()> {
 
 pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
     let service = resolve_service(service)?;
+    if is_location_service(&service) {
+        return crate::location::set_access(
+            client,
+            if allow {
+                crate::location::Access::Allow
+            } else {
+                crate::location::Access::Never
+            },
+        );
+    }
     let csreq = csreq_blob(client);
     let (client, client_type) = resolve_client(client);
     let path = db_for_service(&service);
@@ -1029,6 +1058,11 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             other => set_grant(service, client, matches!(other, "on" | "allow" | "1" | "true")),
         };
     }
+    if let Some(bundle) = key.strip_prefix("location:") {
+        let access = crate::location::Access::from_token(next)
+            .ok_or(Error::Unsupported("location expects allow, ask or never"))?;
+        return crate::location::set_access(bundle, access);
+    }
     if let Some(service) = key.strip_prefix("add:") {
         return set_grant(service, next, true);
     }
@@ -1058,6 +1092,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             set_grant(service, client, false)
         }
         "unblock" => unblock(next),
+        "location-enabled" => {
+            crate::location::set_global_enabled(matches!(next, "on" | "allow" | "1" | "true"))
+        }
+        "location-add" => crate::location::add_client(next),
         "gatekeeper-source" => set_gatekeeper_source(next),
         "advertising-personalized" => {
             set_personalized_ads(matches!(next, "on" | "allow" | "1" | "true"))

@@ -106,6 +106,17 @@ sleep 86400 | sudo -n /tmp/ss2-frida-tools/bin/frida -p <appex-pid> \
 
 # agent-device: open app, then URL. Serial mutate. Confirm bundle id.
 # com.apple.systempreferences — not Agent Device Runner
+
+# AX dump / press (no agent-device). Settings must be frontmost first.
+open -a "System Settings"
+swift scripts/ss2-ax-dump.swift | rg 'privacyAndSecurity|Location_Services_Toggle|Safari_Toggle'
+swift scripts/ss2-ax-press.swift 'AXButton|Location_Services_Toggle'
+
+# Location master: authoritative read (CLLocationManager), not the plist
+target/debug/build/system-settings-core-*/out/ss2-locread   # prints on|off
+
+# locationd store: write, then restart locationd *then* cfprefsd
+sudo -n killall locationd; sleep 0.7; sudo -n killall cfprefsd
 ```
 
 Re-resolve appex pid after Settings relaunch. First Frida attach can
@@ -153,6 +164,11 @@ recycle the extension.
 | `agent-device snapshot` prints the previous pane after `open <url>` | Golden Gate paints the old extension first and the selected sidebar cell is often absent | Poll the snapshot 3–4 times without re-opening; accept only when a pane-specific content marker appears. `[selected]` alone is not a Golden Gate routing signal |
 | GhidraVibe MCP namespaces missing but `:8089` healthy | Client discovery failed; analysis engine still runs | The engine answers plain GET: `/list_functions`, `/list_exports`, `/decompile_function?address=0x…`, `/list_strings`. Map a symbol with `nm -n` on the thin slice, then decompile by virtual address (base `0x100000000`) |
 | `ss2-stmgmt` exits **137** (SIGKILL); no output; `lldb` says “process exited with status -1” | Golden Gate AMFI treats `com.apple.private.screen-time` as restricted. Ad-hoc dies at exec; Developer ID execs but is killed on the first `STManagementState` call. Not a build/sign bug | Screen Time **writes** need an Apple-granted entitlement (or `amfi_get_out_of_my_way=1` + reboot). Without the entitlement the helper runs and the XPC returns `ScreenTimeSettingsServiceClientError 0` — clean denial, not success. Reads (`ss2 get screen-time`) still work; do not claim write parity. Other private entitlements (BiometricKit, accounts) still run ad-hoc |
+| Location Services treated as TCC | `TCCServiceList.plist` names it, so assumed a `kTCCServiceLocation` grant | It is **`locationd`**: `/var/db/locationd/clients.plist` per-client tri-state `Authorized` (true Allow / key absent Ask / false Never) + ByHost `LocationServicesEnabled`. Public `location:<bundle>` and `location-enabled`; do not fake a TCC row |
+| Location master write looks applied, reads back off | Wrote ByHost plist and restarted only `locationd`; it started from a stale `cfprefsd` cache | Write plists → `killall locationd` → ~700 ms → `killall cfprefsd`. Verify with `ss2-locread` (`CLLocationManager.locationServicesEnabled`), never the plist alone |
+| Location master toggle in Settings prompts for a password | Settings gates the master switch behind administrator authorization (“Enter your password to continue with Privacy & Security.”). Per-app switches do not | Crate write is non-interactive (`sudo -n`); return an explicit error when the effective state does not change. Do not claim parity without passwordless sudo |
+| AX dump empty / only `AXWindows` | Settings was not frontmost; a background app reports no children | `open -a "System Settings"` first, then dump. Traverse `AXWindows` / `AXChildrenInNavigationOrder` / `AXContents`. `ss2-ax-dump.swift` does this; `ss2-ax-press.swift 'AXButton|id'` presses by role + id/desc |
+| SwiftUI dump has no English labels | Only class names / frames printed | `SS2SwiftUIDump.swift` prints `axlabel` / `axvalue` / `tip`; use them for Settings English, not guessed copy |
 | Frida ready, no hits | stdin EOF | `sleep 86400 \| frida` or `--eternalize` |
 | Dump stops at remote | Host-only inject | Follow into appex |
 | `nix run` E0583 | Untracked `mod` file | `git add` before flake copy |

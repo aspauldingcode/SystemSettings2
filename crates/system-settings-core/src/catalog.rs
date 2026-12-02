@@ -1398,6 +1398,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "privacy",
         "Location Services",
+        "location-enabled",
+        "Location Services",
+        Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
+        "Location Services",
         "add:location",
         "Add",
         Access::Set,
@@ -3478,6 +3486,7 @@ pub fn all_in_sidebar_order() -> Vec<&'static CatalogItem> {
 
 const PREFIX_KEYS: &[(&str, &str, &str)] = &[
     ("privacy", "grant:", "grant"),
+    ("privacy", "location:", "location-enabled"),
     ("privacy", "reset:", "reset"),
     ("privacy", "remove:", "remove"),
     ("notifications", "app:", "app"),
@@ -3912,6 +3921,12 @@ mod tests {
         assert_eq!(
             find("privacy", "gatekeeper").unwrap().label,
             "Allow applications from"
+        );
+        let location = find("privacy", "location:com.apple.Safari").expect("location prefix");
+        assert_eq!(location.access, Access::Set);
+        assert_eq!(
+            find("privacy", "location-enabled").unwrap().access,
+            Access::Set
         );
     }
 

@@ -159,6 +159,18 @@ private enum SS2Dump {
       if let t = pop.titleOfSelectedItem { line += " popup=\(t)" }
       line += " items=\(pop.numberOfItems)"
     }
+    // SwiftUI Text renders through private graphics views with no NSTextField.
+    // Accessibility is the only public read of the row label/value.
+    if let label = view.accessibilityLabel(), !label.isEmpty, label.count < 300 {
+      line += " axlabel=\(label.replacingOccurrences(of: "\n", with: " "))"
+    }
+    if let value = view.accessibilityValue() {
+      let s = "\(value)"
+      if !s.isEmpty, s.count < 300 { line += " axvalue=\(s.replacingOccurrences(of: "\n", with: " "))" }
+    }
+    if let tip = view.toolTip, !tip.isEmpty, tip.count < 300 {
+      line += " tip=\(tip.replacingOccurrences(of: "\n", with: " "))"
+    }
     write(line)
 
     // SwiftUI hosting: prefer rootView graph; avoid Mirror(NSView) (explodes into AppKit guts).
