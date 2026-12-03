@@ -83,6 +83,9 @@ def main():
         cells = [c.strip() for c in line.strip().rstrip('|').rstrip().split(' | ')]
         if len(cells) < 4 or '`' not in cells[0]:
             continue
+        # The row split keeps the table's leading "| " inside cell 0; strip it
+        # before rebuilding or every row grows an empty first column.
+        cells[0] = cells[0].lstrip('| ')
         section = cells[0].split('`')[1]
         rows[index] = '| ' + ' | '.join(cells[:4] + [route_cell(panes.get(section))]) + ' |'
     README.write_text('\n'.join(rows) + '\n')
