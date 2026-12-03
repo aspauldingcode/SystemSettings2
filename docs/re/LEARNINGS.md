@@ -481,3 +481,18 @@ Tool trap: `swift probe.swift value` passes compiler flags in
 `CommandLine.arguments`, so an argument-less probe can still look like it has
 an operand and write. Slice operands only after the last `--`; a “read-only”
 probe that quietly calls the setter destroys the two-way proof.
+
+---
+
+## 18. A runner snapshot can hide the real Settings accessibility tree
+
+During the Privacy inventory, `agent-device snapshot` reported the
+`Agent Device Runner` window even though System Settings was running. The
+session's runner process remained orphaned after the task-owned session was
+closed. After identifying that exact PID and stopping only that runner, native
+`AXUIElement` enumeration exposed the real Settings tree and `AXPress` on a
+named navigation row opened its detail view. A Settings extension transition
+can briefly return only the application node, so re-read the tree without
+repeating the action. The new inventory script stops if `SecurityAgent`
+appears and redacts account/application names and grant-state values from
+persisted snapshots.

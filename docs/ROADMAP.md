@@ -4,7 +4,8 @@
 
 The active program uses **12 new Golden Gate milestones** and **100 counted
 acceptance issues**, plus one Privacy rollup excluded from percentages. The
-54 sections and all 41 Privacy checklist entries are covered; build/inventory
+54 sections and 42 mapped Privacy checklist entries are covered; one newly
+observed category awaits acceptance tracking. Build/inventory
 and release gates account for the remaining work items. Existing closed Tahoe
 milestones and issues remain historical evidence.
 

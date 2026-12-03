@@ -9,9 +9,9 @@ Snapshot: 117 visible nodes (123 total)
 @e12 [scroll-area] "Sidebar" [disabled] [scrollable]
   [content below scroll-area hidden]
 @e13 [element(29)] "Sidebar"
-@e14 [element(30)] "Alex Spaulding, Apple Account" [disabled]
-@e15 [cell] "Alex Spaulding, Apple Account"
-@e16 [button] "Alex Spaulding, Apple Account"
+@e14 [element(30)] "<account>, Apple Account" [disabled]
+@e15 [cell] "<account>, Apple Account"
+@e16 [button] "<account>, Apple Account"
 @e17 [element(30)] "Family" [disabled]
 @e18 [cell] "Family"
 @e19 [button] "Family"

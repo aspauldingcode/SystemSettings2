@@ -80,6 +80,22 @@ GhidraVibe chain used: `vibe_health` → `import_file` (load_program) →
 `search_strings` / `list_functions` → `decompile_function`. This is static
 symbol/string evidence; it does not prove runtime behavior.
 
+### Live AX inventory (2026-12-03)
+
+The native `AXUIElement` inventory captured 30 of 40 candidate nested
+destinations on macOS 27.2.1 (26B131). It pressed navigation rows only; no
+permission switch, approval, Add, Remove, or security setting was activated.
+The saved snapshots redact account/application names and grant-state values. The manifest records
+six unresolved rows and four destinations still pending.
+
+The live base pane includes **Device Control and Data Access**, absent from the
+previous static category list. This is an observed label only: its nested
+controls, store, and managed behavior remain unknown. Add it to the acceptance
+inventory before claiming exhaustive coverage. `Allow applications from` is a
+popup control rather than a nested destination. Rows not exposed by the AX
+tree in this capture remain unknown; absence from this host snapshot is not
+proof that the system has no such control.
+
 ### Privacy UI model
 
 | Finding | Value |

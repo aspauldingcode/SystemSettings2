@@ -1,0 +1,182 @@
+role=AXApplication | AXTitle=System Settings
+  role=AXWindow | AXTitle=Analytics & Improvements | AXIdentifier=Main | actions=AXRaise
+    role=AXGroup
+      role=AXSplitGroup | AXIdentifier=Main, SidebarNavigationSplitView
+        role=AXGroup
+          role=AXScrollArea | actions=AXScrollLeftByPage,AXScrollRightByPage,AXScrollUpByPage,AXScrollDownByPage
+            role=AXOutline | AXDescription=Sidebar | AXIdentifier=com.apple.settings.sidebar.collectionView | AXEnabled=true | actions=AXShowMenu
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=<account>, Apple Account | AXIdentifier=com.apple.systempreferences.AppleIDSettings*AppleIDSettings | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Family | AXIdentifier=com.apple.settings.family | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Software Update Available | AXValue=1 | AXIdentifier=com.apple.settings.followUpItemDirectLoadSystemSettingsExtension.FOLLOWUP_SINGLE_ACTION_com.apple.SoftwareUpdateServices.followup:com.apple.Software-Update-Settings.extension.com.apple.Software-Update-Settings.extension | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Wi-Fi | AXIdentifier=com.apple.settings.wifi | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Bluetooth | AXIdentifier=com.apple.settings.bluetooth | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Network | AXIdentifier=com.apple.settings.network | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=VPN | AXIdentifier=com.apple.settings.vpn | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Battery | AXIdentifier=com.apple.settings.battery | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=General | AXIdentifier=com.apple.settings.general | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Accessibility | AXIdentifier=com.apple.settings.accessibility | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Appearance | AXIdentifier=com.apple.settings.appearance | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Desktop & Dock | AXIdentifier=com.apple.settings.desktopAndDock | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Displays | AXIdentifier=com.apple.settings.displayAndBrightness | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Menu Bar | AXIdentifier=com.apple.settings.controlCenter | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Siri | AXIdentifier=com.apple.settings.siri | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Spotlight | AXIdentifier=com.apple.settings.search | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Wallpaper | AXIdentifier=com.apple.settings.wallpaper | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Notifications | AXIdentifier=com.apple.settings.notifications | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Sound | AXIdentifier=com.apple.settings.sounds | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Focus | AXIdentifier=com.apple.settings.focus | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Screen Time | AXIdentifier=com.apple.settings.screenTime | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Lock Screen | AXIdentifier=com.apple.settings.lockScreen | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Privacy & Security | AXIdentifier=com.apple.settings.privacyAndSecurity | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Touch ID & Password | AXIdentifier=com.apple.settings.passcodeAndBiometrics | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Users & Groups | AXIdentifier=com.apple.settings.usersAndGroups | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Game Center | AXIdentifier=com.apple.settings.gameCenter | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=iCloud | AXIdentifier=com.apple.settings.iCloud | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Internet Accounts | AXIdentifier=com.apple.settings.internetAccounts | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Wallet & Apple Pay | AXIdentifier=com.apple.settings.walletAndApplePay | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXGroup
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Keyboard | AXIdentifier=com.apple.settings.keyboard | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Trackpad | AXIdentifier=com.apple.settings.trackpad | AXEnabled=true | actions=AXPress
+              role=AXRow | actions=AXShowDefaultUI,AXShowAlternateUI
+                role=AXCell | AXEnabled=true
+                  role=AXButton | AXDescription=Printers & Scanners | AXIdentifier=com.apple.settings.printerAndScanner | AXEnabled=true | actions=AXPress
+              role=AXColumn | AXIdentifier=ListColumn
+            role=AXScrollBar | AXValue=0.0 | AXEnabled=true
+              role=AXValueIndicator | AXValue=0.0
+              role=AXButton | actions=AXPress
+              role=AXButton | actions=AXPress
+              role=AXButton | actions=AXPress
+              role=AXButton | actions=AXPress
+        role=AXGroup
+          role=AXTextField | AXEnabled=true | actions=AXShowMenu,AXConfirm
+            role=AXButton | AXDescription=Search | AXEnabled=true | actions=AXPress
+        role=AXSplitter | AXValue=231.5 | AXEnabled=false
+        role=AXGroup
+          role=AXGroup
+            role=AXScrollArea | actions=AXScrollLeftByPage,AXScrollRightByPage,AXScrollUpByPage,AXScrollDownByPage,AXCancel
+              role=AXGroup | AXEnabled=true
+                role=AXStaticText | AXValue=Help Apple and app developers improve their products and services automatically. | AXEnabled=true
+                role=AXStaticText | AXValue=Share Mac Analytics | AXEnabled=true
+                role=AXStaticText | AXValue=Help Apple improve its products and services by automatically sending diagnostics and usage data.
+Diagnostic data may include locations. | AXEnabled=true
+                role=AXCheckBox | AXValue=<state> | AXIdentifier=<app>_Toggle | AXEnabled=true | actions=AXPress
+                role=AXStaticText | AXValue=Improve Siri & Dictation | AXEnabled=true
+                role=AXStaticText | AXValue=Help Apple improve Siri and Dictation by sharing the audio recordings and transcripts of your interactions with Siri, Dictation, and Translate from this device. | AXEnabled=true
+                role=AXCheckBox | AXValue=<state> | AXIdentifier=<app>_Toggle | AXEnabled=true | actions=AXPress
+                role=AXStaticText | AXValue=Improve Assistive Voice Features | AXEnabled=true
+                role=AXStaticText | AXValue=Help Apple improve assistive voice features by sharing audio recordings and transcripts of your Vocal Shortcuts and Voice Control interactions. This information is sent only with your consent and is submitted anonymously to Apple. | AXEnabled=true
+                role=AXCheckBox | AXValue=<state> | AXIdentifier=<app>_Toggle | AXEnabled=true | actions=AXPress
+                role=AXStaticText | AXValue=Share with app developers | AXEnabled=true
+                role=AXStaticText | AXValue=Help app developers improve their applications by allowing Apple to share crash and usage data with them. | AXEnabled=true
+                role=AXCheckBox | AXValue=<state> | AXIdentifier=<app>_Toggle | AXEnabled=true | actions=AXPress
+                role=AXStaticText | AXValue=Share iCloud Analytics | AXEnabled=true
+                role=AXStaticText | AXValue=Help Apple improve its products and services, including Siri and other intelligent features, by allowing analytics of usage and data from your iCloud account. | AXEnabled=true
+                role=AXCheckBox | AXValue=<state> | AXIdentifier=<app>_Toggle | AXEnabled=true | actions=AXPress
+                role=AXButton | AXDescription=About Device Analytics & Privacy… | AXEnabled=true | actions=AXPress
+              role=AXScrollBar | AXValue=0.0 | AXEnabled=true
+                role=AXValueIndicator | AXValue=0.0
+                role=AXButton | actions=AXPress
+                role=AXButton | actions=AXPress
+                role=AXButton | actions=AXPress
+                role=AXButton | actions=AXPress
+    role=AXToolbar | actions=AXShowMenu
+      role=AXGroup | actions=Name:Move previous
+Target:0x0
+Selector:(null),Name:Remove from toolbar
+Target:0x0
+Selector:(null)
+        role=AXGroup | AXEnabled=true
+          role=AXButton | AXDescription=Go Back | AXIdentifier=chevron.backward | AXEnabled=true | actions=AXPress,AXShowMenu
+          role=AXMenuButton | AXDescription=Go Forward | AXIdentifier=chevron.forward | AXEnabled=false | actions=AXPress,AXShowMenu
+    role=AXButton | AXEnabled=true | actions=AXPress
+    role=AXButton | AXEnabled=true | actions=AXPress,AXShowMenu
+      role=AXGroup
+        role=AXGroup
+    role=AXButton | AXEnabled=true | actions=AXPress
+    role=AXStaticText | AXValue=Analytics & Improvements | AXEnabled=true | actions=AXPress
+# ax_nodes=176

@@ -57,7 +57,7 @@
     {
       "id": "GG-05",
       "title": "Golden Gate 05 — Privacy & Security",
-      "scope": "All 41 Privacy & Security categories and cross-cutting requirements.",
+      "scope": "All 43 discovered Privacy & Security categories and cross-cutting requirements; Device Control and Data Access needs an acceptance issue.",
       "depends_on": [
         "GG-00",
         "GG-01"
