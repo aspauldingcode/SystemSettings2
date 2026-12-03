@@ -1443,6 +1443,14 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 },
             );
             print_one(
+                "privacy-indicators",
+                key,
+                status
+                    .privacy_indicators
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
                 "filevault",
                 key,
                 if status.filevault { "on" } else { "off" },

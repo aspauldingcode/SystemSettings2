@@ -1,8 +1,10 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Function Keys app list still has no mapping
-plist (`com.apple.controlstrip` / Keyboard-Settings.extension empty).
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Privacy
+Indicators (PS-42) store is implemented and proven; its Settings switch is
+hardware-gated on an external display. Function Keys app list still has no
+mapping plist (`com.apple.controlstrip` / Keyboard-Settings.extension empty).
 Modifier Keys stay GET (IOHID does not persist). Private Relay /
 Hide My Email stay GET (`networkserviceproxy` NSKeyedArchiver blobs).
 Entitlement/admin/password applies stay GET.

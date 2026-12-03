@@ -158,6 +158,19 @@
       "store": "Software Update system domain SplatEnabled boolean",
       "state": "partial",
       "notes": "Rust, ss2 and Slint surfaces are present and two-way crate↔Settings behavior was observed. Authorization right com.apple.SoftwareUpdate.modify-splat-settings requires root-or-entitled-admin-or-app-specific-admin. Crate currently uses sudo -n and does not reproduce Settings' interactive authorization. Apple DDM exposes RapidSecurityResponse.Enable, EnableRollback, AutomaticActions.InstallSecurityUpdate, and separate enforcement; mapping these to autoUpdateManaged and runtime state remains open, as do controller call-site proof and install lifecycle. See docs/re/privacy.md."
+    },
+    {
+      "id": "privacy-indicators",
+      "label": "Privacy Indicators",
+      "kind": "toggle",
+      "sources": [
+        "spi:SLSGet/SetSuppressPrivacyIndicatorOnExternalDisplays",
+        "store:NSGlobalDomain SuppressPrivacyIndicatorOnExternalDisplays",
+        "cli:ss2 set privacy privacy-indicators"
+      ],
+      "store": "SkyLight suppression flag; UI switch is its inverse",
+      "state": "partial",
+      "notes": "Crate, ss2 and Slint surfaces are present. Crate ↔ SkyLight two-way proven on this host. Settings hides the row when SLSAllowPrivacyIndicatorSuppression is false (no external display), so switch parity needs a Mac with an external display. See docs/re/privacy.md."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

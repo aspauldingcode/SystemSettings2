@@ -431,6 +431,9 @@ pub struct PrivacyStatus {
     /// domain). Enabling is unauthenticated in Settings; disabling prompts for
     /// an administrator password.
     pub security_improvements: bool,
+    /// Privacy Indicators on full-screen external displays (SkyLight SPI; the
+    /// Settings switch is the inverse of `SuppressPrivacyIndicatorOnExternalDisplays`).
+    pub privacy_indicators: Option<bool>,
 }
 
 /// Golden Gate Analytics & Improvements store. `crashreporterd` writes
@@ -748,6 +751,7 @@ pub fn get() -> Result<PrivacyStatus> {
         location_enabled: crate::location::global_enabled(),
         location_clients: crate::location::clients().unwrap_or_default(),
         security_improvements: crate::security_improvements::enabled(),
+        privacy_indicators: crate::privacy_indicator::enabled(),
     })
 }
 
@@ -1102,6 +1106,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         "location-add" => crate::location::add_client(next),
         "security-improvements" => crate::security_improvements::set_enabled(matches!(
+            next,
+            "on" | "allow" | "1" | "true"
+        )),
+        "privacy-indicators" => crate::privacy_indicator::set_enabled(matches!(
             next,
             "on" | "allow" | "1" | "true"
         )),

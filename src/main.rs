@@ -1687,6 +1687,14 @@ fn privacy_fields() -> Vec<LiveField> {
     ));
     fields.push(row(
         "Security",
+        "Privacy Indicators",
+        "privacy-indicators",
+        on_off(status.as_ref().and_then(|value| value.privacy_indicators)),
+        Kind::Toggle,
+        "Show camera and microphone indicators on external displays that are in full screen.",
+    ));
+    fields.push(row(
+        "Security",
         "Open Anyway",
         "unblock",
         "",

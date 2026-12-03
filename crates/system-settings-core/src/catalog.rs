@@ -1668,6 +1668,14 @@ const ITEMS: &[CatalogItem] = &[
         false,
     ),
     item(
+        "privacy",
+        "Security",
+        "privacy-indicators",
+        "Privacy Indicators",
+        Access::Set,
+        false,
+    ),
+    item(
         "accessibility",
         "display",
         "reduce-transparency",

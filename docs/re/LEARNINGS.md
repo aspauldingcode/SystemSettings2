@@ -453,3 +453,31 @@ AX lesson: the confirmation sheet is a `ViewBridge` remote view. Its
 Settings sheet closes while authorization is pending, so the switch staying
 put is not proof the action was lost — check `pgrep -x SecurityAgent` and dump
 that process’s AX tree.
+
+---
+
+## 17. Privacy Indicators is a SkyLight flag behind a hardware gate
+
+`SecurityPrivacyExtension` links `SLSAllowPrivacyIndicatorSuppression`,
+`SLSGetSuppressPrivacyIndicatorOnExternalDisplays` and
+`SLSSetSuppressPrivacyIndicatorOnExternalDisplays`. The first pass searched
+preference plists for a matching key and concluded “no local store”. The key
+is real, but it is `SuppressPrivacyIndicatorOnExternalDisplays` in
+`NSGlobalDomain`, and WindowServer only flushes it after the SPI writes. A
+stale plist read makes it look absent.
+
+Appex disassembly shows the pane's switch is the inverse of the flag: the
+getter is followed by `eor w0, w0, #1`, and the setter stores `1 & ~switch`.
+So `on` in the public API means “show the indicators” and maps to
+`Suppress… = false`.
+
+The pane hides the row entirely when `SLSAllowPrivacyIndicatorSuppression`
+returns false. On a Mac with only the built-in display that is false, so there
+is no AX row to toggle; this is hardware capability, not user state. Prove the
+store through the SPI on such a host, and defer switch parity to a Mac with an
+external display.
+
+Tool trap: `swift probe.swift value` passes compiler flags in
+`CommandLine.arguments`, so an argument-less probe can still look like it has
+an operand and write. Slice operands only after the last `--`; a “read-only”
+probe that quietly calls the setter destroys the two-way proof.

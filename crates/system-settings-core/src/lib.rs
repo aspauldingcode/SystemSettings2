@@ -33,6 +33,7 @@ mod prefs;
 mod privileged;
 pub mod printers;
 pub mod privacy;
+pub mod privacy_indicator;
 pub mod profiles;
 pub mod screen_time;
 pub mod security_improvements;

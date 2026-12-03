@@ -170,7 +170,7 @@ write path.
 | Location Access Report | `LocationAccessStore.framework`, `CoreLocation`; `CLLocationAccessRecorder`, `_locationAccessRecorder`, `exportLocationAccessActivity:`, `getLocationAccessRecordingIntervalState`, `setLocationAccessRecordAsActiveForDays:completionHandler:`, `LocationAccessReportEnabledChanged` | `LocationAccessStore` + `CLLocationAccessRecorder` |
 | FileVault key store | `SFFileVaultRecoveryKeyStore`, `SFFileVaultRecoveryKeySaveRequest`, `_fileVaultRecoveryKeyStore` | SecurityInterface key store in addition to `fdesetup` |
 | Gatekeeper | `SecAssessmentControl`, `com.apple.security.assessment.UIRecordRejectDidChangeNotification` | assessment UI record; unblock is not just quarantine removal |
-| Privacy Indicators | `PrivacyIndicator`, `PrivacyIndicatorToggle` | toggle exists in the pane; store not yet identified |
+| Privacy Indicators | `PrivacyIndicator`, `PrivacyIndicatorToggle` | `SLSGet/SetSuppressPrivacyIndicatorOnExternalDisplays` over `NSGlobalDomain` `SuppressPrivacyIndicatorOnExternalDisplays` (confirmed below) |
 
 ### Confirmed on-disk stores (Golden Gate 27.2.1)
 
@@ -187,6 +187,7 @@ locations, not yet two-way Settings proofs.
 | iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
 | Sensitive Content Warning | `com.apple.messages.commsafety` (user) | domain exists on this host; key set not yet proven | — |
 | Background Security Improvements | `/Library/Preferences/com.apple.SoftwareUpdate.plist` | `SplatEnabled` boolean (absent = Apple default, enabled); system domain, root-owned | `security_improvements::enabled` / `set_enabled`; verified two-way in Settings |
+| Privacy Indicators | `NSGlobalDomain` (`~/Library/Preferences/.GlobalPreferences.plist`) via SkyLight | `SuppressPrivacyIndicatorOnExternalDisplays` boolean; **true = suppression on = Settings switch off**. The SPI is the live writer; WindowServer flushes the plist | `privacy_indicator::enabled` / `set_enabled` (`on` = show indicators); crate ↔ SPI two-way verified, Settings row hardware-gated |
 
 `SecurityPrivacyExtension` has no on-disk binary for linked private frameworks
 (`LimitAdTracking`, `CommunicationSafetySettingsUI`, `InputAccessoriesSettings`,
@@ -199,7 +200,7 @@ cache, so symbols come from the appex import list and GhidraVibe dyld import.
 | --- | --- | --- |
 | Sensitive Content Warning | `CommunicationSafetySettingsUI.framework` loctable + `NudityDetectionRootModel.shared`, `nudityDetectionRowEnabled`, `nudityDetectionOnOffLabel` | Not TCC. Localizable text says “enabled by Communication Safety in Screen Time settings.” App/service scopes: Messages, Mail, Photos, FaceTime. The crate reads `screen_time.communication_safety_*`; writes hit the same AMFI-restricted Screen Time entitlement as App & Website Activity. |
 | Background Security Improvements | `SecurityImprovementsExtension.appex`; `SUOSUSplatController` (`autoUpdateEnabled`, `setAutoUpdate:completion:`, `autoUpdateManaged`) from `OSUpdate.framework` | Confirmed store: `/Library/Preferences/com.apple.SoftwareUpdate.plist` key `SplatEnabled`. Enabling writes it without auth; disabling prompts for an administrator password. Install/remove remains a `SUUpdateService` flow with restart. |
-| Privacy Indicators | `SLSAllowPrivacyIndicatorSuppression`, `SLSGetSuppressPrivacyIndicatorOnExternalDisplays`, `SLSSetSuppressPrivacyIndicatorOnExternalDisplays` | SkyLight/WindowServer control for external-display privacy indicators. No matching key found in user or system preference plists on this host; needs a live SkyLight trace. |
+| Privacy Indicators | `SLSAllowPrivacyIndicatorSuppression`, `SLSGetSuppressPrivacyIndicatorOnExternalDisplays`, `SLSSetSuppressPrivacyIndicatorOnExternalDisplays` | SkyLight/WindowServer control for external-display privacy indicators. The persisted key is `SuppressPrivacyIndicatorOnExternalDisplays` in `NSGlobalDomain`; the first pass missed it because the plist was only flushed after a later `cfprefsd` write. Proven below. |
 | Accessories | `InputAccessoriesSettings.shared`, `status`, `content`, `available`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Framework-backed connection policy; no on-disk store found. |
 | Apple Intelligence Report | `AppleIntelligenceReporting.framework` | Report-generation framework; no local preference domain found. Treat as a report/handoff surface until a store is proven. |
 | System Extensions | `SystemExtensions.framework` `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | Approval queue lives with `systemextensionsd`; cross-link Login Items & Extensions. |
@@ -353,3 +354,45 @@ this host; the DSC loader reports more than 100 address segments. Use
 `import_file` on a thin slice for symbol/string work, and `decompile_function`
 by address for stubs. Real function decompilation still needs an analysis run
 longer than 120 s (headless task or a raised server deadline).
+
+### Privacy Indicators store (2026-12-02)
+
+Privacy Indicators is **not TCC and not a local Screen Time flag**. The pane
+imports three SkyLight symbols from the dyld shared cache:
+
+| Symbol | Role |
+| --- | --- |
+| `SLSAllowPrivacyIndicatorSuppression` | capability gate; when false the pane omits the row (this Mac has only the built-in display) |
+| `SLSGetSuppressPrivacyIndicatorOnExternalDisplays` | reads WindowServer's suppression flag |
+| `SLSSetSuppressPrivacyIndicatorOnExternalDisplays` | writes and applies the flag |
+
+Disassembly of `SecurityPrivacyExtension` confirms the switch is the inverse of
+the stored flag: the getter result is followed by `eor w0, w0, #1`, and the
+setter stores `1 & ~switch` (`0x100112e24`, `0x10011354c`). WindowServer
+persists it as the `NSGlobalDomain` key
+`SuppressPrivacyIndicatorOnExternalDisplays`:
+
+| Public token | Value | Stored `Suppress…` | Settings switch |
+| --- | --- | --- | --- |
+| `privacy-indicators` | `on` | `false` / absent | On |
+| `privacy-indicators` | `off` | `true` | Off |
+
+Live two-way proof on this host (the Settings row itself is hidden because
+`SLSAllowPrivacyIndicatorSuppression` is false without an external display):
+
+```
+ss2 get privacy privacy-indicators                     # on
+ss2 set privacy privacy-indicators off                 # SPI getter -> true, defaults -g -> 1
+ss2 get privacy privacy-indicators                     # off
+ss2 set privacy privacy-indicators on                  # SPI getter -> false, key removed
+ss2 get privacy privacy-indicators                     # on
+```
+
+The crate calls the SPI directly (falling back to the `NSGlobalDomain` write if
+SkyLight does not export it) and re-reads to reject a refused change. Host
+baseline restored to `off` (the key was `true` before the probe).
+
+Wall: GUI parity cannot be observed on a Mac with no external display because
+Settings does not render the row at all; the gate is
+`SLSAllowPrivacyIndicatorSuppression`, not user state. Re-test the switch on a
+Mac with an external display.
