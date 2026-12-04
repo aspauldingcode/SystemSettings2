@@ -69,7 +69,8 @@ def _key(name):
 
 KAX = {name: _key(name) for name in (
     'AXRole', 'AXTitle', 'AXDescription', 'AXValue', 'AXIdentifier', 'AXHelp',
-    'AXChildren', 'AXRoleDescription', 'AXEnabled')}
+    'AXChildren', 'AXRoleDescription', 'AXEnabled', 'AXWindows',
+    'AXMainWindow', 'AXFocusedWindow')}
 KAX_PRESS = _key('AXPress')
 KAX_CANCEL = _key('AXCancel')
 TEXT_KINDS = None  # filled after type ids are known
@@ -144,7 +145,25 @@ def root_for(name='System Settings'):
     pids = [int(p) for p in text.stdout.split() if p.strip()]
     if not pids:
         return None, None
-    root = AX.AXUIElementCreateApplication(pids[0])
+    app = AX.AXUIElementCreateApplication(pids[0])
+    AX.AXUIElementSetMessagingTimeout(app, 3.0)
+    # On macOS 26 the application's AXChildren points back at the application,
+    # so walking from it recurses forever. Seed from the window list instead.
+    root = app
+    out = ctypes.c_void_p()
+    for index, key in enumerate((KAX['AXFocusedWindow'], KAX['AXMainWindow'],
+                                 KAX['AXWindows'])):
+        if AX.AXUIElementCopyAttributeValue(app, key, ctypes.byref(out)) != 0:
+            continue
+        if index == 2:
+            count = CF.CFArrayGetCount(out.value)
+            if count == 0:
+                continue
+            root = CF.CFArrayGetValueAtIndex(out.value, 0)
+        else:
+            root = out.value
+        if root:
+            break
     AX.AXUIElementSetMessagingTimeout(root, 3.0)
     return pids[0], root
 

@@ -96,6 +96,13 @@ popup control rather than a nested destination. Rows not exposed by the AX
 tree in this capture remain unknown; absence from this host snapshot is not
 proof that the system has no such control.
 
+Static catalog follow-up found a separate `Device Connections` resource label
+and pairing copy in the same extension. The binary includes a `DevicesView.swift`
+source path and says paired devices can access settings and data over USB or
+Wi-Fi. This is a lead for device-pairing UI only; no evidence yet ties it to the
+AX category `Device Control and Data Access`. Keep that destination pending
+until its nested AX tree or analyzed implementation establishes the link.
+
 ### Privacy UI model
 
 | Finding | Value |
