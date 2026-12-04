@@ -4,7 +4,9 @@ Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
 done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Apple
 Intelligence Report's Report Duration is owned (`com.apple.AppleIntelligenceReport`
 `reportDuration`; `off` / `15-minutes` / `7-days`), with crate, `ss2` and Slint
-surfaces and crate ↔ Settings proof for the store. Analytics & Improvements
+surfaces and crate ↔ Settings proof for the store. Location System Services
+(PS-26) writes are blocked on the user: every sheet toggle raises the
+administrator password sheet and writes nothing non-interactively. Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice
 (`com.apple.Accessibility`) alongside the crash-reporter flags; iCloud Analytics
 stays account-scoped. Privacy Indicators (PS-42) store is implemented and

@@ -342,6 +342,39 @@ Still open for PS-01/PS-26: System Services detail rows and their conditional
 options, Significant Locations, location history, and the Add (`+`) picker’s
 bundle identity check.
 
+#### System Services sheet (2026-12-04) — writes need the user
+
+The Location Services pane’s **System Services** row opens a sheet titled
+“System Services Can Access Your Location For”. Golden Gate 27.2.1 renders nine
+toggles plus one Control Center option, all with stable AX identifiers:
+
+| Row | AX identifier |
+| --- | --- |
+| Alerts & Shortcuts Automations | `Alerts & Shortcuts Automations_Toggle` |
+| Suggestions & Search | `Suggestions & Search_Toggle` |
+| Setting time zone | `Setting time zone_Toggle` |
+| System customization | `System customization_Toggle` |
+| Significant locations & routes | `Significant locations & routes_Toggle` |
+| Find My Mac | `Find My Mac_Toggle` |
+| Home | `Home_Toggle` |
+| Networking and wireless | `Networking and wireless_Toggle` |
+| Mac Analytics | `Mac Analytics_Toggle` |
+| Show location icon in Control Center | `System_Services_CLMenu_Toggle` |
+
+Pressing any of these toggles does **not** write `clients.plist` and leaves the
+checkbox at `0`. It raises the administrator sheet “Privacy & Security is trying
+to modify your system settings. Enter your password to continue with Privacy &
+Security.” (`Modify Settings` / `Cancel`). That is the same authorization class
+as the master Location Services switch, so a non-interactive crate write cannot
+reproduce the Settings action on this host. Treat PS-26 writes as
+**user-required**; the read side (the `isSystemService` rows already in
+`clients.plist`) is unchanged.
+
+Probe hazard: with the sheet open, an AX walk from the application also reaches
+the app rows **behind** the sheet. Pressing “the first checkbox” can flip real
+per-app grants. Always scope traversal to the `AXSheet` element, and take a
+`clients.plist` copy before a probe so it can be restored byte-for-byte.
+
 ### Background Security Improvements store (2026-12-02)
 
 The privacy root row is a Software Update flag, not a TCC service and not the

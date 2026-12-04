@@ -561,3 +561,29 @@ Two traps:
    focused window on macOS 26, which makes a naive AX walk recurse
    `AXApplication → AXApplication`. Seed from `AXWindows` and retry; if the
    content group stays empty, quit and relaunch Settings.
+
+---
+
+## 21. System Services is the second location gate, and it needs the user
+
+The Location Services pane's **System Services** row opens a sheet with nine
+toggles plus a Control Center location-icon option. Every toggle has a stable AX
+identifier (`Setting time zone_Toggle`, `Mac Analytics_Toggle`, …), and every
+one of them raises the administrator sheet:
+
+> Privacy & Security is trying to modify your system settings. Enter your
+> password to continue with Privacy & Security.
+
+The AX press returns success and the checkbox does not move; `clients.plist`
+does not change. This is the same authorization class as the master Location
+Services switch, not a per-app grant, so a non-interactive crate write cannot
+reproduce it. Treat System Services writes as user-required.
+
+The read side is still free: the sheet is generated from `clients.plist` entries
+with `isSystemService = true`, which the crate already parses.
+
+Probe hazard: a naive AX walk from the application reaches the pane **behind**
+the sheet first, so "the first checkbox" can be a real app row. Scope to the
+`AXSheet` element, and copy `clients.plist` before probing. Restoring the copy
+and restarting `locationd` returns all 77 entries to their original
+`Authorized` values.
