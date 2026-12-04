@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="An evidence-aware treemap of System Settings 2 implementation and macOS reverse-engineering progress.">
+  <title>System Settings 2 · Progress Atlas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --panel: #17191e;
+      --panel-hi: #1d2026;
+      --line: #2b2e35;
+      --text: #f0f1f3;
+      --muted: #9a9da7;
+      --dim: #686c76;
+      --blue: #88aaff;
+      --green: #63d6a0;
+      --amber: #f1bd68;
+      --violet: #c0a3ff;
+      --red: #ff8c84;
+      --radius: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    button, input, select { font: inherit; }
+    a { color: inherit; }
+    .shell { max-width: 1800px; margin: 0 auto; padding: 26px clamp(16px, 3vw, 48px) 42px; }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .eyebrow, .kicker { color: var(--muted); font: 600 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { font-size: clamp(25px, 3vw, 38px); line-height: 1.08; letter-spacing: -.045em; margin: 9px 0 7px; font-weight: 650; }
+    .intro { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0; max-width: 720px; }
+    .top-links { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .top-links a, .quiet-button { text-decoration: none; border: 1px solid var(--line); background: var(--panel); padding: 9px 12px; border-radius: 9px; color: #d7d9de; font-size: 12px; }
+    .top-links a:hover, .quiet-button:hover { border-color: #555b68; background: var(--panel-hi); }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); margin-bottom: 17px; overflow: hidden; }
+    .metric { padding: 14px 18px 13px; min-height: 74px; border-right: 1px solid var(--line); }
+    .metric:last-child { border-right: 0; }
+    .metric-label { color: var(--muted); font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; }
+    .metric-value { margin-top: 6px; font-size: 21px; font-weight: 620; letter-spacing: -.04em; }
+    .metric-sub { display: inline; margin-left: 7px; color: var(--dim); font-size: 11px; font-weight: 450; letter-spacing: 0; }
+    .notice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #55472e; color: #e6d5b5; background: #211d16; padding: 11px 14px; border-radius: 10px; font-size: 12px; line-height: 1.5; margin-bottom: 18px; }
+    .notice strong { color: #ffe0a3; }
+    .notice .mark { color: var(--amber); font-size: 14px; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 13px; }
+    .search-wrap { position: relative; flex: 1 1 250px; max-width: 420px; }
+    .search-wrap input { width: 100%; color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: 10px 12px 10px 34px; border-radius: 9px; outline: none; font-size: 12px; }
+    .search-wrap input:focus, select:focus { border-color: #687aab; box-shadow: 0 0 0 2px #52628a33; }
+    .search-icon { position: absolute; top: 9px; left: 12px; color: var(--dim); font-size: 14px; }
+    select { color: #d7d9de; border: 1px solid var(--line); background: var(--panel); padding: 10px 32px 10px 11px; border-radius: 9px; font-size: 12px; outline: none; }
+    .result-count { margin-left: auto; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--muted); font-size: 10px; margin: 0 0 13px; }
+    .legend-item { display: inline-flex; gap: 6px; align-items: center; }
+    .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .swatch.verified { background: var(--green); }
+    .swatch.partial { background: var(--amber); }
+    .swatch.in-progress { background: var(--blue); }
+    .swatch.unknown { background: #737782; }
+    .legend-note { color: var(--dim); margin-left: auto; }
+    .section-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: dense; gap: 9px; align-items: start; }
+    .section-card { --accent: #737782; grid-column: span 3; min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--panel); border-radius: 11px; transition: border-color .16s ease, transform .16s ease; }
+    .section-card:hover { border-color: #484d57; }
+    .section-card.wide { grid-column: span 4; }
+    .section-card.xwide { grid-column: span 6; }
+    .section-card.full { grid-column: span 12; }
+    .section-head { width: 100%; border: 0; background: transparent; color: inherit; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; text-align: left; padding: 12px 12px 10px; cursor: pointer; }
+    .section-head:hover .section-title { color: #fff; }
+    .section-title { display: block; font-size: 12px; font-weight: 620; line-height: 1.25; }
+    .section-meta { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .section-badge { flex: 0 0 auto; color: #c4c6cc; border: 1px solid #3b3e46; background: #202229; border-radius: 6px; padding: 3px 6px; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .section-strip { height: 2px; background: var(--accent); opacity: .8; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(106px, 1fr)); gap: 4px; padding: 0 7px 7px; }
+    .feature-tile { --tone: #737782; position: relative; display: flex; min-height: 51px; flex-direction: column; justify-content: space-between; gap: 7px; padding: 8px; overflow: hidden; color: #f1f1f3; text-align: left; cursor: pointer; background: color-mix(in srgb, var(--tone) 12%, #202228); border: 1px solid color-mix(in srgb, var(--tone) 31%, #30323a); border-radius: 7px; transition: background .15s, border-color .15s, transform .15s; }
+    .feature-tile:hover, .feature-tile:focus-visible { background: color-mix(in srgb, var(--tone) 22%, #202228); border-color: var(--tone); transform: translateY(-1px); outline: none; }
+    .feature-label { font-size: 10px; line-height: 1.3; font-weight: 530; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .feature-state { display: flex; align-items: center; gap: 5px; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; color: color-mix(in srgb, var(--tone) 88%, white); text-transform: lowercase; }
+    .feature-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--tone); }
+    .tone-verified { --tone: var(--green); }
+    .tone-partial, .tone-read, .tone-observed { --tone: var(--amber); }
+    .tone-crate, .tone-implemented, .tone-slint, .tone-trapped { --tone: var(--blue); }
+    .tone-identified { --tone: var(--violet); }
+    .tone-catalogued, .tone-unknown { --tone: #838792; }
+    .section-card[hidden] { display: none; }
+    .empty { color: var(--muted); border: 1px dashed var(--line); padding: 28px; text-align: center; border-radius: var(--radius); font-size: 13px; grid-column: 1/-1; }
+    .footnote { display: flex; justify-content: space-between; gap: 20px; color: var(--dim); font-size: 10px; line-height: 1.55; margin-top: 16px; }
+    .footnote a { color: #aeb8d1; text-decoration: none; }
+    .footnote a:hover { text-decoration: underline; }
+    .loading, .load-error { color: var(--muted); padding: 48px 20px; text-align: center; border: 1px dashed var(--line); border-radius: var(--radius); grid-column: 1/-1; font-size: 13px; }
+    dialog { width: min(680px, calc(100vw - 28px)); max-height: min(84vh, 850px); color: var(--text); border: 1px solid #3a3e47; border-radius: 14px; padding: 0; background: #181a20; box-shadow: 0 24px 90px #000b; }
+    dialog::backdrop { background: #06070ab8; backdrop-filter: blur(3px); }
+    .dialog-head { position: sticky; top: 0; z-index: 1; background: #181a20f5; backdrop-filter: blur(10px); padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+    .dialog-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .dialog-title { font-size: 20px; font-weight: 650; letter-spacing: -.035em; margin: 5px 0 4px; }
+    .dialog-close { border: 1px solid var(--line); color: var(--muted); background: #22242b; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+    .dialog-body { overflow: auto; max-height: calc(min(84vh, 850px) - 78px); padding: 17px 20px 22px; }
+    .dialog-note { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0 0 15px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 13px 0; }
+    .detail-box { min-width: 0; background: #202229; border: 1px solid #30333b; padding: 10px 11px; border-radius: 8px; }
+    .detail-box.full-width { grid-column: 1/-1; }
+    .detail-label { color: var(--dim); text-transform: uppercase; letter-spacing: .08em; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 6px; }
+    .detail-value { font-size: 11px; line-height: 1.5; color: #d9dbe0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 7px; background: #24262d; border: 1px solid #3c3f49; border-radius: 6px; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tone, #838792); }
+    .dialog-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .dialog-links a { color: #c5d2f3; font-size: 11px; text-decoration: none; border: 1px solid #343943; background: #202229; border-radius: 7px; padding: 7px 9px; }
+    .dialog-links a:hover { border-color: #697baf; }
+    .task-list { display: grid; gap: 6px; margin-top: 10px; }
+    .task-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border: 1px solid #30333b; background: #202229; border-radius: 8px; padding: 9px 10px; font-size: 11px; line-height: 1.4; }
+    .task-row a { color: #d9deeb; text-decoration: none; }
+    .task-row a:hover { text-decoration: underline; }
+    .task-state { white-space: nowrap; color: var(--amber); font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media (max-width: 1000px) { .section-card { grid-column: span 4; } .section-card.wide { grid-column: span 6; } }
+    @media (max-width: 680px) {
+      .shell { padding: 19px 12px 30px; }
+      header { display: block; }
+      .top-links { margin-top: 14px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .section-card, .section-card.wide, .section-card.xwide, .section-card.full { grid-column: span 2; }
+      .tiles { grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); }
+      .result-count { width: 100%; margin: 2px 0 0; }
+      .legend-note { width: 100%; margin: 0; }
+      .footnote { display: block; }
+      .footnote span { display: block; margin-top: 6px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .detail-box.full-width { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">System Settings 2 / progress atlas</div>
+        <h1>Every setting, mapped.</h1>
+        <p class="intro">An evidence-aware map of the Rust backend, Slint surface, and macOS reverse-engineering work. Each small tile is a tracked feature; select one to inspect its store, evidence, and acceptance gap.</p>
+      </div>
+      <nav class="top-links" aria-label="Project links">
+        <a href="https://github.com/aspauldingcode/SystemSettings2">Repository ↗</a>
+        <a href="https://github.com/aspauldingcode/SystemSettings2/blob/main/README.md">Status & methodology ↗</a>
+      </nav>
+    </header>
+
+    <section class="metrics" aria-label="Project summary">
+      <div class="metric"><div class="metric-label">Current-build acceptance</div><div class="metric-value" id="acceptedMetric">—</div></div>
+      <div class="metric"><div class="metric-label">Historical feature records</div><div class="metric-value" id="featureMetric">—</div></div>
+      <div class="metric"><div class="metric-label">Catalog sections</div><div class="metric-value" id="sectionMetric">—</div></div>
+      <div class="metric"><div class="metric-label">Target baseline</div><div class="metric-value" id="targetMetric">Golden Gate<span class="metric-sub">27.2.1 · 26B131</span></div></div>
+    </section>
+
+    <div class="notice" role="note"><span class="mark">●</span><div><strong>Historical evidence is not current-build completion.</strong> The pane/control colors show their recorded implementation state on the prior baseline. Golden Gate acceptance is tracked separately; only closed, completed acceptance work counts. An inventory marked “verified” is not a current parity claim.</div></div>
+
+    <section class="toolbar" aria-label="Treemap filters">
+      <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search controls, panes, stores…" autocomplete="off" aria-label="Search controls, panes, and stores"></label>
+      <select id="waveFilter" aria-label="Filter by project wave"><option value="all">All waves</option></select>
+      <select id="stateFilter" aria-label="Filter by historical feature state"><option value="all">All historical states</option></select>
+      <span class="result-count" id="resultCount" aria-live="polite">Loading source ledgers…</span>
+    </section>
+    <div class="legend" aria-label="Historical state legend">
+      <span class="legend-item"><i class="swatch verified"></i>Verified (historical)</span>
+      <span class="legend-item"><i class="swatch partial"></i>Partial / read / observed</span>
+      <span class="legend-item"><i class="swatch in-progress"></i>Crate / Slint / implemented</span>
+      <span class="legend-item"><i class="swatch unknown"></i>Identified / catalogued</span>
+      <span class="legend-note">Tile area = tracked controls, not effort or completion.</span>
+    </div>
+    <section id="treemap" class="section-grid" aria-label="System Settings feature treemap"><div class="loading">Reading the section map and feature ledgers…</div></section>
+    <footer class="footnote"><span>Sources: <a href="sections.json">section catalog</a> · <a href="github-roadmap.json">Golden Gate work plan</a> · <a href="re/REMAINING.md">remaining-work notes</a>.</span><span id="snapshotNote">Source ledgers are loaded live from this repository's Pages files.</span></footer>
+  </main>
+
+  <dialog id="detailDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-head"><div class="dialog-top"><div><div class="kicker" id="dialogKicker">Feature detail</div><div class="dialog-title" id="dialogTitle">—</div><div id="dialogSubtitle" class="section-meta"></div></div><button class="dialog-close" id="closeDialog" aria-label="Close detail">×</button></div></div>
+    <div class="dialog-body" id="dialogBody"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const ROOT = "https://github.com/aspauldingcode/SystemSettings2";
+      const treemap = document.querySelector("#treemap");
+      const dialog = document.querySelector("#detailDialog");
+      const searchInput = document.querySelector("#search");
+      const waveFilter = document.querySelector("#waveFilter");
+      const stateFilter = document.querySelector("#stateFilter");
+      const slug = value => String(value || "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+      const safe = value => String(value ?? "");
+      const escapeHtml = value => safe(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+      const stateName = state => safe(state || "unknown").toLowerCase();
+      const classForState = state => `tone-${slug(stateName(state))}`;
+      const toneForState = state => ({verified:"var(--green)",partial:"var(--amber)",read:"var(--amber)",observed:"var(--amber)",crate:"var(--blue)",implemented:"var(--blue)",slint:"var(--blue)",trapped:"var(--blue)",identified:"var(--violet)",catalogued:"#838792"}[stateName(state)] || "#838792");
+      const showText = (value, fallback="Not recorded in this ledger.") => value ? safe(value) : fallback;
+      let sections = [];
+      let roadmap = null;
+      let allFeatures = 0;
+      let allCards = [];
+      let failedLedgers = 0;
+
+      async function loadJson(path) {
+        const response = await fetch(path, {cache:"no-cache"});
+        if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+        return response.json();
+      }
+
+      function taskUrl(item) { return item.url || `${ROOT}/issues/${item.issue}`; }
+      function makeCard(section, feature, index) {
+        const label = feature.label || feature.title || feature.name || feature.id || `Feature ${index + 1}`;
+        const haystack = [section.title, section.id, label, feature.id, feature.kind, feature.state, feature.store, feature.notes, ...(feature.sources || [])].join(" ").toLowerCase();
+        return {section, feature:{...feature, label}, haystack, id:`${section.id}:${feature.id || index}`};
+      }
+
+      function cardMatches(card) {
+        const q = searchInput.value.trim().toLowerCase();
+        const wave = waveFilter.value;
+        const state = stateFilter.value;
+        return (!q || card.haystack.includes(q)) && (wave === "all" || String(card.section.wave ?? "?") === wave) && (state === "all" || stateName(card.feature.state) === state);
+      }
+
+      function sectionWidth(section, featureCount) {
+        if (section.id === "privacy" || featureCount >= 35) return "full";
+        if (featureCount >= 16) return "xwide";
+        if (featureCount >= 7) return "wide";
+        return "";
+      }
+
+      function render() {
+        const visible = allCards.filter(cardMatches);
+        const visibleBySection = new Map();
+        for (const card of visible) {
+          if (!visibleBySection.has(card.section.id)) visibleBySection.set(card.section.id, []);
+          visibleBySection.get(card.section.id).push(card);
+        }
+        const activeSections = sections.filter(section => visibleBySection.has(section.id));
+        if (!activeSections.length) {
+          treemap.innerHTML = '<div class="empty">No controls match those filters. Try a broader search.</div>';
+        } else {
+          treemap.innerHTML = activeSections.map(section => {
+            const cards = visibleBySection.get(section.id) || [];
+            const states = section.features || [];
+            const verified = states.filter(feature => stateName(feature.state) === "verified").length;
+            const width = sectionWidth(section, section.features.length);
+            const work = section.workItems || [];
+            const workText = work.length ? `${work.filter(item => item.state === "closed" && item.state_reason === "completed").length}/${work.length} accepted` : "inventory";
+            const cardsHtml = cards.map(card => {
+              const feature = card.feature;
+              const st = stateName(feature.state);
+              return `<button type="button" class="feature-tile ${classForState(st)}" data-feature="${escapeHtml(card.id)}" title="${escapeHtml(feature.label)} · ${escapeHtml(st)} (historical)" aria-label="${escapeHtml(feature.label)}, historical state ${escapeHtml(st)}"><span class="feature-label">${escapeHtml(feature.label)}</span><span class="feature-state">${escapeHtml(st)}</span></button>`;
+            }).join("");
+            return `<article class="section-card ${width}" data-section="${escapeHtml(section.id)}"><div class="section-strip" style="--accent:${verified === states.length && states.length ? "var(--green)" : verified ? "var(--amber)" : "#737782"}"></div><button class="section-head" type="button" data-section-open="${escapeHtml(section.id)}"><span><span class="section-title">${escapeHtml(section.title)}</span><span class="section-meta">Wave ${escapeHtml(section.wave ?? "—")} · ${cards.length}/${states.length} controls · ${escapeHtml(workText)}</span></span><span class="section-badge">${verified}/${states.length}</span></button><div class="tiles">${cardsHtml}</div></article>`;
+          }).join("");
+        }
+        document.querySelector("#resultCount").textContent = `${visible.length.toLocaleString()} of ${allCards.length.toLocaleString()} controls · ${activeSections.length} panes`;
+        treemap.querySelectorAll("[data-feature]").forEach(button => button.addEventListener("click", () => openFeature(button.dataset.feature)));
+        treemap.querySelectorAll("[data-section-open]").forEach(button => button.addEventListener("click", () => openSection(button.dataset.sectionOpen)));
+      }
+
+      function detailBox(label, value, full=false) {
+        return `<div class="detail-box${full ? " full-width" : ""}"><div class="detail-label">${escapeHtml(label)}</div><div class="detail-value">${escapeHtml(showText(value))}</div></div>`;
+      }
+      function linksForFeature(card) {
+        const section = card.section;
+        const links = [];
+        if (section.manifestPath) links.push(`<a href="${escapeHtml(section.manifestPath)}" target="_blank" rel="noreferrer">Feature ledger ↗</a>`);
+        links.push(`<a href="${ROOT}/tree/main/docs/re/${encodeURIComponent(section.id)}.md" target="_blank" rel="noreferrer">RE notes ↗</a>`);
+        const item = section.workItems?.find(work => work.kind !== "rollup") || section.workItems?.[0];
+        if (item) links.push(`<a href="${escapeHtml(taskUrl(item))}" target="_blank" rel="noreferrer">Acceptance work ↗</a>`);
+        return links.join("");
+      }
+      function openFeature(cardId) {
+        const card = allCards.find(item => item.id === cardId);
+        if (!card) return;
+        const {section, feature} = card;
+        const state = stateName(feature.state);
+        document.querySelector("#dialogKicker").textContent = `${section.title} · feature ledger`;
+        document.querySelector("#dialogTitle").textContent = feature.label;
+        document.querySelector("#dialogSubtitle").textContent = `${feature.id || "feature"} · Wave ${section.wave ?? "—"}`;
+        const sources = Array.isArray(feature.sources) ? feature.sources.join("\n") : feature.sources;
+        const note = feature.notes || feature.note;
+        const acceptance = section.workItems?.filter(item => item.kind !== "rollup") || [];
+        const body = `<p class="dialog-note">Historical ledger state only. It is not a current-build acceptance result. Golden Gate acceptance for this pane: <strong>${acceptance.filter(item => item.state === "closed" && item.state_reason === "completed").length}/${acceptance.length}</strong> accepted work items.</p><span class="pill ${classForState(state)}" style="--tone:${toneForState(state)}"><i class="pill-dot"></i>${escapeHtml(state)} · prior baseline</span><div class="detail-grid">${detailBox("Feature ID", feature.id)}${detailBox("Control type", feature.kind)}${detailBox("Committed store / behavior", feature.store, true)}${detailBox("Evidence sources", sources, true)}${detailBox("Notes", note, true)}</div><div class="dialog-links">${linksForFeature(card)}</div>`;
+        document.querySelector("#dialogBody").innerHTML = body;
+        dialog.showModal();
+      }
+      function openSection(sectionId) {
+        const section = sections.find(item => item.id === sectionId);
+        if (!section) return;
+        const work = section.workItems || [];
+        const accepted = work.filter(item => item.kind !== "rollup" && item.state === "closed" && item.state_reason === "completed").length;
+        const controls = section.features || [];
+        const distribution = [...new Set(controls.map(item => stateName(item.state)))].map(state => `${state}: ${controls.filter(item => stateName(item.state) === state).length}`).join(" · ");
+        const tasks = work.length ? `<div class="detail-label" style="margin-top:17px">Current-build acceptance work · ${accepted}/${work.filter(item => item.kind !== "rollup").length} accepted</div><div class="task-list">${work.map(item => `<div class="task-row"><a href="${escapeHtml(taskUrl(item))}" target="_blank" rel="noreferrer">${escapeHtml(item.title || `Issue #${item.issue}`)}</a><span class="task-state">${escapeHtml(item.state || "open")}</span></div>`).join("")}</div>` : `<p class="dialog-note">No current acceptance issue is attached to this pane in the roadmap.</p>`;
+        document.querySelector("#dialogKicker").textContent = `Section overview · wave ${section.wave ?? "—"}`;
+        document.querySelector("#dialogTitle").textContent = section.title;
+        document.querySelector("#dialogSubtitle").textContent = `${controls.length} historical feature records · ${accepted}/${work.filter(item => item.kind !== "rollup").length} current acceptance tasks`;
+        document.querySelector("#dialogBody").innerHTML = `<p class="dialog-note">${escapeHtml(section.notes || "No section summary recorded.")}</p><div class="detail-grid">${detailBox("Historical ledger states", distribution, true)}${detailBox("Pane bundle", section.bundle)}${detailBox("Catalog URL", section.url)}${detailBox("Golden Gate target", roadmap?.target ? `${roadmap.target.name} ${roadmap.target.version} (${roadmap.target.build})` : "Golden Gate")}</div>${tasks}<div class="dialog-links"><a href="${escapeHtml(section.manifestPath || `re/${section.id}.features.json`)}" target="_blank" rel="noreferrer">Feature ledger ↗</a><a href="${ROOT}/tree/main/docs/re" target="_blank" rel="noreferrer">RE evidence directory ↗</a><a href="${ROOT}/blob/main/README.md" target="_blank" rel="noreferrer">Full completion dashboard ↗</a></div>`;
+        dialog.showModal();
+      }
+
+      async function init() {
+        try {
+          const [catalog, plan] = await Promise.all([loadJson("sections.json"), loadJson("github-roadmap.json")]);
+          roadmap = plan;
+          const itemsBySection = new Map();
+          for (const item of plan.items || []) {
+            if (!item.section || item.kind === "rollup") continue;
+            if (!itemsBySection.has(item.section)) itemsBySection.set(item.section, []);
+            itemsBySection.get(item.section).push(item);
+          }
+          sections = (catalog.sections || []).map(section => ({...section, features:[], workItems:itemsBySection.get(section.id) || [], manifestPath:`re/${section.id}.features.json`}));
+          const entries = await Promise.all(sections.map(async section => {
+            try {
+              const ledger = await loadJson(section.manifestPath);
+              section.notes = ledger.catalog_notes || section.notes || "";
+              section.features = Array.isArray(ledger.features) ? ledger.features : [];
+            } catch (_) {
+              failedLedgers++;
+              section.manifestPath = null;
+              section.features = [];
+            }
+            return section;
+          }));
+          sections = entries;
+          allCards = sections.flatMap(section => section.features.map((feature, index) => makeCard(section, feature, index)));
+          allFeatures = allCards.length;
+          const countedItems = (plan.items || []).filter(item => item.kind !== "rollup");
+          const acceptedItems = countedItems.filter(item => item.state === "closed" && item.state_reason === "completed").length;
+          document.querySelector("#acceptedMetric").innerHTML = `${acceptedItems}<span class="metric-sub">/ ${countedItems.length} accepted work items · ${countedItems.length ? Math.round(acceptedItems / countedItems.length * 100) : 0}%</span>`;
+          document.querySelector("#featureMetric").textContent = allFeatures.toLocaleString();
+          document.querySelector("#sectionMetric").textContent = `${sections.filter(section => section.features.length).length}<span class="metric-sub">with ledgers</span>`;
+          if (plan.target) document.querySelector("#targetMetric").innerHTML = `${escapeHtml(plan.target.name)}<span class="metric-sub">${escapeHtml(plan.target.version)} · ${escapeHtml(plan.target.build)}</span>`;
+          const waves = [...new Set(sections.map(section => section.wave).filter(value => value !== undefined))].sort((a,b) => a-b);
+          waveFilter.innerHTML = '<option value="all">All waves</option>' + waves.map(wave => `<option value="${escapeHtml(wave)}">Wave ${escapeHtml(wave)}${catalog.waves?.find(item => item.id === wave)?.title ? ` · ${escapeHtml(catalog.waves.find(item => item.id === wave).title)}` : ""}</option>`).join("");
+          const states = [...new Set(allCards.map(card => stateName(card.feature.state)))].sort();
+          stateFilter.innerHTML = '<option value="all">All historical states</option>' + states.map(state => `<option value="${escapeHtml(state)}">${escapeHtml(state)}</option>`).join("");
+          const sourceDate = "Golden Gate inventory captured 2026-12-03; ledger states remain historical until reaccepted.";
+          document.querySelector("#snapshotNote").textContent = `${sourceDate}${failedLedgers ? ` ${failedLedgers} feature ledger${failedLedgers === 1 ? "" : "s"} could not be loaded.` : ""}`;
+          render();
+        } catch (error) {
+          treemap.innerHTML = `<div class="load-error">Could not load the progress source files. Serve this page from the repository’s GitHub Pages site (local file URLs do not allow fetch).<br><br><code>${escapeHtml(error.message)}</code></div>`;
+          document.querySelector("#resultCount").textContent = "Data unavailable";
+        }
+      }
+
+      searchInput.addEventListener("input", render);
+      waveFilter.addEventListener("change", render);
+      stateFilter.addEventListener("change", render);
+      document.querySelector("#closeDialog").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+      init();
+    })();
+  </script>
+</body>
+</html>

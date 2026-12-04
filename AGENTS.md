@@ -85,5 +85,28 @@ working tree is clean and local HEAD matches upstream after pushing. If a push
 fails, report the unsynced checkpoint explicitly and resolve it without discarding
 remote work. Historical inventory percentages are not replacement-readiness scores.
 
+### Progress treemap (GitHub Pages)
+
+The public treemap at <https://aspauldingcode.github.io/systemsettings2-progress/>
+is generated, never hand-edited. GitHub Pages is unavailable for this private
+repository on the current plan, so `scripts/publish_treemap.sh` force-pushes a
+single-snapshot mirror repository (`aspauldingcode/systemsettings2-progress`)
+that holds only `index.html`, `progress.json` and a README.
+
+```sh
+python3 scripts/treemap_data.py     # rebuild docs/progress.json from the ledgers
+scripts/publish_treemap.sh          # publish and wait for the Pages build
+scripts/install-git-hooks.sh        # once per clone: pre-push keeps it in sync
+```
+
+`python3 scripts/treemap_data.py --check` fails when `docs/progress.json` no longer
+matches `docs/sections.json`, `docs/re/*.features.json` or the README PS ledger;
+`.github/workflows/treemap.yml` runs that check on every push and pull request.
+The payload is a pure function of those ledgers — no clock and no HEAD sha — so
+the check never fails just because time moved, and a commit that only touches
+`docs/progress.json` can never make itself stale. The mirror's commit message
+records the source sha and commit date. Never add host-specific values to the
+generated payload: the mirror is public.
+
 GhidraVibe (the custom macOS fork with dyld inspection/decompilation) is required
 for native framework analysis; follow the ghidra-vibe skill and check `vibe_health`.

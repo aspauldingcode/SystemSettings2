@@ -1,0 +1,39 @@
+name: progress map
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/sections.json"
+      - "docs/re/**.features.json"
+      - "README.md"
+      - "docs/index.html"
+      - "docs/progress.json"
+      - "scripts/treemap_data.py"
+      - "scripts/publish_treemap.sh"
+      - ".github/workflows/treemap.yml"
+  pull_request:
+    paths:
+      - "docs/sections.json"
+      - "docs/re/**.features.json"
+      - "README.md"
+      - "docs/index.html"
+      - "docs/progress.json"
+      - "scripts/treemap_data.py"
+
+jobs:
+  data:
+    name: progress.json matches the ledgers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate and compare
+        run: python3 scripts/treemap_data.py --check
+      - name: Page and data are present
+        run: |
+          test -s docs/index.html
+          test -s docs/progress.json
+          grep -q 'progress.json' docs/index.html
