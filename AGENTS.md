@@ -90,8 +90,11 @@ remote work. Historical inventory percentages are not replacement-readiness scor
 The public treemap at <https://aspauldingcode.github.io/systemsettings2-progress/>
 is generated, never hand-edited. GitHub Pages is unavailable for this private
 repository on the current plan, so `scripts/publish_treemap.sh` force-pushes a
-single-snapshot mirror repository (`aspauldingcode/systemsettings2-progress`)
-that holds only `index.html`, `progress.json` and a README.
+single-snapshot mirror repository (`aspauldingcode/systemsettings2-progress`).
+The mirror holds the treemap (`index.html`), the evidence-aware feature atlas
+(`atlas.html`, which loads `sections.json` + `re/*.features.json`), and the data
+files those pages fetch. Keep `atlas.html` working: it reads the same ledgers,
+so a new section or feature needs no page edit.
 
 ```sh
 python3 scripts/treemap_data.py     # rebuild docs/progress.json from the ledgers

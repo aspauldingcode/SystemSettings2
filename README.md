@@ -9,7 +9,7 @@ A **Rust settings library** plus **System Settings 2**, a Slint frontend intende
 
 The target is complete functional parity with Apple’s System Settings: every pane, nested sheet, permission, device-specific option and action. Settings behavior belongs in Rust; Slint and `ss2` call the same API. Apple’s SwiftUI/ExtensionKit hosting architecture is a reverse-engineering target, not a frontend dependency.
 
-**Live progress map:** <https://aspauldingcode.github.io/systemsettings2-progress/> — a treemap of every catalog section and every Privacy & Security acceptance item, generated from `docs/sections.json`, `docs/re/<section>.features.json` and the PS ledger in this README. It is not hand-edited: `python3 scripts/treemap_data.py` rebuilds `docs/progress.json` and `scripts/publish_treemap.sh` publishes `docs/index.html` + `docs/progress.json` to the public Pages mirror.
+**Live progress map:** <https://aspauldingcode.github.io/systemsettings2-progress/> — a treemap of every catalog section and every Privacy & Security acceptance item, generated from `docs/sections.json`, `docs/re/<section>.features.json` and the PS ledger in this README. The [feature atlas](https://aspauldingcode.github.io/systemsettings2-progress/atlas.html) drills into every tracked feature tile. Neither page is hand-edited: `python3 scripts/treemap_data.py` rebuilds `docs/progress.json` and `scripts/publish_treemap.sh` publishes the pages and their ledgers to the public Pages mirror.
 
 ## Completion dashboard
 

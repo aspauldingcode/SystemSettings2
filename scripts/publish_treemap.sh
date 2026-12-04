@@ -44,19 +44,25 @@ gh auth setup-git >/dev/null
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/ss2-treemap.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
-cp docs/index.html docs/progress.json "$TMP"/
+cp docs/index.html docs/atlas.html docs/progress.json "$TMP"/
+cp docs/sections.json docs/github-roadmap.json "$TMP"/
+mkdir -p "$TMP/re"
+cp docs/re/*.features.json "$TMP/re/"
+[[ -f docs/re/REMAINING.md ]] && cp docs/re/REMAINING.md "$TMP/re/"
 cat > "$TMP/README.md" <<'EOF'
-# System Settings 2 — reverse-engineering treemap
+# System Settings 2 — reverse-engineering map
 
 Generated artifact. Do not edit by hand.
 
-`index.html` + `progress.json` are published from the private
-`aspauldingcode/SystemSettings2` repository by `scripts/publish_treemap.sh`.
-Every file here is regenerated from the repository's ledgers:
+* `index.html` — squarified treemap of every catalog section (area = feature
+  count, color = reversed share) plus a Privacy & Security acceptance grid.
+* `atlas.html` — evidence-aware card atlas: every feature tile, its store,
+  evidence and acceptance gap. Loads `sections.json` + `re/*.features.json`.
+* `progress.json`, `sections.json`, `github-roadmap.json`, `re/*.features.json` —
+  data copied from the private `aspauldingcode/SystemSettings2` repository.
 
-* `docs/sections.json` — section catalog, waves, Golden Gate tracking
-* `docs/re/<section>.features.json` — per-section feature inventory and state
-* `README.md` — PS-xx replacement-acceptance ledger
+Published by `scripts/publish_treemap.sh` from the repository ledgers
+(`docs/sections.json`, `docs/re/<section>.features.json`, the README PS ledger).
 
 Live page: https://aspauldingcode.github.io/systemsettings2-progress/
 EOF
