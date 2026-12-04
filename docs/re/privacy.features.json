@@ -125,6 +125,18 @@
       "notes": "Toggle store confirmed in com.apple.AdLib. Toggle visibility depends on ADTrackingTransparency state; the ad-targeting info sheet and Settings two-way proof are missing."
     },
     {
+      "id": "apple-intelligence-report",
+      "label": "Apple Intelligence Report",
+      "kind": "select",
+      "sources": [
+        "store:com.apple.AppleIntelligenceReport",
+        "cli:ss2 set privacy apple-intelligence-report"
+      ],
+      "store": "reportDuration seconds (0 off, 900 15 minutes, 604800 7 days)",
+      "state": "partial",
+      "notes": "Crate read/write, ss2 token and Slint cycle row. Crate -> Settings proven for off and 7 days; Settings -> crate proven for the confirmed Off write and the 15-minute write. Increasing the popup from 15 minutes to 7 days did not commit on this host without the appex's change-duration confirmation path. Export Activity remains unimplemented."
+    },
+    {
       "id": "location-access-report",
       "label": "Location Access Report",
       "kind": "read",

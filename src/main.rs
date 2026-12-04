@@ -1640,6 +1640,18 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Toggle,
         "Apple Delivered Advertising",
     ));
+    fields.push(row(
+        "Apple Intelligence Report",
+        "Report Duration",
+        "apple-intelligence-report",
+        status
+            .as_ref()
+            .and_then(|value| value.apple_intelligence_report)
+            .map(|duration| duration.token())
+            .unwrap_or("unknown"),
+        Kind::Cycle(&["off", "15-minutes", "7-days"]),
+        "Apple Intelligence activity is stored on this Mac for the selected window.",
+    ));
     let location_days = status
         .as_ref()
         .and_then(|value| value.location_access_days)

@@ -103,6 +103,7 @@ Usage:
   ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
   ss2 set privacy analytics-share-siri|analytics-assistive-voice on|off
+  ss2 set privacy apple-intelligence-report off|15-minutes|7-days
   ss2 set profiles install <mobileconfig-path>
   ss2 set <section> <key> <value>   (see ss2 catalog; SET rows only)
   ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight|sound|siri|menu-bar|general|screen-time|touch-id|users-groups|printers|apple-account|icloud|lock-screen|displays|airdrop-handoff|date-time|language-region <key> <value>
@@ -1465,6 +1466,14 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 status
                     .privacy_indicators
                     .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "apple-intelligence-report",
+                key,
+                status
+                    .apple_intelligence_report
+                    .map(|duration| duration.token())
                     .unwrap_or("unknown"),
             );
             print_one(

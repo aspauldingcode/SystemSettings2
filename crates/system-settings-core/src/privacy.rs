@@ -439,6 +439,8 @@ pub struct PrivacyStatus {
     /// Privacy Indicators on full-screen external displays (SkyLight SPI; the
     /// Settings switch is the inverse of `SuppressPrivacyIndicatorOnExternalDisplays`).
     pub privacy_indicators: Option<bool>,
+    /// Apple Intelligence Report retention window (`reportDuration`).
+    pub apple_intelligence_report: Option<ReportDuration>,
 }
 
 /// Golden Gate Analytics & Improvements store. `crashreporterd` writes
@@ -462,6 +464,61 @@ const SIRI_OPTED_OUT: i32 = 2;
 /// "Improve Assistive Voice Features" (`AXSAudioDonationSiriImprovementEnabled`).
 const ACCESSIBILITY_APP: &str = "com.apple.Accessibility";
 const ASSISTIVE_VOICE_DONATION: &str = "AXSAudioDonationSiriImprovementEnabled";
+
+/// Apple Intelligence Report "Report Duration" store.
+const APPLE_INTELLIGENCE_REPORT: &str = "com.apple.AppleIntelligenceReport";
+const REPORT_DURATION: &str = "reportDuration";
+const REPORT_LAST_CHANGED: &str = "lastChanged";
+
+/// Settings' three choices for the Apple Intelligence Report retention window.
+///
+/// The pane stores the choice as an integer number of seconds in
+/// `com.apple.AppleIntelligenceReport` `reportDuration`; `0` means the report
+/// is off and the root Privacy row reads "Off".
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReportDuration {
+    Off,
+    FifteenMinutes,
+    SevenDays,
+}
+
+impl ReportDuration {
+    pub const TOKENS: &'static [&'static str] = &["off", "15-minutes", "7-days"];
+
+    pub fn token(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::FifteenMinutes => "15-minutes",
+            Self::SevenDays => "7-days",
+        }
+    }
+
+    pub fn from_token(value: &str) -> Option<Self> {
+        match value {
+            "off" => Some(Self::Off),
+            "15-minutes" => Some(Self::FifteenMinutes),
+            "7-days" => Some(Self::SevenDays),
+            _ => None,
+        }
+    }
+
+    fn seconds(self) -> i32 {
+        match self {
+            Self::Off => 0,
+            Self::FifteenMinutes => 900,
+            Self::SevenDays => 604_800,
+        }
+    }
+
+    fn from_seconds(value: i32) -> Option<Self> {
+        match value {
+            0 => Some(Self::Off),
+            900 => Some(Self::FifteenMinutes),
+            604_800 => Some(Self::SevenDays),
+            _ => None,
+        }
+    }
+}
 
 fn diag_history_flag(flag: &str) -> Option<bool> {
     plist::Value::from_file(DIAG_HISTORY)
@@ -573,6 +630,27 @@ pub fn improve_assistive_voice() -> Option<bool> {
 
 pub fn set_improve_assistive_voice(on: bool) -> Result<()> {
     prefs::set_i32_app(ACCESSIBILITY_APP, ASSISTIVE_VOICE_DONATION, i32::from(on))
+}
+
+pub fn apple_intelligence_report() -> Option<ReportDuration> {
+    prefs::get_i32_app(APPLE_INTELLIGENCE_REPORT, REPORT_DURATION)
+        .ok()
+        .flatten()
+        .and_then(ReportDuration::from_seconds)
+}
+
+pub fn set_apple_intelligence_report(duration: ReportDuration) -> Result<()> {
+    prefs::set_i32_app(APPLE_INTELLIGENCE_REPORT, REPORT_DURATION, duration.seconds())?;
+    // Settings also stamps `lastChanged`; the pane does not require it, but
+    // writing the same shape keeps the domain consistent with its own edits.
+    if let Ok(output) = Command::new("/bin/date")
+        .args(["+%Y-%m-%d %H:%M:%S %z"])
+        .output()
+    {
+        let stamp = String::from_utf8_lossy(&output.stdout);
+        let _ = prefs::set_string_app(APPLE_INTELLIGENCE_REPORT, REPORT_LAST_CHANGED, stamp.trim());
+    }
+    Ok(())
 }
 
 fn parse_on_off(next: &str) -> Result<bool> {
@@ -804,6 +882,7 @@ pub fn get() -> Result<PrivacyStatus> {
         location_clients: crate::location::clients().unwrap_or_default(),
         security_improvements: crate::security_improvements::enabled(),
         privacy_indicators: crate::privacy_indicator::enabled(),
+        apple_intelligence_report: apple_intelligence_report(),
     })
 }
 
@@ -1165,6 +1244,11 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             next,
             "on" | "allow" | "1" | "true"
         )),
+        "apple-intelligence-report" => {
+            let duration = ReportDuration::from_token(next)
+                .ok_or(Error::Unsupported("expected off, 15-minutes or 7-days"))?;
+            set_apple_intelligence_report(duration)
+        }
         "gatekeeper-source" => set_gatekeeper_source(next),
         "advertising-personalized" => {
             set_personalized_ads(matches!(next, "on" | "allow" | "1" | "true"))
@@ -1211,7 +1295,18 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_request_url, resolve_client, resolve_service};
+    use super::{parse_request_url, resolve_client, resolve_service, ReportDuration};
+
+    #[test]
+    fn report_duration_tokens_round_trip() {
+        for token in ReportDuration::TOKENS {
+            let duration = ReportDuration::from_token(token).unwrap();
+            assert_eq!(duration.token(), *token);
+        }
+        assert_eq!(ReportDuration::from_token("on"), None);
+        assert_eq!(ReportDuration::from_token("1-hour"), None);
+        assert_eq!(ReportDuration::Off.token(), "off");
+    }
 
     #[test]
     fn service_aliases_map_settings_urls() {

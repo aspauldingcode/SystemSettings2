@@ -144,7 +144,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 37 | Request lifecycle | Denied-row heuristic | Real pending state, prompting, routing and return-to-app |
 | 38 | Backend correctness | User/system split, backup, tccd reload | Schema/version detection, transactions, WAL-safe backup, code-requirement identity, cache invalidation |
 | 39 | Managed / restricted | None | Profile/MDM decisions, blocked writes, standard/admin users, SIP states |
-| 40 | New Golden Gate categories | Resources identified | Location Access Report, Apple Intelligence Report, Profiles/Extension rows |
+| 40 | New Golden Gate categories | Location Access Report read; Apple Intelligence Report `reportDuration` read/write; Profiles/Extension rows identified | Report export flow, Profiles/extension rows, System Extensions approval surface |
 | 41 | Background Security Improvements | `SplatEnabled` in `/Library/Preferences/com.apple.SoftwareUpdate` read/write; `ss2`/Slint toggle; auth right observed; Apple DDM fields identified | Prove controller-to-right call path and supported interactive disable; map resolved `RapidSecurityResponse.Enable`, `EnableRollback`, `AutomaticActions.InstallSecurityUpdate`, enforcement and local `autoUpdateManaged`; prove install/rollback progress and restart behavior |
 | 42 | Privacy Indicators | `privacy_indicator` SkyLight SPI read/write; `NSGlobalDomain` `SuppressPrivacyIndicatorOnExternalDisplays`; `ss2`/Slint toggle; inversion proven by appex disassembly | Settings switch parity on a Mac with an external display; the row is absent here because `SLSAllowPrivacyIndicatorSuppression` is false |
 

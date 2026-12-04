@@ -206,6 +206,7 @@ locations, not yet two-way Settings proofs.
 | Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`) | `privacy::personalized_ads` / `set_personalized_ads` |
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
+| Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |
 | Gatekeeper source | `/usr/sbin/spctl --status --verbose` | `assessments enabled` + `developer id enabled`; Anywhere = assessments off | `privacy::gatekeeper_source`; `set_gatekeeper_source` only proves `anywhere` / `app-store-and-developers` |
 | iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
 | Sensitive Content Warning | `com.apple.messages.commsafety` (user) | domain exists on this host; key set not yet proven | — |
@@ -225,7 +226,7 @@ cache, so symbols come from the appex import list and GhidraVibe dyld import.
 | Background Security Improvements | `SecurityImprovementsExtension.appex`; `SUOSUSplatController` (`autoUpdateEnabled`, `setAutoUpdate:completion:`, `autoUpdateManaged`) from `OSUpdate.framework` | Confirmed store: `/Library/Preferences/com.apple.SoftwareUpdate.plist` key `SplatEnabled`. Enabling writes it without auth; disabling prompts for an administrator password. Install/remove remains a `SUUpdateService` flow with restart. |
 | Privacy Indicators | `SLSAllowPrivacyIndicatorSuppression`, `SLSGetSuppressPrivacyIndicatorOnExternalDisplays`, `SLSSetSuppressPrivacyIndicatorOnExternalDisplays` | SkyLight/WindowServer control for external-display privacy indicators. The persisted key is `SuppressPrivacyIndicatorOnExternalDisplays` in `NSGlobalDomain`; the first pass missed it because the plist was only flushed after a later `cfprefsd` write. Proven below. |
 | Accessories | `InputAccessoriesSettings.shared`, `status`, `content`, `available`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Framework-backed connection policy; no on-disk store found. |
-| Apple Intelligence Report | `AppleIntelligenceReporting.framework` | Report-generation framework; no local preference domain found. Treat as a report/handoff surface until a store is proven. |
+| Apple Intelligence Report | `AppleIntelligenceReporting.framework`; `com.apple.AppleIntelligenceReport` | The pane's "Report Duration" popup is a local preference: `reportDuration` seconds in `com.apple.AppleIntelligenceReport` (`0` off, `900` 15 minutes, `604800` 7 days). "Export Activity" remains a report/handoff surface. Proven below. |
 | System Extensions | `SystemExtensions.framework` `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | Approval queue lives with `systemextensionsd`; cross-link Login Items & Extensions. |
 
 These are store leads, not writes. None is claimed accepted.
@@ -256,6 +257,36 @@ The Settings extension caches these values for the life of its process: a
 crate write updates the store immediately, but an already-open Analytics pane
 keeps showing the previous checkbox until the pane is re-entered or Settings
 is relaunched. This is UI refresh behavior, not a second store.
+
+### Apple Intelligence Report store (2026-12-04)
+
+The pane has no on/off switch. Its only control is a **Report Duration**
+popup (`15 minutes`, `7 days`, `Off`) plus the read-only **Export Activity**
+button. The popup writes a local user preference:
+
+| Piece | Store | Shape |
+| --- | --- | --- |
+| Retention window | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days |
+| Change stamp | same domain | `lastChanged` string (`YYYY-MM-DD HH:MM:SS ±HHMM`) |
+
+The domain was found by selecting a duration in the popup and comparing
+`~/Library/Preferences` mtimes; `com.apple.AppleIntelligenceReport.plist` is the
+only file that changes. `defaults write com.apple.AppleIntelligenceReport
+reportDuration -int 0|604800` followed by a Settings relaunch renders `Off` /
+`7 days` in the popup, so the crate writes the same key. The crate also stamps
+`lastChanged` the way Settings does.
+
+Settings → crate: confirming the "Turn off Apple Intelligence Report?" sheet
+wrote `reportDuration = 0` and `ss2 get privacy apple-intelligence-report`
+reported `off`; selecting `15 minutes` wrote `900`. Crate → Settings: `ss2 set
+privacy apple-intelligence-report off|7-days` followed by a relaunch rendered
+`Off` / `7 days`. Baseline restored to `15-minutes` (`900`).
+
+Wall: moving the popup from `15 minutes` **up** to `7 days` updates the control
+but did not commit `604800` on this host; the appex appears to require its
+change-duration confirmation path, which did not present an AX sheet during the
+probe. The store itself is proven because the crate-written `604800` renders as
+`7 days`. Do not treat the popup's visual state as proof of a write.
 
 ### Location Services store (2026-12-02)
 

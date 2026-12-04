@@ -1621,6 +1621,14 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "Apple Intelligence Report",
+        "apple-intelligence-report",
+        "Report Duration",
+        Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
         "Location Access Report",
         "location-access-report",
         "Location Access Report",

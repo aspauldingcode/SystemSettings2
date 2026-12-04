@@ -528,3 +528,36 @@ showing the old checkbox. Quit and relaunch System Settings (or leave and
 re-enter the pane) before deciding a two-way proof failed; the fresh launch read
 the crate-written state for both rows, and pressing each checkbox then wrote the
 same raw values the crate reads.
+
+---
+
+## 20. Apple Intelligence Report is a local preference, not a report-only surface
+
+The `SecurityPrivacyExtension` links `AppleIntelligenceReporting` and exposes
+`allowAppleIntelligenceReport` / `ReportDurationUIState`, but a symbol pass alone
+does not name a store. The pane itself is small: one **Report Duration** popup
+(`15 minutes`, `7 days`, `Off`) and a read-only **Export Activity** button.
+
+Selecting a duration and comparing `~/Library/Preferences` mtimes locates
+`com.apple.AppleIntelligenceReport.plist`. It holds two keys:
+
+- `reportDuration` — integer seconds: `0` off, `900` 15 minutes, `604800`
+  7 days.
+- `lastChanged` — a `YYYY-MM-DD HH:MM:SS ±HHMM` stamp written alongside the
+  change.
+
+Writing `reportDuration` with `defaults` or the crate and relaunching Settings
+renders the matching popup value, so the crate owns the store. The confirmed
+"Turn off Apple Intelligence Report?" sheet writes `0`; selecting `15 minutes`
+writes `900`.
+
+Two traps:
+
+1. The popup can show `7 days` while `reportDuration` is still `900`. The
+   appex appears to need its change-duration confirmation path when extending
+   retention. Never use the popup's visual state as the write proof; read the
+   plist.
+2. `AXUIElementCreateApplication` can report the application itself as its
+   focused window on macOS 26, which makes a naive AX walk recurse
+   `AXApplication → AXApplication`. Seed from `AXWindows` and retry; if the
+   content group stays empty, quit and relaunch Settings.
