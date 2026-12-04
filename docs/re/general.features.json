@@ -78,10 +78,10 @@
       "id": "hosted-autofill",
       "label": "AutoFill & Passwords",
       "kind": "nav",
-      "sources": ["ax", "GeneralSettings.appex strings"],
+      "sources": ["ax", "GeneralSettings.appex strings", "Golden Gate Info.plist hosted_bundles"],
       "store": "com.apple.Passwords-Settings.extension",
       "state": "verified",
-      "notes": "Not in Info.plist hosted_bundles (13). Live hub extra. Passwords pane is also wave 6 sidebar. Child 100% waits."
+      "notes": "Golden Gate Info.plist now lists 14 hosted bundles and includes Passwords; the Tahoe 26.5.1 list did not. Current live AX order/visibility and child 100% remain open. Passwords is also a wave 6 sidebar pane."
     },
     {
       "id": "hosted-date-time",

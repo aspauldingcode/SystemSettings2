@@ -5,7 +5,7 @@ Pane: `com.apple.systempreferences.GeneralSettings`
 
 Wave 1 implements the **hub only**. Children are wave 8 (Passwords also has a sidebar pane in wave 6).
 
-## Info.plist `hosted_bundles` (13)
+## Info.plist `hosted_bundles` (14, Golden Gate 27.2.1 / 26B131)
 
 `presentsInSidebar = true`.
 
@@ -22,10 +22,11 @@ Wave 1 implements the **hub only**. Children are wave 8 (Passwords also has a si
 - `com.apple.Transfer-Reset-Settings.extension`
 - `com.apple.Startup-Disk-Settings.extension`
 - `com.apple.Profiles-Settings.extension`
+- `com.apple.Passwords-Settings.extension`
 
 Loctable is a title + blurb only. Each child is its own appex.
 
-## Live AX (2026-09-02, 26.5.1)
+## Live AX (2026-09-02, Tahoe 26.5.1 / 25F80)
 
 Hub order (crate `HOSTED` matches this, not Info.plist order):
 
@@ -45,6 +46,19 @@ Hub order (crate `HOSTED` matches this, not Info.plist order):
 14. Transfer or Reset
 
 Slint General is the hub: each row opens that hosted child and shows its options. Back / Escape returns to this list.
+
+## Golden Gate static catalog (2026-12-04, 27.2.1 / 26B131)
+
+Read-only disk inspection of
+`/System/Library/ExtensionKit/Extensions/GeneralSettings.appex` shows
+`SettingsExtensionAttributes.hosted_bundles` now contains 14 entries, with
+`com.apple.Passwords-Settings.extension` at index 13. That bundle was absent
+from the 26.5.1 hosted list and had been recorded as a hub-only extra. The
+Golden Gate binary reports `GeneralSettings-2027.1.1`, contains
+`GeneralSettingsList.swift` source references, and still exposes identifiers
+for all 14 known hub items in its string catalog. This is static inventory
+evidence; it does not establish current live AX order, conditional visibility,
+or deep-link behavior. Those remain in GG-65 acceptance.
 
 ## About (read)
 

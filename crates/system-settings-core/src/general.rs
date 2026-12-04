@@ -15,8 +15,9 @@ pub struct HostedPane {
     pub bundle: &'static str,
 }
 
-/// Live AX order on 26.5.1 (25F80). Info.plist `hosted_bundles` is 13;
-/// Tahoe also injects AutoFill & Passwords. Titles from the hub, not CFBundleName.
+/// Order was observed in Tahoe 26.5.1 (25F80). Golden Gate 27.2.1 (26B131)
+/// now lists all 14 entries in Info.plist `hosted_bundles`, including Passwords.
+/// Current Golden Gate live AX order remains unverified. Titles come from the hub.
 pub const HOSTED: &[HostedPane] = &[
     HostedPane {
         id: "about",
