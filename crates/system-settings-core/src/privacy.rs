@@ -575,6 +575,14 @@ pub fn set_improve_assistive_voice(on: bool) -> Result<()> {
     prefs::set_i32_app(ACCESSIBILITY_APP, ASSISTIVE_VOICE_DONATION, i32::from(on))
 }
 
+fn parse_on_off(next: &str) -> Result<bool> {
+    match next {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        _ => Err(Error::Unsupported("expected on or off")),
+    }
+}
+
 pub fn share_with_app_developers() -> Option<bool> {
     diag_history_flag("ThirdPartyDataSubmit")
 }
@@ -1164,12 +1172,8 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "analytics-share-mac" => {
             set_share_mac_analytics(matches!(next, "on" | "allow" | "1" | "true"))
         }
-        "analytics-share-siri" => {
-            set_share_siri_analytics(matches!(next, "on" | "allow" | "1" | "true"))
-        }
-        "analytics-assistive-voice" => {
-            set_improve_assistive_voice(matches!(next, "on" | "allow" | "1" | "true"))
-        }
+        "analytics-share-siri" => set_share_siri_analytics(parse_on_off(next)?),
+        "analytics-assistive-voice" => set_improve_assistive_voice(parse_on_off(next)?),
         "analytics-share-developers" => {
             set_share_with_app_developers(matches!(next, "on" | "allow" | "1" | "true"))
         }

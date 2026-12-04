@@ -102,6 +102,7 @@ Usage:
   ss2 set vpn session:<name> on|off
   ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
+  ss2 set privacy analytics-share-siri|analytics-assistive-voice on|off
   ss2 set profiles install <mobileconfig-path>
   ss2 set <section> <key> <value>   (see ss2 catalog; SET rows only)
   ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight|sound|siri|menu-bar|general|screen-time|touch-id|users-groups|printers|apple-account|icloud|lock-screen|displays|airdrop-handoff|date-time|language-region <key> <value>
