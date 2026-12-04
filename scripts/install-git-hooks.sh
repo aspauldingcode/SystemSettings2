@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Install the local pre-push hook that keeps the published treemap in sync.
+# Install the local pre-push hook that keeps the published treemap honest.
 #
 # Hooks are not versioned, so run this once per clone:
 #   scripts/install-git-hooks.sh
 #
-# The hook:
-#   1. refuses the push when docs/progress.json is stale relative to the ledgers
-#      (docs/sections.json, docs/re/*.features.json, README.md), and
-#   2. republishes docs/index.html + docs/progress.json to the public mirror so
-#      the Pages site never lags the repository.
+# GitHub Pages deploys from main / docs, so a push publishes the site by itself.
+# The hook only refuses a push whose docs/progress.json no longer matches the
+# ledgers, so the live page can never describe stale data.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,10 +29,6 @@ if ! python3 scripts/treemap_data.py --check; then
   echo "pre-push: treemap data is stale." >&2
   echo "pre-push: run 'python3 scripts/treemap_data.py' and commit docs/progress.json." >&2
   exit 1
-fi
-
-if [[ -x scripts/publish_treemap.sh ]]; then
-  scripts/publish_treemap.sh --no-wait || echo "pre-push: warning: treemap publish failed" >&2
 fi
 
 exit 0

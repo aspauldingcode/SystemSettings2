@@ -87,29 +87,27 @@ remote work. Historical inventory percentages are not replacement-readiness scor
 
 ### Progress treemap (GitHub Pages)
 
-The public treemap at <https://aspauldingcode.github.io/systemsettings2-progress/>
-is generated, never hand-edited. GitHub Pages is unavailable for this private
-repository on the current plan, so `scripts/publish_treemap.sh` force-pushes a
-single-snapshot mirror repository (`aspauldingcode/systemsettings2-progress`).
-The mirror holds the treemap (`index.html`), the evidence-aware feature atlas
-(`atlas.html`, which loads `sections.json` + `re/*.features.json`), and the data
-files those pages fetch. Keep `atlas.html` working: it reads the same ledgers,
-so a new section or feature needs no page edit.
+The public treemap at <https://aspauldingcode.github.io/SystemSettings2/> is
+generated, never hand-edited. GitHub Pages deploys this repository's `docs/`
+folder from `main`, so a normal push publishes the site; there is no separate
+mirror and no deploy token.
 
 ```sh
 python3 scripts/treemap_data.py     # rebuild docs/progress.json from the ledgers
-scripts/publish_treemap.sh          # publish and wait for the Pages build
-scripts/install-git-hooks.sh        # once per clone: pre-push keeps it in sync
+scripts/publish_treemap.sh          # verify the data, rebuild Pages, check HTTP 200
+scripts/install-git-hooks.sh        # once per clone: pre-push refuses stale data
 ```
 
-`python3 scripts/treemap_data.py --check` fails when `docs/progress.json` no longer
-matches `docs/sections.json`, `docs/re/*.features.json` or the README PS ledger;
-`.github/workflows/treemap.yml` runs that check on every push and pull request.
-The payload is a pure function of those ledgers — no clock and no HEAD sha — so
-the check never fails just because time moved, and a commit that only touches
-`docs/progress.json` can never make itself stale. The mirror's commit message
-records the source sha and commit date. Never add host-specific values to the
-generated payload: the mirror is public.
+The site root is `docs/index.html` (squarified treemap + PS acceptance grid) and
+`docs/atlas.html` (evidence-aware card atlas). The atlas fetches `sections.json`
+and `re/*.features.json` live from Pages, so a new section or feature needs no
+page edit. `python3 scripts/treemap_data.py --check` fails when
+`docs/progress.json` no longer matches `docs/sections.json`,
+`docs/re/*.features.json` or the README PS ledger; `.github/workflows/treemap.yml`
+runs that check on every push and pull request. The payload is a pure function of
+those ledgers — no clock and no HEAD sha — so the check never fails just because
+time moved. Never add host-specific values to the generated payload: the site is
+public.
 
 GhidraVibe (the custom macOS fork with dyld inspection/decompilation) is required
 for native framework analysis; follow the ghidra-vibe skill and check `vibe_health`.

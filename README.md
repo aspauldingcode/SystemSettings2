@@ -9,7 +9,7 @@ A **Rust settings library** plus **System Settings 2**, a Slint frontend intende
 
 The target is complete functional parity with Apple’s System Settings: every pane, nested sheet, permission, device-specific option and action. Settings behavior belongs in Rust; Slint and `ss2` call the same API. Apple’s SwiftUI/ExtensionKit hosting architecture is a reverse-engineering target, not a frontend dependency.
 
-**Live progress map:** <https://aspauldingcode.github.io/systemsettings2-progress/> — a treemap of every catalog section and every Privacy & Security acceptance item, generated from `docs/sections.json`, `docs/re/<section>.features.json` and the PS ledger in this README. The [feature atlas](https://aspauldingcode.github.io/systemsettings2-progress/atlas.html) drills into every tracked feature tile. Neither page is hand-edited: `python3 scripts/treemap_data.py` rebuilds `docs/progress.json` and `scripts/publish_treemap.sh` publishes the pages and their ledgers to the public Pages mirror.
+**Live progress map:** <https://aspauldingcode.github.io/SystemSettings2/> — a treemap of every catalog section and every Privacy & Security acceptance item, generated from `docs/sections.json`, `docs/re/<section>.features.json` and the PS ledger in this README. The [feature atlas](https://aspauldingcode.github.io/SystemSettings2/atlas.html) drills into every tracked feature tile. Neither page is hand-edited: `python3 scripts/treemap_data.py` rebuilds `docs/progress.json`, and Pages deploys `docs/` from `main` on every push.
 
 ## Completion dashboard
 
@@ -29,7 +29,7 @@ The target is complete functional parity with Apple’s System Settings: every p
 | Privacy & Security | Generic permission management exists; complete parity pending | Every category, scope, authorization and actual target-app behavior proven |
 | GhidraVibe | `vibe_health` passed; analysis engine 5.14.2-headless | Use the custom fork’s dyld import/inspection/decompilation for framework RE |
 | Build (Golden Gate) | rustc 1.100.1 + SDK 27.2: workspace green; five helpers compile; `nix build .#system-settings` passes and the wrapped binary carries entitlements | GUI launch smoke + clean-machine build |
-| Published status | README is the human-facing progress dashboard; the [live treemap](https://aspauldingcode.github.io/systemsettings2-progress/) is generated from the same ledgers | Update, commit and push all changes after each progress checkpoint |
+| Published status | README is the human-facing progress dashboard; the [live treemap](https://aspauldingcode.github.io/SystemSettings2/) is generated from the same ledgers | Update, commit and push all changes after each progress checkpoint |
 
 <!-- github-roadmap:start -->
 ## GitHub milestones: 0% → 100%
