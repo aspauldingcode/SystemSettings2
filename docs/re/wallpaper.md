@@ -35,6 +35,22 @@ Rust should write the **persistence half** (Index.plist shape) + `CFNotification
 
 Turning the toggle **off** needs `snapshotAllSpaces` (rebuild ~90 space UUIDs). Not required for wave-1 apply.
 
+### WallpaperAgent current-build static pass (2026-12-04)
+
+Host: macOS 27.2.1 (26B131). Source binary:
+`/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent`
+(universal arm64e + arm64e.x1; arm64e slice analyzed; SHA-256
+`3b6291c695d76470f5efbbc409b31cfc65b6dcd3b82864977780bc7a81f803c9`).
+GhidraVibe 5.14.2-headless / Semeru 21 health was green.
+
+Headless strings include `snapshotAllSpaces(sender:)`, the `snapshotAllSpaces`
+XPC selector, `AgentXPCProtocol.snapshotAllSpaces`, and the
+`WallpaperUserSettings.perDisplaySpace` case. The `AgentListener.init` symbol
+decompiles to an indirect function-pointer jump; Ghidra did not resolve a
+concrete `snapshotAllSpaces` handler or its store reconstruction. This confirms
+the existing protocol lead, not a new implementation path; turning the toggle
+off remains unsupported in the crate.
+
 ## Image choice
 
 Provider `com.apple.wallpaper.choice.image`. Configuration bplist:
