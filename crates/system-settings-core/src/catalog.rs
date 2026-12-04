@@ -1590,6 +1590,22 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "privacy",
         "Analytics & Improvements",
+        "analytics-share-siri",
+        "Improve Siri & Dictation",
+        Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
+        "Analytics & Improvements",
+        "analytics-assistive-voice",
+        "Improve Assistive Voice Features",
+        Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
+        "Analytics & Improvements",
         "analytics-share-developers",
         "Share with App Developers",
         Access::Set,

@@ -1,9 +1,11 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Privacy
-Indicators (PS-42) store is implemented and proven; its Settings switch is
-hardware-gated on an external display. Function Keys app list still has no
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Analytics &
+Improvements now owns Siri (`com.apple.assistant.support`) and Assistive Voice
+(`com.apple.Accessibility`) alongside the crash-reporter flags; iCloud Analytics
+stays account-scoped. Privacy Indicators (PS-42) store is implemented and
+proven; its Settings switch is hardware-gated on an external display. Function Keys app list still has no
 mapping plist (`com.apple.controlstrip` / Keyboard-Settings.extension empty).
 Modifier Keys stay GET (IOHID does not persist). Private Relay /
 Hide My Email stay GET (`networkserviceproxy` NSKeyedArchiver blobs).

@@ -421,6 +421,11 @@ pub struct PrivacyStatus {
     pub lockdown_mode: bool,
     pub personalized_ads: Option<bool>,
     pub share_mac_analytics: Option<bool>,
+    /// Settings' "Improve Siri & Dictation"; `com.apple.assistant.support`
+    /// stores `1` for opted in and `2` for opted out.
+    pub share_siri_analytics: Option<bool>,
+    /// Settings' "Improve Assistive Voice Features" (`AXSAudioDonation…`).
+    pub improve_assistive_voice: Option<bool>,
     pub share_with_app_developers: Option<bool>,
     pub location_access_days: Option<i64>,
     /// Master Location Services switch (`locationd`, not TCC).
@@ -447,6 +452,16 @@ const DIAG_HISTORY_DOMAIN: &str =
 /// Apple Advertising store (`LimitAdTracking` / `ADTrackingTransparency`).
 const ADLIB_APP: &str = "com.apple.AdLib";
 const ADLIB_PERSONALIZED: &str = "allowApplePersonalizedAdvertising";
+
+/// "Improve Siri & Dictation" (`Siri Data Sharing Opt-In Status`).
+const ASSISTANT_SUPPORT: &str = "com.apple.assistant.support";
+const SIRI_DATA_SHARING: &str = "Siri Data Sharing Opt-In Status";
+const SIRI_OPTED_IN: i32 = 1;
+const SIRI_OPTED_OUT: i32 = 2;
+
+/// "Improve Assistive Voice Features" (`AXSAudioDonationSiriImprovementEnabled`).
+const ACCESSIBILITY_APP: &str = "com.apple.Accessibility";
+const ASSISTIVE_VOICE_DONATION: &str = "AXSAudioDonationSiriImprovementEnabled";
 
 fn diag_history_flag(flag: &str) -> Option<bool> {
     plist::Value::from_file(DIAG_HISTORY)
@@ -531,6 +546,33 @@ pub fn share_mac_analytics() -> Option<bool> {
 
 pub fn set_share_mac_analytics(on: bool) -> Result<()> {
     set_diag_history_flag("AutoSubmit", on)
+}
+
+/// Settings writes `1` when the switch is on and `2` when it is off. Any
+/// other value (including a missing key) is not an opt-in.
+pub fn share_siri_analytics() -> Option<bool> {
+    prefs::get_i32_app(ASSISTANT_SUPPORT, SIRI_DATA_SHARING)
+        .ok()
+        .flatten()
+        .map(|status| status == SIRI_OPTED_IN)
+}
+
+pub fn set_share_siri_analytics(on: bool) -> Result<()> {
+    prefs::set_i32_app(
+        ASSISTANT_SUPPORT,
+        SIRI_DATA_SHARING,
+        if on { SIRI_OPTED_IN } else { SIRI_OPTED_OUT },
+    )
+}
+
+pub fn improve_assistive_voice() -> Option<bool> {
+    prefs::get_bool_app(ACCESSIBILITY_APP, ASSISTIVE_VOICE_DONATION)
+        .ok()
+        .flatten()
+}
+
+pub fn set_improve_assistive_voice(on: bool) -> Result<()> {
+    prefs::set_i32_app(ACCESSIBILITY_APP, ASSISTIVE_VOICE_DONATION, i32::from(on))
 }
 
 pub fn share_with_app_developers() -> Option<bool> {
@@ -746,6 +788,8 @@ pub fn get() -> Result<PrivacyStatus> {
         lockdown_mode: lockdown_on(),
         personalized_ads: personalized_ads(),
         share_mac_analytics: share_mac_analytics(),
+        share_siri_analytics: share_siri_analytics(),
+        improve_assistive_voice: improve_assistive_voice(),
         share_with_app_developers: share_with_app_developers(),
         location_access_days: location_access_days(),
         location_enabled: crate::location::global_enabled(),
@@ -1119,6 +1163,12 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         "analytics-share-mac" => {
             set_share_mac_analytics(matches!(next, "on" | "allow" | "1" | "true"))
+        }
+        "analytics-share-siri" => {
+            set_share_siri_analytics(matches!(next, "on" | "allow" | "1" | "true"))
+        }
+        "analytics-assistive-voice" => {
+            set_improve_assistive_voice(matches!(next, "on" | "allow" | "1" | "true"))
         }
         "analytics-share-developers" => {
             set_share_with_app_developers(matches!(next, "on" | "allow" | "1" | "true"))

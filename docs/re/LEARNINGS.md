@@ -496,3 +496,35 @@ can briefly return only the application node, so re-read the tree without
 repeating the action. The new inventory script stops if `SecurityAgent`
 appears and redacts account/application names and grant-state values from
 persisted snapshots.
+
+---
+
+## 19. Find a Settings toggle store by pressing its AX identifier, then diffing mtimes
+
+The Analytics & Improvements pane links `CoreAnalytics`, but neither
+`defaults find` nor an `fs_usage` stream filtered to `cfprefsd` named the file
+behind "Improve Siri & Dictation" or "Improve Assistive Voice Features". A
+whole-disk trace was too noisy to read.
+
+The faster path is to treat the checkbox as the probe. The appex exposes stable
+identifiers (`Improve_Siri_Dictation_Toggle`,
+`Improve_Assistive_Voices_Features_Toggle`), so a generic AX press by
+identifier can flip exactly one control. Take an mtime marker with
+`touch /tmp/marker`, press, wait a few seconds, then
+`find ~/Library/Preferences /Library/Preferences -name "*.plist" -newer /tmp/marker`.
+One file changes per press:
+
+- Siri → `com.apple.assistant.support`, `Siri Data Sharing Opt-In Status`
+  (integer `1` = opted in, `2` = opted out).
+- Assistive Voice → `com.apple.Accessibility`,
+  `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`).
+
+Both are user-domain app prefs, so the crate writes them with
+`CFPreferencesSetAppValue` and needs no helper or entitlement.
+
+The extension caches both values for the life of its process. Writing the plist
+from the crate updates the store immediately, but an already-open pane keeps
+showing the old checkbox. Quit and relaunch System Settings (or leave and
+re-enter the pane) before deciding a two-way proof failed; the fresh launch read
+the crate-written state for both rows, and pressing each checkbox then wrote the
+same raw values the crate reads.

@@ -195,7 +195,7 @@ locations, not yet two-way Settings proofs.
 
 | Category | Store | Key / value | Crate |
 | --- | --- | --- | --- |
-| Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); root:admin, group-writable | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers` |
+| Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist`; `com.apple.assistant.support`; `com.apple.Accessibility` | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); `Siri Data Sharing Opt-In Status` (`1` on, `2` off); `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`) | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers`, `share_siri_analytics` / `set_share_siri_analytics`, `improve_assistive_voice` / `set_improve_assistive_voice` |
 | Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`) | `privacy::personalized_ads` / `set_personalized_ads` |
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
@@ -222,6 +222,33 @@ cache, so symbols come from the appex import list and GhidraVibe dyld import.
 | System Extensions | `SystemExtensions.framework` `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | Approval queue lives with `systemextensionsd`; cross-link Login Items & Extensions. |
 
 These are store leads, not writes. None is claimed accepted.
+
+### Analytics & Improvements store (2026-12-03)
+
+The pane renders five checkboxes with stable AX identifiers:
+`Share_Analytics_Toggle`, `Improve_Siri_Dictation_Toggle`,
+`Improve_Assistive_Voices_Features_Toggle`, `CrossFire_Optin_Toggle` and
+`iCloud_Analytics_Toggle`. Snapshotting `~/Library/Preferences` and
+`/Library/Preferences` mtimes around one `AXPress` located the two stores the
+crate did not already own:
+
+| Row | Store | Value |
+| --- | --- | --- |
+| Improve Siri & Dictation | `com.apple.assistant.support` | `Siri Data Sharing Opt-In Status` integer: `1` = opted in, `2` = opted out |
+| Improve Assistive Voice Features | `com.apple.Accessibility` | `AXSAudioDonationSiriImprovementEnabled` integer: `1` on, `0` off |
+| Share iCloud Analytics | account-scoped | no local plist; `_iCloudAnalyticsEnabled` lives behind AuthKit/CoreAnalytics |
+
+Two-way proof: pressing each checkbox changed the key (`Siri … Status` 1 → 2 →
+1, `AXSAudioDonation…` 0 → 1 → 0), and `ss2 set privacy analytics-share-siri
+off|on` / `analytics-assistive-voice on|off` changed the same raw values. After
+a full Settings relaunch the pane read the crate-written value for both rows,
+and pressing the checkbox updated `ss2 get privacy` in the other direction.
+Baselines restored: Siri on (`1`), Assistive Voice off (`0`).
+
+The Settings extension caches these values for the life of its process: a
+crate write updates the store immediately, but an already-open Analytics pane
+keeps showing the previous checkbox until the pane is re-entered or Settings
+is relaunched. This is UI refresh behavior, not a second store.
 
 ### Location Services store (2026-12-02)
 

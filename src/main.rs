@@ -1606,6 +1606,22 @@ fn privacy_fields() -> Vec<LiveField> {
     ));
     fields.push(row(
         "Analytics & Improvements",
+        "Improve Siri & Dictation",
+        "analytics-share-siri",
+        on_off(status.as_ref().and_then(|value| value.share_siri_analytics)),
+        Kind::Toggle,
+        "Help Apple improve Siri and Dictation.",
+    ));
+    fields.push(row(
+        "Analytics & Improvements",
+        "Improve Assistive Voice Features",
+        "analytics-assistive-voice",
+        on_off(status.as_ref().and_then(|value| value.improve_assistive_voice)),
+        Kind::Toggle,
+        "Help Apple improve assistive voice features.",
+    ));
+    fields.push(row(
+        "Analytics & Improvements",
         "Share with App Developers",
         "analytics-share-developers",
         on_off(

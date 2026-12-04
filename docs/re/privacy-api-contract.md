@@ -131,7 +131,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 24 | Developer Tools | Generic TCC rows | Processor Trace / RDMA subviews |
 | 25 | Paste from Other Apps | Generic bool grant | Multi-state choices (`ask`, `allow`, `deny`) and prompt behavior |
 | 26 | Location System Services | Master switch plus `isSystemService` rows from the same `clients.plist` | Nested service details, conditional options, history |
-| 27 | Analytics & Improvements | `AutoSubmit` + `ThirdPartyDataSubmit` read/write via `DiagnosticMessagesHistory.plist` | iCloud/Siri analytics, managed-profile state, `CRSetIsAutoSubmitEnabled` notification parity, live Settings proof |
+| 27 | Analytics & Improvements | `AutoSubmit` + `ThirdPartyDataSubmit` via `DiagnosticMessagesHistory.plist`; `Siri Data Sharing Opt-In Status` (`1` on/`2` off) via `com.apple.assistant.support`; `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`) via `com.apple.Accessibility` — all read/write | iCloud Analytics (account-scoped, no local plist), managed-profile state, `CRSetIsAutoSubmitEnabled` notification parity |
 | 28 | Apple Advertising | `com.apple.AdLib` `allowApplePersonalizedAdvertising` read/write | Toggle-visibility rules, the ad-targeting information sheet, identifier-for-advertising state, live Settings proof |
 | 29 | Sensitive Content Warning | None | Master/app scopes, reporting, availability |
 | 30 | Allow applications from | `spctl --status --verbose` read; `anywhere` / `app-store-and-developers` write | App Store-only via `SecAssessmentControl`, authenticated change, live Settings proof |

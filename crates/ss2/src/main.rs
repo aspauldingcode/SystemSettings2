@@ -1379,6 +1379,22 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .unwrap_or("unknown"),
             );
             print_one(
+                "analytics-share-siri",
+                key,
+                status
+                    .share_siri_analytics
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "analytics-assistive-voice",
+                key,
+                status
+                    .improve_assistive_voice
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
                 "analytics-share-developers",
                 key,
                 status
