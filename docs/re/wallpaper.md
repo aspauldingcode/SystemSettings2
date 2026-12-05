@@ -100,10 +100,21 @@ Headless Ghidra decompiles `FUN_1000269a8` as a read of
 `IOPMCopyPMPreferences()`: it selects the `AC Power` dictionary, reads the
 `Display Sleep Timer` value, converts its numeric minutes to seconds, and uses
 1200 seconds when the value is absent or not numeric. Its resolved caller is
-`FUN_10006c2d0`; connecting that value to the warning predicate is an inference
-from this call edge plus the view-model field. The exact show/hide condition and
-current live visibility remain open. This is read-only timing context; it does
-not justify a new store write or changing host power settings.
+`FUN_10006c2d0`, a broader refresh routine that also reloads other settings and
+publishes changed view-model properties. That call edge confirms the value is
+part of the screen-saver settings model refresh, but it does not reveal a branch
+or condition tied to `ScreenSaverWarningView`. Connecting the value to the
+warning predicate remains an inference from the view-model field and localized
+copy. The exact show/hide condition and current live visibility remain open.
+This is read-only timing context; it does not justify a new store write or
+changing host power settings.
+
+The generic REA Ghidra provider could not open this target because it validates
+the installed GhidraVibe fork as an upstream Ghidra tree and expects
+`support/analyzeHeadless`. The fork's own `ghidra-vibe-mcp-headless` service
+loaded the arm64e slice and completed analysis; its stdio bridge then returned
+the caller and decompiles. Keep this route headless and do not treat generic
+REA-provider unavailability as GhidraVibe being down.
 
 ## Image choice
 
