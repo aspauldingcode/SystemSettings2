@@ -342,10 +342,10 @@ Still open for PS-01/PS-26: System Services detail rows and their conditional
 options, Significant Locations, location history, and the Add (`+`) picker’s
 bundle identity check.
 
-#### System Services sheet (2026-12-04) — writes need the user
+#### System Services sheet (2026-12-04) — promotion path, not a plist flag
 
-The Location Services pane’s **System Services** row opens a sheet titled
-“System Services Can Access Your Location For”. Golden Gate 27.2.1 renders nine
+The Location Services pane's **System Services** row opens a sheet titled
+"System Services Can Access Your Location For". Golden Gate 27.2.1 renders nine
 toggles plus one Control Center option, all with stable AX identifiers:
 
 | Row | AX identifier |
@@ -361,19 +361,52 @@ toggles plus one Control Center option, all with stable AX identifiers:
 | Mac Analytics | `Mac Analytics_Toggle` |
 | Show location icon in Control Center | `System_Services_CLMenu_Toggle` |
 
-Pressing any of these toggles does **not** write `clients.plist` and leaves the
-checkbox at `0`. It raises the administrator sheet “Privacy & Security is trying
-to modify your system settings. Enter your password to continue with Privacy &
-Security.” (`Modify Settings` / `Cancel`). That is the same authorization class
-as the master Location Services switch, so a non-interactive crate write cannot
-reproduce the Settings action on this host. Treat PS-26 writes as
-**user-required**; the read side (the `isSystemService` rows already in
-`clients.plist`) is unchanged.
+**AXValue is not state.** Every one of these SwiftUI toggles reports
+`AXValue = "0"` whether it is drawn on (blue) or off. The 2026-12-04 pass that
+concluded "every toggle stays 0" was reading that constant and is withdrawn:
+screenshots are the only trustworthy read for this sheet. Any AX-driven probe of
+a SwiftUI `Toggle` must confirm visually before claiming a state.
+
+Pressing a toggle still raises the administrator sheet "Privacy & Security is
+trying to modify your system settings. Enter your password to continue with
+Privacy & Security." (`Modify Settings` / `Cancel`), so a non-interactive crate
+write cannot reproduce the Settings action.
+
+The store is **not** the per-client `Authorized` flag:
+
+| Probe | Result |
+| --- | --- |
+| `Authorized = true` on all 16 `isSystemService` clients, `kill -9 locationd`, relaunch Settings | sheet drew all nine toggles on (one observation, not reproduced per row) |
+| baseline restore (`FindMyDevice` true, `WifiCalling` false), `kill -9 locationd` | all nine drawn off |
+| `Authorized = true` on `CarbonAnalytics.bundle` only | all off |
+| `Authorized = true` on `TimeZone.bundle` only | all off |
+| `Authorized + Registered = true` on `TimeZone.bundle` (both persisted through the restart) | "Setting time zone" off |
+
+So the row state is not "all bundles in the group are `Authorized`". `locationd`
+carries the real path:
+
+```
+CLInternalService -promoteSystemServiceWithBundlePath:replyBlock:
+CLClientManager::onSettingsShowSystemServicesPrefChangedNotification
+isBundlePathRegisteredSystemService:   isKeyPathRegisteredSystemService:
+performFullSystemServiceSetup
+"SystemService gating harvester does not exists in isClientAuthorizedMap.
+ Treating as not authorized"
+```
+
+The appex builds `SystemService` values (ivar `bundles: [String]`) from
+`/System/Library/LocationBundles/*` and `/System/Library/PrivateFrameworks/*`
+paths and toggles them through locationd's promotion/gating path, not by writing
+`clients.plist`. Reproducing PS-26 therefore needs that XPC promotion call plus
+the same administrator authorization the sheet uses; treat writes as
+**user-required** and do not expose a plist write that claims to work.
 
 Probe hazard: with the sheet open, an AX walk from the application also reaches
-the app rows **behind** the sheet. Pressing “the first checkbox” can flip real
-per-app grants. Always scope traversal to the `AXSheet` element, and take a
-`clients.plist` copy before a probe so it can be restored byte-for-byte.
+the app rows **behind** the sheet, so "press the first checkbox" can flip real
+per-app grants. Always scope traversal to the `AXSheet` element and copy
+`clients.plist` before a probe. A *clean* `killall locationd` rewrites the file
+from memory and silently discards an on-disk edit; use `killall -9 locationd`
+when the edit must survive.
 
 ### Background Security Improvements store (2026-12-02)
 

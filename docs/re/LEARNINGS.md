@@ -587,3 +587,35 @@ the sheet first, so "the first checkbox" can be a real app row. Scope to the
 `AXSheet` element, and copy `clients.plist` before probing. Restoring the copy
 and restarting `locationd` returns all 77 entries to their original
 `Authorized` values.
+
+## 22. System Services sheet: AXValue lies and `clients.plist` is not its store
+
+Golden Gate 27.2.1's Privacy → Location Services → **Details…** sheet draws nine
+SwiftUI toggles that all report `AXValue = "0"` whether they are blue (on) or
+grey (off). The earlier pass that concluded "every toggle stays 0 after a press"
+was reading that constant; the screenshots from the same host show all nine on.
+Rule: for a SwiftUI `Toggle` in this sheet, `AXValue` is not evidence — capture
+the sheet and look.
+
+The store also is not the flag the pane's per-app list uses. Setting
+`Authorized = true` on `CarbonAnalytics.bundle` alone, on `TimeZone.bundle`
+alone, and on `TimeZone.bundle` with `Registered = true` all left their rows
+off; the values persisted through the `locationd` restart, so the write landed.
+`locationd` names the real path: `CLInternalService
+-promoteSystemServiceWithBundlePath:replyBlock:`,
+`isBundlePathRegisteredSystemService:`, `performFullSystemServiceSetup`, and a
+"SystemService gating harvester … in isClientAuthorizedMap" path. The appex
+holds `SystemService` values with a `bundles: [String]` field; the sheet asks
+`locationd` about promoted bundles rather than reading `clients.plist`.
+
+Two probe traps worth keeping:
+
+- a **clean** `killall locationd` rewrites `clients.plist` from memory and
+  silently drops an on-disk edit; use `killall -9 locationd`, then read the key
+  back before trusting the probe.
+- one observation where setting `Authorized` on all 16 `isSystemService` clients
+  made every row draw on is **not** reproducible per row, so treat it as an
+  artefact of the bulk edit, not as the mapping.
+
+Writes remain user-gated by the administrator sheet. Do not ship a crate write
+that edits `Authorized` and calls it System Services parity.

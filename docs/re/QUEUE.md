@@ -5,8 +5,11 @@ done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Apple
 Intelligence Report's Report Duration is owned (`com.apple.AppleIntelligenceReport`
 `reportDuration`; `off` / `15-minutes` / `7-days`), with crate, `ss2` and Slint
 surfaces and crate ↔ Settings proof for the store. Location System Services
-(PS-26) writes are blocked on the user: every sheet toggle raises the
-administrator password sheet and writes nothing non-interactively. Analytics & Improvements
+(PS-26) stays user-gated, and its rows are not driven by the per-client
+`Authorized` flag: probes on `CarbonAnalytics` and `TimeZone` left the sheet
+unchanged while `locationd` exposes `promoteSystemServiceWithBundlePath:`. The
+sheet's SwiftUI toggles also report a constant `AXValue = 0`, so state reads must
+be visual. Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice
 (`com.apple.Accessibility`) alongside the crash-reporter flags; iCloud Analytics
 stays account-scoped. Privacy Indicators (PS-42) store is implemented and
