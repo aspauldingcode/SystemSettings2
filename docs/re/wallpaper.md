@@ -51,6 +51,17 @@ concrete `snapshotAllSpaces` handler or its store reconstruction. This confirms
 the existing protocol lead, not a new implementation path; turning the toggle
 off remains unsupported in the crate.
 
+### Call-site follow-up (2026-12-05)
+
+GhidraVibe 5.14.2-headless, using the current `WallpaperAgent` arm64e slice,
+resolved the `snapshotAllSpaces(sender:)` string reference at `0x10000cf1c`
+inside `FUN_10000ce7c`. The decompile constructs an async continuation and
+invokes a callback loaded from a context vtable (`(**(code **)(lVar1 + 8))`).
+That establishes an async dispatch path around the selector string, but does
+not identify the callback implementation or prove that it reconstructs
+per-Space records. The protocol handler and OFF write remain unresolved; no
+crate behavior changes follow from this call site.
+
 ## Image choice
 
 Provider `com.apple.wallpaper.choice.image`. Configuration bplist:
