@@ -55,6 +55,11 @@ Settings…`). The Liquid Glass group contains a `Liquid Glass Tint Amount`
 slider at value 0 alongside preview content; its effect and persisted store
 remain unproven and are tracked as identified.
 
+The live **More in Accessibility Settings…** button was pressed once; System
+Settings opened Accessibility → Display, matching the statically identified
+`Seeing_Display` route. This confirms the handoff only; Display content remains
+outside this Appearance acceptance pass.
+
 Live accent retest: pressing Red in Settings changed `AppleAccentColor` from 4
 to 0; `AppleAccentColorVariant` remained the prior Blue RGB string. `ss2 get
 appearance accent` returned `red`. `ss2 set appearance accent blue` restored

@@ -2912,7 +2912,7 @@
           "label": "More in Accessibility Settings…",
           "kind": "nav",
           "state": "identified",
-          "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX shows this label; route behavior remains unverified.",
+          "notes": "Golden Gate static binary evidence identifies the deep-link implementation. On 27.2.1 live AX showed this label; pressing it opened Accessibility → Display, matching the encoded Seeing_Display route. This verifies the destination handoff, not the Accessibility pane controls.",
           "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
           "sources": [
             "Appearance.appex strings",
