@@ -86,6 +86,25 @@ or the rendered contents of either surface. The
 `ON_SCREEN_SAVER_AND_LOCK_SCREEN` string is an additional clock-mode label, not
 counted as a new feature because `clock-large` already covers the mode selector.
 
+### Screen-saver timing warning candidate (2026-12-05)
+
+The same `Wallpaper.appex` build includes `ScreenSaverWarningView`,
+`ScreenSaverSettingsViewModel._displaySleepInSeconds`, and localized keys
+`%@_DISPLAY_SLEEP_TIMING` and `LOCK_SCREEN_SETTINGS`. The warning copy says the
+display may sleep before the screen saver starts and names Lock Screen Settings
+as the place to manage timing. Treat the separate **Lock Screen Settings…**
+label as a navigation candidate; the binary did not yield a direct code xref for
+that key, so a live link or its route is not yet proven.
+
+Headless Ghidra decompiles `FUN_1000269a8` as a read of
+`IOPMCopyPMPreferences()`: it selects the `AC Power` dictionary, reads the
+`Display Sleep Timer` value, converts its numeric minutes to seconds, and uses
+1200 seconds when the value is absent or not numeric. Its resolved caller is
+`FUN_10006c2d0`; connecting that value to the warning predicate is an inference
+from this call edge plus the view-model field. The exact show/hide condition and
+current live visibility remain open. This is read-only timing context; it does
+not justify a new store write or changing host power settings.
+
 ## Image choice
 
 Provider `com.apple.wallpaper.choice.image`. Configuration bplist:

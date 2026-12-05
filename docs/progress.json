@@ -79,13 +79,13 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 449,
+    "features": 451,
     "states": {
       "verified": 390,
       "partial": 8,
       "catalogued": 3,
       "observed": 1,
-      "identified": 10,
+      "identified": 12,
       "crate": 6,
       "implemented": 4,
       "read": 11,
@@ -3518,13 +3518,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 19,
+      "feature_count": 21,
       "counts": {
         "verified": 17,
-        "identified": 2
+        "identified": 4
       },
       "reversed_count": 17,
-      "reversed_share": 0.895,
+      "reversed_share": 0.81,
       "features": [
         {
           "id": "all-spaces",
@@ -3760,6 +3760,32 @@
           "sources": [
             "Localizable.loctable:CLOCK_APPEARANCE",
             "GhidraVibe: FUN_10004a7a4"
+          ]
+        },
+        {
+          "id": "sleep-timing-warning",
+          "label": "Display sleep timing warning",
+          "kind": "notice",
+          "state": "identified",
+          "notes": "Static evidence identifies the warning text and a display-sleep timing read. Exact show/hide predicate and current live visibility remain unverified.",
+          "store": "IOPMCopyPMPreferences AC Power / Display Sleep Timer (read-only timing input)",
+          "sources": [
+            "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING",
+            "Wallpaper.appex:ScreenSaverWarningView",
+            "GhidraVibe: FUN_1000269a8"
+          ]
+        },
+        {
+          "id": "lock-screen-settings-link",
+          "label": "Lock Screen Settings…",
+          "kind": "nav",
+          "state": "identified",
+          "notes": "Likely CTA in the screen-saver timing warning based on the localized label and warning copy; no direct code xref, live AX, or deep-link target has been established.",
+          "store": null,
+          "sources": [
+            "Localizable.loctable:LOCK_SCREEN_SETTINGS",
+            "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING",
+            "Wallpaper.appex:ScreenSaverWarningView"
           ]
         }
       ]

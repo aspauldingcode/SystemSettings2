@@ -201,6 +201,24 @@
       "store": null,
       "state": "identified",
       "notes": "Ghidra links its button action to Controller._showClockAppearance and popover content FUN_10004b77c. Live visibility and rendered popover contents remain unverified."
+    },
+    {
+      "id": "sleep-timing-warning",
+      "label": "Display sleep timing warning",
+      "kind": "notice",
+      "sources": ["Localizable.loctable:%@_DISPLAY_SLEEP_TIMING", "Wallpaper.appex:ScreenSaverWarningView", "GhidraVibe: FUN_1000269a8"],
+      "store": "IOPMCopyPMPreferences AC Power / Display Sleep Timer (read-only timing input)",
+      "state": "identified",
+      "notes": "Static evidence identifies the warning text and a display-sleep timing read. Exact show/hide predicate and current live visibility remain unverified."
+    },
+    {
+      "id": "lock-screen-settings-link",
+      "label": "Lock Screen Settings…",
+      "kind": "nav",
+      "sources": ["Localizable.loctable:LOCK_SCREEN_SETTINGS", "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING", "Wallpaper.appex:ScreenSaverWarningView"],
+      "store": null,
+      "state": "identified",
+      "notes": "Likely CTA in the screen-saver timing warning based on the localized label and warning copy; no direct code xref, live AX, or deep-link target has been established."
     }
   ]
 }
