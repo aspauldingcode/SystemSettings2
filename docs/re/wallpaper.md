@@ -62,6 +62,26 @@ not identify the callback implementation or prove that it reconstructs
 per-Space records. The protocol handler and OFF write remain unresolved; no
 crate behavior changes follow from this call site.
 
+### Wallpaper extension button candidates (2026-12-05)
+
+Host: macOS 27.2.1 (26B131). Artifact:
+`/System/Library/ExtensionKit/Extensions/Wallpaper.appex/Contents/MacOS/Wallpaper`;
+Info.plist reports `DTPlatformVersion=27.2` and `DTPlatformBuild=26B112`.
+Binary SHA-256: `c34c0a557dbdbabed2af6e85c60ae4926ea6b21381489a3ab9a1ad56f5ace44a`;
+the binary version string is `WallpaperMac-313.1.14.401`. GhidraVibe
+5.14.2-headless analyzed its arm64e slice.
+
+The current `Localizable.loctable` includes **Screen Saver…**
+(`SCREEN_SAVER_BUTTON_TITLE`) and **Clock Appearance…** (`CLOCK_APPEARANCE`).
+`macho_xref.py` maps them to code references at `0x10004ac5c` and
+`0x10004af40`, both inside `FUN_10004a7a4`. The Ghidra decompile shows SwiftUI
+button construction with a localized key and sheet/popover presentation in
+that function. These are identified button candidates; current live visibility,
+the Screen Saver destination, and the Clock Appearance sheet contents remain
+unverified. The `ON_SCREEN_SAVER_AND_LOCK_SCREEN` string is an additional
+clock-mode label, not counted as a new feature because `clock-large` already
+covers the mode selector.
+
 ## Image choice
 
 Provider `com.apple.wallpaper.choice.image`. Configuration bplist:

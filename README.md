@@ -140,7 +140,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `displays` — [Displays](docs/re/displays.features.json) | 4 / [#15](https://github.com/aspauldingcode/SystemSettings2/issues/15) · [GG #70](https://github.com/aspauldingcode/SystemSettings2/issues/70) | 4 verified | Arrangement, mirroring, scaling/refresh, HDR, color profiles, rotation, Night Shift schedules, external/wireless displays and hardware conditions. | pane |
 | `menu-bar` — [Menu Bar](docs/re/menu-bar.features.json) | 4 / [#16](https://github.com/aspauldingcode/SystemSettings2/issues/16) · [GG #71](https://github.com/aspauldingcode/SystemSettings2/issues/71) | 5 verified | Every module and third-party item, clock details, auto-hide conditions and Golden Gate additions. | pane |
 | `spotlight` — [Spotlight](docs/re/spotlight.features.json) | 4 / [#17](https://github.com/aspauldingcode/SystemSettings2/issues/17) · [GG #72](https://github.com/aspauldingcode/SystemSettings2/issues/72) | 2 verified | All result categories, privacy exclusions, indexing actions, shortcuts and newly exposed search controls. | pane |
-| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified | Headless Ghidra resolves `snapshotAllSpaces` to an async callback path, but not its handler or store reconstruction; Show on all Spaces OFF stays Unsupported. Per-display/per-Space assignment, provider downloads, dynamic/photo/shuffle options and nested screen-saver controls need complete proof. | pane |
+| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified, 2 statically identified | Headless Ghidra identifies Screen Saver… and Clock Appearance… button candidates; live visibility, route and sheet contents remain open. `snapshotAllSpaces` handler/store reconstruction is also unresolved, so OFF stays Unsupported. | pane |
 | `notifications` — [Notifications](docs/re/notifications.features.json) | 3 / [#10](https://github.com/aspauldingcode/SystemSettings2/issues/10) · [GG #74](https://github.com/aspauldingcode/SystemSettings2/issues/74) | 8 verified | Per-app delivery, previews, grouping, sounds, summaries, exceptions and usernoted authorization; all nested app options. | pane |
 | `sound` — [Sound](docs/re/sound.features.json) | 3 / [#11](https://github.com/aspauldingcode/SystemSettings2/issues/11) · [GG #75](https://github.com/aspauldingcode/SystemSettings2/issues/75) | 4 implemented, 10 verified | Revalidate device switching, balance, alert routing, input processing and device-dependent controls. | pane |
 | `focus` — [Focus](docs/re/focus.features.json) | 3 / [#12](https://github.com/aspauldingcode/SystemSettings2/issues/12) · [GG #76](https://github.com/aspauldingcode/SystemSettings2/issues/76) | 6 verified | Activation, create/delete modes, people/apps exceptions, schedules/triggers, filters and cross-device behavior. | pane |
@@ -674,7 +674,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>Wallpaper — 17 historical feature records</summary>
+<summary>Wallpaper — 17 historical verified + 2 identified feature records</summary>
 
 [Source ledger](docs/re/wallpaper.features.json)
 
@@ -697,6 +697,8 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `clock-large` | Show large clock | verified | — | — |
 | `clock-font` | Clock font | verified | — | — |
 | `clock-weight` | Weight | verified | — | — |
+| `screen-saver-button` | Screen Saver… | identified | — | — |
+| `clock-appearance-button` | Clock Appearance… | identified | — | — |
 
 </details>
 

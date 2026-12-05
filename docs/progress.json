@@ -79,13 +79,13 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 446,
+    "features": 448,
     "states": {
       "verified": 389,
       "partial": 8,
       "catalogued": 3,
       "observed": 1,
-      "identified": 8,
+      "identified": 10,
       "crate": 6,
       "implemented": 4,
       "read": 11,
@@ -3506,12 +3506,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 17,
+      "feature_count": 19,
       "counts": {
-        "verified": 17
+        "verified": 17,
+        "identified": 2
       },
       "reversed_count": 17,
-      "reversed_share": 1.0,
+      "reversed_share": 0.895,
       "features": [
         {
           "id": "all-spaces",
@@ -3723,6 +3724,30 @@
           "sources": [
             "loctable:WEIGHT",
             "ax"
+          ]
+        },
+        {
+          "id": "screen-saver-button",
+          "label": "Screen Saver…",
+          "kind": "nav",
+          "state": "identified",
+          "notes": "Golden Gate static string/code reference only. Current live visibility and destination remain unverified.",
+          "store": null,
+          "sources": [
+            "Localizable.loctable:SCREEN_SAVER_BUTTON_TITLE",
+            "GhidraVibe: FUN_10004a7a4"
+          ]
+        },
+        {
+          "id": "clock-appearance-button",
+          "label": "Clock Appearance…",
+          "kind": "nav",
+          "state": "identified",
+          "notes": "Ghidra decompiles a SwiftUI Button using this localized key and a sheet presentation. Current live visibility and sheet contents remain unverified.",
+          "store": null,
+          "sources": [
+            "Localizable.loctable:CLOCK_APPEARANCE",
+            "GhidraVibe: FUN_10004a7a4"
           ]
         }
       ]
