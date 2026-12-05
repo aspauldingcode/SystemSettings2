@@ -466,6 +466,9 @@ pub struct PrivacyStatus {
     pub privacy_indicators: Option<bool>,
     /// Apple Intelligence Report retention window (`reportDuration`).
     pub apple_intelligence_report: Option<ReportDuration>,
+    /// Settings → Privacy & Security → Advanced: "Log out automatically after
+    /// inactivity" (`com.apple.autologout` `AutoLogOutDelay`, seconds).
+    pub auto_logout: bool,
     /// Installed system extensions from `/Library/SystemExtensions/db.plist`.
     /// Read-only here: approval and enablement live in Login Items &
     /// Extensions and in the extension itself.
@@ -514,6 +517,13 @@ const ASSISTIVE_VOICE_DONATION: &str = "AXSAudioDonationSiriImprovementEnabled";
 const APPLE_INTELLIGENCE_REPORT: &str = "com.apple.AppleIntelligenceReport";
 const REPORT_DURATION: &str = "reportDuration";
 const REPORT_LAST_CHANGED: &str = "lastChanged";
+
+/// Privacy & Security → Advanced → "Log out automatically after inactivity".
+/// `loginwindow` reads `com.apple.autologout` `AutoLogOutDelay` in seconds,
+/// treats `0` as off and ignores values below 150 seconds.
+const AUTO_LOGOUT_APP: &str = "com.apple.autologout";
+const AUTO_LOGOUT_DELAY: &str = "AutoLogOutDelay";
+const AUTO_LOGOUT_MIN_SECONDS: i32 = 150;
 
 /// Settings' three choices for the Apple Intelligence Report retention window.
 ///
@@ -767,6 +777,24 @@ pub fn system_extensions() -> Result<Vec<SystemExtension>> {
     Ok(extensions)
 }
 
+/// Raw `AutoLogOutDelay` in seconds (absent or `0` = never).
+pub fn auto_logout_seconds() -> Option<i32> {
+    prefs::get_i32_app(AUTO_LOGOUT_APP, AUTO_LOGOUT_DELAY)
+        .ok()
+        .flatten()
+}
+
+/// Whether Settings' Advanced "Log out automatically after inactivity" is on.
+/// `loginwindow` ignores delays below 150 seconds, so a smaller stored value is
+/// effectively off.
+pub fn auto_logout() -> bool {
+    auto_logout_from_seconds(auto_logout_seconds())
+}
+
+fn auto_logout_from_seconds(seconds: Option<i32>) -> bool {
+    seconds.is_some_and(|seconds| seconds >= AUTO_LOGOUT_MIN_SECONDS)
+}
+
 fn extension_display_name(path: &str) -> Option<String> {
     if path.is_empty() {
         return None;
@@ -1011,6 +1039,7 @@ pub fn get() -> Result<PrivacyStatus> {
         security_improvements: crate::security_improvements::enabled(),
         privacy_indicators: crate::privacy_indicator::enabled(),
         apple_intelligence_report: apple_intelligence_report(),
+        auto_logout: auto_logout(),
         system_extensions: system_extensions().unwrap_or_default(),
     })
 }
@@ -1472,6 +1501,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "system-extensions" => Err(Error::Unsupported(
             "system extensions are approved in Login Items & Extensions; read them with get",
         )),
+        "auto-logout" => Err(Error::Unsupported(
+            "auto-logout is read-only; set it in Privacy & Security > Advanced",
+        )),
         "analytics-share-siri" => set_share_siri_analytics(parse_on_off(next)?),
         "analytics-assistive-voice" => set_improve_assistive_voice(parse_on_off(next)?),
         "analytics-share-developers" => {
@@ -1580,6 +1612,15 @@ mod tests {
     }
 
     #[test]
+    fn auto_logout_treats_sub_minimum_delays_as_off() {
+        assert!(!super::auto_logout_from_seconds(None));
+        assert!(!super::auto_logout_from_seconds(Some(0)));
+        assert!(!super::auto_logout_from_seconds(Some(149)));
+        assert!(super::auto_logout_from_seconds(Some(150)));
+        assert!(super::auto_logout_from_seconds(Some(3600)));
+    }
+
+    #[test]
     fn schema_columns_and_missing_detection() {
         let actual = "0|service|TEXT|1||1\n1|client|TEXT|1||2\n2|client_type|INTEGER|1||3\n3|auth_value|INTEGER|1||0\n4|auth_reason|INTEGER|1||0";
         let columns = super::schema_columns(actual);
@@ -1634,6 +1675,7 @@ mod tests {
             security_improvements: true,
             privacy_indicators: None,
             apple_intelligence_report: None,
+            auto_logout: false,
             system_extensions: Vec::new(),
         };
         assert_eq!(super::pending(&status).len(), 2);

@@ -197,6 +197,18 @@
       "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write."
     },
     {
+      "id": "advanced-auto-logout",
+      "label": "Log out automatically after inactivity",
+      "kind": "read",
+      "sources": [
+        "crate:auto_logout",
+        "store:com.apple.autologout"
+      ],
+      "store": "com.apple.autologout AutoLogOutDelay seconds; 0 = never, values below 150 are ignored by loginwindow",
+      "state": "read",
+      "notes": "Privacy & Security > Advanced. Read mirrors loginwindow's >= 150 second rule; the write stays in Settings' administrator-gated sheet, so apply_field(\"auto-logout\") is Unsupported."
+    },
+    {
       "id": "tcc-schema-guard",
       "label": "TCC schema guard",
       "kind": "write",

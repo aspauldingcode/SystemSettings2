@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 443,
+    "features": 444,
     "states": {
       "verified": 389,
       "partial": 8,
@@ -88,7 +88,7 @@
       "crate": 6,
       "identified": 7,
       "implemented": 4,
-      "read": 9,
+      "read": 10,
       "slint": 16
     },
     "ps_items": 42,
@@ -4398,13 +4398,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 17,
+      "feature_count": 18,
       "counts": {
         "verified": 9,
         "partial": 6,
-        "read": 2
+        "read": 3
       },
-      "reversed_count": 17,
+      "reversed_count": 18,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4595,6 +4595,18 @@
           "sources": [
             "store:/Library/SystemExtensions/db.plist",
             "tool:/usr/bin/systemextensionsctl"
+          ]
+        },
+        {
+          "id": "advanced-auto-logout",
+          "label": "Log out automatically after inactivity",
+          "kind": "read",
+          "state": "read",
+          "notes": "Privacy & Security > Advanced. Read mirrors loginwindow's >= 150 second rule; the write stays in Settings' administrator-gated sheet, so apply_field(\"auto-logout\") is Unsupported.",
+          "store": "com.apple.autologout AutoLogOutDelay seconds; 0 = never, values below 150 are ignored by loginwindow",
+          "sources": [
+            "crate:auto_logout",
+            "store:com.apple.autologout"
           ]
         },
         {
@@ -7247,12 +7259,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/142",
       "title": "Advanced security options",
       "readiness": [
-        "Open",
+        "Partial",
         "—",
         "—"
       ],
       "ready": 0,
-      "detail": "Inventory every current nested security sheet and administrator requirement; track moved/removed controls explicitly."
+      "detail": "Advanced sheet mapped from the appex: `AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay`, read as `privacy::auto_logout` with loginwindow's `>= 150` second rule; `PreferencesLock.swift` → `SFAuthorization` right; `SecureToken.swift` → ADM bootstrap-token keys. Live sheet capture was blocked by the locked login session; the two authorization-gated controls stay open."
     },
     {
       "id": "PS-36",

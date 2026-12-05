@@ -1480,6 +1480,12 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .map(|duration| duration.token())
                     .unwrap_or("unknown"),
             );
+            print_one("auto-logout", key, if status.auto_logout { "on" } else { "off" });
+            print_one(
+                "auto-logout-seconds",
+                key,
+                privacy::auto_logout_seconds().unwrap_or(0),
+            );
             print_one(
                 "system-extensions",
                 key,

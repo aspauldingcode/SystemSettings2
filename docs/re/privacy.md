@@ -205,6 +205,30 @@ Show Profiles…**, **Apple Intelligence Report**, **Advanced…**, and
 state, FileVault status (GET), the Lockdown preference, and Background Security
 Improvements.
 
+### Advanced… sheet (PS-35)
+
+The **Advanced…** button opens a sheet with three controls in Golden Gate
+27.2.1. Only the first has a plain preference store; the other two are
+authorization- and Secure Token-gated.
+
+| Control | Swift source | Store | Crate |
+| --- | --- | --- | --- |
+| Log out automatically after inactivity | `Security/Sections/Advanced/AutoLogOut.swift` | `com.apple.autologout` `AutoLogOutDelay` (seconds; `0` = never) | `privacy::auto_logout_seconds` / `auto_logout` (read); `apply_field("auto-logout")` returns `Unsupported` |
+| Require an administrator password to unlock each System Settings pane | `PreferencesLock.swift` | `SFAuthorization` right / `authorizationdb`; no plist found | none (admin password sheet) |
+| Secure Token / password requirements | `SecureToken.swift` | `kADMSecureToken*Keys`, `setSecureTokenAuthorizationEnabled:`; bootstrap-token/admin gated | none (entitled ADM helper required) |
+
+`loginwindow`'s `-[ScreenSaverDaemon _readAutoLogoutPrefs:]` dereferences
+`com.apple.autologout.AutoLogOutDelay`, treats `0` as off and ignores values
+below 150 seconds (`_prefSecondsTilAutoLogOut < 150, ignoring`). The crate mirrors
+that rule: the setting is on only when the stored value is `>= 150`. On this host
+the domain is absent in the user, current-host and `/Library/Preferences` scopes,
+so `auto-logout=off auto-logout-seconds=0`.
+
+AX ids recovered from the appex: `AutoLogout_Toggle`, `advancedButton`,
+`_showAdvancedSheet`, `AdvancedSheet`. The sheet has not been captured live yet:
+the login session remained locked (`CGSSessionScreenIsLocked = 1`) during this
+pass, so Settings reported no windows.
+
 ### Security store leads (static, Golden Gate)
 
 Thin arm64e slice of `SecurityPrivacyExtension`; imported classes/selectors and

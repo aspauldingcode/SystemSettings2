@@ -1645,6 +1645,14 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "Advanced",
+        "auto-logout",
+        "Log out automatically after inactivity",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Security",
         "gatekeeper",
         "Allow applications from",

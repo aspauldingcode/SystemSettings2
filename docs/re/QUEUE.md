@@ -1,19 +1,20 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: TCC backend
-correctness (PS-38). Every grant/deny/reset/remove validates `PRAGMA user_version`
-and `PRAGMA table_info(access)` before backup and write; missing
-`service`/`client`/`client_type`/`auth_value` is refused instead of issued, and
-the backup name records the schema version. Backups are still a plain file copy,
-so WAL-safe backup/restore stays open. Permission requests (PS-37) now classify
-`auth_value` as `0` denied / `1` undetermined / `2` allowed / `3` limited, so
-`privacy::pending` keeps only undecided rows and `ss2 get privacy` reports
-`pending`/`denied`/`limited` separately (this host: `pending=0 denied=47
-limited=0`). System Extensions inventory (PS-34) reads
-`/Library/SystemExtensions/db.plist` into `privacy::system_extensions()`,
-`ss2 get privacy system-extensions` / `system-extension:<id>`, and a read-only
-Slint **System Software** group that matches `systemextensionsctl list`.
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Advanced security
+options (PS-35). The Advanced sheet's three controls are mapped from
+`SecurityPrivacyExtension`: `AutoLogOut.swift` stores
+`com.apple.autologout` `AutoLogOutDelay` (seconds; `0` never; `loginwindow`
+ignores `< 150`), now read as `privacy::auto_logout` /
+`auto_logout_seconds`, `ss2 get privacy auto-logout`/`auto-logout-seconds`, and a
+Slint **Advanced** row. `PreferencesLock.swift` uses an `SFAuthorization` right
+and `SecureToken.swift` uses ADM bootstrap-token keys, so both stay open behind
+the administrator password. Live sheet capture was blocked by
+`CGSSessionScreenIsLocked = 1`. Prior slices: TCC writes validate
+`PRAGMA user_version` + `PRAGMA table_info(access)` (PS-38); permission requests
+classify `auth_value` `0` denied / `1` undetermined / `2` allowed / `3` limited
+(PS-37); System Extensions inventory reads `/Library/SystemExtensions/db.plist`
+(PS-34).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

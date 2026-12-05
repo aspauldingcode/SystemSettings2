@@ -1729,6 +1729,14 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::File(FileFilter::Any),
         "",
     ));
+    fields.push(row(
+        "Advanced",
+        "Log out automatically after inactivity",
+        "auto-logout",
+        on_off(status.as_ref().map(|value| value.auto_logout)),
+        Kind::Fixed,
+        "Privacy & Security > Advanced. loginwindow reads AutoLogOutDelay in seconds; 0 is never.",
+    ));
     if let Some(status) = &status {
         for extension in &status.system_extensions {
             fields.push(row(
