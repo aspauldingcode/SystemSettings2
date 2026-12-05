@@ -141,7 +141,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 34 | System Extensions | `/Library/SystemExtensions/db.plist` read: per-extension identifier, team, version, `state`, `categories`, `originPath`, plus a live display name from the bundle's `Info.plist`; `ss2 get privacy system-extensions` and `system-extension:<id>` tokens; Slint read-only rows | Approval/denial, restart and recovery requirements, pending-extension queue, managed restrictions |
 | 35 | Advanced security options | None | Current nested security sheets and admin requirements |
 | 36 | Firewall | Global on/off | Per-app rules, incoming connections, stealth, authorization |
-| 37 | Request lifecycle | Denied-row heuristic | Real pending state, prompting, routing and return-to-app |
+| 37 | Request lifecycle | `TccGrant` now classifies `auth_value`: `0` denied, `1` undetermined/pending, `2` allowed, `3` limited; `privacy::pending` keeps only `1`, with separate `denied` and `limited` counts in `ss2 get privacy` | Live prompting, URL routing and return-to-app; a recorded deny is never reported as pending |
 | 38 | Backend correctness | User/system split, backup, tccd reload | Schema/version detection, transactions, WAL-safe backup, code-requirement identity, cache invalidation |
 | 39 | Managed / restricted | None | Profile/MDM decisions, blocked writes, standard/admin users, SIP states |
 | 40 | New Golden Gate categories | Location Access Report read; Apple Intelligence Report `reportDuration` read/write; Profiles/Extension rows identified | Report export flow, Profiles/extension rows, System Extensions approval surface |

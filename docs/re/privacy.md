@@ -1,6 +1,6 @@
 # Privacy & Security — RE notes
 
-Host: macOS Tahoe 26.5.1 (25F80). `com.apple.settings.PrivacySecurity.extension`.
+Host: macOS Golden Gate 27.2.1 (26B131). `com.apple.settings.PrivacySecurity.extension`.
 
 ## Stores
 
@@ -21,8 +21,20 @@ and Slint `add:*` text fields share that path. Apple
 `x-apple.systempreferences:?Privacy_*` and `ss2://privacy?service=&client=`
 open the proto on the privacy page (`--page privacy` or the URL as argv).
 
-Pending/denied rows (`auth_value != 2`) are the request inbox. Granting
-them in SS2 is the replacement for bouncing to System Settings.
+TCC `access.auth_value` classifies a decision, not a request:
+
+| `auth_value` | Meaning | Crate |
+| --- | --- | --- |
+| `0` | recorded deny (user or system set) | `TccGrant::denied`, `privacy::denied` |
+| `1` | undecided / preflight request | `TccGrant::undetermined`, `privacy::pending` |
+| `2` | allow | `TccGrant::allowed` |
+| `3` | limited (for example selected Photos) | `TccGrant::limited`, `privacy::limited` |
+
+Only `1` is a pending request. The 2026-12-04 system database had 47 rows with
+`auth_value = 0` and 35 with `2`, no `1` or `3`, so the old
+`pending = !allowed` heuristic reported `pending=47`; the corrected counts are
+`pending=0 denied=47 limited=0`. Granting a denied row in SS2 replaces bouncing
+to System Settings; that is a decision flip, not an answer to a pending prompt.
 
 Slint groups grants under Settings’ `Localizable.loctable` titles (Camera,
 Microphone, Full Disk Access, …) with the same summaries, then lists

@@ -1,21 +1,20 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: System Extensions
-inventory (PS-34). `/Library/SystemExtensions/db.plist` is read into
-`privacy::system_extensions()`, `ss2 get privacy system-extensions` /
-`system-extension:<id>`, and a read-only Slint **System Software** group; the rows
-match `systemextensionsctl list` on this host. Approval/denial, the pending queue
-and restart-recovery stay open and live in General → Login Items & Extensions.
-Apple Intelligence Report's Report Duration is owned
-(`com.apple.AppleIntelligenceReport` `reportDuration`; `off` / `15-minutes` /
-`7-days`), with crate, `ss2` and Slint surfaces and crate ↔ Settings proof for
-the store. Location System Services
-(PS-26) stays user-gated, and its rows are not driven by the per-client
-`Authorized` flag: probes on `CarbonAnalytics` and `TimeZone` left the sheet
-unchanged while `locationd` exposes `promoteSystemServiceWithBundlePath:`. The
-sheet's SwiftUI toggles also report a constant `AXValue = 0`, so state reads must
-be visual. Analytics & Improvements
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: permission-request
+classification (PS-37). TCC `auth_value` is now read as `0` denied / `1`
+undetermined / `2` allowed / `3` limited, so `privacy::pending` keeps only
+undecided rows and `ss2 get privacy` reports `pending`/`denied`/`limited`
+separately. On this host the old `!allowed` heuristic said `pending=47`; the
+correct split is `pending=0 denied=47 limited=0`. Live prompting, URL routing and
+return-to-app remain open. System Extensions inventory (PS-34) is read from
+`/Library/SystemExtensions/db.plist` into `privacy::system_extensions()`,
+`ss2 get privacy system-extensions` / `system-extension:<id>`, and a read-only
+Slint **System Software** group; the rows match `systemextensionsctl list`.
+Approval/denial, the pending queue and restart-recovery stay open and live in
+General → Login Items & Extensions.
+
+Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice
 (`com.apple.Accessibility`) alongside the crash-reporter flags; iCloud Analytics
 stays account-scoped. Privacy Indicators (PS-42) store is implemented and

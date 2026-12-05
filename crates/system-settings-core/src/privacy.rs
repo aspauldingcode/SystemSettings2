@@ -400,9 +400,34 @@ pub struct TccGrant {
     pub scope: String,
 }
 
+/// TCC `access.auth_value`.
+///
+/// `tccd` uses `0` for an explicit deny, `1` for an undecided request
+/// (preflight only), `2` for allow and `3` for a limited grant (for example
+/// Photos). A denied row is **not** a pending request: it is a recorded
+/// decision. `pending()` therefore keeps only `auth_value == 1`.
+pub const TCC_AUTH_DENIED: i64 = 0;
+pub const TCC_AUTH_UNKNOWN: i64 = 1;
+pub const TCC_AUTH_ALLOWED: i64 = 2;
+pub const TCC_AUTH_LIMITED: i64 = 3;
+
 impl TccGrant {
     pub fn allowed(&self) -> bool {
-        self.auth_value == 2
+        self.auth_value == TCC_AUTH_ALLOWED
+    }
+
+    pub fn denied(&self) -> bool {
+        self.auth_value == TCC_AUTH_DENIED
+    }
+
+    pub fn limited(&self) -> bool {
+        self.auth_value == TCC_AUTH_LIMITED
+    }
+
+    /// A preflight/undecided row. Settings only prompts for these; it does not
+    /// list a user's recorded denials as "pending".
+    pub fn undetermined(&self) -> bool {
+        self.auth_value == TCC_AUTH_UNKNOWN
     }
 
     pub fn key(&self) -> String {
@@ -990,12 +1015,40 @@ pub fn get() -> Result<PrivacyStatus> {
     })
 }
 
+/// Requests that have not been answered yet (`auth_value == 1`).
+///
+/// Earlier versions returned every non-allow row here, which labelled a host
+/// with 47 recorded denials as having 47 "pending" requests. Denials and
+/// limited grants are decisions, not pending prompts; use [`denied`] and
+/// [`limited`] to count them.
 pub fn pending(status: &PrivacyStatus) -> Vec<TccGrant> {
     status
         .user_grants
         .iter()
         .chain(status.system_grants.iter())
-        .filter(|grant| !grant.allowed())
+        .filter(|grant| grant.undetermined())
+        .cloned()
+        .collect()
+}
+
+/// Recorded deny decisions (`auth_value == 0`).
+pub fn denied(status: &PrivacyStatus) -> Vec<TccGrant> {
+    status
+        .user_grants
+        .iter()
+        .chain(status.system_grants.iter())
+        .filter(|grant| grant.denied())
+        .cloned()
+        .collect()
+}
+
+/// Limited grants such as Photos' selected-items scope (`auth_value == 3`).
+pub fn limited(status: &PrivacyStatus) -> Vec<TccGrant> {
+    status
+        .user_grants
+        .iter()
+        .chain(status.system_grants.iter())
+        .filter(|grant| grant.limited())
         .cloned()
         .collect()
 }
@@ -1468,6 +1521,50 @@ mod tests {
             super::client_display_name("/usr/local/bin/ffmpeg"),
             "ffmpeg"
         );
+    }
+
+    fn grant(auth_value: i64) -> super::TccGrant {
+        super::TccGrant {
+            service: "kTCCServiceCamera".into(),
+            client: "com.example.app".into(),
+            client_type: 0,
+            auth_value,
+            last_modified: 0,
+            scope: "user".into(),
+        }
+    }
+
+    #[test]
+    fn auth_values_classify_decisions_not_pending() {
+        assert!(grant(0).denied() && !grant(0).allowed() && !grant(0).undetermined());
+        assert!(grant(1).undetermined());
+        assert!(grant(2).allowed());
+        assert!(grant(3).limited());
+
+        let status = super::PrivacyStatus {
+            user_grants: vec![grant(0), grant(1)],
+            system_grants: vec![grant(2), grant(3), grant(1)],
+            gatekeeper_assessments: false,
+            gatekeeper_source: String::new(),
+            firewall: false,
+            filevault: false,
+            lockdown_mode: false,
+            personalized_ads: None,
+            share_mac_analytics: None,
+            share_siri_analytics: None,
+            improve_assistive_voice: None,
+            share_with_app_developers: None,
+            location_access_days: None,
+            location_enabled: None,
+            location_clients: Vec::new(),
+            security_improvements: true,
+            privacy_indicators: None,
+            apple_intelligence_report: None,
+            system_extensions: Vec::new(),
+        };
+        assert_eq!(super::pending(&status).len(), 2);
+        assert_eq!(super::denied(&status).len(), 1);
+        assert_eq!(super::limited(&status).len(), 1);
     }
 
     #[test]

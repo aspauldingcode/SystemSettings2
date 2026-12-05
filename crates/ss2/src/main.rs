@@ -1359,9 +1359,13 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         "privacy" => {
             let status = privacy::get().map_err(|e| e.to_string())?;
             let pending = privacy::pending(&status);
+            let denied = privacy::denied(&status);
+            let limited = privacy::limited(&status);
             print_one("tcc-grants", key, status.user_grants.len());
             print_one("system-grants", key, status.system_grants.len());
             print_one("pending", key, pending.len());
+            print_one("denied", key, denied.len());
+            print_one("limited", key, limited.len());
             print_one(
                 "gatekeeper",
                 key,

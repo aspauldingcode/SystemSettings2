@@ -63,9 +63,9 @@
         "url:ss2://privacy",
         "url:Privacy_*"
       ],
-      "store": "TCC rows with auth_value!=2 plus Settings URL tokens",
+      "store": "TCC auth_value: 0 denied, 1 undetermined/pending, 2 allowed, 3 limited; Settings URL tokens",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Pending means auth_value 1 only; the old !allowed heuristic counted recorded denials as pending (47 on this host, now pending=0 denied=47 limited=0). Grant/deny/reset stay the same store Settings commits."
     },
     {
       "id": "full-disk",
