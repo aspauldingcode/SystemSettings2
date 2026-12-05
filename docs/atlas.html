@@ -331,7 +331,7 @@
           const acceptedItems = countedItems.filter(item => item.state === "closed" && item.state_reason === "completed").length;
           document.querySelector("#acceptedMetric").innerHTML = `${acceptedItems}<span class="metric-sub">/ ${countedItems.length} accepted work items · ${countedItems.length ? Math.round(acceptedItems / countedItems.length * 100) : 0}%</span>`;
           document.querySelector("#featureMetric").textContent = allFeatures.toLocaleString();
-          document.querySelector("#sectionMetric").textContent = `${sections.filter(section => section.features.length).length}<span class="metric-sub">with ledgers</span>`;
+          document.querySelector("#sectionMetric").innerHTML = `${sections.filter(section => section.features.length).length}<span class="metric-sub">with ledgers</span>`;
           if (plan.target) document.querySelector("#targetMetric").innerHTML = `${escapeHtml(plan.target.name)}<span class="metric-sub">${escapeHtml(plan.target.version)} · ${escapeHtml(plan.target.build)}</span>`;
           const waves = [...new Set(sections.map(section => section.wave).filter(value => value !== undefined))].sort((a,b) => a-b);
           waveFilter.innerHTML = '<option value="all">All waves</option>' + waves.map(wave => `<option value="${escapeHtml(wave)}">Wave ${escapeHtml(wave)}${catalog.waves?.find(item => item.id === wave)?.title ? ` · ${escapeHtml(catalog.waves.find(item => item.id === wave).title)}` : ""}</option>`).join("");
