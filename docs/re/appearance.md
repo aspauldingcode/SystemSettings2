@@ -42,3 +42,33 @@ Host: macOS 27.2.1 (26B131). Artifact: `/System/Library/ExtensionKit/Extensions/
 The shipped binary contains the localized label **More in Accessibility Settings**, accessibility description **Button that opens Accessibility settings.**, and target `x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display`. `macho_xref.py` located the literal's code reference at `0x1000077f0`; headless GhidraVibe decompiled its enclosing `FUN_1000076b0`, whose path builds a Foundation `URL` and calls `NSWorkspace.openURL`. The source path string is `Appearance/AccessibilitySettingsSection.swift`.
 
 This is static identification only. It does not establish that the link is visible in the current pane, nor that the target route opens successfully. Live AX and route acceptance remain open; no product surface should expose it as verified yet. The unrelated `Increase Contrast`, `Reduce Transparency`, and Liquid Glass warning strings were not counted as controls because this pass did not establish their UI context.
+
+## Golden Gate live retest (2026-12-05)
+
+Host: macOS 27.2.1 (26B131). Appearance.appex: `DTPlatformVersion=27.2`,
+`DTPlatformBuild=26B109`, SHA-256
+`c549b15dd40fcb820803b7a8e92c053229ff2a60a2913b9820e30d08e05d559d`.
+The live AX tree exposed the Appearance, Liquid Glass preview, Color, Icon &
+widget style, Windows, scrolling, and Accessibility link groups. The current
+Accessibility button label includes an ellipsis (`More in Accessibility
+Settings…`). The Liquid Glass group contains a `Liquid Glass Tint Amount`
+slider at value 0 alongside preview content; its effect and persisted store
+remain unproven and are tracked as identified.
+
+Live accent retest: pressing Red in Settings changed `AppleAccentColor` from 4
+to 0; `AppleAccentColorVariant` remained the prior Blue RGB string. `ss2 get
+appearance accent` returned `red`. `ss2 set appearance accent blue` restored
+`AppleAccentColor=4`, the Blue RGB variant and Aqua variant 1; the reloaded AX
+selection read Blue. Treat the integer as the current selected color and do not
+assume Settings refreshed every legacy companion key.
+
+Live scrollbar retest found a type change. Tahoe stored this value as an
+integer; after Settings selected **Jump to the spot that’s clicked**,
+`defaults read-type -g AppleScrollerPagingBehavior` reported `boolean`, value
+1. The previous crate getter accepted only CFNumber and incorrectly returned
+`next-page`. `appearance::get()` now falls back to the boolean getter when the
+integer representation is absent. With the rebuilt CLI, Settings Boolean true
+read as `jump`; a crate write of `jump` stored integer 1 and Settings selected
+that option after pane re-entry. Restored integer 0 / `next-page`, verified by
+the CLI, defaults and re-entered Settings AX (`Jump to the next page` value 1).
+The Appearance baseline is restored.

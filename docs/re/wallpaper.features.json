@@ -22,7 +22,7 @@
       "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
       "state": "verified",
       "home": "on",
-      "notes": "ON trapped (Index collapsed). AX hidden while already allDisplays. OFF = snapshotAllSpaces → crate Unsupported."
+      "notes": "Golden Gate 27.2.1 live AX exposes the switch while already ON; crate reads all-spaces=on. Tahoe AX hid it in that state. OFF remains untested on Golden Gate; snapshotAllSpaces reconstruction is still Unsupported."
     },
     {
       "id": "placement",

@@ -13,7 +13,7 @@ The target is complete functional parity with Apple’s System Settings: every p
 
 ## Completion dashboard
 
-**Audit: 2026-11-30. Target: Golden Gate (user-provided name). This host reports macOS 27.2.1, build 26B131 via `sw_vers`.** Previous catalog baseline: Tahoe 26.5.1 (25F80). This update audits repository evidence; it does not certify current-OS runtime behavior.
+**Audit: 2026-12-05. Target: Golden Gate (user-provided name). This host reports macOS 27.2.1, build 26B131 via `sw_vers`.** Previous catalog baseline: Tahoe 26.5.1 (25F80). Current-build proof remains incremental; this checkpoint does not certify whole-pane runtime behavior.
 
 **Replacement readiness: incomplete; percentage unknown until the current-OS control inventory is complete.** No pane is newly certified Golden Gate-complete by this audit. Existing working Touch ID, password, wallpaper and other paths remain real progress; they need version-specific regression proof, not a rewrite from zero.
 
@@ -132,15 +132,15 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `battery` — [Battery](docs/re/battery.features.json) | 2 / [#9](https://github.com/aspauldingcode/SystemSettings2/issues/9) · [GG #62](https://github.com/aspauldingcode/SystemSettings2/issues/62) | 1 observed, 13 verified | Usage graphs, battery-health sheets, charging controls, power-source variants and UPS/hardware conditions. | pane |
 | `class-progress` — [Class Progress](docs/re/class-progress.features.json) | 9 / [#52](https://github.com/aspauldingcode/SystemSettings2/issues/52) · [GG #63](https://github.com/aspauldingcode/SystemSettings2/issues/63) | 1 verified | Data-sharing controls and education-account/managed-device variants. | → Battery |
 | `classroom` — [Classroom](docs/re/classroom.features.json) | 9 / [#51](https://github.com/aspauldingcode/SystemSettings2/issues/51) · [GG #64](https://github.com/aspauldingcode/SystemSettings2/issues/64) | 1 verified | Enrollment, class/session access, teacher permissions and managed-device variants. | → General |
-| `general` — [General](docs/re/general.features.json) | 1 / [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) · [GG #65](https://github.com/aspauldingcode/SystemSettings2/issues/65) | 16 verified | Golden Gate `hosted_bundles` now includes all 14 children, including Passwords; current live AX order, conditional visibility and deep links still need acceptance. | pane |
+| `general` — [General](docs/re/general.features.json) | 1 / [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) · [GG #65](https://github.com/aspauldingcode/SystemSettings2/issues/65) | 16 verified | 27.2 live AX confirms all 14 hub rows in crate order, including Passwords; conditional visibility, child routes and deep links remain open. | pane |
 | `accessibility` — [Accessibility](docs/re/accessibility.features.json) | 4 / [#18](https://github.com/aspauldingcode/SystemSettings2/issues/18) · [GG #66](https://github.com/aspauldingcode/SystemSettings2/issues/66) | 6 verified | Every vision, hearing, motor and speech subtree: VoiceOver, Zoom, Display, Audio, captions, Voice Control, keyboard, pointer, Switch Control, speech and shortcuts; utility handoffs need explicit contracts. | pane |
-| `appearance` — [Appearance](docs/re/appearance.features.json) | 1 / [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) · [GG #67](https://github.com/aspauldingcode/SystemSettings2/issues/67) | 11 historical verified, 1 statically identified | Revalidate all options and dependent states; verify the new Accessibility deep link in live AX and route behavior. | pane |
+| `appearance` — [Appearance](docs/re/appearance.features.json) | 1 / [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) · [GG #67](https://github.com/aspauldingcode/SystemSettings2/issues/67) | 11 historical verified, 2 identified | 27.2.1 roundtrips now cover accent and scroll click; the new CFBoolean scroll-click store is handled. Live `Liquid Glass Tint Amount` is catalogued, with its effect/store and Accessibility link route still open. | pane |
 | `siri` — [Apple Intelligence & Siri](docs/re/siri.features.json) | 4 / [#19](https://github.com/aspauldingcode/SystemSettings2/issues/19) · [GG #68](https://github.com/aspauldingcode/SystemSettings2/issues/68) | 5 crate, 3 identified, 2 verified | Keyboard shortcut writes, delete history, ChatGPT/extensions, downloads/languages, Suggestions scopes and availability gates. | pane |
 | `desktop-dock` — [Desktop & Dock](docs/re/desktop-dock.features.json) | 4 / [#14](https://github.com/aspauldingcode/SystemSettings2/issues/14) · [GG #69](https://github.com/aspauldingcode/SystemSettings2/issues/69) | 15 verified | Stage Manager, Mission Control, Hot Corners, tiling, Spaces, widgets and default browser; resolve live-state lag. | — |
 | `displays` — [Displays](docs/re/displays.features.json) | 4 / [#15](https://github.com/aspauldingcode/SystemSettings2/issues/15) · [GG #70](https://github.com/aspauldingcode/SystemSettings2/issues/70) | 4 verified | Arrangement, mirroring, scaling/refresh, HDR, color profiles, rotation, Night Shift schedules, external/wireless displays and hardware conditions. | pane |
 | `menu-bar` — [Menu Bar](docs/re/menu-bar.features.json) | 4 / [#16](https://github.com/aspauldingcode/SystemSettings2/issues/16) · [GG #71](https://github.com/aspauldingcode/SystemSettings2/issues/71) | 5 verified | Every module and third-party item, clock details, auto-hide conditions and Golden Gate additions. | pane |
 | `spotlight` — [Spotlight](docs/re/spotlight.features.json) | 4 / [#17](https://github.com/aspauldingcode/SystemSettings2/issues/17) · [GG #72](https://github.com/aspauldingcode/SystemSettings2/issues/72) | 2 verified | All result categories, privacy exclusions, indexing actions, shortcuts and newly exposed search controls. | pane |
-| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified, 4 statically identified | Headless Ghidra maps Screen Saver… to a sheet and Clock Appearance… to a popover; it also found display-sleep timing input behind a warning and a Lock Screen Settings… link candidate. Live rendering/routes remain open; `snapshotAllSpaces` OFF is Unsupported. | pane |
+| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified, 4 statically identified | 27.2 AX exposes Show on all Spaces while ON (Tahoe hid it) and adds a Golden Gate gallery tile; OFF remains untested and `snapshotAllSpaces` is Unsupported. Nested-sheet/routes remain open. | pane |
 | `notifications` — [Notifications](docs/re/notifications.features.json) | 3 / [#10](https://github.com/aspauldingcode/SystemSettings2/issues/10) · [GG #74](https://github.com/aspauldingcode/SystemSettings2/issues/74) | 8 verified | Per-app delivery, previews, grouping, sounds, summaries, exceptions and usernoted authorization; all nested app options. | pane |
 | `sound` — [Sound](docs/re/sound.features.json) | 3 / [#11](https://github.com/aspauldingcode/SystemSettings2/issues/11) · [GG #75](https://github.com/aspauldingcode/SystemSettings2/issues/75) | 4 implemented, 10 verified | Revalidate device switching, balance, alert routing, input processing and device-dependent controls. | pane |
 | `focus` — [Focus](docs/re/focus.features.json) | 3 / [#12](https://github.com/aspauldingcode/SystemSettings2/issues/12) · [GG #76](https://github.com/aspauldingcode/SystemSettings2/issues/76) | 6 verified | Activation, create/delete modes, people/apps exceptions, schedules/triggers, filters and cross-device behavior. | pane |
@@ -567,7 +567,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>Appearance — 11 historical verified + 1 identified feature record</summary>
+<summary>Appearance — 11 historical verified + 2 identified feature records</summary>
 
 [Source ledger](docs/re/appearance.features.json)
 
@@ -584,7 +584,8 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `wallpaper-tint` | Tint window background with wallpaper color | verified | — | — |
 | `scroll-bars` | Show scroll bars | verified | — | — |
 | `scroll-click` | Click in the scroll bar to | verified | — | — |
-| `accessibility-settings-link` | More in Accessibility Settings | identified | — | — |
+| `accessibility-settings-link` | More in Accessibility Settings… | identified | — | — |
+| `liquid-glass-tint-amount` | Liquid Glass Tint Amount | identified | — | — |
 
 </details>
 

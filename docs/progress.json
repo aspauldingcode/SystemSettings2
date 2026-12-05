@@ -79,13 +79,13 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 451,
+    "features": 452,
     "states": {
       "verified": 390,
       "partial": 8,
       "catalogued": 3,
       "observed": 1,
-      "identified": 12,
+      "identified": 13,
       "crate": 6,
       "implemented": 4,
       "read": 11,
@@ -2544,7 +2544,7 @@
           "label": "AutoFill & Passwords",
           "kind": "nav",
           "state": "verified",
-          "notes": "Golden Gate Info.plist now lists 14 hosted bundles and includes Passwords; the Tahoe 26.5.1 list did not. Current live AX order/visibility and child 100% remain open. Passwords is also a wave 6 sidebar pane.",
+          "notes": "27.2.1 live AX confirms AutoFill & Passwords at row 6 of the 14-row General hub; Golden Gate Info.plist also lists its hosted bundle, absent from Tahoe 26.5.1. Conditional visibility, child 100%, and deep-link behavior remain open. Passwords is also a wave 6 sidebar pane.",
           "store": "com.apple.Passwords-Settings.extension",
           "sources": [
             "ax",
@@ -2763,13 +2763,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 12,
+      "feature_count": 13,
       "counts": {
         "verified": 11,
-        "identified": 1
+        "identified": 2
       },
       "reversed_count": 11,
-      "reversed_share": 0.917,
+      "reversed_share": 0.846,
       "features": [
         {
           "id": "theme",
@@ -2802,7 +2802,7 @@
           "label": "Accent color",
           "kind": "enum",
           "state": "verified",
-          "notes": "Pink=6 Red=0 Orange/Yellow/Green crate-roundtrip. Graphite -1+Aqua=6. Multicolor deletes Accent.",
+          "notes": "Historical traps: Pink=6, Red=0, Orange/Yellow/Green crate roundtrip; Graphite -1+Aqua=6; Multicolor deletes Accent. Golden Gate 27.2.1 live Red click wrote AppleAccentColor=0 but left the prior Blue AppleAccentColorVariant string; crate read Red correctly and crate restore to Blue repaired both keys.",
           "store": "AppleAccentColor + AppleAquaColorVariant; notify AppleColorPreferencesChangedNotification",
           "sources": [
             "loctable:Color",
@@ -2900,8 +2900,8 @@
           "label": "Click in the scroll bar to",
           "kind": "enum",
           "state": "verified",
-          "notes": "",
-          "store": "AppleScrollerPagingBehavior 0 next page / 1 jump",
+          "notes": "27.2.1 Settings-to-crate and crate-to-Settings retest passed after the getter accepted Boolean and historical integer representations. Restored integer 0 / next-page.",
+          "store": "AppleScrollerPagingBehavior 0 next page / 1 jump; Golden Gate Settings writes CFBoolean while crate writes integer",
           "sources": [
             "loctable:Click in the scroll bar to",
             "ax"
@@ -2909,14 +2909,26 @@
         },
         {
           "id": "accessibility-settings-link",
-          "label": "More in Accessibility Settings",
+          "label": "More in Accessibility Settings…",
           "kind": "nav",
           "state": "identified",
-          "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX visibility and routing remain unverified.",
+          "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX shows this label; route behavior remains unverified.",
           "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
           "sources": [
             "Appearance.appex strings",
             "GhidraVibe: FUN_1000076b0"
+          ]
+        },
+        {
+          "id": "liquid-glass-tint-amount",
+          "label": "Liquid Glass Tint Amount",
+          "kind": "slider",
+          "state": "identified",
+          "notes": "Golden Gate live AX exposes this slider in the Liquid Glass preview group at value 0. Whether it changes a persisted setting or only the preview, and its value range, remain open.",
+          "store": null,
+          "sources": [
+            "Appearance.appex:Localizable.loctable",
+            "live AX: macOS 27.2.1 (26B131)"
           ]
         }
       ]
@@ -3531,7 +3543,7 @@
           "label": "Show on all Spaces",
           "kind": "toggle",
           "state": "verified",
-          "notes": "ON trapped (Index collapsed). AX hidden while already allDisplays. OFF = snapshotAllSpaces → crate Unsupported.",
+          "notes": "Golden Gate 27.2.1 live AX exposes the switch while already ON; crate reads all-spaces=on. Tahoe AX hid it in that state. OFF remains untested on Golden Gate; snapshotAllSpaces reconstruction is still Unsupported.",
           "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
           "sources": [
             "loctable:SHOW_ON_ALL_SPACES"

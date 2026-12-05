@@ -43,7 +43,7 @@
       "store": "AppleAccentColor + AppleAquaColorVariant; notify AppleColorPreferencesChangedNotification",
       "state": "verified",
       "home": "blue",
-      "notes": "Pink=6 Red=0 Orange/Yellow/Green crate-roundtrip. Graphite -1+Aqua=6. Multicolor deletes Accent."
+      "notes": "Historical traps: Pink=6, Red=0, Orange/Yellow/Green crate roundtrip; Graphite -1+Aqua=6; Multicolor deletes Accent. Golden Gate 27.2.1 live Red click wrote AppleAccentColor=0 but left the prior Blue AppleAccentColorVariant string; crate read Red correctly and crate restore to Blue repaired both keys."
     },
     {
       "id": "highlight",
@@ -114,18 +114,28 @@
       "label": "Click in the scroll bar to",
       "kind": "enum",
       "sources": ["loctable:Click in the scroll bar to", "ax"],
-      "store": "AppleScrollerPagingBehavior 0 next page / 1 jump",
+      "store": "AppleScrollerPagingBehavior 0 next page / 1 jump; Golden Gate Settings writes CFBoolean while crate writes integer",
       "state": "verified",
-      "home": "next-page"
+      "home": "next-page",
+      "notes": "27.2.1 Settings-to-crate and crate-to-Settings retest passed after the getter accepted Boolean and historical integer representations. Restored integer 0 / next-page."
     },
     {
       "id": "accessibility-settings-link",
-      "label": "More in Accessibility Settings",
+      "label": "More in Accessibility Settings…",
       "kind": "nav",
       "sources": ["Appearance.appex strings", "GhidraVibe: FUN_1000076b0"],
       "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
       "state": "identified",
-      "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX visibility and routing remain unverified."
+      "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX shows this label; route behavior remains unverified."
+    },
+    {
+      "id": "liquid-glass-tint-amount",
+      "label": "Liquid Glass Tint Amount",
+      "kind": "slider",
+      "sources": ["Appearance.appex:Localizable.loctable", "live AX: macOS 27.2.1 (26B131)"],
+      "store": null,
+      "state": "identified",
+      "notes": "Golden Gate live AX exposes this slider in the Liquid Glass preview group at value 0. Whether it changes a persisted setting or only the preview, and its value range, remain open."
     }
   ]
 }

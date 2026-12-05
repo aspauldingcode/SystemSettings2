@@ -148,6 +148,18 @@ Top chrome: **Screen Saver…** (`SCREEN_SAVER_BUTTON_TITLE`), **Clock Appearanc
 
 Gallery groups (scroll): Dynamic Wallpapers (Sequoia, Macintosh, Sonoma), Your Photos (`light` ×2), Landscape (Sequoia Sunrise, Sonoma Horizon, Goa Beaches), Cityscape (Los Angeles Overpass, London Evening, New York Night), Underwater, Earth, Mac (Mac Blue / Pink / Yellow). Each group has **Show All**.
 
+## Golden Gate live pane retest (2026-12-05)
+
+On macOS 27.2.1 (26B131), the live AX tree exposed **Show on all Spaces** as
+an `AXSwitch` with value 1 while the current store already reports
+`all-spaces=on`. This differs from the Tahoe snapshot above, where the control
+was absent from AX in the same all-displays state. The current gallery also
+includes a **Golden Gate** tile in Dynamic Wallpapers. The existing setting
+was left ON; OFF behavior remains untested on this build and the crate still
+returns `Unsupported` for the `snapshotAllSpaces` reconstruction path. Other
+conditional gallery content and nested-sheet behavior are not certified by
+this top-level snapshot.
+
 ## Choose File / proto picker (live 2026-09-03)
 
 Slint proto `desktop` / `idle` / `import-photo` open the system `choose file` panel, then call `wallpaper::apply_field` (same as `ss2 set wallpaper desktop <png>`).

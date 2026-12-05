@@ -312,9 +312,16 @@ pub fn get() -> Result<Appearance> {
         _ => ScrollBars::Automatic,
     };
 
+    // Tahoe stored this as an integer; Golden Gate's Settings writes a
+    // CFBoolean. Preserve both representations so a live Settings change is
+    // visible to the crate immediately.
     let scroll_click = match prefs::get_i32("AppleScrollerPagingBehavior")? {
         Some(1) => ScrollBarClick::JumpToSpot,
-        _ => ScrollBarClick::NextPage,
+        Some(_) => ScrollBarClick::NextPage,
+        None if prefs::get_bool("AppleScrollerPagingBehavior")? == Some(true) => {
+            ScrollBarClick::JumpToSpot
+        }
+        None => ScrollBarClick::NextPage,
     };
 
     Ok(Appearance {

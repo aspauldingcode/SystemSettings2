@@ -60,6 +60,17 @@ for all 14 known hub items in its string catalog. This is static inventory
 evidence; it does not establish current live AX order, conditional visibility,
 or deep-link behavior. Those remain in GG-65 acceptance.
 
+## Golden Gate live hub retest (2026-12-05)
+
+On macOS 27.2.1 (26B131), the live AX tree exposed all 14 hub rows in this
+order: About, Software Update, Storage, AppleCare & Warranty, AirDrop &
+Continuity, AutoFill & Passwords, Date & Time, Language & Region, Login Items
+& Extensions, Sharing, Startup Disk, Time Machine, Device Management, and
+Transfer or Reset. This matches the crate's current `HOSTED` catalog and
+confirms Passwords is visible in the live hub. Conditional visibility across
+account/device/management states, each child route, and deep-link behavior
+remain open under GG-65; this single-host snapshot does not certify the pane.
+
 ## About (read)
 
 Matches System Settings → General → About (AX 2026-09-02):
