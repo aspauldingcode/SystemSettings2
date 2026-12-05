@@ -117,6 +117,15 @@
       "store": "AppleScrollerPagingBehavior 0 next page / 1 jump",
       "state": "verified",
       "home": "next-page"
+    },
+    {
+      "id": "accessibility-settings-link",
+      "label": "More in Accessibility Settings",
+      "kind": "nav",
+      "sources": ["Appearance.appex strings", "GhidraVibe: FUN_1000076b0"],
+      "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
+      "state": "identified",
+      "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX visibility and routing remain unverified."
     }
   ]
 }

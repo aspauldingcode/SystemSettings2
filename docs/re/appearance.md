@@ -34,3 +34,11 @@ Live traps 2026-09-02 (restored home after): Pink `Accent=6`; Red `0`; Dark styl
 Notifications (strings in Appearance.appex): `AppleInterfaceThemeChangedNotification`, `AppleColorPreferencesChangedNotification`, `AppleShowScrollBarsSettingChanged`, `AppleSideBarDefaultIconSizeChanged`, `AppleReduceDesktopTintingChanged`. Accent also needs `AppleAquaColorVariantChanged` + `NSSystemColorPreferencesChangedNotification`. Posted on the distributed center **and** Darwin/`notify_post`. Live Light/Dark/Auto also calls SkyLight `SLSSetAppearanceThemeLegacy` / `SLSSetAppearanceThemeSwitchesAutomatically` (prefs alone do not switch chrome).
 
 Swift models in the binary: `AppearanceModel`, `GlassStyleModel`, `AccentColorModel`, `HighlightColorModel`, `IconAppearanceModel`, `SidebarIconModel`, `WallpaperTintingModel`.
+
+## Golden Gate static catalog (2026-12-04)
+
+Host: macOS 27.2.1 (26B131). Artifact: `/System/Library/ExtensionKit/Extensions/Appearance.appex/Contents/MacOS/Appearance`; Info.plist reports `DTPlatformVersion=27.2`, `DTPlatformBuild=26B109`, and bundle `com.apple.Appearance-Settings.extension`. SHA-256: `c549b15dd40fcb820803b7a8e92c053229ff2a60a2913b9820e30d08e05d559d`.
+
+The shipped binary contains the localized label **More in Accessibility Settings**, accessibility description **Button that opens Accessibility settings.**, and target `x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display`. `macho_xref.py` located the literal's code reference at `0x1000077f0`; headless GhidraVibe decompiled its enclosing `FUN_1000076b0`, whose path builds a Foundation `URL` and calls `NSWorkspace.openURL`. The source path string is `Appearance/AccessibilitySettingsSection.swift`.
+
+This is static identification only. It does not establish that the link is visible in the current pane, nor that the target route opens successfully. Live AX and route acceptance remain open; no product surface should expose it as verified yet. The unrelated `Increase Contrast`, `Reduce Transparency`, and Liquid Glass warning strings were not counted as controls because this pass did not establish their UI context.
