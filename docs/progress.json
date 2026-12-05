@@ -2924,7 +2924,7 @@
           "label": "Liquid Glass Tint Amount",
           "kind": "slider",
           "state": "identified",
-          "notes": "Golden Gate live AX exposes this slider in the Liquid Glass preview group at value 0. Whether it changes a persisted setting or only the preview, and its value range, remain open.",
+          "notes": "Golden Gate live AX exposes this slider in the Liquid Glass preview group at value 0. Headless GhidraVibe on AppearancePreferencesFramework identifies GlassStyleModel.setTintAmount and previewTintAmount clamping the Float to 0...1, plus separate previewTintAmount and commitTintAmount paths. The committed store and system effect remain unproven.",
           "store": null,
           "sources": [
             "Appearance.appex:Localizable.loctable",

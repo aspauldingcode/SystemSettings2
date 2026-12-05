@@ -77,3 +77,17 @@ read as `jump`; a crate write of `jump` stored integer 1 and Settings selected
 that option after pane re-entry. Restored integer 0 / `next-page`, verified by
 the CLI, defaults and re-entered Settings AX (`Jump to the next page` value 1).
 The Appearance baseline is restored.
+
+### Liquid Glass Tint Amount (headless GhidraVibe, 2026-12-05)
+
+The current live AX tree shows the slider in the Liquid Glass preview group at
+value 0. GhidraVibe 5.14.2-headless was healthy, with the imported
+`AppearancePreferencesFramework` program loaded from the current system dyld
+shared cache. Narrow function-name search found
+`GlassStyleModel.setTintAmount`, `previewTintAmount`, and `commitTintAmount`.
+The decompiled model setter clamps its Float input to 0...1 before storing it
+in the observable model. The preview and commit methods dispatch through
+separate framework paths. The commit path remains indirect in this analysis;
+no committed preference key, notification, or change to system appearance was
+established. Treat the 0...1 model clamp as static evidence, not proof of the
+slider's effective UI range or persistent behavior.
