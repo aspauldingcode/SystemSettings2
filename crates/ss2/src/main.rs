@@ -173,7 +173,10 @@ Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  /known-networks/available-networks/personal-hotspots/auto-hotspot are read-only
 Battery keys:    low-power-mode (asks for administrator authorization once)
                  optimized-charging (PowerUI SmartCharge, no admin prompt)
-Network keys:    firewall firewall-stealth (writes ask for administrator authorization)
+Network keys:    firewall firewall-stealth firewall-block-all firewall-allow-signed
+                 firewall-allow-signed-app firewall-app-incoming:<path> on|off
+                 firewall-app-add:<path> / firewall-app-remove:<path> run
+                 (firewall writes use passwordless sudo; each needs administrator authorization)
 VPN keys:        configurations providers on-demand;
                  connect/disconnect/remove <name>;
                  add-pppoe:<device>:<name> account,password
@@ -684,11 +687,16 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     println!(
                         "firewall-app.{}={}",
                         app.path,
-                        if app.incoming_allowed {
-                            "allow"
-                        } else {
-                            "block"
-                        }
+                        if app.incoming_allowed { "on" } else { "off" }
+                    );
+                }
+            }
+            if let Some(path) = key.and_then(|k| k.strip_prefix("firewall-app.")) {
+                if let Some(app) = n.firewall_apps.iter().find(|app| app.path == path) {
+                    print_one(
+                        &format!("firewall-app.{path}"),
+                        key,
+                        if app.incoming_allowed { "on" } else { "off" },
                     );
                 }
             }

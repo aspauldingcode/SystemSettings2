@@ -1,23 +1,23 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Advanced security
-options (PS-35). Two of the three appex controls now have proven read stores:
-`AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay` (seconds; `0`
-never; `loginwindow` ignores `< 150`) read as `privacy::auto_logout` /
-`auto_logout_seconds`; `PreferencesLock.swift` → the eight
-`system.preferences*` authorizationdb rights read as
-`privacy::preferences_lock` (`requires_password`, `all_shared`, `checked`),
-no `sudo` needed. `ss2 get privacy` prints `auto-logout`,
-`auto-logout-seconds`, `preferences-lock`, `preferences-lock-shared` and
-`preferences-lock-rights`; Slint shows both rows under **Advanced**.
-`SecureToken.swift` still needs an entitled ADM helper, the `class=allow`
-authorizationdb write needs an administrator password, and live sheet capture
-was blocked by `CGSSessionScreenIsLocked = 1`. Prior slices: TCC writes validate
-`PRAGMA user_version` + `PRAGMA table_info(access)` (PS-38); permission requests
-classify `auth_value` `0` denied / `1` undetermined / `2` allowed / `3` limited
-(PS-37); System Extensions inventory reads `/Library/SystemExtensions/db.plist`
-(PS-34).
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Firewall Options (PS-36). All Options controls now read
+correctly and round-trip through `network::apply_field`:
+`--getstealthmode` prints `on`/`off` (not `enabled`), `--getblockall` prints
+`blocking all`/`disabled`, `--getallowsigned` carries both signed-software
+flags (there is no `--getallowsignedapp` query), and per-app rules use
+`--blockapp`/`--unblockapp` with public `off` = blocked. Live round-trips:
+stealth on/off, block-all on/off, downloaded-signed off/on, per-app incoming
+off/on on `/usr/bin/ruby`, add/remove 7→8→7; host baseline restored.
+`ss2 get network` prints every rule and `firewall-app-incoming:<path>` reads
+one; Slint shows the three Options toggles and per-app rows. Writes use
+passwordless `sudo -n`. Still open: flipping the global Firewall toggle
+(network posture), the authenticated/no-sudo path, and live Settings-sheet
+parity. Prior slices: Advanced security options (PS-35) read stores for
+auto-logout and pane password; TCC writes validate `PRAGMA user_version` +
+`PRAGMA table_info(access)` (PS-38); permission requests classify `auth_value`
+`0` denied / `1` undetermined / `2` allowed / `3` limited (PS-37); System
+Extensions inventory reads `/Library/SystemExtensions/db.plist` (PS-34).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

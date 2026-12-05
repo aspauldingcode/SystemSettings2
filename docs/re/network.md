@@ -100,7 +100,8 @@ calls `sudo -n` `socketfilterfw` (no AppleScript).
 - firewall global state
 - firewall stealth state
 - firewall Options: block-all, allow-signed, allow-signed-app, per-app list
-- firewall setters via `sudo -n` `socketfilterfw`
+- firewall setters via `sudo -n` `socketfilterfw`, including per-app
+  block/unblock and add/remove
 - network-service enable/disable setter
 
 All are implemented in Rust using Apple command front doors to the same
@@ -108,6 +109,41 @@ SystemConfiguration/ApplicationFirewall services; no C/Objective-C/Swift
 is compiled into the product. `ss2 get network` was cross-checked
 against `networksetup`, `scutil`, `route` and `socketfilterfw`. C ABI and
 Slint page `06 network` are wired to the crate.
+
+## Firewall Options (PS-36, 2026-12-05)
+
+The Options… sheet is entirely `socketfilterfw`, but three of its read
+parsers were wrong and are now fixed:
+
+| Flag | Real output | Trap |
+| --- | --- | --- |
+| `--getstealthmode` | `Firewall stealth mode is on` / `… is off` | It never prints `enabled`, so the old `contains("enabled")` read always returned off. |
+| `--getblockall` | `Firewall is blocking all non-essential incoming connections.` when on; `Firewall has block all state set to disabled.` when off | The on wording never contains `enabled`; the old read always returned off. |
+| `--getallowsigned` | Two lines: built-in and downloaded signed software | There is no `--getallowsignedapp` query. The old call printed usage and the second flag always read off. Both now come from the same two-line output. |
+
+Live round-trips through the crate (`ss2 set network …`, `ss2 get network …`)
+and the OS flag were both checked, then the host baseline was restored:
+
+- `firewall-stealth on` → OS on, crate on → `off` → OS off.
+- `firewall-block-all on` → OS blocking, crate on → `off` → OS disabled.
+  **Trap:** the block-all write also turned the global firewall on and
+  `--setblockall off` did not turn it back off, so the probe had to restore
+  `--setglobalstate off` explicitly. Snapshot the global state before any
+  Options write.
+- `firewall-allow-signed-app off` → OS downloaded-signed DISABLED → `on` →
+  OS ENABLED.
+- `firewall-app-incoming:/usr/bin/ruby off` → `--getappblocked` blocked →
+  `… on` → permitted.
+- `firewall-app-add:/usr/bin/true run` → eight rules, then
+  `firewall-app-remove:/usr/bin/true run` → seven rules.
+
+Per-app state is read with `--listapps` (`Allow`/`Block incoming
+connections`) and with `--getappblocked <path>` (`Blocked`/`Allowed`). Public
+values are `on`/`off`; the crate converts `on` to “not blocked”. The writes
+run through `sudo -n`, which is passwordless on this host; without a cached
+credential they return an explicit root-required error. The global Firewall
+toggle was not flipped because that changes the host's network posture; its
+write path is unchanged.
 
 ## Service enable / Details (2026-09-03)
 

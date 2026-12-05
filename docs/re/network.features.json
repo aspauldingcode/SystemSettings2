@@ -16,7 +16,10 @@
       "id": "network-services",
       "label": "Network services",
       "kind": "read",
-      "sources": ["searchTerms:Network", "networksetup:-listallnetworkservices"],
+      "sources": [
+        "searchTerms:Network",
+        "networksetup:-listallnetworkservices"
+      ],
       "store": "SystemConfiguration preferences service order",
       "state": "verified",
       "notes": "Rust networksetup -listallnetworkservices includes Wi-Fi; live host test asserts that row."
@@ -25,7 +28,9 @@
       "id": "active-interface",
       "label": "Active network interface",
       "kind": "read",
-      "sources": ["scutil --nwi"],
+      "sources": [
+        "scutil --nwi"
+      ],
       "store": "SCDynamicStore IPv4 network interface",
       "state": "verified",
       "home": "en0",
@@ -35,7 +40,9 @@
       "id": "ipv4-address",
       "label": "IPv4 address",
       "kind": "read",
-      "sources": ["scutil --nwi"],
+      "sources": [
+        "scutil --nwi"
+      ],
       "store": "SCDynamicStore IPv4 address",
       "state": "verified",
       "notes": "Live crate read is populated; same store as Wi-Fi Details IPv4."
@@ -44,7 +51,9 @@
       "id": "default-gateway",
       "label": "Default router",
       "kind": "read",
-      "sources": ["route -n get default"],
+      "sources": [
+        "route -n get default"
+      ],
       "store": "routing table default gateway",
       "state": "verified",
       "notes": "Live crate read is populated."
@@ -53,7 +62,10 @@
       "id": "firewall",
       "label": "Firewall",
       "kind": "toggle",
-      "sources": ["ax:Firewall", "socketfilterfw --getglobalstate"],
+      "sources": [
+        "ax:Firewall",
+        "socketfilterfw --getglobalstate"
+      ],
       "store": "/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate",
       "state": "verified",
       "home": false,
@@ -63,7 +75,10 @@
       "id": "firewall-stealth",
       "label": "Stealth mode",
       "kind": "toggle",
-      "sources": ["ax:Stealth mode", "socketfilterfw --getstealthmode"],
+      "sources": [
+        "ax:Stealth mode",
+        "socketfilterfw --getstealthmode"
+      ],
       "store": "socketfilterfw --setstealthmode",
       "state": "verified",
       "home": false,
@@ -73,16 +88,33 @@
       "id": "firewall-options",
       "label": "Options…",
       "kind": "nav",
-      "sources": ["ax:Options…", "socketfilterfw:--getblockall/--getallowsigned/--listapps"],
-      "store": "Application Firewall block-all / allow-signed / per-app incoming",
+      "sources": [
+        "ax:Options…",
+        "socketfilterfw:--getblockall/--getallowsigned/--listapps"
+      ],
+      "store": "Application Firewall block-all / allow-signed / per-app incoming via socketfilterfw",
       "state": "verified",
-      "notes": "Live: block-all off, allow built-in signed on, allow downloaded signed on, 7 allow-listed paths including remoted and sharingd."
+      "notes": "Live round-trips on 2026-12-05: stealth on/off, block-all on/off, downloaded-signed off/on, per-app incoming off/on, add/remove. Three read parsers were fixed: --getstealthmode prints on/off, --getblockall prints blocking/disabled, and --getallowsigned has no --getallowsignedapp query (both flags come from its two lines)."
+    },
+    {
+      "id": "firewall-app-incoming",
+      "label": "Block incoming connections (per app)",
+      "kind": "toggle",
+      "sources": [
+        "ax:Options… > app list",
+        "socketfilterfw:--blockapp/--unblockapp/--getappblocked"
+      ],
+      "store": "/usr/libexec/ApplicationFirewall/socketfilterfw --blockapp|--unblockapp <path>",
+      "state": "verified",
+      "notes": "Public on/off is inverted at the crate boundary: off means blocked. Live: /usr/bin/ruby off -> --getappblocked blocked -> on -> permitted. Add/remove round-trip proven with /usr/bin/true; baseline restored."
     },
     {
       "id": "service-enable",
       "label": "Make service active",
       "kind": "toggle",
-      "sources": ["networksetup:-setnetworkserviceenabled"],
+      "sources": [
+        "networksetup:-setnetworkserviceenabled"
+      ],
       "store": "SystemConfiguration service Enabled",
       "state": "verified",
       "notes": "ss2 set network service-enable:Thunderbolt Bridge off then on. Crate read reported off then on. Wi-Fi was left untouched."
@@ -91,7 +123,9 @@
       "id": "service-details",
       "label": "Details…",
       "kind": "nav",
-      "sources": ["ax:Details…"],
+      "sources": [
+        "ax:Details…"
+      ],
       "store": "per-service SystemConfiguration dictionaries via networksetup -getinfo",
       "state": "verified",
       "notes": "ss2 get network service-details:Thunderbolt Bridge returned DHCP Configuration / IPv6 Automatic. Wi-Fi Details stay on the Wi-Fi pane."

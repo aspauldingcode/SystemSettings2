@@ -4371,7 +4371,7 @@ fn network_fields() -> Vec<LiveField> {
             } else {
                 "off"
             },
-            Kind::Fixed,
+            Kind::Toggle,
         ),
         live(
             "firewall-allow-signed",
@@ -4380,7 +4380,19 @@ fn network_fields() -> Vec<LiveField> {
             } else {
                 "off"
             },
-            Kind::Fixed,
+            Kind::Toggle,
+        ),
+        live(
+            "firewall-allow-signed-app",
+            if n.as_ref()
+                .map(|s| s.firewall_allow_signed_app)
+                .unwrap_or(false)
+            {
+                "on"
+            } else {
+                "off"
+            },
+            Kind::Toggle,
         ),
         live(
             "firewall-apps",
@@ -4399,6 +4411,24 @@ fn network_fields() -> Vec<LiveField> {
             Kind::Toggle,
         ),
     ];
+    if let Some(status) = &n {
+        for app in &status.firewall_apps {
+            let name = app
+                .path
+                .rsplit('/')
+                .next()
+                .unwrap_or(&app.path)
+                .to_string();
+            fields.push(row(
+                "Firewall Options",
+                &name,
+                format!("firewall-app-incoming:{}", app.path),
+                if app.incoming_allowed { "on" } else { "off" },
+                Kind::Toggle,
+                &app.path,
+            ));
+        }
+    }
     fields.push(live(
         "services",
         &n.as_ref()

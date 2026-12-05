@@ -127,7 +127,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `follow-up` — [Follow-up](docs/re/follow-up.features.json) | 9 / [#50](https://github.com/aspauldingcode/SystemSettings2/issues/50) · [GG #57](https://github.com/aspauldingcode/SystemSettings2/issues/57) | 1 verified | Every follow-up type, action/dismissal and account/device-dependent visibility. | → Family |
 | `wifi` — [Wi-Fi](docs/re/wifi.features.json) | 2 / [#5](https://github.com/aspauldingcode/SystemSettings2/issues/5) · [GG #58](https://github.com/aspauldingcode/SystemSettings2/issues/58) | 101 verified | Recheck all Details tabs, enterprise credentials, hardware-dependent 6E, managed profiles, hotspots, join/forget/cancel paths and new controls. | pane |
 | `bluetooth` — [Bluetooth](docs/re/bluetooth.features.json) | 2 / [#6](https://github.com/aspauldingcode/SystemSettings2/issues/6) · [GG #59](https://github.com/aspauldingcode/SystemSettings2/issues/59) | 13 verified | Resolve unentitled power/discoverability no-ops; prove pairing, forgetting, device-specific options and disconnected states. | pane |
-| `network` — [Network](docs/re/network.features.json) | 2 / [#7](https://github.com/aspauldingcode/SystemSettings2/issues/7) · [GG #60](https://github.com/aspauldingcode/SystemSettings2/issues/60) | 9 verified | All service types; add/delete/order/locations; full TCP/IP, DNS, proxies, hardware and firewall options. | pane |
+| `network` — [Network](docs/re/network.features.json) | 2 / [#7](https://github.com/aspauldingcode/SystemSettings2/issues/7) · [GG #60](https://github.com/aspauldingcode/SystemSettings2/issues/60) | 10 verified | All service types; add/delete/order/locations; full TCP/IP, DNS, proxies, hardware and firewall options. | pane |
 | `vpn` — [VPN](docs/re/vpn.features.json) | 2 / [#8](https://github.com/aspauldingcode/SystemSettings2/issues/8) · [GG #61](https://github.com/aspauldingcode/SystemSettings2/issues/61) | 6 verified | Protocol-specific creation/editing, credentials, provider configuration, on-demand rules and connection errors. | pane |
 | `battery` — [Battery](docs/re/battery.features.json) | 2 / [#9](https://github.com/aspauldingcode/SystemSettings2/issues/9) · [GG #62](https://github.com/aspauldingcode/SystemSettings2/issues/62) | 1 observed, 13 verified | Usage graphs, battery-health sheets, charging controls, power-source variants and UPS/hardware conditions. | pane |
 | `class-progress` — [Class Progress](docs/re/class-progress.features.json) | 9 / [#52](https://github.com/aspauldingcode/SystemSettings2/issues/52) · [GG #63](https://github.com/aspauldingcode/SystemSettings2/issues/63) | 1 verified | Data-sharing controls and education-account/managed-device variants. | → Battery |
@@ -225,7 +225,7 @@ Each category below needs independent Rust / Slint / Golden Gate acceptance. `P/
 | [PS-33](https://github.com/aspauldingcode/SystemSettings2/issues/140) | Accessories / external devices | Open | `InputAccessoriesSettings.shared` / `status` / `content` / `available`; no on-disk store found yet. Connection authorization choices and hardware/lock-state conditions remain open. |
 | [PS-34](https://github.com/aspauldingcode/SystemSettings2/issues/141) | System software / extensions approval | Partial | `/Library/SystemExtensions/db.plist` read: `identifier`, `teamID`, version, `categories`, `originPath`, `state`; crate `privacy::system_extensions()`, `ss2 get privacy system-extensions` / `system-extension:<id>`, and read-only Slint rows match `systemextensionsctl list`. Approval/denial, pending queue and restart requirements live in General → Login Items & Extensions and remain open. |
 | [PS-35](https://github.com/aspauldingcode/SystemSettings2/issues/142) | Advanced security options | Partial | Advanced sheet mapped: `AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay`, read as `privacy::auto_logout` with loginwindow's `>= 150` second rule; `PreferencesLock.swift` → the eight `system.preferences*` authorizationdb rights, read as `privacy::preferences_lock` (no `sudo`); `SecureToken.swift` → ADM bootstrap-token keys. Live sheet capture was blocked by the locked login session; the `class=allow` authorizationdb write and Secure Token changes stay open. |
-| [PS-36](https://github.com/aspauldingcode/SystemSettings2/issues/143) | Firewall (cross-link Network) | Open | Global write exists; all per-app rules, incoming connections, stealth and authorization need acceptance. |
+| [PS-36](https://github.com/aspauldingcode/SystemSettings2/issues/143) | Firewall (cross-link Network) | Partial | Every Options control now reads correctly and round-trips through `network::apply_field`: stealth (its read tested `enabled`, but `socketfilterfw` prints `on`/`off`), block-all (prints `blocking all`/`disabled`, not `enabled`), both signed-software flags (one `--getallowsigned` call; there is no `--getallowsignedapp` query), per-app incoming (`--blockapp`/`--unblockapp`, public `off` = blocked) and add/remove. `ss2 get network` exposes each rule and `firewall-app-incoming:<path>`. Writes use passwordless `sudo -n`; the global toggle's network-posture change and authenticated/no-sudo acceptance remain open. |
 | [PS-37](https://github.com/aspauldingcode/SystemSettings2/issues/144) | Permission request lifecycle | Partial | `TccGrant` now classifies `auth_value` (`0` denied, `1` undetermined, `2` allowed, `3` limited) and `privacy::pending` returns only undecided rows; a host with 47 recorded denials now reports `pending=0 denied=47 limited=0` instead of `pending=47`. Live prompting, URL routing and return-to-app remain open. |
 | [PS-38](https://github.com/aspauldingcode/SystemSettings2/issues/145) | Permission backend correctness | Partial | Every write now runs `PRAGMA user_version` and `PRAGMA table_info(access)` first; the write is refused if `service`, `client`, `client_type` or `auth_value` is missing, and the backup name records the schema version. Transactions, WAL-safe backup/restore, code-requirement identity, limited-state parity and cache invalidation remain open. |
 | [PS-39](https://github.com/aspauldingcode/SystemSettings2/issues/146) | Managed / restricted permissions | Open | MDM decisions, unavailable controls, authorization denial, standard/admin users and supported SIP configurations; never report a blocked write as success. |
@@ -443,7 +443,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>Network — 9 historical feature records</summary>
+<summary>Network — 10 historical feature records</summary>
 
 [Source ledger](docs/re/network.features.json)
 
@@ -456,6 +456,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `firewall` | Firewall | verified | — | — |
 | `firewall-stealth` | Stealth mode | verified | — | — |
 | `firewall-options` | Options… | verified | — | — |
+| `firewall-app-incoming` | Block incoming connections (per app) | verified | — | — |
 | `service-enable` | Make service active | verified | — | — |
 | `service-details` | Details… | verified | — | — |
 
@@ -1241,6 +1242,21 @@ TCC schema guard: grant/deny/reset/remove now run `PRAGMA user_version` and `PRA
 Advanced sheet: PS-35's store map is read-only-proven for two controls. The appex names `AutoLogOut.swift`, `PreferencesLock.swift` and `SecureToken.swift`. `loginwindow` reads `com.apple.autologout` `AutoLogOutDelay` in seconds, treats `0` as never and ignores values below 150; the crate mirrors that as `privacy::auto_logout` / `auto_logout_seconds` (`ss2 get privacy auto-logout`, `auto-logout-seconds`). The domain is absent in every scope on this host, so both report off/0. `PreferencesLock` is the authorizationdb rule behind the pane-password toggle: `privacy::preferences_lock` reads the eight `system.preferences*` rights without `sudo` and requires every readable rule to be `class=user` with `authenticate-user=true`. On this host all eight qualify and only `system.preferences.startupdisk` is `shared=false`, so `ss2 get privacy` reports `preferences-lock=on`, `preferences-lock-shared=off`, `preferences-lock-rights=8`. The `class=allow` write needs an administrator password; `SecureToken` needs an entitled ADM helper. The live Advanced sheet could not be captured because the login session stayed locked (`CGSSessionScreenIsLocked = 1`).
 
 System Extensions inventory: PS-34's read side is proven. `/Library/SystemExtensions/db.plist` (world-readable) lists each extension with `identifier`, `teamID`, `bundleVersion`, `categories`, `originPath` and `state`; the crate's `privacy::system_extensions()` maps `state == "activated_enabled"` to a public `on` and resolves the display name from the staged bundle's `Info.plist`. `ss2 get privacy system-extensions` and `system-extension:<identifier>` print the same rows as `/usr/bin/systemextensionsctl list`, which matched on this host (one network extension, `GlobalProtectExtension`, team `PXPZ95SK77`, `activated_enabled`). Slint shows a read-only **System Software** group. Golden Gate's Privacy pane has no System Extensions row; approval is a General → Login Items & Extensions action, so `apply_field` returns `Unsupported` and approval/denial, pending queue and restart-recovery stay open.
+
+Firewall Options: PS-36's per-control reads are proven. `socketfilterfw` has three
+wording traps the crate now handles: `--getstealthmode` prints `… is on`/`… is
+off` (never `enabled`), `--getblockall` prints `blocking all non-essential
+incoming connections` when on and `state set to disabled` when off, and
+`--getallowsigned` prints both signed-software lines with no
+`--getallowsignedapp` query, so the previous downloaded-signed read was always
+off. All four Options writes round-tripped against the OS flag and the baseline
+was restored: stealth on/off, block-all on/off, downloaded-signed off/on and
+per-app incoming off/on on `/usr/bin/ruby`. `--add`/`--remove` round-tripped with
+`/usr/bin/true` (7 → 8 → 7 rules). Public per-app values are `on`/`off`, with
+`off` inverted to `--blockapp` at the crate boundary; `ss2 get network
+firewall-app-incoming:<path>` reads one rule. The global Firewall toggle was not
+flipped because that changes the host's network posture. Writes use passwordless
+`sudo -n` and otherwise return an explicit root-required error.
 
 Apple Intelligence Report gate: the pane's **Report Duration** popup is a local user preference, not a report-only surface. `com.apple.AppleIntelligenceReport` stores `reportDuration` in seconds (`0` off, `900` 15 minutes, `604800` 7 days); the crate, `ss2` and Slint now read/write it as `off` / `15-minutes` / `7-days`. Crate → Settings is proven for both `off` and `7-days` after a relaunch; Settings → crate is proven by the confirmed "Turn off Apple Intelligence Report?" sheet writing `0` and by the 15-minute selection writing `900`. Baseline restored to `15-minutes`. Wall: selecting `7 days` in the popup changed the control but did not commit `604800` on this host, so the popup's visual state is not a write proof. Export Activity remains unimplemented.
 
