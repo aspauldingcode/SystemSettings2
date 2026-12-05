@@ -79,16 +79,16 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 444,
+    "features": 446,
     "states": {
       "verified": 389,
       "partial": 8,
       "catalogued": 3,
       "observed": 1,
+      "identified": 8,
       "crate": 6,
-      "identified": 7,
       "implemented": 4,
-      "read": 10,
+      "read": 11,
       "slint": 16
     },
     "ps_items": 42,
@@ -2751,12 +2751,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 11,
+      "feature_count": 12,
       "counts": {
-        "verified": 11
+        "verified": 11,
+        "identified": 1
       },
       "reversed_count": 11,
-      "reversed_share": 1.0,
+      "reversed_share": 0.917,
       "features": [
         {
           "id": "theme",
@@ -2892,6 +2893,18 @@
           "sources": [
             "loctable:Click in the scroll bar to",
             "ax"
+          ]
+        },
+        {
+          "id": "accessibility-settings-link",
+          "label": "More in Accessibility Settings",
+          "kind": "nav",
+          "state": "identified",
+          "notes": "Golden Gate static binary evidence identifies the deep-link implementation. Current live AX visibility and routing remain unverified.",
+          "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
+          "sources": [
+            "Appearance.appex strings",
+            "GhidraVibe: FUN_1000076b0"
           ]
         }
       ]
@@ -4398,13 +4411,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 18,
+      "feature_count": 19,
       "counts": {
         "verified": 9,
         "partial": 6,
-        "read": 3
+        "read": 4
       },
-      "reversed_count": 18,
+      "reversed_count": 19,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4607,6 +4620,18 @@
           "sources": [
             "crate:auto_logout",
             "store:com.apple.autologout"
+          ]
+        },
+        {
+          "id": "advanced-preferences-lock",
+          "label": "Require an administrator password to access system-wide settings",
+          "kind": "read",
+          "state": "read",
+          "notes": "Reads all eight CIS/STIG rights without sudo. requires_password is true only when every readable rule is class=user with authenticate-user=true; shared=false means that pane asks separately. On this host: on / not all shared / 8 rights. The class=allow write needs an administrator password.",
+          "store": "authorizationdb system.preferences + 7 pane rights: class, authenticate-user, shared",
+          "sources": [
+            "crate:preferences_lock",
+            "tool:/usr/bin/security"
           ]
         },
         {
@@ -7264,7 +7289,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "Advanced sheet mapped from the appex: `AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay`, read as `privacy::auto_logout` with loginwindow's `>= 150` second rule; `PreferencesLock.swift` → `SFAuthorization` right; `SecureToken.swift` → ADM bootstrap-token keys. Live sheet capture was blocked by the locked login session; the two authorization-gated controls stay open."
+      "detail": "Advanced sheet mapped: `AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay`, read as `privacy::auto_logout` with loginwindow's `>= 150` second rule; `PreferencesLock.swift` → the eight `system.preferences*` authorizationdb rights, read as `privacy::preferences_lock` (no `sudo`); `SecureToken.swift` → ADM bootstrap-token keys. Live sheet capture was blocked by the locked login session; the `class=allow` authorizationdb write and Secure Token changes stay open."
     },
     {
       "id": "PS-36",

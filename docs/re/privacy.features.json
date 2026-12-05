@@ -209,6 +209,18 @@
       "notes": "Privacy & Security > Advanced. Read mirrors loginwindow's >= 150 second rule; the write stays in Settings' administrator-gated sheet, so apply_field(\"auto-logout\") is Unsupported."
     },
     {
+      "id": "advanced-preferences-lock",
+      "label": "Require an administrator password to access system-wide settings",
+      "kind": "read",
+      "sources": [
+        "crate:preferences_lock",
+        "tool:/usr/bin/security"
+      ],
+      "store": "authorizationdb system.preferences + 7 pane rights: class, authenticate-user, shared",
+      "state": "read",
+      "notes": "Reads all eight CIS/STIG rights without sudo. requires_password is true only when every readable rule is class=user with authenticate-user=true; shared=false means that pane asks separately. On this host: on / not all shared / 8 rights. The class=allow write needs an administrator password."
+    },
+    {
       "id": "tcc-schema-guard",
       "label": "TCC schema guard",
       "kind": "write",

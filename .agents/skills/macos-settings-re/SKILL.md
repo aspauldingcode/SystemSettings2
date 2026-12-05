@@ -117,6 +117,22 @@ target/debug/build/system-settings-core-*/out/ss2-locread   # prints on|off
 
 # locationd store: write, then restart locationd *then* cfprefsd
 sudo -n killall locationd; sleep 0.7; sudo -n killall cfprefsd
+
+# cstring xref when GhidraVibe get_xrefs_to says "No references found"
+# (resolves __TEXT and the universal-binary slice; read-only)
+scripts/macho_xref.py \
+  /System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex/Contents/MacOS/SecurityPrivacyExtension \
+  "Require an administrator password to unlock each System Settings pane"
+
+# Advanced pane-password store: authorizationdb, readable without sudo
+for r in system.preferences system.preferences.energysaver \
+  system.preferences.network system.preferences.printing \
+  system.preferences.sharing system.preferences.softwareupdate \
+  system.preferences.startupdisk system.preferences.timemachine; do
+  printf '%s ' "$r"
+  security -q authorizationdb read "$r" | \
+    /usr/bin/plutil -extract class raw -o - - 2>/dev/null
+done
 ```
 
 Re-resolve appex pid after Settings relaunch. First Frida attach can
@@ -202,6 +218,8 @@ recycle the extension.
 
 | `invalid_runtime_symbol_definitions` → build stops at `native/objc_rt.rs` `open` on rustc 1.100+ | Declared libSystem `open` as a fixed 3-argument fn; std links the real **variadic** prototype and rustc now denies the mismatch | Declare `pub fn open(path: *const c_char, oflag: c_int, ...) -> c_int;` in `objc_rt.rs` and pass `mode` at the call site. All five helpers + `cargo check --workspace` then build; no behavior change |
 | `nix build .#ss2-helpers` green, but `codesign -d` says **no signature** and entitlements are "invalid … OS will ignore" | nixpkgs `ldid` cannot sign on current macOS (`ldid.cpp:852 _assert(): false`, exit 1). Nix `runHook postFixup` does not fail the build, so unsigned helpers ship silently | Sign with `/usr/bin/codesign --force --sign - --timestamp=none --entitlements <ents>` in `postFixup` / `ss2-sign`, and add `codesign -d --entitlements :- <bin> \| grep -q com.apple.private` as a hard guard. Verify with `codesign -d --entitlements :-` after any Nix build |
+| GhidraVibe `get_xrefs_to` returns "No references found" for a cstring | Ghidra reports the string about 0x4000 below the `otool`/file-offset address, and a universal appex has one copy per slice; scanning the fat file finds the x86_64 copy first | Resolve the active `__TEXT` vmaddr from `otool -l`, then scan `otool -tvV` for `adrp`+`add` pairs landing on the string. `scripts/macho_xref.py <binary> "<string>"` does this and reports the annotated literal pool. Treat its hits as call-site leads, not behavior proof |
+| The Advanced pane-password toggle is not in any plist | It is not a preference domain: `PreferencesLock.swift` uses `authorizationdb` rights. `com.apple.preference.security` does not exist, so a `defaults read` search finds nothing | Read `system.preferences` plus the seven `.energysaver`/`.network`/`.printing`/`.sharing`/`.softwareupdate`/`.startupdisk`/`.timemachine` rights with `security -q authorizationdb read`. `class=user` + `authenticate-user=true` + `group=admin` means a password is required; `shared=false` makes that pane ask separately. Turning it off writes `class=allow` and needs an administrator password |
 | Advanced → auto-logout value disagrees with Settings | Read `AutoLogOutDelay` as a bool (`!= 0`); `loginwindow`'s `-[ScreenSaverDaemon _readAutoLogoutPrefs:]` logs `_prefSecondsTilAutoLogOut < 150, ignoring`, so `1…149` seconds is off | Store is `com.apple.autologout` `AutoLogOutDelay` in **seconds**; `0` = never; treat `< 150` as off. Read it with `defaults read com.apple.autologout AutoLogOutDelay` in user, `-currentHost` and `/Library/Preferences` scopes before claiming a store. `PreferencesLock` is an `SFAuthorization` right and `SecureToken` is ADM `kADMSecureToken*` — neither is a plist |
 | Settings launches but the AX dump is only `AXApplication→AXApplication` and `System Settings` owns 0 windows | The login session is locked; Settings builds no scene, so every live view/sheet capture is empty | Check `CGSSessionScreenIsLocked` in `CGSessionCopyCurrentDictionary` **before** a live pass. While locked, do static appex work (`strings`, `otool -tvV`, loctable, GhidraVibe) and defer AX/screenshot parity until the user unlocks |
 

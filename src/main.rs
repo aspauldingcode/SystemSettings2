@@ -1731,6 +1731,19 @@ fn privacy_fields() -> Vec<LiveField> {
     ));
     fields.push(row(
         "Advanced",
+        "Require an administrator password to access system-wide settings",
+        "preferences-lock",
+        on_off(
+            status
+                .as_ref()
+                .and_then(|value| value.preferences_lock.as_ref())
+                .map(|lock| lock.requires_password()),
+        ),
+        Kind::Fixed,
+        "Privacy & Security > Advanced. Reads the eight system.preferences authorizationdb rights.",
+    ));
+    fields.push(row(
+        "Advanced",
         "Log out automatically after inactivity",
         "auto-logout",
         on_off(status.as_ref().map(|value| value.auto_logout)),

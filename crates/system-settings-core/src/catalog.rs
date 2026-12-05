@@ -1646,6 +1646,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "privacy",
         "Advanced",
+        "preferences-lock",
+        "Require an administrator password to access system-wide settings",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Advanced",
         "auto-logout",
         "Log out automatically after inactivity",
         Access::Get,

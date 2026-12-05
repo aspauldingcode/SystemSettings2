@@ -1487,6 +1487,33 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 privacy::auto_logout_seconds().unwrap_or(0),
             );
             print_one(
+                "preferences-lock",
+                key,
+                status
+                    .preferences_lock
+                    .as_ref()
+                    .map(|lock| if lock.requires_password() { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "preferences-lock-shared",
+                key,
+                status
+                    .preferences_lock
+                    .as_ref()
+                    .map(|lock| if lock.all_shared() { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "preferences-lock-rights",
+                key,
+                status
+                    .preferences_lock
+                    .as_ref()
+                    .map(|lock| lock.checked)
+                    .unwrap_or(0),
+            );
+            print_one(
                 "system-extensions",
                 key,
                 status.system_extensions.len(),

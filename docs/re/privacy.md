@@ -214,7 +214,7 @@ authorization- and Secure Token-gated.
 | Control | Swift source | Store | Crate |
 | --- | --- | --- | --- |
 | Log out automatically after inactivity | `Security/Sections/Advanced/AutoLogOut.swift` | `com.apple.autologout` `AutoLogOutDelay` (seconds; `0` = never) | `privacy::auto_logout_seconds` / `auto_logout` (read); `apply_field("auto-logout")` returns `Unsupported` |
-| Require an administrator password to unlock each System Settings pane | `PreferencesLock.swift` | `SFAuthorization` right / `authorizationdb`; no plist found | none (admin password sheet) |
+| Require an administrator password to access system-wide settings | `PreferencesLock.swift` | `authorizationdb` rights `system.preferences` + 7 pane rights; `class=user`, `authenticate-user=true`, `group=admin` | `privacy::preferences_lock` (read); `apply_field("preferences-lock")` returns `Unsupported` |
 | Secure Token / password requirements | `SecureToken.swift` | `kADMSecureToken*Keys`, `setSecureTokenAuthorizationEnabled:`; bootstrap-token/admin gated | none (entitled ADM helper required) |
 
 `loginwindow`'s `-[ScreenSaverDaemon _readAutoLogoutPrefs:]` dereferences
@@ -223,6 +223,19 @@ below 150 seconds (`_prefSecondsTilAutoLogOut < 150, ignoring`). The crate mirro
 that rule: the setting is on only when the stored value is `>= 150`. On this host
 the domain is absent in the user, current-host and `/Library/Preferences` scopes,
 so `auto-logout=off auto-logout-seconds=0`.
+
+**Preferences lock store (confirmed).** `security -q authorizationdb read
+system.preferences` returns a `class=user` rule with `authenticate-user=true`,
+`group=admin` and `shared=true`. CIS/STIG 2.6.8 checks eight rights:
+`system.preferences`, `.energysaver`, `.network`, `.printing`, `.sharing`,
+`.softwareupdate`, `.startupdisk` and `.timemachine`. The crate reads all eight
+without `sudo` and reports `requires_password` only when every readable rule is
+`class=user` with `authenticate-user=true`. `shared=false` means that pane asks
+for a password separately instead of one unlock covering the whole group; on this
+host `system.preferences.startupdisk` is the one right with `shared=false`, so
+`preferences-lock=on preferences-lock-shared=off preferences-lock-rights=8`.
+Turning the setting off writes `class=allow` to those rights; that write needs an
+administrator password and is not implemented.
 
 AX ids recovered from the appex: `AutoLogout_Toggle`, `advancedButton`,
 `_showAdvancedSheet`, `AdvancedSheet`. The sheet has not been captured live yet:
@@ -260,6 +273,8 @@ locations, not yet two-way Settings proofs.
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
 | Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |
+| Advanced pane password | `authorizationdb` (`/var/db/auth.db`) | `system.preferences` + 7 pane rights: `class`, `authenticate-user`, `shared`, `group` | `privacy::preferences_lock` (read); write is admin-gated |
+| Auto-logout | `com.apple.autologout` | `AutoLogOutDelay` seconds; `0` never, `< 150` ignored by `loginwindow` | `privacy::auto_logout` (read) |
 | Gatekeeper source | `/usr/sbin/spctl --status --verbose` | `assessments enabled` + `developer id enabled`; Anywhere = assessments off | `privacy::gatekeeper_source`; `set_gatekeeper_source` only proves `anywhere` / `app-store-and-developers` |
 | iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
 | Sensitive Content Warning | `com.apple.messages.commsafety` (user) | domain exists on this host; key set not yet proven | — |

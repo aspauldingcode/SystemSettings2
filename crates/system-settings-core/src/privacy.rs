@@ -469,6 +469,9 @@ pub struct PrivacyStatus {
     /// Settings → Privacy & Security → Advanced: "Log out automatically after
     /// inactivity" (`com.apple.autologout` `AutoLogOutDelay`, seconds).
     pub auto_logout: bool,
+    /// Settings → Privacy & Security → Advanced: "Require an administrator
+    /// password to access system-wide settings" (authorizationdb rights).
+    pub preferences_lock: Option<PreferencesLock>,
     /// Installed system extensions from `/Library/SystemExtensions/db.plist`.
     /// Read-only here: approval and enablement live in Login Items &
     /// Extensions and in the extension itself.
@@ -489,6 +492,53 @@ pub struct SystemExtension {
     pub categories: Vec<String>,
     /// `originPath` of the containing app/extension bundle.
     pub path: String,
+}
+
+/// The authorizationdb rights that gate system-wide Settings panes.
+///
+/// CIS/STIG check all eight for `class=user`, `authenticate-user=true`,
+/// `session-owner=false`, `group=admin`; `shared=false` makes every pane ask
+/// separately instead of one unlock covering the group.
+pub const PREFS_LOCK_RIGHTS: [&str; 8] = [
+    "system.preferences",
+    "system.preferences.energysaver",
+    "system.preferences.network",
+    "system.preferences.printing",
+    "system.preferences.sharing",
+    "system.preferences.softwareupdate",
+    "system.preferences.startupdisk",
+    "system.preferences.timemachine",
+];
+
+/// Current authorizationdb state behind the Advanced pane-password toggle.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PreferencesLock {
+    /// Rights whose rule could be read.
+    pub checked: usize,
+    /// Rights with `class=user` and `authenticate-user=true`.
+    pub requiring_password: usize,
+    /// Rights with `shared=true`: one unlock covers the whole group.
+    pub shared: usize,
+}
+
+impl PreferencesLock {
+    /// Every readable right requires an administrator password.
+    pub fn requires_password(&self) -> bool {
+        self.checked > 0 && self.requiring_password == self.checked
+    }
+
+    /// Every readable right shares one unlock for the login session.
+    pub fn all_shared(&self) -> bool {
+        self.checked > 0 && self.shared == self.checked
+    }
+}
+
+/// One parsed authorizationdb rule.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct AuthorizationRule {
+    class: String,
+    authenticate_user: bool,
+    shared: bool,
 }
 
 /// Golden Gate Analytics & Improvements store. `crashreporterd` writes
@@ -795,6 +845,51 @@ fn auto_logout_from_seconds(seconds: Option<i32>) -> bool {
     seconds.is_some_and(|seconds| seconds >= AUTO_LOGOUT_MIN_SECONDS)
 }
 
+/// Read `security authorizationdb read <right>` and extract the rule fields
+/// the Advanced pane controls. `security -q` keeps the XML on stdout.
+fn authorization_rule(right: &str) -> Option<AuthorizationRule> {
+    let text = output(
+        "/usr/bin/security",
+        &["-q", "authorizationdb", "read", right],
+    )?;
+    authorization_rule_from_plist(&text)
+}
+
+fn authorization_rule_from_plist(text: &str) -> Option<AuthorizationRule> {
+    let value = plist::Value::from_reader(std::io::Cursor::new(text.as_bytes())).ok()?;
+    let dictionary = value.into_dictionary()?;
+    Some(AuthorizationRule {
+        class: dictionary.get("class")?.as_string()?.to_string(),
+        authenticate_user: dictionary
+            .get("authenticate-user")
+            .and_then(plist::Value::as_boolean)
+            .unwrap_or(false),
+        shared: dictionary
+            .get("shared")
+            .and_then(plist::Value::as_boolean)
+            .unwrap_or(false),
+    })
+}
+
+/// Aggregate the eight system-wide pane rights. `None` only when no right can
+/// be read; individual unreadable rights are skipped and counted in `checked`.
+pub fn preferences_lock() -> Option<PreferencesLock> {
+    let mut lock = PreferencesLock::default();
+    for right in PREFS_LOCK_RIGHTS {
+        let Some(rule) = authorization_rule(right) else {
+            continue;
+        };
+        lock.checked += 1;
+        if rule.class == "user" && rule.authenticate_user {
+            lock.requiring_password += 1;
+        }
+        if rule.shared {
+            lock.shared += 1;
+        }
+    }
+    (lock.checked > 0).then_some(lock)
+}
+
 fn extension_display_name(path: &str) -> Option<String> {
     if path.is_empty() {
         return None;
@@ -1040,6 +1135,7 @@ pub fn get() -> Result<PrivacyStatus> {
         privacy_indicators: crate::privacy_indicator::enabled(),
         apple_intelligence_report: apple_intelligence_report(),
         auto_logout: auto_logout(),
+        preferences_lock: preferences_lock(),
         system_extensions: system_extensions().unwrap_or_default(),
     })
 }
@@ -1504,6 +1600,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "auto-logout" => Err(Error::Unsupported(
             "auto-logout is read-only; set it in Privacy & Security > Advanced",
         )),
+        "preferences-lock" => Err(Error::Unsupported(
+            "preferences-lock is read-only; set it in Privacy & Security > Advanced",
+        )),
         "analytics-share-siri" => set_share_siri_analytics(parse_on_off(next)?),
         "analytics-assistive-voice" => set_improve_assistive_voice(parse_on_off(next)?),
         "analytics-share-developers" => {
@@ -1612,6 +1711,43 @@ mod tests {
     }
 
     #[test]
+    fn authorization_rules_distinguish_password_and_shared() {
+        let locked = r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>class</key><string>user</string>
+<key>authenticate-user</key><true/>
+<key>shared</key><true/>
+</dict></plist>"#;
+        let rule = super::authorization_rule_from_plist(locked).unwrap();
+        assert_eq!(rule.class, "user");
+        assert!(rule.authenticate_user);
+        assert!(rule.shared);
+
+        let open = locked
+            .replace("<string>user</string>", "<string>allow</string>")
+            .replace("<key>authenticate-user</key><true/>", "");
+        let rule = super::authorization_rule_from_plist(&open).unwrap();
+        assert_eq!(rule.class, "allow");
+        assert!(!rule.authenticate_user);
+
+        let summary = super::PreferencesLock {
+            checked: 8,
+            requiring_password: 8,
+            shared: 8,
+        };
+        assert!(summary.requires_password());
+        assert!(summary.all_shared());
+        let open_summary = super::PreferencesLock {
+            checked: 8,
+            requiring_password: 0,
+            shared: 0,
+        };
+        assert!(!open_summary.requires_password());
+        assert!(!open_summary.all_shared());
+        assert!(!super::PreferencesLock::default().requires_password());
+    }
+
+    #[test]
     fn auto_logout_treats_sub_minimum_delays_as_off() {
         assert!(!super::auto_logout_from_seconds(None));
         assert!(!super::auto_logout_from_seconds(Some(0)));
@@ -1676,6 +1812,7 @@ mod tests {
             privacy_indicators: None,
             apple_intelligence_report: None,
             auto_logout: false,
+            preferences_lock: None,
             system_extensions: Vec::new(),
         };
         assert_eq!(super::pending(&status).len(), 2);
