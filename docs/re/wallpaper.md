@@ -75,12 +75,16 @@ The current `Localizable.loctable` includes **Screen Saver…**
 (`SCREEN_SAVER_BUTTON_TITLE`) and **Clock Appearance…** (`CLOCK_APPEARANCE`).
 `macho_xref.py` maps them to code references at `0x10004ac5c` and
 `0x10004af40`, both inside `FUN_10004a7a4`. The Ghidra decompile shows SwiftUI
-button construction with a localized key and sheet/popover presentation in
-that function. These are identified button candidates; current live visibility,
-the Screen Saver destination, and the Clock Appearance sheet contents remain
-unverified. The `ON_SCREEN_SAVER_AND_LOCK_SCREEN` string is an additional
-clock-mode label, not counted as a new feature because `clock-large` already
-covers the mode selector.
+button construction with the localized key. The Screen Saver… action
+(`FUN_10004ccf4` → `FUN_100006934`) updates
+`Controller._showScreenSaverSheet`; the attached sheet content closure resolves
+to `FUN_10004b45c`. The Clock Appearance… action (`FUN_10004ccbc` →
+`FUN_1000066a0`) updates `Controller._showClockAppearance`; its attached
+popover content closure resolves to `FUN_10004b77c`. This establishes the
+static button actions and presentation types, but not current live visibility
+or the rendered contents of either surface. The
+`ON_SCREEN_SAVER_AND_LOCK_SCREEN` string is an additional clock-mode label, not
+counted as a new feature because `clock-large` already covers the mode selector.
 
 ## Image choice
 

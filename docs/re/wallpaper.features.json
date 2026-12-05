@@ -191,7 +191,7 @@
       "sources": ["Localizable.loctable:SCREEN_SAVER_BUTTON_TITLE", "GhidraVibe: FUN_10004a7a4"],
       "store": null,
       "state": "identified",
-      "notes": "Golden Gate static string/code reference only. Current live visibility and destination remain unverified."
+      "notes": "Ghidra links its button action to Controller._showScreenSaverSheet and sheet content FUN_10004b45c. Live visibility and rendered sheet contents remain unverified."
     },
     {
       "id": "clock-appearance-button",
@@ -200,7 +200,7 @@
       "sources": ["Localizable.loctable:CLOCK_APPEARANCE", "GhidraVibe: FUN_10004a7a4"],
       "store": null,
       "state": "identified",
-      "notes": "Ghidra decompiles a SwiftUI Button using this localized key and a sheet presentation. Current live visibility and sheet contents remain unverified."
+      "notes": "Ghidra links its button action to Controller._showClockAppearance and popover content FUN_10004b77c. Live visibility and rendered popover contents remain unverified."
     }
   ]
 }
