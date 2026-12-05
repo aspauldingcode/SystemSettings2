@@ -10,10 +10,10 @@ flags (there is no `--getallowsignedapp` query), and per-app rules use
 stealth on/off, block-all on/off, downloaded-signed off/on, per-app incoming
 off/on on `/usr/bin/ruby`, add/remove 7→8→7; host baseline restored.
 `ss2 get network` prints every rule and `firewall-app-incoming:<path>` reads
-one; Slint shows the three Options toggles and per-app rows. Writes use
-passwordless `sudo -n`. Still open: flipping the global Firewall toggle
-(network posture), the authenticated/no-sudo path, and live Settings-sheet
-parity. Prior slices: Advanced security options (PS-35) read stores for
+one; Slint shows the three Options toggles and per-app rows. The global
+Firewall toggle also round-tripped off→on→off and was restored. Writes use
+passwordless `sudo -n`. Still open: parity with Settings' authenticated sheet
+and the no-sudo error path. Prior slices: Advanced security options (PS-35) read stores for
 auto-logout and pane password; TCC writes validate `PRAGMA user_version` +
 `PRAGMA table_info(access)` (PS-38); permission requests classify `auth_value`
 `0` denied / `1` undetermined / `2` allowed / `3` limited (PS-37); System

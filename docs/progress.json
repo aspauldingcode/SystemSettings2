@@ -7338,7 +7338,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "Every Options control now reads correctly and round-trips through `network::apply_field`: stealth (its read tested `enabled`, but `socketfilterfw` prints `on`/`off`), block-all (prints `blocking all`/`disabled`, not `enabled`), both signed-software flags (one `--getallowsigned` call; there is no `--getallowsignedapp` query), per-app incoming (`--blockapp`/`--unblockapp`, public `off` = blocked) and add/remove. `ss2 get network` exposes each rule and `firewall-app-incoming:<path>`. Writes use passwordless `sudo -n`; the global toggle's network-posture change and authenticated/no-sudo acceptance remain open."
+      "detail": "The global toggle and every Options control read correctly and round-trip through `network::apply_field`: stealth (its read tested `enabled`, but `socketfilterfw` prints `on`/`off`), block-all (prints `blocking all`/`disabled`, not `enabled`), both signed-software flags (one `--getallowsigned` call; there is no `--getallowsignedapp` query), per-app incoming (`--blockapp`/`--unblockapp`, public `off` = blocked) and add/remove. `ss2 get network` exposes each rule and `firewall-app-incoming:<path>`. Global off→on→off and every Options write were verified against the OS flag and restored. Writes use passwordless `sudo -n`; parity with Settings' authenticated sheet and the no-sudo error path remain open."
     },
     {
       "id": "PS-37",

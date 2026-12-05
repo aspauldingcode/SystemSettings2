@@ -124,6 +124,8 @@ parsers were wrong and are now fixed:
 Live round-trips through the crate (`ss2 set network …`, `ss2 get network …`)
 and the OS flag were both checked, then the host baseline was restored:
 
+- `firewall on` → OS enabled, crate on → `off` → OS disabled (global toggle,
+  network posture restored immediately).
 - `firewall-stealth on` → OS on, crate on → `off` → OS off.
 - `firewall-block-all on` → OS blocking, crate on → `off` → OS disabled.
   **Trap:** the block-all write also turned the global firewall on and
@@ -141,9 +143,10 @@ Per-app state is read with `--listapps` (`Allow`/`Block incoming
 connections`) and with `--getappblocked <path>` (`Blocked`/`Allowed`). Public
 values are `on`/`off`; the crate converts `on` to “not blocked”. The writes
 run through `sudo -n`, which is passwordless on this host; without a cached
-credential they return an explicit root-required error. The global Firewall
-toggle was not flipped because that changes the host's network posture; its
-write path is unchanged.
+credential they return an explicit root-required error. Every Options write and
+the global Firewall toggle now round-trip crate → OS → crate; the remaining
+open item is parity with Settings' own authenticated sheet and the no-sudo
+error path.
 
 ## Service enable / Details (2026-09-03)
 
