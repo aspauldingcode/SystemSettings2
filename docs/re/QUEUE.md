@@ -1,10 +1,16 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: none — Apple
-Intelligence Report's Report Duration is owned (`com.apple.AppleIntelligenceReport`
-`reportDuration`; `off` / `15-minutes` / `7-days`), with crate, `ss2` and Slint
-surfaces and crate ↔ Settings proof for the store. Location System Services
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: System Extensions
+inventory (PS-34). `/Library/SystemExtensions/db.plist` is read into
+`privacy::system_extensions()`, `ss2 get privacy system-extensions` /
+`system-extension:<id>`, and a read-only Slint **System Software** group; the rows
+match `systemextensionsctl list` on this host. Approval/denial, the pending queue
+and restart-recovery stay open and live in General → Login Items & Extensions.
+Apple Intelligence Report's Report Duration is owned
+(`com.apple.AppleIntelligenceReport` `reportDuration`; `off` / `15-minutes` /
+`7-days`), with crate, `ss2` and Slint surfaces and crate ↔ Settings proof for
+the store. Location System Services
 (PS-26) stays user-gated, and its rows are not driven by the per-client
 `Authorized` flag: probes on `CarbonAnalytics` and `TimeZone` left the sheet
 unchanged while `locationd` exposes `promoteSystemServiceWithBundlePath:`. The

@@ -183,6 +183,18 @@
       "store": "SkyLight suppression flag; UI switch is its inverse",
       "state": "partial",
       "notes": "Crate, ss2 and Slint surfaces are present. Crate ↔ SkyLight two-way proven on this host. Settings hides the row when SLSAllowPrivacyIndicatorSuppression is false (no external display), so switch parity needs a Mac with an external display. See docs/re/privacy.md."
+    },
+    {
+      "id": "system-extensions",
+      "label": "System Extensions",
+      "kind": "read",
+      "sources": [
+        "store:/Library/SystemExtensions/db.plist",
+        "tool:/usr/bin/systemextensionsctl"
+      ],
+      "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state",
+      "state": "read",
+      "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

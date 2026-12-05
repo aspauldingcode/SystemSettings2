@@ -1729,6 +1729,21 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::File(FileFilter::Any),
         "",
     ));
+    if let Some(status) = &status {
+        for extension in &status.system_extensions {
+            fields.push(row(
+                "System Software",
+                &extension.name,
+                &format!("system-extension:{}", extension.identifier),
+                if extension.enabled { "on" } else { "off" },
+                Kind::Fixed,
+                &format!(
+                    "{} · {} — approved in Login Items & Extensions",
+                    extension.identifier, extension.state
+                ),
+            ));
+        }
+    }
     fields
 }
 

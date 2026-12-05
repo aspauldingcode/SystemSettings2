@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 441,
+    "features": 442,
     "states": {
       "verified": 388,
       "partial": 8,
@@ -88,7 +88,7 @@
       "crate": 6,
       "identified": 7,
       "implemented": 4,
-      "read": 8,
+      "read": 9,
       "slint": 16
     },
     "ps_items": 42,
@@ -4398,13 +4398,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 15,
+      "feature_count": 16,
       "counts": {
         "verified": 8,
         "partial": 6,
-        "read": 1
+        "read": 2
       },
-      "reversed_count": 15,
+      "reversed_count": 16,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4583,6 +4583,18 @@
             "spi:SLSGet/SetSuppressPrivacyIndicatorOnExternalDisplays",
             "store:NSGlobalDomain SuppressPrivacyIndicatorOnExternalDisplays",
             "cli:ss2 set privacy privacy-indicators"
+          ]
+        },
+        {
+          "id": "system-extensions",
+          "label": "System Extensions",
+          "kind": "read",
+          "state": "read",
+          "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write.",
+          "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state",
+          "sources": [
+            "store:/Library/SystemExtensions/db.plist",
+            "tool:/usr/bin/systemextensionsctl"
           ]
         }
       ]
@@ -7211,12 +7223,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/141",
       "title": "System software / extensions approval",
       "readiness": [
-        "Open",
+        "Partial",
         "—",
         "—"
       ],
       "ready": 0,
-      "detail": "`SystemExtensions.framework` `OSSystemExtensionClient` / `OSSystemExtensionPolicyItem`; approval queue and restart requirements. Cross-link Login Items & Extensions."
+      "detail": "`/Library/SystemExtensions/db.plist` read: `identifier`, `teamID`, version, `categories`, `originPath`, `state`; crate `privacy::system_extensions()`, `ss2 get privacy system-extensions` / `system-extension:<id>`, and read-only Slint rows match `systemextensionsctl list`. Approval/denial, pending queue and restart requirements live in General → Login Items & Extensions and remain open."
     },
     {
       "id": "PS-35",

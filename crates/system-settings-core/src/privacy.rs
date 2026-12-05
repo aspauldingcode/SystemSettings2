@@ -441,6 +441,26 @@ pub struct PrivacyStatus {
     pub privacy_indicators: Option<bool>,
     /// Apple Intelligence Report retention window (`reportDuration`).
     pub apple_intelligence_report: Option<ReportDuration>,
+    /// Installed system extensions from `/Library/SystemExtensions/db.plist`.
+    /// Read-only here: approval and enablement live in Login Items &
+    /// Extensions and in the extension itself.
+    pub system_extensions: Vec<SystemExtension>,
+}
+
+/// One row of `/Library/SystemExtensions/db.plist`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SystemExtension {
+    pub identifier: String,
+    pub name: String,
+    pub team_id: String,
+    pub version: String,
+    /// Raw db state, e.g. `activated_enabled`, `terminated_waiting_for_user`.
+    pub state: String,
+    /// `true` only for `activated_enabled`.
+    pub enabled: bool,
+    pub categories: Vec<String>,
+    /// `originPath` of the containing app/extension bundle.
+    pub path: String,
 }
 
 /// Golden Gate Analytics & Improvements store. `crashreporterd` writes
@@ -651,6 +671,89 @@ pub fn set_apple_intelligence_report(duration: ReportDuration) -> Result<()> {
         let _ = prefs::set_string_app(APPLE_INTELLIGENCE_REPORT, REPORT_LAST_CHANGED, stamp.trim());
     }
     Ok(())
+}
+
+/// Installed system extensions. `db.plist` is world-readable, so this needs no
+/// authorization; it is the same inventory `systemextensionsctl list` prints.
+pub fn system_extensions() -> Result<Vec<SystemExtension>> {
+    let db = plist::Value::from_file("/Library/SystemExtensions/db.plist")
+        .map_err(|err| Error::Plist(format!("system extensions db: {err}")))?
+        .into_dictionary()
+        .ok_or_else(|| Error::Plist("system extensions db is not a dictionary".into()))?;
+
+    let mut extensions = Vec::new();
+    let entries = db
+        .get("extensions")
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+    for entry in entries {
+        let Some(record) = entry.as_dictionary() else {
+            continue;
+        };
+        let string = |key: &str| {
+            record
+                .get(key)
+                .and_then(|value| value.as_string())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let identifier = string("identifier");
+        if identifier.is_empty() {
+            continue;
+        }
+        let state = string("state");
+        let path = string("originPath");
+        let version = record
+            .get("bundleVersion")
+            .and_then(|value| value.as_dictionary())
+            .and_then(|value| value.get("CFBundleShortVersionString"))
+            .and_then(|value| value.as_string())
+            .unwrap_or_default()
+            .to_string();
+        let categories = record
+            .get("categories")
+            .and_then(|value| value.as_array())
+            .map(|values| {
+                values
+                    .iter()
+                    .filter_map(|value| value.as_string().map(str::to_string))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        extensions.push(SystemExtension {
+            name: extension_display_name(&path).unwrap_or_else(|| {
+                identifier
+                    .rsplit('.')
+                    .next()
+                    .unwrap_or(&identifier)
+                    .to_string()
+            }),
+            enabled: state == "activated_enabled",
+            identifier,
+            team_id: string("teamID"),
+            version,
+            state,
+            categories,
+            path,
+        });
+    }
+    extensions.sort_by(|a, b| a.identifier.cmp(&b.identifier));
+    Ok(extensions)
+}
+
+fn extension_display_name(path: &str) -> Option<String> {
+    if path.is_empty() {
+        return None;
+    }
+    let info = Path::new(path).join("Contents/Info.plist");
+    let dictionary = plist::Value::from_file(info).ok()?.into_dictionary()?;
+    for key in ["CFBundleDisplayName", "CFBundleName"] {
+        if let Some(name) = dictionary.get(key).and_then(|value| value.as_string()) {
+            return Some(name.to_string());
+        }
+    }
+    None
 }
 
 fn parse_on_off(next: &str) -> Result<bool> {
@@ -883,6 +986,7 @@ pub fn get() -> Result<PrivacyStatus> {
         security_improvements: crate::security_improvements::enabled(),
         privacy_indicators: crate::privacy_indicator::enabled(),
         apple_intelligence_report: apple_intelligence_report(),
+        system_extensions: system_extensions().unwrap_or_default(),
     })
 }
 
@@ -1256,6 +1360,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "analytics-share-mac" => {
             set_share_mac_analytics(matches!(next, "on" | "allow" | "1" | "true"))
         }
+        "system-extensions" => Err(Error::Unsupported(
+            "system extensions are approved in Login Items & Extensions; read them with get",
+        )),
         "analytics-share-siri" => set_share_siri_analytics(parse_on_off(next)?),
         "analytics-assistive-voice" => set_improve_assistive_voice(parse_on_off(next)?),
         "analytics-share-developers" => {
@@ -1361,6 +1468,20 @@ mod tests {
             super::client_display_name("/usr/local/bin/ffmpeg"),
             "ffmpeg"
         );
+    }
+
+    #[test]
+    fn system_extension_rows_are_consistent() {
+        // The db is world-readable, so this parses on any Mac; an empty list is
+        // legitimate when no extension is installed.
+        let extensions = super::system_extensions().unwrap_or_default();
+        for extension in &extensions {
+            assert!(!extension.identifier.is_empty());
+            assert_eq!(extension.enabled, extension.state == "activated_enabled");
+        }
+        let mut sorted = extensions.clone();
+        sorted.sort_by(|a, b| a.identifier.cmp(&b.identifier));
+        assert_eq!(extensions, sorted);
     }
 
     #[test]

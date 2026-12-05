@@ -1637,6 +1637,14 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "System Software",
+        "system-extensions",
+        "System Extensions",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Security",
         "gatekeeper",
         "Allow applications from",

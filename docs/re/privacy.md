@@ -231,6 +231,48 @@ cache, so symbols come from the appex import list and GhidraVibe dyld import.
 
 These are store leads, not writes. None is claimed accepted.
 
+### System Extensions inventory (2026-12-04)
+
+`/Library/SystemExtensions/db.plist` is world-readable (`0644 root:wheel`) and is
+the whole read side of PS-34. Each entry carries `identifier`, `teamID`,
+`bundleVersion` (`CFBundleShortVersionString`), `categories`, `originPath`,
+`container`, `references` and a `state` such as `activated_enabled` or
+`terminated_waiting_for_user`. `systemextensionsctl list` prints the same rows.
+
+Crate surface:
+
+- `privacy::system_extensions() -> Vec<SystemExtension>` where
+  `SystemExtension { identifier, name, team_id, version, state, enabled,
+  categories, path }`.
+- `enabled` is true only for `state == "activated_enabled"`.
+- `name` comes from the staged bundle's `CFBundleDisplayName` (falling back to
+  `CFBundleName`, then the identifier tail); it matches the `name` column of
+  `systemextensionsctl list`.
+- `PrivacyStatus::system_extensions` is populated by `privacy::get()`.
+- `ss2 get privacy system-extensions` prints the count;
+  `ss2 get privacy system-extension:<identifier>` prints
+  `on|off name=… state=… team=…`.
+- Slint adds a read-only **System Software** group with one row per extension.
+- `privacy::apply_field("system-extensions", …)` returns `Unsupported`:
+  approval is a Login Items & Extensions action, not a crate write.
+
+Runtime parity on this host (Golden Gate 27.2.1, one network extension):
+
+```
+systemextensionsctl list
+* * PXPZ95SK77 com.paloaltonetworks.GlobalProtect.client.extension (6.2.5-788/1)
+  GlobalProtectExtension [activated enabled]
+
+ss2 get privacy system-extension:com.paloaltonetworks.GlobalProtect.client.extension
+…=on name=GlobalProtectExtension state=activated_enabled team=PXPZ95SK77
+```
+
+Golden Gate's **Privacy & Security** pane has no System Extensions row on this
+build; end users approve extensions in **General → Login Items & Extensions**
+(the pane the `systemextensionsctl` header also points at). That is why PS-34 is
+a read/inventory surface here and the interactive approval UI belongs to the
+Login Items & Extensions section.
+
 ### Analytics & Improvements store (2026-12-03)
 
 The pane renders five checkboxes with stable AX identifiers:

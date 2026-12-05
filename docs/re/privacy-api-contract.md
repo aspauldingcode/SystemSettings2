@@ -138,7 +138,7 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 31 | FileVault | Status GET | Enable/disable, progress, recovery key/user management, authenticated restart |
 | 32 | Lockdown Mode | Preference write | Full activation/deactivation, restart, exceptions, effective system behavior |
 | 33 | Accessories | None | Accessory connection policy and lock-state conditions |
-| 34 | System Extensions | None | Blocked-software approval, restart/recovery requirements, managed restrictions |
+| 34 | System Extensions | `/Library/SystemExtensions/db.plist` read: per-extension identifier, team, version, `state`, `categories`, `originPath`, plus a live display name from the bundle's `Info.plist`; `ss2 get privacy system-extensions` and `system-extension:<id>` tokens; Slint read-only rows | Approval/denial, restart and recovery requirements, pending-extension queue, managed restrictions |
 | 35 | Advanced security options | None | Current nested security sheets and admin requirements |
 | 36 | Firewall | Global on/off | Per-app rules, incoming connections, stealth, authorization |
 | 37 | Request lifecycle | Denied-row heuristic | Real pending state, prompting, routing and return-to-app |

@@ -1477,6 +1477,25 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .unwrap_or("unknown"),
             );
             print_one(
+                "system-extensions",
+                key,
+                status.system_extensions.len(),
+            );
+            if key.is_none_or(|want| want.starts_with("system-extension:")) {
+                for extension in &status.system_extensions {
+                    let row = format!("system-extension:{}", extension.identifier);
+                    if key.is_none_or(|want| want == row.as_str()) {
+                        println!(
+                            "{row}={} name={} state={} team={}",
+                            if extension.enabled { "on" } else { "off" },
+                            extension.name,
+                            extension.state,
+                            extension.team_id
+                        );
+                    }
+                }
+            }
+            print_one(
                 "filevault",
                 key,
                 if status.filevault { "on" } else { "off" },
