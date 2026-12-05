@@ -195,6 +195,18 @@
       "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state",
       "state": "read",
       "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write."
+    },
+    {
+      "id": "tcc-schema-guard",
+      "label": "TCC schema guard",
+      "kind": "write",
+      "sources": [
+        "crate:ensure_schema",
+        "store:/Library/Application Support/com.apple.TCC/TCC.db"
+      ],
+      "store": "PRAGMA user_version + PRAGMA table_info(access); requires service, client, client_type, auth_value",
+      "state": "verified",
+      "notes": "Every grant/deny/reset/remove validates the access schema before backup and write, and the backup filename records the schema version. WAL-safe backup/restore is still a plain file copy."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

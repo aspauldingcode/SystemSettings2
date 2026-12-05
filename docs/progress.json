@@ -79,9 +79,9 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 442,
+    "features": 443,
     "states": {
-      "verified": 388,
+      "verified": 389,
       "partial": 8,
       "catalogued": 3,
       "observed": 1,
@@ -4398,13 +4398,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 16,
+      "feature_count": 17,
       "counts": {
-        "verified": 8,
+        "verified": 9,
         "partial": 6,
         "read": 2
       },
-      "reversed_count": 16,
+      "reversed_count": 17,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4595,6 +4595,18 @@
           "sources": [
             "store:/Library/SystemExtensions/db.plist",
             "tool:/usr/bin/systemextensionsctl"
+          ]
+        },
+        {
+          "id": "tcc-schema-guard",
+          "label": "TCC schema guard",
+          "kind": "write",
+          "state": "verified",
+          "notes": "Every grant/deny/reset/remove validates the access schema before backup and write, and the backup filename records the schema version. WAL-safe backup/restore is still a plain file copy.",
+          "store": "PRAGMA user_version + PRAGMA table_info(access); requires service, client, client_type, auth_value",
+          "sources": [
+            "crate:ensure_schema",
+            "store:/Library/Application Support/com.apple.TCC/TCC.db"
           ]
         }
       ]
@@ -7271,12 +7283,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/145",
       "title": "Permission backend correctness",
       "readiness": [
-        "Open",
+        "Partial",
         "—",
         "—"
       ],
       "ready": 0,
-      "detail": "Schema/version detection, correct user/system ownership, code requirements, target identity, limited states, transactions/WAL-safe backup/restore and daemon cache invalidation."
+      "detail": "Every write now runs `PRAGMA user_version` and `PRAGMA table_info(access)` first; the write is refused if `service`, `client`, `client_type` or `auth_value` is missing, and the backup name records the schema version. Transactions, WAL-safe backup/restore, code-requirement identity, limited-state parity and cache invalidation remain open."
     },
     {
       "id": "PS-39",

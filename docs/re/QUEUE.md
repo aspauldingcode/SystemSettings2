@@ -1,18 +1,19 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: permission-request
-classification (PS-37). TCC `auth_value` is now read as `0` denied / `1`
-undetermined / `2` allowed / `3` limited, so `privacy::pending` keeps only
-undecided rows and `ss2 get privacy` reports `pending`/`denied`/`limited`
-separately. On this host the old `!allowed` heuristic said `pending=47`; the
-correct split is `pending=0 denied=47 limited=0`. Live prompting, URL routing and
-return-to-app remain open. System Extensions inventory (PS-34) is read from
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: TCC backend
+correctness (PS-38). Every grant/deny/reset/remove validates `PRAGMA user_version`
+and `PRAGMA table_info(access)` before backup and write; missing
+`service`/`client`/`client_type`/`auth_value` is refused instead of issued, and
+the backup name records the schema version. Backups are still a plain file copy,
+so WAL-safe backup/restore stays open. Permission requests (PS-37) now classify
+`auth_value` as `0` denied / `1` undetermined / `2` allowed / `3` limited, so
+`privacy::pending` keeps only undecided rows and `ss2 get privacy` reports
+`pending`/`denied`/`limited` separately (this host: `pending=0 denied=47
+limited=0`). System Extensions inventory (PS-34) reads
 `/Library/SystemExtensions/db.plist` into `privacy::system_extensions()`,
 `ss2 get privacy system-extensions` / `system-extension:<id>`, and a read-only
-Slint **System Software** group; the rows match `systemextensionsctl list`.
-Approval/denial, the pending queue and restart-recovery stay open and live in
-General → Login Items & Extensions.
+Slint **System Software** group that matches `systemextensionsctl list`.
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

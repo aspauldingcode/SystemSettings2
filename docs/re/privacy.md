@@ -11,6 +11,23 @@ Host: macOS Golden Gate 27.2.1 (26B131). `com.apple.settings.PrivacySecurity.ext
 - Gatekeeper: `spctl --status` / `--assess` / `--add`; quarantine is
   `com.apple.quarantine` (Settings' Open Anyway).
 
+## Schema guard (2026-12-04)
+
+`reset_client`, `remove_client` and `set_grant` run `ensure_schema` before any
+backup or write:
+
+1. `PRAGMA user_version` (recorded in the backup filename as `-v<n>`).
+2. `PRAGMA table_info(access)`; `service`, `client`, `client_type` and
+   `auth_value` must exist.
+
+A missing column returns `unsupported TCC schema: access is missing …` instead of
+issuing SQL against a changed table. Golden Gate 27.2.1's system database is
+`user_version = 0` and has all four columns (plus `auth_reason`,
+`auth_version`, `csreq`, `policy_id`, `indirect_object_identifier`,
+`flags`, `last_modified`, `pid`, `boot_uuid`, `last_reminded`,
+`one_time_reprompt_eligible`, `reminder_count`). Backups are still a plain
+`fs::copy`, so WAL-safe backup/restore remains open.
+
 ## Crate
 
 `privacy.rs` backups TCC before write, `INSERT OR REPLACE`s the access

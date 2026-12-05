@@ -1096,7 +1096,60 @@ pub fn unblock(path: &str) -> Result<()> {
     Ok(())
 }
 
-fn backup_db(path: &Path) -> Result<PathBuf> {
+/// Columns the crate depends on when it writes a TCC decision. The access
+/// table has grown over time (`indirect_object_identifier`, `auth_reason`,
+/// `auth_version`, `csreq`, …); refuse to write if a future schema drops one of
+/// these rather than guessing.
+const REQUIRED_ACCESS_COLUMNS: [&str; 4] = ["service", "client", "client_type", "auth_value"];
+
+/// Column names from `PRAGMA table_info(access);`, whose rows are
+/// `cid|name|type|notnull|dflt_value|pk`.
+fn schema_columns(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| line.split('|').nth(1))
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn missing_access_columns(columns: &[String]) -> Vec<&'static str> {
+    REQUIRED_ACCESS_COLUMNS
+        .iter()
+        .copied()
+        .filter(|required| !columns.iter().any(|column| column == required))
+        .collect()
+}
+
+/// Read the schema version and validate the `access` table before a write.
+/// Returns `PRAGMA user_version` so the backup name records which schema it
+/// captured.
+fn ensure_schema(path: &Path) -> Result<i64> {
+    let pragma = |sql: &str| -> Result<String> {
+        if path.starts_with("/Library/") {
+            sqlite_privileged(path, sql)
+        } else {
+            sqlite(path, sql)
+        }
+    };
+    let version = pragma("PRAGMA user_version;")?
+        .trim()
+        .parse::<i64>()
+        .unwrap_or(0);
+    let columns = schema_columns(&pragma("PRAGMA table_info(access);")?);
+    if columns.is_empty() {
+        return Err(Error::Unsupported("TCC.db has no access table"));
+    }
+    let missing = missing_access_columns(&columns);
+    if !missing.is_empty() {
+        return Err(Error::Database(format!(
+            "unsupported TCC schema: access is missing {}",
+            missing.join(", ")
+        )));
+    }
+    Ok(version)
+}
+
+fn backup_db(path: &Path, schema_version: i64) -> Result<PathBuf> {
     let home = std::env::var_os("HOME").ok_or(Error::Prefs("HOME unavailable"))?;
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -1105,7 +1158,7 @@ fn backup_db(path: &Path) -> Result<PathBuf> {
     let dir = PathBuf::from(home).join("Library/Application Support/ss2/tcc-backups");
     fs::create_dir_all(&dir)?;
     let dest = dir.join(format!(
-        "{}-{stamp}.db",
+        "{}-{stamp}-v{schema_version}.db",
         path.file_name()
             .and_then(|name| name.to_str())
             .unwrap_or("TCC")
@@ -1245,7 +1298,8 @@ pub fn reset_client(service: &str, client: &str) -> Result<()> {
     if !path.exists() {
         return Err(Error::Unsupported("TCC.db missing"));
     }
-    let _ = backup_db(&path)?;
+    let schema_version = ensure_schema(&path)?;
+    let _ = backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
     let sql = format!(
@@ -1275,7 +1329,8 @@ pub fn remove_client(service: &str, client: &str) -> Result<()> {
     if !path.exists() {
         return Err(Error::Unsupported("TCC.db missing"));
     }
-    let _ = backup_db(&path)?;
+    let schema_version = ensure_schema(&path)?;
+    let _ = backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
     let sql = format!(
@@ -1309,10 +1364,11 @@ pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
     if !path.exists() {
         return Err(Error::Unsupported("TCC.db missing"));
     }
-    let _ = backup_db(&path)?;
+    let schema_version = ensure_schema(&path)?;
+    let _ = backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
-    let auth = if allow { 2 } else { 0 };
+    let auth = if allow { TCC_AUTH_ALLOWED } else { TCC_AUTH_DENIED };
     let reason = if csreq.is_some() { 4 } else { 3 };
     let csreq_sql = csreq
         .as_deref()
@@ -1520,6 +1576,24 @@ mod tests {
         assert_eq!(
             super::client_display_name("/usr/local/bin/ffmpeg"),
             "ffmpeg"
+        );
+    }
+
+    #[test]
+    fn schema_columns_and_missing_detection() {
+        let actual = "0|service|TEXT|1||1\n1|client|TEXT|1||2\n2|client_type|INTEGER|1||3\n3|auth_value|INTEGER|1||0\n4|auth_reason|INTEGER|1||0";
+        let columns = super::schema_columns(actual);
+        assert_eq!(
+            columns,
+            vec!["service", "client", "client_type", "auth_value", "auth_reason"]
+        );
+        assert!(super::missing_access_columns(&columns).is_empty());
+
+        let old = "0|service|TEXT|1||1\n1|client|TEXT|1||2";
+        let old_columns = super::schema_columns(old);
+        assert_eq!(
+            super::missing_access_columns(&old_columns),
+            vec!["client_type", "auth_value"]
         );
     }
 
