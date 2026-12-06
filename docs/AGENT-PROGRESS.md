@@ -88,7 +88,9 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Live Settings: Apple Advertising pane shows **Personalized Ads** after ack (AX); crate on/off ↔ model; unit test + Slint check OK
 - [x] Prove passwords crate↔AX after relaunch (master/delete off→0; restore on; Safari keys intact)
 - [x] Background Security: ss2 off/on ↔ SplatEnabled ↔ AutoUpdateSection AX
-- [ ] Next: FileVault enable path (host On; never FV-off); Set Up Codes In write when second option appears
+- [x] FileVault On chrome inventory (`FileVault_Toggle=1`, Recovery Key Show); enable path deferred (never FV-off)
+- [x] GH Pages sync: pushed `c929cf0` passwords, `b27a865` splat, `d16b44c` FileVault chrome
+- [ ] Next (after load cool): Analytics Share iCloud gap / Gatekeeper write ceiling / Set Up Codes In
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
