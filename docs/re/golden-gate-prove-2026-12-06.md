@@ -54,6 +54,8 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | Printers `sharing` | off↔on↔off | PASS |
 | Accessibility motion/transparency/contrast/VO | flip+restore | PASS |
 | VPN / Sharing / Mouse / Host-absent panes | GET smoke | GET-proven |
+| Privacy analytics Mac/Siri/developers/assistive + ads + splat/indicators | flip+restore | PASS |
+| Remaining host-absent / meta / never-mutate panes | GET only | GET-proven (54/54 marked) |
 
 **Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
 Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.

@@ -87,7 +87,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "SIP + CFPreferences (global + current-host) + notify + ss2_/wallpaperkit C ABI + listen-only hook + proto nav of three crate pages. See docs/re/foundation.md",
+      "notes": "SIP + CFPreferences (global + current-host) + notify + ss2_/wallpaperkit C ABI + listen-only hook + proto nav of three crate pages. See docs/re/foundation.md. GG 27.2.1: get-proven \u2014 no ss2 page (sidebar meta) 2026-12-06",
       "github": {
         "issue": 1,
         "milestone": 1
@@ -96,7 +96,7 @@
         "issue": 54,
         "milestone": "GG-00",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -156,7 +156,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 no items 2026-12-06",
       "github": {
         "issue": 50,
         "milestone": 10
@@ -165,7 +165,7 @@
         "issue": 57,
         "milestone": "GG-10",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -302,12 +302,12 @@
         "issue": 52,
         "milestone": 10
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 Classroom-dependent absent 2026-12-06",
       "golden_gate_tracking": {
         "issue": 63,
         "milestone": "GG-10",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -325,12 +325,12 @@
         "issue": 51,
         "milestone": 10
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 MDM/education absent 2026-12-06",
       "golden_gate_tracking": {
         "issue": 64,
         "milestone": "GG-10",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -678,12 +678,12 @@
         "issue": 20,
         "milestone": 5
       },
-      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2: partial \u2014 ads/splat/analytics-GET/gatekeeper-GET/filevault-GET; Share iCloud Analytics SET=AuthKit (ss2-aamgmt) AMFI-walled",
+      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2.1: store-proven \u2014 analytics Mac/Siri/developers/assistive + ads + splat/indicators; Share iCloud SET AMFI-walled; Gatekeeper write open",
       "golden_gate_tracking": {
         "issue": 79,
         "milestone": null,
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -816,12 +816,12 @@
         "issue": 29,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 present=off Secure Element 2026-12-06",
       "golden_gate_tracking": {
         "issue": 85,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -977,12 +977,12 @@
         "issue": 35,
         "milestone": 8
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 no optical drive 2026-12-06",
       "golden_gate_tracking": {
         "issue": 92,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1042,7 +1042,7 @@
       "parent": "general",
       "status": "done",
       "pct": 100,
-      "notes": "About identity is the General hub store already verified in wave 1 (name/model/chip/memory/serial/OS). Hosted child is the same SPHardwareDataType surface.",
+      "notes": "About identity is the General hub store already verified in wave 1 (name/model/chip/memory/serial/OS). Hosted child is the same SPHardwareDataType surface. GG 27.2.1: get-proven \u2014 via general hosted About 2026-12-06",
       "github": {
         "issue": 37,
         "milestone": 9
@@ -1051,7 +1051,7 @@
         "issue": 95,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1115,12 +1115,12 @@
         "issue": 42,
         "milestone": 9
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 AppleCare account-mediated 2026-12-06",
       "golden_gate_tracking": {
         "issue": 98,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1253,12 +1253,12 @@
         "issue": 48,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 current disk read; never bless 2026-12-06",
       "golden_gate_tracking": {
         "issue": 104,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1299,12 +1299,12 @@
         "issue": 49,
         "milestone": 9
       },
-      "notes": "profiles list is empty; crate matches no configuration profiles.",
+      "notes": "profiles list is empty; crate matches no configuration profiles. GG 27.2.1: get-proven \u2014 installed=off 2026-12-06",
       "golden_gate_tracking": {
         "issue": 106,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1322,12 +1322,12 @@
         "issue": 47,
         "milestone": 9
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 erase chrome only; never mutate 2026-12-06",
       "golden_gate_tracking": {
         "issue": 107,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     }
   ]
