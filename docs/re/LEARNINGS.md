@@ -665,3 +665,11 @@ Wallpaper.appex `ScreenSaverWarningView` shows when
 the Screen Saver delay popup (not `pmset`): After 20 min (1200) + displaysleep
 60 min → hidden; After 2 hours (7200) → warning AX appears with Lock Screen
 Settings inline CTA; restore 1200. Never flip power prefs to force the banner.
+
+## Apple Intelligence Report upward duration (2026-12-06)
+
+AX pick `15 minutes` → `7 days` updates the popup label but leaves
+`reportDuration=900`. No confirmation sheet in Settings AX. Appex string
+`_presentChangeDurationReportAlert` is the confirmation entry (also
+`ReportDurationUIState`). Crate write of `604800` + relaunch still the proven
+upward path. Do not trust open-popup AX as a store proof.

@@ -164,7 +164,7 @@
       ],
       "store": "reportDuration seconds (0 off, 900 15 minutes, 604800 7 days)",
       "state": "partial",
-      "notes": "Crate read/write, ss2 token and Slint cycle row. Crate -> Settings proven for off and 7 days; Settings -> crate proven for the confirmed Off write and the 15-minute write. Increasing the popup from 15 minutes to 7 days did not commit on this host without the appex's change-duration confirmation path. Export Activity remains unimplemented."
+      "notes": "Crate read/write, ss2 token and Slint cycle row. Crate -> Settings proven for off and 7 days; Settings -> crate proven for the confirmed Off write and the 15-minute write. 2026-12-06 retest: AX pick 15 minutes\to 7 days paints popup '7 days' but reportDuration stays 900 — no AX sheet. Appex symbol `_presentChangeDurationReportAlert` is the named confirmation path (SecurityPrivacyExtension). Export Activity remains unimplemented."
     },
     {
       "id": "location-access-report",

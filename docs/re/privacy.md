@@ -620,6 +620,13 @@ change-duration confirmation path, which did not present an AX sheet during the
 probe. The store itself is proven because the crate-written `604800` renders as
 `7 days`. Do not treat the popup's visual state as proof of a write.
 
+**2026-12-06 retest (GG):** AX pick `15 minutes` → `7 days` → popup value
+`7 days`, `defaults read … reportDuration` still `900`, no sheet in the
+Settings AX tree. Binary string/symbol:
+`_presentChangeDurationReportAlert` on `SecurityPrivacyExtension` (also
+`ReportDurationUIState`, `AppleIntelligenceReportService`). Next: Frida/inject
+hook that method while picking upward, or Ghidra the call sites.
+
 ### Location Services store (2026-12-02)
 
 Location Services is **not TCC**. `tccd` has no location grant; the pane is
