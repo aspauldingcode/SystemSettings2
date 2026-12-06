@@ -239,6 +239,8 @@ Printers:        default <name>, sharing on|off
                  add name[,uri][,ppd]
                  remove:<name> run
                  share:<name> on|off
+Sharing:         remote-login|screen-sharing|file-sharing (GET on|off)
+                 computer-name|local-hostname (GET)
 Apple Account:   optimize-storage, icloud-drive, photos, mail, …
                  private-relay / hide-my-email / custom-email (GET —)
                  family on|off, member:<id>, member-picture:<id>, device:<id>, picture
@@ -2326,7 +2328,23 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "sharing" => {
             let status = sharing_pane::get().map_err(|e| e.to_string())?;
-            print_one("ssh", key, if status.ssh_loaded { "on" } else { "off" });
+            print_one(
+                "remote-login",
+                key,
+                if status.remote_login { "on" } else { "off" },
+            );
+            print_one(
+                "screen-sharing",
+                key,
+                if status.screen_sharing { "on" } else { "off" },
+            );
+            print_one(
+                "file-sharing",
+                key,
+                if status.file_sharing { "on" } else { "off" },
+            );
+            print_one("computer-name", key, &status.computer_name);
+            print_one("local-hostname", key, &status.local_hostname);
         }
         "internet-accounts" => print_presence(
             account_panes::internet_accounts().map_err(|e| e.to_string())?,

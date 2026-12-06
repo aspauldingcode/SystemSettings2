@@ -137,6 +137,16 @@ python3 tools/ss2-rag/search.py 'NSGlassTintAmount'
 # Location master: authoritative read (CLLocationManager), not the plist
 target/debug/build/system-settings-core-*/out/ss2-locread   # prints on|off
 
+# Sharing pane toggles (Screen Sharing / Remote Login / File Sharing):
+# GET = launchctl print-disabled — NOT `launchctl print … state=running`
+# (on-demand Bonjour listeners idle while Settings shows on).
+launchctl print-disabled system | rg 'screensharing|sshd|smbd'
+# Trap: flip AX checkbox → admin sheet → diff
+# /var/db/com.apple.xpc.launchd/disabled.plist (false=on, true=off).
+# Auth sheet without echoing secret:
+# /tmp/ss2-ax-auth <System Settings pid> passwd.file
+ss2 get sharing
+
 # Gatekeeper "Allow applications from": same SPI Settings reads
 target/debug/build/system-settings-core-*/out/ss2-gkread   # assessments/devid/notarized/source
 target/debug/build/system-settings-core-*/out/ss2-locaccess status|set 7|off
@@ -205,6 +215,7 @@ unimplemented explicitly.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
+| Sharing Screen Sharing / SSH GET says off while Settings shows on | Used `launchctl print … state=running` / pid — on-demand listeners idle | `launchctl print-disabled system` / `disabled.plist` (`false`=on, `true`=off). Labels: `com.apple.screensharing`, `com.openssh.sshd`, `com.apple.smbd` |
 | Catalog says 100% after an OS upgrade, but setters remain withheld | Inventory milestones and GET-only/identify rows were marked verified; old-build proof was treated as current | Preserve historical proof, record current OS/build, inventory missing controls before calculating percentages, and track Rust, Slint and current-build bidirectional acceptance separately in README |
 | Crash on first event | Wrong IMP (`v@:@@` vs `v@:IQ`) | Encoding from live method, not selector words |
 | BiometricKit error 1 | `setUserID:` got `NSNumber` | `unsigned int` / `getuid()` |

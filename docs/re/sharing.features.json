@@ -6,7 +6,7 @@
   "title": "Sharing",
   "appex": "/System/Library/ExtensionKit/Extensions/Sharing.appex",
   "home": {},
-  "catalog_notes": "Golden Gate Sharing.appex loctable + Services/*.swift inventory 2026-12-06. Only Remote Login GET (launchctl sshd) is crate-backed. Every other service toggle/sheet is unimplemented — do not treat section pct 100 / 2-feature stub as done. VNC lives under Screen Sharing (and Remote Management VNC password).",
+  "catalog_notes": "GG 27.2 AX 2026-12-06: Content & Media (File/Media/Screen Sharing, Content Caching); Accessories & Internet (Bluetooth/Printer/Internet Sharing); Advanced (Remote Management, Remote Login, Remote Application Scripting); Local hostname. GET crate: remote-login + screen-sharing + file-sharing via launchctl print-disabled; computer-name + local-hostname via scutil. SET admin-gated. Nested VNC/share sheets still unimplemented.",
   "features": [
     {
       "id": "computer-name",
@@ -15,11 +15,12 @@
       "sources": [
         "loctable:COMP_NAME_LABEL",
         "binary:computerName",
-        "ax:Computer Name"
+        "cli:scutil --get ComputerName",
+        "crate:sharing_pane::get"
       ],
-      "store": "SCDynamicStore / systemconfiguration computer name",
-      "state": "identified",
-      "notes": "Root Sharing field. Not crate-wired."
+      "store": "scutil ComputerName / SCDynamicStore",
+      "state": "read",
+      "notes": "GET via scutil. Root Sharing field may be scrolled/hidden on GG; Local hostname row still shown. SET not wired."
     },
     {
       "id": "local-hostname",
@@ -27,11 +28,14 @@
       "kind": "field",
       "sources": [
         "loctable:NAME_SHEET_LOC_HOSTNAME_LABEL",
-        "binary:LocalHostnameTextField"
+        "binary:LocalHostnameTextField",
+        "ax:Local hostname",
+        "cli:scutil --get LocalHostName",
+        "crate:sharing_pane::get"
       ],
-      "store": "local hostname (.local)",
-      "state": "identified",
-      "notes": "Edit sheet / DynamicHostnameToggle. Not crate-wired."
+      "store": "scutil LocalHostName (.local display)",
+      "state": "read",
+      "notes": "GET via scutil; Settings shows name.local. Edit… sheet SET not wired."
     },
     {
       "id": "screen-sharing",
@@ -41,11 +45,14 @@
         "loctable:SCREEN_SHARING_TITLE",
         "Services/Screen Sharing.swift",
         "binary:ScreenSharing",
-        "Services_ScreenSharing"
+        "Services_ScreenSharing",
+        "ax:Screen Sharing",
+        "cli:launchctl print-disabled system",
+        "crate:sharing_pane::get"
       ],
-      "store": "screensharingd / AppleVNCServer (launchd + prefs)",
-      "state": "unimplemented",
-      "notes": "Primary VNC/remote-display toggle. Nested: VNC viewers may control screen with password. Distinct from Remote Management (ARD). No crate get/apply."
+      "store": "/var/db/com.apple.xpc.launchd/disabled.plist key com.apple.screensharing (false=on, true=off)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: Settings toggle ↔ disabled.plist com.apple.screensharing. GET crate on/off. SET needs admin auth sheet. Nested VNC password still unimplemented. Distinct from Remote Management (ARD)."
     },
     {
       "id": "screen-sharing-vnc-password",
@@ -68,11 +75,14 @@
         "loctable:Personal File Sharing",
         "Services/FileSharing.swift",
         "binary:FileSharing",
-        "Services_PersonalFileSharing"
+        "Services_PersonalFileSharing",
+        "ax:File Sharing",
+        "cli:launchctl print-disabled system",
+        "crate:sharing_pane::get"
       ],
-      "store": "smbd / share points (SMB; AFP legacy strings remain)",
-      "state": "unimplemented",
-      "notes": "Share folders + Windows File Sharing (SMB) options. Nested advanced/share-point sheets. No crate path."
+      "store": "/var/db/com.apple.xpc.launchd/disabled.plist key com.apple.smbd (absent or true=off; false=on)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: Settings File Sharing ON adds com.apple.smbd=>false; OFF => disabled/true or service unloaded. GET crate on/off. Nested Windows SMB / share points still unimplemented. SET admin-gated."
     },
     {
       "id": "file-sharing-windows-smb",
@@ -138,21 +148,9 @@
         "binary:RemoteLogin",
         "Services_RemoteLogin"
       ],
-      "store": "system/com.openssh.sshd (launchctl); SET needs admin auth",
-      "state": "partial",
-      "notes": "GET only via sibling remote-login-loaded (launchctl print). SET blocked — SFAuthorization / admin sheet; crate apply_field returns unsupported. Do not flip on host without explicit probe+restore."
-    },
-    {
-      "id": "remote-login-loaded",
-      "label": "Remote Login · sshd loaded",
-      "kind": "read",
-      "sources": [
-        "cli:launchctl print system/com.openssh.sshd",
-        "crate:sharing_pane::get"
-      ],
-      "store": "launchctl system/com.openssh.sshd state",
+      "store": "/var/db/com.apple.xpc.launchd/disabled.plist key com.openssh.sshd (false=on)",
       "state": "read",
-      "notes": "Former ssh-loaded. Read-only status bit. Renamed for Settings English. SET remains unsupported."
+      "notes": "GET via launchctl print-disabled (not process running). Former ssh-loaded running-pid check was wrong for on-demand daemons. SET blocked — admin sheet; apply_field unsupported."
     },
     {
       "id": "remote-management",
@@ -195,17 +193,18 @@
     },
     {
       "id": "remote-apple-events",
-      "label": "Remote Apple Events",
+      "label": "Remote Application Scripting",
       "kind": "toggle",
       "sources": [
         "loctable:Remote Application Scripting",
+        "ax:Remote Application Scripting",
         "binary:RemoteAppleEvents",
         "Services_RemoteAppleEvent",
         "Services_RemoteApplicationScripting"
       ],
-      "store": "eppc / Remote Apple Events daemon",
+      "store": "com.apple.AEServer / eppc (LaunchDaemon Disabled flag)",
       "state": "unimplemented",
-      "notes": "Loctable also says Remote Application Scripting. No crate path."
+      "notes": "GG 27.2 root label is Remote Application Scripting (legacy: Remote Apple Events). Trap pending."
     },
     {
       "id": "bluetooth-sharing",

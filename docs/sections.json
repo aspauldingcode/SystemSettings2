@@ -1225,12 +1225,12 @@
       "kind": "hosted",
       "parent": "general",
       "status": "partial",
-      "pct": 5,
+      "pct": 20,
       "github": {
         "issue": 45,
         "milestone": 9
       },
-      "notes": "Inventory expanded 2026-12-06: Screen Sharing (VNC), File Sharing/SMB, Media Sharing, Printer/Scanner Sharing, Remote Login (SSH GET only), Remote Management, Remote Apple Events, Bluetooth Sharing, Content Caching, Internet Sharing, DVD/CD Sharing, Computer Name. Prior 2/2 verified stub was green-wash. Only remote-login-loaded GET is crate-backed; SET admin-gated.",
+      "notes": "GG 27.2: GET trap for Screen Sharing (com.apple.screensharing), File Sharing (com.apple.smbd), Remote Login (com.openssh.sshd) via launchctl disabled.plist + scutil hostnames. Nested sheets + other toggles + SET still open. Prior SSH-only 100% was green-wash.",
       "golden_gate_tracking": {
         "issue": 103,
         "milestone": "GG-09",

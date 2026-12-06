@@ -107,7 +107,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] `ss2-locaccess` + crate/ss2/Slint `off`/`7-days` wired; GET Age ok; SET AMFI 137 (empty-sign times out)
 - [x] RE error log: appex deaths → `Extension process \`…\` exited.` (`scripts/ss2-watch-pid.sh` / `ss2-frida-attach.py`; Privacy **69188**/**3930** backfilled)
 - [x] Sharing honesty: was green-washed as SSH-only 100%; expanded ledger to Screen Sharing/VNC, File Sharing, ARD, Internet Sharing, etc. → `partial` / pct 5 (1 GET-proven SSH, rest unimplemented/identified)
-- [ ] Next: Sharing Screen Sharing + File Sharing traps; Lock Screen Settings link; Gatekeeper write; AMFI walls (idms/locaccess)
+- [x] Sharing GET traps: Screen Sharing ↔ `com.apple.screensharing`, File Sharing ↔ `com.apple.smbd`, Remote Login ↔ `com.openssh.sshd` (`launchctl print-disabled`); scutil Computer Name / Local Hostname; ss2 + Slint synced; SET still admin-gated (`partial` / pct 20)
+- [ ] Next: Sharing nested VNC/SMB sheets + remaining toggles SET; Lock Screen Settings link; Gatekeeper write; AMFI walls (idms/locaccess)
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

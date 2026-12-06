@@ -3780,11 +3780,45 @@ fn startup_disk_fields() -> Vec<LiveField> {
 
 fn sharing_fields() -> Vec<LiveField> {
     let status = sharing_pane::get().ok();
-    vec![live(
-        "ssh",
-        on_off(status.as_ref().map(|s| s.ssh_loaded)),
-        Kind::Fixed,
-    )]
+    let local_host = status.as_ref().map(|s| {
+        if s.local_hostname.is_empty() {
+            "—".to_string()
+        } else if s.local_hostname.ends_with(".local") {
+            s.local_hostname.clone()
+        } else {
+            format!("{}.local", s.local_hostname)
+        }
+    });
+    vec![
+        live(
+            "Computer Name",
+            status
+                .as_ref()
+                .map(|s| s.computer_name.as_str())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "Local Hostname",
+            local_host.as_deref().unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "Screen Sharing",
+            on_off(status.as_ref().map(|s| s.screen_sharing)),
+            Kind::Fixed,
+        ),
+        live(
+            "File Sharing",
+            on_off(status.as_ref().map(|s| s.file_sharing)),
+            Kind::Fixed,
+        ),
+        live(
+            "Remote Login",
+            on_off(status.as_ref().map(|s| s.remote_login)),
+            Kind::Fixed,
+        ),
+    ]
 }
 
 fn presence_fields(

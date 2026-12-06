@@ -1,0 +1,41 @@
+# Sharing (com.apple.Sharing-Settings.extension)
+
+Host: Golden Gate 27.2. Live AX + launchd traps 2026-12-06.
+
+## Root rows (AX)
+
+| Section | Controls |
+| --- | --- |
+| Content & Media | File Sharing, Media Sharing, Screen Sharing, Content Caching |
+| Accessories & Internet | Bluetooth Sharing, Printer Sharing, Internet Sharing |
+| Advanced | Remote Management, Remote Login, Remote Application Scripting |
+| Footer | Local hostname (`*.local`) + Edit… |
+
+Scanner Sharing / DVD or CD Sharing / Computer Name field not on this host’s root AX (hardware / scroll / rename).
+
+## Launchd toggle store
+
+Settings flips write `/var/db/com.apple.xpc.launchd/disabled.plist` (visible via `launchctl print-disabled system`):
+
+| UI | Label | on | off |
+| --- | --- | --- | --- |
+| Screen Sharing | `com.apple.screensharing` | `=> enabled` / plist `false` | `=> disabled` / plist `true` |
+| Remote Login | `com.openssh.sshd` | same | same |
+| File Sharing | `com.apple.smbd` | appears `enabled` / `false` | `disabled` / `true` (or absent before first enable) |
+
+Do **not** use `launchctl print … state = running` for GET — these are on-demand (Bonjour / sockets). Process idle ≠ Settings off.
+
+Probe: Screen Sharing toggle → admin sheet (“Screen Sharing is trying to modify system settings”) → disabled.plist flip; restore. File Sharing same for `com.apple.smbd`.
+
+## Hostname
+
+- Computer Name: `scutil --get ComputerName`
+- Local Hostname: `scutil --get LocalHostName` (UI appends `.local`)
+
+## Crate
+
+`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+
+## Still open
+
+Nested detail sheets (VNC password, SMB users/folders, ARD privileges), Media / Bluetooth / Printer / Internet / Content Caching / Remote Management / Remote Application Scripting toggles, SET path (entitled helper or AuthorizationExecute).

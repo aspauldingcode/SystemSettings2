@@ -79,18 +79,18 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 483,
+    "features": 482,
     "states": {
       "verified": 389,
-      "partial": 11,
+      "partial": 10,
       "catalogued": 10,
-      "unimplemented": 18,
+      "unimplemented": 16,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
-      "identified": 11,
+      "identified": 9,
       "implemented": 4,
-      "read": 15,
+      "read": 19,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 5,
-      "notes": "Inventory expanded 2026-12-06: Screen Sharing (VNC), File Sharing/SMB, Media Sharing, Printer/Scanner Sharing, Remote Login (SSH GET only), Remote Management, Remote Apple Events, Bluetooth Sharing, Content Caching, Internet Sharing, DVD/CD Sharing, Computer Name. Prior 2/2 verified stub was green-wash. Only remote-login-loaded GET is crate-backed; SET admin-gated.",
+      "pct": 20,
+      "notes": "GG 27.2: GET trap for Screen Sharing (com.apple.screensharing), File Sharing (com.apple.smbd), Remote Login (com.openssh.sshd) via launchctl disabled.plist + scutil hostnames. Nested sheets + other toggles + SET still open. Prior SSH-only 100% was green-wash.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6918,53 +6918,59 @@
         "state": "open",
         "acceptance": "get-proven"
       },
-      "feature_count": 20,
+      "feature_count": 19,
       "counts": {
-        "identified": 5,
-        "unimplemented": 13,
-        "partial": 1,
-        "read": 1
+        "read": 5,
+        "unimplemented": 11,
+        "identified": 3
       },
-      "reversed_count": 2,
-      "reversed_share": 0.1,
+      "reversed_count": 5,
+      "reversed_share": 0.263,
       "features": [
         {
           "id": "computer-name",
           "label": "Computer Name",
           "kind": "field",
-          "state": "identified",
-          "notes": "Root Sharing field. Not crate-wired.",
-          "store": "SCDynamicStore / systemconfiguration computer name",
+          "state": "read",
+          "notes": "GET via scutil. Root Sharing field may be scrolled/hidden on GG; Local hostname row still shown. SET not wired.",
+          "store": "scutil ComputerName / SCDynamicStore",
           "sources": [
             "loctable:COMP_NAME_LABEL",
             "binary:computerName",
-            "ax:Computer Name"
+            "cli:scutil --get ComputerName",
+            "crate:sharing_pane::get"
           ]
         },
         {
           "id": "local-hostname",
           "label": "Local Hostname",
           "kind": "field",
-          "state": "identified",
-          "notes": "Edit sheet / DynamicHostnameToggle. Not crate-wired.",
-          "store": "local hostname (.local)",
+          "state": "read",
+          "notes": "GET via scutil; Settings shows name.local. Edit… sheet SET not wired.",
+          "store": "scutil LocalHostName (.local display)",
           "sources": [
             "loctable:NAME_SHEET_LOC_HOSTNAME_LABEL",
-            "binary:LocalHostnameTextField"
+            "binary:LocalHostnameTextField",
+            "ax:Local hostname",
+            "cli:scutil --get LocalHostName",
+            "crate:sharing_pane::get"
           ]
         },
         {
           "id": "screen-sharing",
           "label": "Screen Sharing",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "Primary VNC/remote-display toggle. Nested: VNC viewers may control screen with password. Distinct from Remote Management (ARD). No crate get/apply.",
-          "store": "screensharingd / AppleVNCServer (launchd + prefs)",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: Settings toggle ↔ disabled.plist com.apple.screensharing. GET crate on/off. SET needs admin auth sheet. Nested VNC password still unimplemented. Distinct from Remote Management (ARD).",
+          "store": "/var/db/com.apple.xpc.launchd/disabled.plist key com.apple.screensharing (false=on, true=off)",
           "sources": [
             "loctable:SCREEN_SHARING_TITLE",
             "Services/Screen Sharing.swift",
             "binary:ScreenSharing",
-            "Services_ScreenSharing"
+            "Services_ScreenSharing",
+            "ax:Screen Sharing",
+            "cli:launchctl print-disabled system",
+            "crate:sharing_pane::get"
           ]
         },
         {
@@ -6984,14 +6990,17 @@
           "id": "file-sharing",
           "label": "File Sharing",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "Share folders + Windows File Sharing (SMB) options. Nested advanced/share-point sheets. No crate path.",
-          "store": "smbd / share points (SMB; AFP legacy strings remain)",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: Settings File Sharing ON adds com.apple.smbd=>false; OFF => disabled/true or service unloaded. GET crate on/off. Nested Windows SMB / share points still unimplemented. SET admin-gated.",
+          "store": "/var/db/com.apple.xpc.launchd/disabled.plist key com.apple.smbd (absent or true=off; false=on)",
           "sources": [
             "loctable:Personal File Sharing",
             "Services/FileSharing.swift",
             "binary:FileSharing",
-            "Services_PersonalFileSharing"
+            "Services_PersonalFileSharing",
+            "ax:File Sharing",
+            "cli:launchctl print-disabled system",
+            "crate:sharing_pane::get"
           ]
         },
         {
@@ -7052,26 +7061,14 @@
           "id": "remote-login",
           "label": "Remote Login",
           "kind": "toggle",
-          "state": "partial",
-          "notes": "GET only via sibling remote-login-loaded (launchctl print). SET blocked — SFAuthorization / admin sheet; crate apply_field returns unsupported. Do not flip on host without explicit probe+restore.",
-          "store": "system/com.openssh.sshd (launchctl); SET needs admin auth",
+          "state": "read",
+          "notes": "GET via launchctl print-disabled (not process running). Former ssh-loaded running-pid check was wrong for on-demand daemons. SET blocked — admin sheet; apply_field unsupported.",
+          "store": "/var/db/com.apple.xpc.launchd/disabled.plist key com.openssh.sshd (false=on)",
           "sources": [
             "loctable:SSH_PICKER_TITLE",
             "loctable:Remote Login - SSH",
             "binary:RemoteLogin",
             "Services_RemoteLogin"
-          ]
-        },
-        {
-          "id": "remote-login-loaded",
-          "label": "Remote Login · sshd loaded",
-          "kind": "read",
-          "state": "read",
-          "notes": "Former ssh-loaded. Read-only status bit. Renamed for Settings English. SET remains unsupported.",
-          "store": "launchctl system/com.openssh.sshd state",
-          "sources": [
-            "cli:launchctl print system/com.openssh.sshd",
-            "crate:sharing_pane::get"
           ]
         },
         {
@@ -7115,13 +7112,14 @@
         },
         {
           "id": "remote-apple-events",
-          "label": "Remote Apple Events",
+          "label": "Remote Application Scripting",
           "kind": "toggle",
           "state": "unimplemented",
-          "notes": "Loctable also says Remote Application Scripting. No crate path.",
-          "store": "eppc / Remote Apple Events daemon",
+          "notes": "GG 27.2 root label is Remote Application Scripting (legacy: Remote Apple Events). Trap pending.",
+          "store": "com.apple.AEServer / eppc (LaunchDaemon Disabled flag)",
           "sources": [
             "loctable:Remote Application Scripting",
+            "ax:Remote Application Scripting",
             "binary:RemoteAppleEvents",
             "Services_RemoteAppleEvent",
             "Services_RemoteApplicationScripting"
