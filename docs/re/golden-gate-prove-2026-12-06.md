@@ -42,6 +42,9 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | Focus `dims-lock-screen:Do Not Disturb` | on→off→on | PASS |
 | Notifications `summarize-previews` | off→on→off | PASS |
 | Trackpad `tap-to-click` | off→on→off | PASS |
+| Spotlight `category:fonts` | on→off→on | PASS |
+| Siri `learn-from:com.apple.Safari` | on→off→on | PASS |
+| Touch ID `unlock` SET | `ss2-tidmgmt` SIGKILL (9) | GET OK / SET AMFI wall |
 
 **Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
 Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.

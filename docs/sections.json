@@ -421,12 +421,12 @@
         "issue": 19,
         "milestone": 5
       },
-      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md GG 27.2: get-smoke — ss2 get siri OK on 27.2.1 2026-12-06",
+      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md. GG 27.2.1: store-proven — learn-from:com.apple.Safari on↔off↔on 2026-12-06",
       "golden_gate_tracking": {
         "issue": 68,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -514,12 +514,12 @@
         "issue": 17,
         "milestone": 5
       },
-      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md. GG 27.2: get-smoke — ss2 get spotlight OK on 27.2.1 2026-12-06",
+      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md. GG 27.2.1: store-proven — category:fonts on↔off↔on 2026-12-06",
       "golden_gate_tracking": {
         "issue": 72,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -701,12 +701,12 @@
         "issue": 22,
         "milestone": 6
       },
-      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md. GG 27.2: get-smoke — ss2 get touch-id OK on 27.2.1 2026-12-06",
+      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md. GG 27.2.1: get-proven — GET OK; unlock SET SIGKILL via ss2-tidmgmt (AMFI) 2026-12-06",
       "golden_gate_tracking": {
         "issue": 80,
         "milestone": "GG-06",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "get-proven"
       }
     },
     {
