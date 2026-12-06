@@ -81,11 +81,11 @@
     "sections": 54,
     "features": 461,
     "states": {
-      "verified": 397,
+      "verified": 398,
       "partial": 7,
       "catalogued": 3,
       "observed": 1,
-      "identified": 13,
+      "identified": 12,
       "crate": 6,
       "implemented": 4,
       "read": 14,
@@ -5324,11 +5324,10 @@
       },
       "feature_count": 5,
       "counts": {
-        "verified": 4,
-        "identified": 1
+        "verified": 5
       },
-      "reversed_count": 4,
-      "reversed_share": 0.8,
+      "reversed_count": 5,
+      "reversed_share": 1.0,
       "features": [
         {
           "id": "identify",
@@ -5384,11 +5383,12 @@
           "id": "set-up-codes-in",
           "label": "Set Up Codes In",
           "kind": "enum",
-          "state": "identified",
-          "notes": "Popup shows Passwords only on this host. GET token passwords. Write deferred.",
-          "store": null,
+          "state": "verified",
+          "notes": "2026-12-06: AX menu sole item Passwords; LSCopy* confirms one handler. Public token passwords. SET via LSSetDefaultHandlerForURLScheme (identity on this host).",
+          "store": "LS default handler otpauth/apple-otpauth/otpauth-migration → com.apple.Passwords",
           "sources": [
-            "ax"
+            "ax",
+            "LaunchServices"
           ]
         }
       ]

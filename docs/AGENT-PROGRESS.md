@@ -93,8 +93,9 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] GG prove scripts batch + appearance tint / wallpaper all-spaces / ads / passwords GET (`docs/re/golden-gate-prove-2026-12-06.md`)
 - [x] Fix `prove-desktop-dock.sh` restore from captured baseline (was hardcoding `autohide=off`)
 - [x] Appearance tint crate→AX both-way on GG (bounce + cold relaunch); wallpaper all-spaces store; iCloud Analytics UI trap + AuthKit SET lead in `ss2-aamgmt` (AMFI 137 wall)
-- [x] **GG 54/54 marked** — 24 store-proven + 30 get-proven (Privacy analytics/ads/splat store; host-absent GET)
-- [ ] Next: AMFI walls (Share iCloud Analytics / Touch ID / Screen Time / users SET); Gatekeeper write; Set Up Codes In write; Privacy deeper AX
+- [x] **GG 54/54 marked** — 24 store-proven + 30 get-proven
+- [x] Set Up Codes In = LS `otpauth` handler (`passwords`); crate GET/SET + clients synced
+- [ ] Next: AMFI walls (Share iCloud Analytics / Touch ID / Screen Time / users SET); Gatekeeper write; Privacy deeper AX
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

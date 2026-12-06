@@ -23,7 +23,7 @@ Host note: Golden Gate 27.2.1 (26B131).
 | AutoFill Passwords and Passkeys | `com.apple.Safari` `AutoFillPasswords` | AX master 1→0 → container Safari plist `AutoFillPasswords=false` **and** `AutoFillFromiCloudKeychain=false`. Restore 0→1 writes both `true`. |
 | AutoFill from — Passwords | `com.apple.Safari` `AutoFillFromiCloudKeychain` | AX from 1→0 with master still ON → only `AutoFillFromiCloudKeychain=false`. `fs_usage` saw `cfprefsd` write `com.apple.Safari.plist`. |
 | Delete After Use | `com.apple.onetimepasscodes` + `com.apple.MobileSMS` `DeleteVerificationCodes` | AX OFF → both domains `False` (async ~1–2s). Restore ON → both `True`. |
-| Set Up Codes In | TBD | Popup value `Passwords` only; no alternate menu items on this host |
+| Set Up Codes In | LaunchServices `otpauth` / `apple-otpauth` / `otpauth-migration` default handler | AX popup sole item **Passwords**; `LSCopyDefaultHandlerForURLScheme(otpauth)` → `com.apple.Passwords`. Only one handler installed on this host. Public token `passwords`. |
 
 Safari Settings reads the **container** plist:
 `~/Library/Containers/com.apple.Safari/Data/Library/Preferences/com.apple.Safari.plist`.
@@ -45,5 +45,11 @@ Computer Use / empty AX windows when Settings not frontmost. Activate System Set
 
 ## Crate
 
-`passwords::get` / `apply_field` — public tokens `on`/`off` + `set-up-codes-in=passwords` (GET).  
-Clients: `ss2` + Slint proto synced.
+`passwords::get` / `apply_field` — public tokens `on`/`off` + `set-up-codes-in=passwords`
+(LS `otpauth` handler). Clients: `ss2` + Slint proto synced.
+
+**Set Up Codes In SET (2026-12-06):** identity write via `LSSetDefaultHandlerForURLScheme`
+for the three otpauth schemes. On this Mac the only installed handler is
+`com.apple.Passwords` — menu AX confirms a single **Passwords** item — so SET
+`passwords` is a no-op success / confirm. Alternate providers require another
+app claiming `otpauth:` (none here).

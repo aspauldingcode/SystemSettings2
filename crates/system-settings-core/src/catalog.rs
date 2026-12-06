@@ -3082,7 +3082,7 @@ const ITEMS: &[CatalogItem] = &[
         "codes",
         "set-up-codes-in",
         "Set Up Codes In",
-        Access::Get,
+        Access::Set,
         false,
     ),
     item(

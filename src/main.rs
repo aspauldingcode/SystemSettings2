@@ -3320,7 +3320,7 @@ fn passwords_fields() -> Vec<LiveField> {
                 .as_ref()
                 .map(|s| s.set_up_codes_in.as_str())
                 .unwrap_or("passwords"),
-            Kind::Fixed,
+            Kind::Cycle(&["passwords"]),
         ),
     ]
 }

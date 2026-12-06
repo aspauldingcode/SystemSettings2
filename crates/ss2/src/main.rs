@@ -190,7 +190,7 @@ AirDrop:         discoverable GET (off|contacts-only|everyone)
                  handoff on|off
                  iphone-widgets / airplay-receiver are GET
 Passwords:       autofill-passwords-passkeys / autofill-from-passwords /
-                 delete-after-use on|off; set-up-codes-in GET
+                 delete-after-use on|off; set-up-codes-in passwords (otpauth LS)
 Login Items:     open-at-login / background / items / background:<id> are GET
 Sound:           alert-sound (14 Settings names; previews on set), play-alert;
                  ui-effects|volume-feedback on|off; alert-volume 0-100;
