@@ -71,9 +71,35 @@ dump.
 | Firewall | `firewall` `on`/`off` | `/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate` (sudo) |
 | FileVault | `filevault`, `filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`, `filevault-deferred-user`, `filevault-encryption-progress` | `fdesetup status -verbose` + `supportsauthrestart` **GET** (enable is a privileged disk op) |
 | Lockdown Mode | `lockdown-mode` `on`/`off` | `com.apple.LockdownMode` `Enabled` |
+| Sensitive Content Warning | `sensitive-content` `on`/`off` (read) | Screen Time Communication Safety; row model from `CommunicationSafetySettingsUI` |
 
 Host: Firewall **off**, FileVault **on**, Lockdown **off**. Do not leave
 Firewall or Lockdown on.
+
+### Sensitive Content Warning row (2026-12-05)
+
+The value is Screen Time **Communication Safety**, but the Privacy & Security
+row's identity comes from the private `CommunicationSafetySettingsUI`
+framework. `NudityDetectionPreferencesHelper` class methods answer:
+
+| Selector | This host | Meaning |
+| --- | --- | --- |
+| `nudityDetectionFeatureEnabled` | on | Feature is available on this OS. |
+| `nudityDetectionRowEnabled` | on | Settings renders the row; the row is hidden when either flag is off. |
+| `nudityDetectionRowLabel` | `Sensitive Content Warning` | Exact Settings label. |
+| `nudityDetectionOnOffLabel` | `Off` | Localized row state; Screen Time DB also reads off. |
+| `nudityDetectionAvailableForBundleID:` | Messages on; Mail/Photos/FaceTime off | The sheet's per-app availability. |
+
+The read-only `ss2-cssread` helper (`native/cssread.rs`) asks those selectors;
+`privacy::SensitiveContentStatus` parses them and `ss2 get privacy` prints
+`sensitive-content-visible`, `sensitive-content-state`,
+`sensitive-content-label` and `sensitive-content-available`. Slint adds the
+**Sensitive Content Warning** row in the Security group only when the model says
+it is visible (unknown ⇒ shown), with the on/off state from the model. Live
+values match the Screen Time read (`communication-safety=off`). The class
+getters `classForNudityDetectionSettings` / `classForNudityDetectionAppDetection…`
+crash an ad-hoc caller, so the helper does not call them; writes remain the
+AMFI-restricted Screen Time path.
 
 ### FileVault state detail (2026-12-05)
 

@@ -1613,6 +1613,43 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 if status.lockdown_mode { "on" } else { "off" },
             );
+            print_one(
+                "sensitive-content-visible",
+                key,
+                status
+                    .sensitive_content
+                    .as_ref()
+                    .map(|value| if value.visible() { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "sensitive-content-state",
+                key,
+                status
+                    .sensitive_content
+                    .as_ref()
+                    .and_then(|value| value.state)
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "sensitive-content-label",
+                key,
+                status
+                    .sensitive_content
+                    .as_ref()
+                    .map(|value| value.label.as_str())
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "sensitive-content-available",
+                key,
+                status
+                    .sensitive_content
+                    .as_ref()
+                    .map(|value| value.available_bundles.join(","))
+                    .unwrap_or_default(),
+            );
             if key.is_none() || key == Some("pending") {
                 for grant in &pending {
                     println!(

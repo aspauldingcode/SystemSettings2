@@ -79,10 +79,10 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 454,
+    "features": 455,
     "states": {
       "verified": 390,
-      "partial": 8,
+      "partial": 9,
       "catalogued": 3,
       "observed": 1,
       "identified": 13,
@@ -93,7 +93,7 @@
     },
     "ps_items": 42,
     "ps_ready": 0,
-    "ps_partial": 33
+    "ps_partial": 34
   },
   "sections": [
     {
@@ -4486,13 +4486,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 21,
+      "feature_count": 22,
       "counts": {
         "verified": 9,
-        "partial": 6,
+        "partial": 7,
         "read": 6
       },
-      "reversed_count": 21,
+      "reversed_count": 22,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4733,6 +4733,19 @@
           "sources": [
             "crate:preferences_lock",
             "tool:/usr/bin/security"
+          ]
+        },
+        {
+          "id": "sensitive-content-warning",
+          "label": "Sensitive Content Warning",
+          "kind": "read",
+          "state": "partial",
+          "notes": "Row visibility, label, on/off state and bundle availability now come from the private helper Settings asks; live host: visible on, label 'Sensitive Content Warning', state off, only com.apple.MobileSMS available (Mail/Photos/FaceTime report unavailable). The write shares the AMFI-restricted Screen Time entitlement.",
+          "store": "NudityDetectionPreferencesHelper row/feature/state labels + Screen Time Communication Safety",
+          "sources": [
+            "helper:ss2-cssread",
+            "CommunicationSafetySettingsUI:NudityDetectionPreferencesHelper",
+            "screen-time:CommunicationSafety"
           ]
         },
         {
@@ -7313,12 +7326,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/136",
       "title": "Sensitive Content Warning",
       "readiness": [
-        "Read",
+        "P",
         "—",
         "—"
       ],
-      "ready": 0,
-      "detail": "It is Screen Time **Communication Safety**, not TCC: `CommunicationSafetySettingsUI.NudityDetectionRootModel`, scopes Messages/Mail/Photos/FaceTime. The crate reads `communication_safety_*` from `screen_time`; writes share the AMFI-restricted Screen Time entitlement. Toggle visibility and the “enabled by Screen Time” state still need proof."
+      "ready": 1,
+      "detail": "It is Screen Time **Communication Safety**, not TCC. A new read-only `ss2-cssread` helper asks `NudityDetectionPreferencesHelper` in the private `CommunicationSafetySettingsUI` framework for the row label, feature/row visibility, on/off label and per-bundle availability; `privacy::SensitiveContentStatus`, `ss2 get privacy sensitive-content-*` and a Slint row gated on visibility use it. Live host: row visible, label “Sensitive Content Warning”, state off, only Messages available, matching `communication-safety=off` from Screen Time. Writes still share the AMFI-restricted Screen Time entitlement; reporting and live Settings capture remain open."
     },
     {
       "id": "PS-30",

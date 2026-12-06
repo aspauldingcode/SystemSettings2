@@ -247,6 +247,19 @@
       "notes": "Reads all eight CIS/STIG rights without sudo. requires_password is true only when every readable rule is class=user with authenticate-user=true; shared=false means that pane asks separately. On this host: on / not all shared / 8 rights. The class=allow write needs an administrator password."
     },
     {
+      "id": "sensitive-content-warning",
+      "label": "Sensitive Content Warning",
+      "kind": "read",
+      "sources": [
+        "helper:ss2-cssread",
+        "CommunicationSafetySettingsUI:NudityDetectionPreferencesHelper",
+        "screen-time:CommunicationSafety"
+      ],
+      "store": "NudityDetectionPreferencesHelper row/feature/state labels + Screen Time Communication Safety",
+      "state": "partial",
+      "notes": "Row visibility, label, on/off state and bundle availability now come from the private helper Settings asks; live host: visible on, label 'Sensitive Content Warning', state off, only com.apple.MobileSMS available (Mail/Photos/FaceTime report unavailable). The write shares the AMFI-restricted Screen Time entitlement."
+    },
+    {
       "id": "tcc-schema-guard",
       "label": "TCC schema guard",
       "kind": "write",

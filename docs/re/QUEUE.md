@@ -1,21 +1,21 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: FileVault state detail (PS-31). `fdesetup status` is not a
-boolean: it distinguishes `On`, `Off`, `Off, but will be enabled after the
-next restart`, `On, but needs to be restarted to finish` and `Off, but needs
-to be restarted to finish`; `-verbose` adds deferred-enablement and
-encryption/decryption-progress lines, and `supportsauthrestart` is a separate
-query. `privacy::FileVaultStatus` parses all of it, `ss2 get privacy` prints
-`filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`,
-`filevault-deferred-user` and `filevault-encryption-progress`, and Slint hints
-the detail under the FileVault row. Live host: on, authenticated restart on,
-no deferred user, no conversion running. `fdesetup list` needs root and is not
-called by product code. Still open: enable/disable, recovery key/user
-management, authenticated-restart execution and live Settings parity (session
-locked). Prior slices: Apple Advertising visibility (PS-28); Firewall global +
-Options round-trips (PS-36); Advanced auto-logout and pane-password reads
-(PS-35); TCC schema guard (PS-38) and `auth_value` classification (PS-37).
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Sensitive Content Warning row identity (PS-29). The setting is
+Screen Time Communication Safety, but the Privacy & Security row's visibility,
+label and per-app availability come from the private
+`CommunicationSafetySettingsUI` framework. A read-only `ss2-cssread` helper
+asks `NudityDetectionPreferencesHelper` (`nudityDetectionFeatureEnabled`,
+`nudityDetectionRowEnabled`, `nudityDetectionRowLabel`,
+`nudityDetectionOnOffLabel`, `nudityDetectionAvailableForBundleID:`);
+`privacy::SensitiveContentStatus`, four `ss2 get privacy sensitive-content-*`
+tokens and a Slint row gated on visibility use them. Live host: visible on,
+label "Sensitive Content Warning", state off, only Messages available, which
+matches the Screen Time read. Writes stay AMFI-restricted; reporting and live
+Settings parity remain open. Prior slices: FileVault state detail (PS-31);
+Apple Advertising visibility (PS-28); Firewall global + Options round-trips
+(PS-36); Advanced auto-logout and pane-password reads (PS-35); TCC schema guard
+(PS-38) and `auth_value` classification (PS-37).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

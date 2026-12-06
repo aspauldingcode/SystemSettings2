@@ -479,6 +479,9 @@ pub struct PrivacyStatus {
     /// Read-only here: approval and enablement live in Login Items &
     /// Extensions and in the extension itself.
     pub system_extensions: Vec<SystemExtension>,
+    /// Sensitive Content Warning row model (`NudityDetectionPreferencesHelper`).
+    /// The actual setting is Screen Time Communication Safety.
+    pub sensitive_content: Option<SensitiveContentStatus>,
     /// Apple Advertising model state: the store value plus the private
     /// `ADTrackingTransparency` visibility/availability flags Settings uses.
     pub advertising: Option<AdvertisingStatus>,
@@ -536,6 +539,79 @@ impl PreferencesLock {
     /// Every readable right shares one unlock for the login session.
     pub fn all_shared(&self) -> bool {
         self.checked > 0 && self.shared == self.checked
+    }
+}
+
+/// Sensitive Content Warning row state from the private
+/// `CommunicationSafetySettingsUI` framework.
+///
+/// The value is Screen Time Communication Safety; this model decides whether
+/// the Privacy row is rendered and which bundles the sheet lists.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SensitiveContentStatus {
+    pub feature_enabled: bool,
+    pub row_enabled: bool,
+    pub label: String,
+    /// `nudityDetectionOnOffLabel`; `None` when the label is not On/Off.
+    pub state: Option<bool>,
+    pub available_bundles: Vec<String>,
+}
+
+impl SensitiveContentStatus {
+    pub fn read() -> Option<Self> {
+        let helper = crate::user_store::sidecar_helper(
+            "SS2_CSSREAD_HELPER",
+            option_env!("SS2_CSSREAD_HELPER"),
+            "ss2-cssread",
+        )?;
+        let text = output(helper.to_str()?, &[])?;
+        Self::from_text(&text)
+    }
+
+    /// Settings renders the row only when both flags are on.
+    pub fn visible(&self) -> bool {
+        self.feature_enabled && self.row_enabled
+    }
+
+    fn from_text(text: &str) -> Option<Self> {
+        let mut feature_enabled = None;
+        let mut row_enabled = None;
+        let mut label = None;
+        let mut state = None;
+        let mut available_bundles = Vec::new();
+        for line in text.lines() {
+            let Some((key, value)) = line.trim().split_once('=') else {
+                continue;
+            };
+            match key {
+                "feature-enabled" => feature_enabled = parse_flag(value),
+                "row-enabled" => row_enabled = parse_flag(value),
+                "row-label" => label = Some(value.to_string()),
+                "state" => state = parse_flag(value),
+                _ => {
+                    if let Some(bundle) = key.strip_prefix("available:") {
+                        if parse_flag(value) == Some(true) {
+                            available_bundles.push(bundle.to_string());
+                        }
+                    }
+                }
+            }
+        }
+        Some(Self {
+            feature_enabled: feature_enabled?,
+            row_enabled: row_enabled?,
+            label: label?,
+            state,
+            available_bundles,
+        })
+    }
+}
+
+fn parse_flag(value: &str) -> Option<bool> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "on" => Some(true),
+        "off" => Some(false),
+        _ => None,
     }
 }
 
@@ -1280,6 +1356,7 @@ pub fn get() -> Result<PrivacyStatus> {
         auto_logout: auto_logout(),
         preferences_lock: preferences_lock(),
         system_extensions: system_extensions().unwrap_or_default(),
+        sensitive_content: SensitiveContentStatus::read(),
         advertising: AdvertisingStatus::read(),
     })
 }
@@ -1788,7 +1865,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 mod tests {
     use super::{
         parse_request_url, resolve_client, resolve_service, AdvertisingStatus, FileVaultStatus,
-        ReportDuration,
+        ReportDuration, SensitiveContentStatus,
     };
 
     #[test]
@@ -1923,6 +2000,21 @@ mod tests {
     }
 
     #[test]
+    fn sensitive_content_model_text_is_parsed() {
+        let status = SensitiveContentStatus::from_text(
+            "feature-enabled=on\nrow-enabled=on\nrow-label=Sensitive Content Warning\n\
+             state=off\nstate-label=Off\navailable:com.apple.MobileSMS=on\n\
+             available:com.apple.mail=off\n",
+        )
+        .expect("status");
+        assert!(status.visible());
+        assert_eq!(status.state, Some(false));
+        assert_eq!(status.label, "Sensitive Content Warning");
+        assert_eq!(status.available_bundles, ["com.apple.MobileSMS"]);
+        assert!(SensitiveContentStatus::from_text("state=off\n").is_none());
+    }
+
+    #[test]
     fn advertising_model_text_is_parsed() {
         let status = AdvertisingStatus::from_text(
             "personalized=off\nvisible=off\navailable=on\nswitch-enabled=on\ndisabled-reason=0\n",
@@ -2004,6 +2096,7 @@ mod tests {
             auto_logout: false,
             preferences_lock: None,
             system_extensions: Vec::new(),
+            sensitive_content: None,
             advertising: None,
         };
         assert_eq!(super::pending(&status).len(), 2);

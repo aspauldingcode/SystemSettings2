@@ -1719,6 +1719,28 @@ fn privacy_fields() -> Vec<LiveField> {
             parts.join(" · ")
         })
         .unwrap_or_default();
+    // Settings renders the Sensitive Content Warning row only when the private
+    // CommunicationSafetySettingsUI model enables it; unknown keeps it visible.
+    let sensitive_content_visible = status
+        .as_ref()
+        .and_then(|value| value.sensitive_content.as_ref())
+        .map(|value| value.visible())
+        .unwrap_or(true);
+    if sensitive_content_visible {
+        fields.push(row(
+            "Security",
+            "Sensitive Content Warning",
+            "sensitive-content",
+            on_off(
+                status
+                    .as_ref()
+                    .and_then(|value| value.sensitive_content.as_ref())
+                    .and_then(|value| value.state),
+            ),
+            Kind::Fixed,
+            "Detects sensitive photos and videos before they are sent or viewed.",
+        ));
+    }
     fields.push(row(
         "Security",
         "FileVault",
