@@ -56,6 +56,9 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | VPN / Sharing / Mouse / Host-absent panes | GET smoke | GET-proven |
 | Privacy analytics Mac/Siri/developers/assistive + ads + splat/indicators | flip+restore | PASS |
 | Remaining host-absent / meta / never-mutate panes | GET only | GET-proven (54/54 marked) |
+| Passwords `set-up-codes-in` | LS otpauth → `passwords`; SET identity | PASS |
+| Privacy `location:com.apple.Safari` | never→allow→never | PASS |
+| Gatekeeper source write | Settings confirmation / auth wall | blocked (expected) |
 
 **Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
 Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.

@@ -95,7 +95,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Appearance tint crate→AX both-way on GG (bounce + cold relaunch); wallpaper all-spaces store; iCloud Analytics UI trap + AuthKit SET lead in `ss2-aamgmt` (AMFI 137 wall)
 - [x] **GG 54/54 marked** — 24 store-proven + 30 get-proven
 - [x] Set Up Codes In = LS `otpauth` handler (`passwords`); crate GET/SET + clients synced
-- [ ] Next: AMFI walls (Share iCloud Analytics / Touch ID / Screen Time / users SET); Gatekeeper write; Privacy deeper AX
+- [x] Privacy location Safari client never↔allow on GG; Gatekeeper write still Settings-gated
+- [ ] Next: AMFI walls (Share iCloud Analytics / Touch ID / Screen Time / users / apple-account SET via aamgmt); Gatekeeper write ceiling; Privacy AX both-way
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
