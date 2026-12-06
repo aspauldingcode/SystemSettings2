@@ -96,8 +96,10 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] **GG 54/54 marked** — 24 store-proven + 30 get-proven
 - [x] Set Up Codes In = LS `otpauth` handler (`passwords`); crate GET/SET + clients synced
 - [x] Privacy location Safari client never↔allow on GG; Gatekeeper write still Settings-gated
-- [x] `ss2-idms` AuthKit-only helper wired (still AMFI SIGKILL on SET)
-- [ ] Next: AMFI walls (idms/tid/st/users/aamgmt SET); Gatekeeper write; Privacy AX both-way
+- [x] `ss2-idms` AuthKit-only helper wired (still AMFI SIGKILL on SET); privacy.features analytics note updated
+- [x] Appearance `accessibility-settings-link` nav handoff → verified (Seeing_Display)
+- [x] Wallpaper Screen Saver… / Clock Appearance… nav → verified (child stores already trapped in wallpaper.md)
+- [ ] Next (load-hold): sleep-timing-warning / Lock Screen Settings… live predicate; then AMFI / Gatekeeper / Privacy AX
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

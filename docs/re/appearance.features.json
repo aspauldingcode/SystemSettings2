@@ -125,8 +125,8 @@
       "kind": "nav",
       "sources": ["Appearance.appex strings", "GhidraVibe: FUN_1000076b0"],
       "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
-      "state": "identified",
-      "notes": "Golden Gate static binary evidence identifies the deep-link implementation. On 27.2.1 live AX showed this label; pressing it opened Accessibility → Display, matching the encoded Seeing_Display route. This verifies the destination handoff, not the Accessibility pane controls."
+      "state": "verified",
+      "notes": "Golden Gate static + live AX: label present; press opens Accessibility → Display via `x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display`. Nav handoff verified; Accessibility pane controls stay under accessibility section."
     },
     {
       "id": "liquid-glass-tint-amount",

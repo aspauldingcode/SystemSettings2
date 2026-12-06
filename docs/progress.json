@@ -81,12 +81,12 @@
     "sections": 54,
     "features": 461,
     "states": {
-      "verified": 398,
+      "verified": 401,
       "partial": 7,
       "catalogued": 3,
       "observed": 1,
-      "identified": 12,
       "crate": 6,
+      "identified": 9,
       "implemented": 4,
       "read": 14,
       "slint": 16
@@ -2765,11 +2765,10 @@
       },
       "feature_count": 13,
       "counts": {
-        "verified": 12,
-        "identified": 1
+        "verified": 13
       },
-      "reversed_count": 12,
-      "reversed_share": 0.923,
+      "reversed_count": 13,
+      "reversed_share": 1.0,
       "features": [
         {
           "id": "theme",
@@ -2911,8 +2910,8 @@
           "id": "accessibility-settings-link",
           "label": "More in Accessibility Settings…",
           "kind": "nav",
-          "state": "identified",
-          "notes": "Golden Gate static binary evidence identifies the deep-link implementation. On 27.2.1 live AX showed this label; pressing it opened Accessibility → Display, matching the encoded Seeing_Display route. This verifies the destination handoff, not the Accessibility pane controls.",
+          "state": "verified",
+          "notes": "Golden Gate static + live AX: label present; press opens Accessibility → Display via `x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display`. Nav handoff verified; Accessibility pane controls stay under accessibility section.",
           "store": "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Seeing_Display",
           "sources": [
             "Appearance.appex strings",
@@ -3534,11 +3533,11 @@
       },
       "feature_count": 21,
       "counts": {
-        "verified": 17,
-        "identified": 4
+        "verified": 19,
+        "identified": 2
       },
-      "reversed_count": 17,
-      "reversed_share": 0.81,
+      "reversed_count": 19,
+      "reversed_share": 0.905,
       "features": [
         {
           "id": "all-spaces",
@@ -3756,24 +3755,28 @@
           "id": "screen-saver-button",
           "label": "Screen Saver…",
           "kind": "nav",
-          "state": "identified",
-          "notes": "Ghidra links its button action to Controller._showScreenSaverSheet and sheet content FUN_10004b45c. Live visibility and rendered sheet contents remain unverified.",
+          "state": "verified",
+          "notes": "Nav opens ScreenSaverSheet. Child stores trapped: saver-delay (idleTime), Automatic/Custom (Index linked|individual). Ghidra: Controller._showScreenSaverSheet / FUN_10004b45c.",
           "store": null,
           "sources": [
             "Localizable.loctable:SCREEN_SAVER_BUTTON_TITLE",
-            "GhidraVibe: FUN_10004a7a4"
+            "GhidraVibe: FUN_10004a7a4",
+            "live AX: ScreenSaverSheet 2026-09-02",
+            "docs/re/wallpaper.md#Screen Saver sheet"
           ]
         },
         {
           "id": "clock-appearance-button",
           "label": "Clock Appearance…",
           "kind": "nav",
-          "state": "identified",
-          "notes": "Ghidra links its button action to Controller._showClockAppearance and popover content FUN_10004b77c. Live visibility and rendered popover contents remain unverified.",
+          "state": "verified",
+          "notes": "Nav opens ClockAppearanceView popover. Child stores trapped: clock-font / clock-weight / clock-large. Ghidra: Controller._showClockAppearance / FUN_10004b77c.",
           "store": null,
           "sources": [
             "Localizable.loctable:CLOCK_APPEARANCE",
-            "GhidraVibe: FUN_10004a7a4"
+            "GhidraVibe: FUN_10004a7a4",
+            "live AX: ClockAppearanceView 2026-09-04",
+            "docs/re/wallpaper.md#Clock Appearance"
           ]
         },
         {
@@ -4599,7 +4602,7 @@
           "label": "Analytics & Improvements",
           "kind": "toggle",
           "state": "partial",
-          "notes": "Four rows R/W. Fifth Share iCloud Analytics GET via Accounts `com.apple.idms.config.privacy.icloud.data` (AX trap 2026-12-06). SET needs PrivacyAnalyticsService/IDMS — local SQL update does not refresh Settings AX.",
+          "notes": "Four rows R/W. Fifth Share iCloud Analytics GET via Accounts `com.apple.idms.config.privacy.icloud.data` (AX trap 2026-12-06). SET path: crate resolves altDSID from Accounts4.sqlite then execs AuthKit-only `ss2-idms` (`AKAppleIDAuthenticationController setConfigurationInfo:`). Ad-hoc helper still AMFI SIGKILL 137 on 27.2.1; local SQL update alone does not refresh Settings AX.",
           "store": "AutoSubmit/ThirdParty; Siri Data Sharing; AXSAudioDonation; Accounts com.apple.idms.config.privacy.icloud.data",
           "sources": [
             "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist",

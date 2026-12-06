@@ -188,19 +188,29 @@
       "id": "screen-saver-button",
       "label": "Screen Saver…",
       "kind": "nav",
-      "sources": ["Localizable.loctable:SCREEN_SAVER_BUTTON_TITLE", "GhidraVibe: FUN_10004a7a4"],
+      "sources": [
+        "Localizable.loctable:SCREEN_SAVER_BUTTON_TITLE",
+        "GhidraVibe: FUN_10004a7a4",
+        "live AX: ScreenSaverSheet 2026-09-02",
+        "docs/re/wallpaper.md#Screen Saver sheet"
+      ],
       "store": null,
-      "state": "identified",
-      "notes": "Ghidra links its button action to Controller._showScreenSaverSheet and sheet content FUN_10004b45c. Live visibility and rendered sheet contents remain unverified."
+      "state": "verified",
+      "notes": "Nav opens ScreenSaverSheet. Child stores trapped: saver-delay (idleTime), Automatic/Custom (Index linked|individual). Ghidra: Controller._showScreenSaverSheet / FUN_10004b45c."
     },
     {
       "id": "clock-appearance-button",
       "label": "Clock Appearance…",
       "kind": "nav",
-      "sources": ["Localizable.loctable:CLOCK_APPEARANCE", "GhidraVibe: FUN_10004a7a4"],
+      "sources": [
+        "Localizable.loctable:CLOCK_APPEARANCE",
+        "GhidraVibe: FUN_10004a7a4",
+        "live AX: ClockAppearanceView 2026-09-04",
+        "docs/re/wallpaper.md#Clock Appearance"
+      ],
       "store": null,
-      "state": "identified",
-      "notes": "Ghidra links its button action to Controller._showClockAppearance and popover content FUN_10004b77c. Live visibility and rendered popover contents remain unverified."
+      "state": "verified",
+      "notes": "Nav opens ClockAppearanceView popover. Child stores trapped: clock-font / clock-weight / clock-large. Ghidra: Controller._showClockAppearance / FUN_10004b77c."
     },
     {
       "id": "sleep-timing-warning",

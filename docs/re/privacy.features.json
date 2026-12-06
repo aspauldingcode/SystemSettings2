@@ -115,7 +115,7 @@
       ],
       "store": "AutoSubmit/ThirdParty; Siri Data Sharing; AXSAudioDonation; Accounts com.apple.idms.config.privacy.icloud.data",
       "state": "partial",
-      "notes": "Four rows R/W. Fifth Share iCloud Analytics GET via Accounts `com.apple.idms.config.privacy.icloud.data` (AX trap 2026-12-06). SET needs PrivacyAnalyticsService/IDMS \u2014 local SQL update does not refresh Settings AX."
+      "notes": "Four rows R/W. Fifth Share iCloud Analytics GET via Accounts `com.apple.idms.config.privacy.icloud.data` (AX trap 2026-12-06). SET path: crate resolves altDSID from Accounts4.sqlite then execs AuthKit-only `ss2-idms` (`AKAppleIDAuthenticationController setConfigurationInfo:`). Ad-hoc helper still AMFI SIGKILL 137 on 27.2.1; local SQL update alone does not refresh Settings AX."
     },
     {
       "id": "analytics-managed",
