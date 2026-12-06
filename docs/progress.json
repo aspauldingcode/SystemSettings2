@@ -79,18 +79,18 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 465,
+    "features": 483,
     "states": {
-      "verified": 390,
-      "partial": 10,
+      "verified": 389,
+      "partial": 11,
       "catalogued": 10,
-      "unimplemented": 5,
+      "unimplemented": 18,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
-      "identified": 7,
+      "identified": 11,
       "implemented": 4,
-      "read": 14,
+      "read": 15,
       "slint": 16
     },
     "ps_items": 42,
@@ -6905,9 +6905,9 @@
       "group": "general-hosted",
       "wave": 8,
       "kind": "hosted",
-      "status": "done",
-      "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — ssh GET; SET needs admin auth 2026-12-06",
+      "status": "partial",
+      "pct": 5,
+      "notes": "Inventory expanded 2026-12-06: Screen Sharing (VNC), File Sharing/SMB, Media Sharing, Printer/Scanner Sharing, Remote Login (SSH GET only), Remote Management, Remote Apple Events, Bluetooth Sharing, Content Caching, Internet Sharing, DVD/CD Sharing, Computer Name. Prior 2/2 verified stub was green-wash. Only remote-login-loaded GET is crate-backed; SET admin-gated.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6918,34 +6918,275 @@
         "state": "open",
         "acceptance": "get-proven"
       },
-      "feature_count": 2,
+      "feature_count": 20,
       "counts": {
-        "verified": 1,
-        "identified": 1
+        "identified": 5,
+        "unimplemented": 13,
+        "partial": 1,
+        "read": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 0.5,
+      "reversed_count": 2,
+      "reversed_share": 0.1,
       "features": [
         {
-          "id": "ssh-loaded",
-          "label": "ssh-loaded",
-          "kind": "read",
-          "state": "verified",
-          "notes": "launchctl print system/com.openssh.sshd. Do not flip; admin-gated.",
-          "store": null,
+          "id": "computer-name",
+          "label": "Computer Name",
+          "kind": "field",
+          "state": "identified",
+          "notes": "Root Sharing field. Not crate-wired.",
+          "store": "SCDynamicStore / systemconfiguration computer name",
           "sources": [
-            "crate"
+            "loctable:COMP_NAME_LABEL",
+            "binary:computerName",
+            "ax:Computer Name"
+          ]
+        },
+        {
+          "id": "local-hostname",
+          "label": "Local Hostname",
+          "kind": "field",
+          "state": "identified",
+          "notes": "Edit sheet / DynamicHostnameToggle. Not crate-wired.",
+          "store": "local hostname (.local)",
+          "sources": [
+            "loctable:NAME_SHEET_LOC_HOSTNAME_LABEL",
+            "binary:LocalHostnameTextField"
+          ]
+        },
+        {
+          "id": "screen-sharing",
+          "label": "Screen Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Primary VNC/remote-display toggle. Nested: VNC viewers may control screen with password. Distinct from Remote Management (ARD). No crate get/apply.",
+          "store": "screensharingd / AppleVNCServer (launchd + prefs)",
+          "sources": [
+            "loctable:SCREEN_SHARING_TITLE",
+            "Services/Screen Sharing.swift",
+            "binary:ScreenSharing",
+            "Services_ScreenSharing"
+          ]
+        },
+        {
+          "id": "screen-sharing-vnc-password",
+          "label": "Screen Sharing · VNC viewers may control screen with password",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Nested under Screen Sharing. Not the same as ARD VNC password.",
+          "store": "VNC password / screensharing auth",
+          "sources": [
+            "loctable:SCREEN_SHARING_VNC_VIEWER_CONTROL",
+            "loctable:SCREEN_SHARING_VNC_INVALID_PASSWORD",
+            "binary:AppleVNCServer"
+          ]
+        },
+        {
+          "id": "file-sharing",
+          "label": "File Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Share folders + Windows File Sharing (SMB) options. Nested advanced/share-point sheets. No crate path.",
+          "store": "smbd / share points (SMB; AFP legacy strings remain)",
+          "sources": [
+            "loctable:Personal File Sharing",
+            "Services/FileSharing.swift",
+            "binary:FileSharing",
+            "Services_PersonalFileSharing"
+          ]
+        },
+        {
+          "id": "file-sharing-windows-smb",
+          "label": "File Sharing · Windows File Sharing (SMB)",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Nested under File Sharing.",
+          "store": "SMB account enablement under File Sharing",
+          "sources": [
+            "loctable:WINDOWS_FILE_SHARING_TITLE",
+            "loctable:SMB_TITLE",
+            "binary:FileSharingWindowsFileSharingView",
+            "Services_WindowsSharing"
+          ]
+        },
+        {
+          "id": "media-sharing",
+          "label": "Media Sharing",
+          "kind": "toggle",
+          "state": "identified",
+          "notes": "Icon + MDM allowMediaSharingModification present; full loctable title trap still open. Not crate-wired.",
+          "store": "Media sharingd / Home Sharing style (trap pending)",
+          "sources": [
+            "binary:com.apple.graphic-icon.media-sharing",
+            "binary:allowMediaSharingModification",
+            "loctable:CONTENT_MEDIA_SECTION_TITLE"
+          ]
+        },
+        {
+          "id": "printer-sharing",
+          "label": "Printer Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Sharing pane toggle (related CUPS sharing also exists under Printers & Scanners). No Sharing-pane crate apply.",
+          "store": "cups sharing / printer share flags",
+          "sources": [
+            "loctable:Printer Sharing",
+            "binary:PrinterSharing",
+            "Services_PrinterSharing",
+            "ADMPrinterSharingConfig"
+          ]
+        },
+        {
+          "id": "scanner-sharing",
+          "label": "Scanner Sharing",
+          "kind": "toggle",
+          "state": "identified",
+          "notes": "Loctable On/Off captions present; may gate on hardware. Not crate-wired.",
+          "store": "scanner share daemon / Image Capture",
+          "sources": [
+            "loctable:Scanner Sharing",
+            "loctable:SCANNERSHARING_IS_ON",
+            "loctable:PS_OPEN_PRINTER_SCANNER_SETTINGS"
+          ]
+        },
+        {
+          "id": "remote-login",
+          "label": "Remote Login",
+          "kind": "toggle",
+          "state": "partial",
+          "notes": "GET only via sibling remote-login-loaded (launchctl print). SET blocked — SFAuthorization / admin sheet; crate apply_field returns unsupported. Do not flip on host without explicit probe+restore.",
+          "store": "system/com.openssh.sshd (launchctl); SET needs admin auth",
+          "sources": [
+            "loctable:SSH_PICKER_TITLE",
+            "loctable:Remote Login - SSH",
+            "binary:RemoteLogin",
+            "Services_RemoteLogin"
+          ]
+        },
+        {
+          "id": "remote-login-loaded",
+          "label": "Remote Login · sshd loaded",
+          "kind": "read",
+          "state": "read",
+          "notes": "Former ssh-loaded. Read-only status bit. Renamed for Settings English. SET remains unsupported.",
+          "store": "launchctl system/com.openssh.sshd state",
+          "sources": [
+            "cli:launchctl print system/com.openssh.sshd",
+            "crate:sharing_pane::get"
+          ]
+        },
+        {
+          "id": "remote-management",
+          "label": "Remote Management",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Apple Remote Desktop. Nested access privileges + VNC password + menu bar status. When on, may control Screen Sharing.",
+          "store": "ARD Agent / kickstart; can own Screen Sharing",
+          "sources": [
+            "loctable:ARD_TITLE",
+            "Services/RemoteManagement.swift",
+            "binary:ARDSharing",
+            "Services_ARDService"
+          ]
+        },
+        {
+          "id": "remote-management-vnc-password",
+          "label": "Remote Management · VNC password",
+          "kind": "field",
+          "state": "unimplemented",
+          "notes": "Nested under Remote Management. Distinct from Screen Sharing VNC viewer toggle.",
+          "store": "ARD / AppleVNCServer password",
+          "sources": [
+            "loctable:ARD_EMPTY_VNC_PASSWORD",
+            "loctable:ARD_ERROR_VNC",
+            "loctable:VNC"
+          ]
+        },
+        {
+          "id": "remote-management-access",
+          "label": "Remote Management · Access Privileges…",
+          "kind": "action",
+          "state": "unimplemented",
+          "notes": "Options / Computer Info sheets also nested.",
+          "store": "ARD user privilege bits",
+          "sources": [
+            "loctable:ARD_ACCESS_BUTTON",
+            "binary:ARDSheetController"
+          ]
+        },
+        {
+          "id": "remote-apple-events",
+          "label": "Remote Apple Events",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Loctable also says Remote Application Scripting. No crate path.",
+          "store": "eppc / Remote Apple Events daemon",
+          "sources": [
+            "loctable:Remote Application Scripting",
+            "binary:RemoteAppleEvents",
+            "Services_RemoteAppleEvent",
+            "Services_RemoteApplicationScripting"
+          ]
+        },
+        {
+          "id": "bluetooth-sharing",
+          "label": "Bluetooth Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Incoming/outgoing folder sections. Requires Bluetooth on.",
+          "store": "sharingd Bluetooth file exchange prefs",
+          "sources": [
+            "loctable:BlueToothService",
+            "Services/BluetoothSharing.swift",
+            "binary:BluetoothSharing"
+          ]
+        },
+        {
+          "id": "content-caching",
+          "label": "Content Caching",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Advanced peers/volume options nested. Hardware/network gated.",
+          "store": "AssetCache / Content Caching service",
+          "sources": [
+            "loctable:Content Caching",
+            "binary:ContentCaching",
+            "com.apple.systempreferences.sharing.contentcaching"
+          ]
+        },
+        {
+          "id": "internet-sharing",
+          "label": "Internet Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Can be controlled by Content Caching. Admin + network impact — probe carefully.",
+          "store": "InternetSharing / bootpd / NAT",
+          "sources": [
+            "loctable:Internet Sharing",
+            "binary:InternetSharing"
+          ]
+        },
+        {
+          "id": "dvd-cd-sharing",
+          "label": "DVD or CD Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Hardware-gated on machines without optical drive.",
+          "store": "ODS / optical disc sharingd",
+          "sources": [
+            "loctable:Optical Disc Sharing",
+            "binary:OpticalDiscSharing"
           ]
         },
         {
           "id": "service-toggle",
-          "label": "service-toggle",
-          "kind": "read",
+          "label": "Sharing service flips (admin gate)",
+          "kind": "action",
           "state": "identified",
-          "notes": "Sharing service flips need SFAuthorization system.preferences. Not shipped — would leave services on.",
-          "store": null,
+          "notes": "Meta wall: service flips need SFAuthorization. Crate apply_field returns unsupported. Do not ship flips that leave services on.",
+          "store": "per-service launchd + authorization",
           "sources": [
-            "crate"
+            "SFAuthorization system.preferences.sharing",
+            "PPSharingServiceRequiresAdmin"
           ]
         }
       ]

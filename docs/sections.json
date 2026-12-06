@@ -1224,13 +1224,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "done",
-      "pct": 100,
+      "status": "partial",
+      "pct": 5,
       "github": {
         "issue": 45,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 ssh GET; SET needs admin auth 2026-12-06",
+      "notes": "Inventory expanded 2026-12-06: Screen Sharing (VNC), File Sharing/SMB, Media Sharing, Printer/Scanner Sharing, Remote Login (SSH GET only), Remote Management, Remote Apple Events, Bluetooth Sharing, Content Caching, Internet Sharing, DVD/CD Sharing, Computer Name. Prior 2/2 verified stub was green-wash. Only remote-login-loaded GET is crate-backed; SET admin-gated.",
       "golden_gate_tracking": {
         "issue": 103,
         "milestone": "GG-09",
