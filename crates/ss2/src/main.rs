@@ -104,7 +104,7 @@ Usage:
   ss2 set vpn session:<name> on|off
   ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
-  ss2 set privacy analytics-share-siri|analytics-assistive-voice on|off
+  ss2 set privacy analytics-share-siri|analytics-assistive-voice|analytics-share-icloud on|off
   ss2 set privacy advertising-personalized on|off
   ss2 set privacy advertising-acknowledge-consent run
   ss2 set privacy apple-intelligence-report off|15-minutes|7-days
@@ -1455,6 +1455,14 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 status
                     .share_with_app_developers
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "analytics-share-icloud",
+                key,
+                status
+                    .share_icloud_analytics
                     .map(|on| if on { "on" } else { "off" })
                     .unwrap_or("unknown"),
             );

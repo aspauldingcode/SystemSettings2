@@ -631,3 +631,13 @@ Rewriting the whole container plist via the Rust `plist` crate (XML) produced
 non-Apple date fractions and wiped sibling keys; Safari relaunch reseeded ~85 keys.
 Delete After Use = `DeleteVerificationCodes` on `com.apple.onetimepasscodes` and
 `com.apple.MobileSMS` (async prefs).
+
+## Pages mobile + ShojiAqua Settings appexes (2026-12-06)
+
+Treemap `docs/index.html`: phones force List layout (full-width taps);
+Map/List toggle on desktop. Atlas mobile: one column, 52px feature rows.
+
+Ammonia: host `System Settings` was already on `libShojiAqua` blacklist, but
+ExtensionKit panes (`FamilySettings`, `AppleIDSettings`, …) still loaded MD3.
+Appended Settings appex exec names to that blacklist; quit+reopen Settings
+verified Passwords/Family appexes clean.

@@ -896,7 +896,10 @@ Preferences/Containers; `fs_usage` quiet on prefs. Appex strings name:
 - `iCloudAnalyticsEnabled` / `_iCloudAnalyticsEnabled`
 - onboarding id `com.apple.onboarding.analyticsicloud`
 
-Store is account/cloud-scoped (not DiagnosticMessagesHistory). Next: Ghidra /
-Frida on `SecurityPrivacyExtension` for `updateICloudAnalytics` → AA/CloudKit
-setter. Crate still withholds a public write for this fifth Analytics row.
+Proven store (2026-12-06): `Accounts4.sqlite` `ZACCOUNTPROPERTY`
+`com.apple.idms.config.privacy.icloud.data` NSKeyedArchive string `"0"`/`"1"`
+(owner = Apple ID account). Settings UI flip updates this key both ways.
+Crate **GET** `analytics-share-icloud` reads it. Local SQL UPDATE alone does
+**not** move Settings AX — `PrivacyAnalyticsService.updateICloudAnalytics` /
+AuthKit (`akaController`) IDMS write still required for SET.
 

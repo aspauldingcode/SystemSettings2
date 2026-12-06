@@ -4599,8 +4599,8 @@
           "label": "Analytics & Improvements",
           "kind": "toggle",
           "state": "partial",
-          "notes": "Four of five rows read/write with crate↔Settings proof. Fifth row Share iCloud Analytics (`iCloud_Analytics_Toggle`) AX-trapped 2026-12-06; appex `updateICloudAnalytics` / `iCloudAnalyticsEnabled` / onboarding `com.apple.onboarding.analyticsicloud` — no local plist trap yet (account-scoped).",
-          "store": "AutoSubmit (Share Mac Analytics), ThirdPartyDataSubmit (Share with App Developers); com.apple.assistant.support Siri Data Sharing Opt-In Status (1 on/2 off); com.apple.Accessibility AXSAudioDonationSiriImprovementEnabled (1/0)",
+          "notes": "Four rows R/W. Fifth Share iCloud Analytics GET via Accounts `com.apple.idms.config.privacy.icloud.data` (AX trap 2026-12-06). SET needs PrivacyAnalyticsService/IDMS — local SQL update does not refresh Settings AX.",
+          "store": "AutoSubmit/ThirdParty; Siri Data Sharing; AXSAudioDonation; Accounts com.apple.idms.config.privacy.icloud.data",
           "sources": [
             "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist",
             "helper:ss2-crread",

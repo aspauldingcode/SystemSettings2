@@ -121,9 +121,13 @@
       .metrics { grid-template-columns: repeat(2, 1fr); }
       .metric:nth-child(2) { border-right: 0; }
       .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-      .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-      .section-card, .section-card.wide, .section-card.xwide, .section-card.full { grid-column: span 2; }
-      .tiles { grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); }
+      .section-grid { grid-template-columns: 1fr; gap: 10px; }
+      .section-card, .section-card.wide, .section-card.xwide, .section-card.full { grid-column: span 1; }
+      .section-head { min-height: 48px; padding: 14px 12px; }
+      .section-title { font-size: 15px; }
+      .tiles { grid-template-columns: 1fr; gap: 6px; }
+      .feature-tile { min-height: 52px; padding: 12px 14px; touch-action: manipulation; }
+      .dialog-close { width: 44px; height: 44px; }
       .result-count { width: 100%; margin: 2px 0 0; }
       .legend-note { width: 100%; margin: 0; }
       .footnote { display: block; }

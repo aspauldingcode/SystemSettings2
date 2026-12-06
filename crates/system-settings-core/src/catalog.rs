@@ -1661,6 +1661,14 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "Analytics & Improvements",
+        "analytics-share-icloud",
+        "Share iCloud Analytics",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Apple Advertising",
         "advertising-personalized",
         "Personalized Ads",

@@ -1647,6 +1647,18 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Toggle,
         "",
     ));
+    fields.push(row(
+        "Analytics & Improvements",
+        "Share iCloud Analytics",
+        "analytics-share-icloud",
+        on_off(
+            status
+                .as_ref()
+                .and_then(|value| value.share_icloud_analytics),
+        ),
+        Kind::Fixed,
+        "GET from Apple Account idms privacy.icloud.data; SET needs IDMS.",
+    ));
     // Settings renders this switch only when ADTrackingTransparency says so;
     // on hosts where the consent model hides it, the footer is the whole row.
     let advertising_visible = status

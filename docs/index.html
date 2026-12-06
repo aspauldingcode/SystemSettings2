@@ -67,16 +67,21 @@
   main { position: relative; height: calc(100% - 96px); }
   #map { position: absolute; inset: 0; }
   #map.grid {
-    position: absolute; inset: 0; overflow: auto; padding: 3px;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    grid-auto-rows: 74px; gap: 3px; align-content: start;
+    position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+    padding: 8px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    grid-auto-rows: minmax(56px, auto); gap: 8px; align-content: start;
   }
-  #map.grid .tile { position: static !important; width: auto !important; height: auto !important; }
+  #map.grid .tile {
+    position: static !important; width: auto !important; height: auto !important;
+    min-height: 56px; padding: 10px 12px;
+  }
   .tile {
     position: absolute; border-radius: 4px; border: 1px solid #0b0d10;
     padding: 6px 7px; overflow: hidden; cursor: pointer; color: #f5f8fb;
     text-align: left; font: inherit; outline: none;
     transition: filter .12s ease, opacity .12s ease;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
   .tile:hover, .tile:focus-visible { filter: brightness(1.18); z-index: 2; }
   .tile.dim { opacity: .22; }
@@ -94,10 +99,15 @@
   }
   #panel.open { transform: translateX(0); }
   #panel header { padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--panel); display: block; }
-  #panel h2 { margin: 0 0 4px; font-size: 15px; }
-  #panel .meta { color: var(--muted); font-size: 11px; }
-  #panel .body { overflow: auto; padding: 12px 16px 24px; }
-  #panel .close { position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: #0e1217; color: var(--muted); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+  #panel h2 { margin: 0 0 4px; font-size: 15px; padding-right: 72px; }
+  #panel .meta { color: var(--muted); font-size: 11px; padding-right: 72px; }
+  #panel .body { overflow: auto; padding: 12px 16px 24px; -webkit-overflow-scrolling: touch; }
+  #panel .close {
+    position: absolute; top: 10px; right: 10px; border: 1px solid var(--line);
+    background: #0e1217; color: var(--muted); border-radius: 6px;
+    padding: 8px 12px; min-width: 44px; min-height: 44px; cursor: pointer;
+    font: inherit; font-size: 13px;
+  }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 14px; }
   .chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: 10px; color: var(--muted); }
   .chip b { color: var(--ink); }
@@ -118,11 +128,35 @@
   #status[hidden] { display: none; }
   #status.error { color: #f0b3b3; }
   @media (max-width: 760px) {
-    header { flex-wrap: wrap; gap: 10px; }
-    .stats { width: 100%; margin-left: 0; }
+    body { overflow: auto; }
+    header { flex-wrap: wrap; gap: 10px; padding: 12px; position: sticky; top: 0; z-index: 4; background: #0b0d10; }
+    .stats { width: 100%; margin-left: 0; flex-wrap: wrap; }
     .stats .stamp { display: none; }
-    input[type="search"] { width: 140px; }
+    .controls { width: 100%; flex-wrap: wrap; }
+    .tabs button { padding: 10px 14px; min-height: 44px; }
+    input[type="search"] { width: 100%; min-height: 44px; font-size: 16px; }
+    .tablink { min-height: 44px; display: inline-flex; align-items: center; }
+    #legend { flex-wrap: wrap; padding: 8px 12px; }
     #legend .note { display: none; }
+    main { height: calc(100dvh - 150px); min-height: 320px; }
+    /* Squarify leaves untappable crumbs on phones — force scrollable grid. */
+    #map.grid {
+      grid-template-columns: 1fr;
+      grid-auto-rows: minmax(52px, auto);
+      gap: 6px; padding: 10px;
+    }
+    #map.grid .tile {
+      min-height: 52px; border-radius: 10px; padding: 12px 14px;
+    }
+    #map.grid .tile .name { font-size: 15px; }
+    #map.grid .tile .sub { display: block; font-size: 12px; margin-top: 4px; }
+    #map.grid .tile.tiny .sub { display: block; }
+    #panel {
+      inset: 0; width: 100%; border-left: 0;
+      transform: translateY(100%);
+    }
+    #panel.open { transform: translateY(0); }
+    #panel .close { top: 12px; right: 12px; padding: 10px 16px; }
   }
   @media (max-width: 1180px) { .stats .stamp { display: none; } }
 </style>
@@ -135,8 +169,12 @@
       <button id="tab-sections" role="tab" aria-selected="true">Sections</button>
       <button id="tab-ps" role="tab" aria-selected="false">Privacy acceptance</button>
     </div>
+    <div class="tabs" role="tablist" aria-label="Map layout">
+      <button id="layout-map" type="button" aria-selected="true" title="Squarified treemap">Map</button>
+      <button id="layout-list" type="button" aria-selected="false" title="Tappable list/grid">List</button>
+    </div>
     <a class="tablink" href="atlas.html">Feature atlas ↗</a>
-    <input id="search" type="search" placeholder="Filter…" aria-label="Filter the map">
+    <input id="search" type="search" placeholder="Filter…" aria-label="Filter the map" enterkeyhint="search">
   </div>
   <div class="stats" id="stats"></div>
 </header>
@@ -181,12 +219,29 @@ const PS_COLORS = ["#7f1d1d", "#9a3412", "#a16207", "#166534"];
 
 let DATA = null;
 let VIEW = "sections";
+let LAYOUT = "auto"; // auto | map | list — auto uses list on narrow screens
 let SELECTED = null;
 let QUERY = "";
 
 const $ = (sel) => document.querySelector(sel);
 const map = $("#map");
 const panel = $("#panel");
+
+function preferListLayout() {
+  if (LAYOUT === "list") return true;
+  if (LAYOUT === "map") return false;
+  return window.matchMedia("(max-width: 760px)").matches;
+}
+
+function syncLayoutTabs() {
+  const list = preferListLayout();
+  $("#layout-map").setAttribute("aria-selected", String(!list && LAYOUT !== "list"));
+  $("#layout-list").setAttribute("aria-selected", String(list));
+  if (LAYOUT === "auto") {
+    $("#layout-map").setAttribute("aria-selected", String(!list));
+    $("#layout-list").setAttribute("aria-selected", String(list));
+  }
+}
 
 function colorFor(share) {
   for (const [min, color] of BUCKETS) if (share >= min) return color;
@@ -283,14 +338,18 @@ function psTiles() {
 
 function render() {
   map.innerHTML = "";
-  map.className = VIEW === "ps" ? "grid" : "";
+  const grid = VIEW === "ps" || preferListLayout();
+  map.className = grid ? "grid" : "";
+  syncLayoutTabs();
   if (!DATA) return;
   $("#stats").innerHTML =
     `<span><b>${DATA.totals.sections}</b> sections</span>` +
     `<span><b>${DATA.totals.features}</b> features</span>` +
     `<span><b>${DATA.totals.ps_ready}/${DATA.totals.ps_items}</b> PS ready</span>`;
   $("#legend-note").textContent = VIEW === "sections"
-    ? "Historical feature inventory; verified ≠ replacement readiness."
+    ? (grid
+      ? "List layout — every section is a full-width tap target."
+      : "Historical feature inventory; verified ≠ replacement readiness.")
     : "Privacy & Security acceptance: R/S/G from the README PS ledger.";
   $("#legend-states").style.display = VIEW === "sections" ? "flex" : "none";
   $("#legend-ps").style.display = VIEW === "sections" ? "none" : "flex";
@@ -298,12 +357,13 @@ function render() {
   const items = VIEW === "sections" ? sectionTiles() : psTiles();
   const filtered = items.map((item) => ({ ...item, dim: !matches(item.search) }));
   const box = map.getBoundingClientRect();
-  const grid = VIEW === "ps";
   const tiles = grid
     ? filtered.map((item) => ({ ...item, x: 0, y: 0, w: 200, h: 74 }))
-    : squarify(filtered, 0, 0, box.width, box.height);
+    : squarify(filtered, 0, 0, Math.max(box.width, 1), Math.max(box.height, 1));
   for (const tile of tiles) {
     if (!grid && (tile.w < 1 || tile.h < 1)) continue;
+    // Desktop treemap: skip crumbs smaller than a finger — use List for those.
+    if (!grid && (tile.w < 44 || tile.h < 36)) continue;
     const el = document.createElement("button");
     el.type = "button";
     el.className = "tile" + (!grid && (tile.w < 64 || tile.h < 44) ? " tiny" : "");
@@ -366,6 +426,8 @@ function closePanel() {
 
 $("#tab-sections").addEventListener("click", () => setView("sections"));
 $("#tab-ps").addEventListener("click", () => setView("ps"));
+$("#layout-map").addEventListener("click", () => setLayout("map"));
+$("#layout-list").addEventListener("click", () => setLayout("list"));
 $("#close").addEventListener("click", closePanel);
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") closePanel(); });
 $("#search").addEventListener("input", (event) => {
@@ -381,10 +443,19 @@ function setView(view) {
   render();
 }
 
+function setLayout(layout) {
+  LAYOUT = layout;
+  closePanel();
+  render();
+}
+
 let resizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(render, 80);
+});
+window.matchMedia("(max-width: 760px)").addEventListener("change", () => {
+  if (LAYOUT === "auto") render();
 });
 
 fetch("progress.json", { cache: "no-store" })

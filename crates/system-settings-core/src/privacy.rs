@@ -459,6 +459,8 @@ pub struct PrivacyStatus {
     /// Settings' "Improve Assistive Voice Features" (`AXSAudioDonation…`).
     pub improve_assistive_voice: Option<bool>,
     pub share_with_app_developers: Option<bool>,
+    /// Settings' "Share iCloud Analytics" (`iCloud_Analytics_Toggle`).
+    pub share_icloud_analytics: Option<bool>,
     /// Authoritative diagnostics flags from `CrashReporterSupport` (the same
     /// API Settings asks), including whether a profile locks AutoSubmit.
     pub diagnostics: Option<DiagnosticsStatus>,
@@ -950,6 +952,13 @@ const SIRI_OPTED_OUT: i32 = 2;
 const ACCESSIBILITY_APP: &str = "com.apple.Accessibility";
 const ASSISTIVE_VOICE_DONATION: &str = "AXSAudioDonationSiriImprovementEnabled";
 
+/// Share iCloud Analytics — Apple Account property (not DiagnosticMessagesHistory).
+/// Live trap 2026-12-06: Settings `iCloud_Analytics_Toggle` ↔ Accounts4.sqlite
+/// `ZACCOUNTPROPERTY` key `com.apple.idms.config.privacy.icloud.data` NSKeyedArchive
+/// string `"0"` / `"1"`. Appex: `PrivacyAnalyticsService` / `kICloudPrivacyKey`.
+const ACCOUNTS_DB: &str = "Library/Accounts/Accounts4.sqlite";
+const ICLOUD_ANALYTICS_KEY: &str = "com.apple.idms.config.privacy.icloud.data";
+
 /// Apple Intelligence Report "Report Duration" store.
 const APPLE_INTELLIGENCE_REPORT: &str = "com.apple.AppleIntelligenceReport";
 const REPORT_DURATION: &str = "reportDuration";
@@ -1366,6 +1375,55 @@ pub fn set_share_with_app_developers(on: bool) -> Result<()> {
     set_diag_history_flag("ThirdPartyDataSubmit", on)
 }
 
+fn accounts_db_path() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME")?;
+    Some(PathBuf::from(home).join(ACCOUNTS_DB))
+}
+
+fn parse_icloud_analytics_blob(bytes: &[u8]) -> Option<bool> {
+    let value = plist::Value::from_reader(std::io::Cursor::new(bytes)).ok()?;
+    let dict = value.as_dictionary()?;
+    let objects = dict.get("$objects")?.as_array()?;
+    // NSKeyedArchiver: $objects[0]=$null, $objects[1]=opt-in string "0"/"1".
+    let token = objects.get(1)?.as_string()?;
+    match token {
+        "1" | "true" | "YES" => Some(true),
+        "0" | "false" | "NO" => Some(false),
+        _ => None,
+    }
+}
+
+/// Share iCloud Analytics — Apple Account `idms.config.privacy.icloud.data`.
+pub fn share_icloud_analytics() -> Option<bool> {
+    let path = accounts_db_path()?;
+    let sql = format!(
+        "SELECT hex(ZVALUE) FROM ZACCOUNTPROPERTY WHERE ZKEY='{ICLOUD_ANALYTICS_KEY}' LIMIT 1;"
+    );
+    let hex = sqlite(&path, &sql).ok()?;
+    let hex = hex.trim();
+    if hex.is_empty() || hex.len() % 2 != 0 {
+        return None;
+    }
+    let mut bytes = Vec::with_capacity(hex.len() / 2);
+    let chars: Vec<char> = hex.chars().collect();
+    for pair in chars.chunks(2) {
+        let hi = pair[0].to_digit(16)?;
+        let lo = pair[1].to_digit(16)?;
+        bytes.push(((hi << 4) | lo) as u8);
+    }
+    parse_icloud_analytics_blob(&bytes)
+}
+
+pub fn set_share_icloud_analytics(_on: bool) -> Result<()> {
+    // Local Accounts4.sqlite mirrors Settings after a UI flip, but writing the
+    // blob alone leaves PrivacyAnalyticsService / IDMS (`akaController`) stale —
+    // Settings AX stayed off after a crate-only UPDATE (2026-12-06). Need the
+    // same Apple Account privacy update `updateICloudAnalytics` calls.
+    Err(Error::Unsupported(
+        "Share iCloud Analytics writes need Apple Account IDMS update (GET works)",
+    ))
+}
+
 /// `LocationAccessRecordsAge` is the retention window written by
 /// `CLLocationAccessRecorder`; `0` is the shipped default.
 pub fn location_access_days() -> Option<i64> {
@@ -1665,6 +1723,7 @@ pub fn get() -> Result<PrivacyStatus> {
             .as_ref()
             .and_then(|value| value.third_party)
             .or_else(share_with_app_developers),
+        share_icloud_analytics: share_icloud_analytics(),
         diagnostics,
         location_access_days: location_access_days(),
         location_enabled: crate::location::global_enabled(),
@@ -2157,6 +2216,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "analytics-share-developers" => {
             set_share_with_app_developers(matches!(next, "on" | "allow" | "1" | "true"))
         }
+        "analytics-share-icloud" => set_share_icloud_analytics(parse_on_off(next)?),
         "location-access-report" => {
             // A read-only category until the recorder write path is proven.
             let days = next
@@ -2484,6 +2544,7 @@ mod tests {
             share_siri_analytics: None,
             improve_assistive_voice: None,
             share_with_app_developers: None,
+            share_icloud_analytics: None,
             diagnostics: None,
             location_access_days: None,
             location_enabled: None,
