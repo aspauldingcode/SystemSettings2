@@ -616,7 +616,8 @@ is relaunched. This is UI refresh behavior, not a second store.
 ### Apple Intelligence Report store (2026-12-04)
 
 The pane has no on/off switch. Its only control is a **Report Duration**
-popup (`15 minutes`, `7 days`, `Off`) plus the read-only **Export Activity**
+popup (`15 minutes`, `7 days`, `Off`) plus **Export Activity**
+(ledger state `unimplemented` — separate feature card, not green)
 button. The popup writes a local user preference:
 
 | Piece | Store | Shape |

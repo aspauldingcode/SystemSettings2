@@ -79,11 +79,13 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 461,
+    "features": 465,
     "states": {
-      "verified": 403,
-      "partial": 8,
+      "verified": 399,
+      "partial": 10,
       "catalogued": 3,
+      "unimplemented": 4,
+      "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 7,
@@ -564,12 +566,14 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 101,
+      "feature_count": 102,
       "counts": {
-        "verified": 101
+        "verified": 99,
+        "unimplemented": 1,
+        "unsupported": 2
       },
-      "reversed_count": 101,
-      "reversed_share": 1.0,
+      "reversed_count": 99,
+      "reversed_share": 0.971,
       "features": [
         {
           "id": "power",
@@ -1573,10 +1577,22 @@
           "label": "OK",
           "kind": "action",
           "state": "verified",
-          "notes": "Personal/open submit is join_network, already verified. Enterprise identity/certificate association remains a separate identified gap.",
+          "notes": "Personal/open submit is join_network (proven). Enterprise identity/certificate association is sibling card other-network-enterprise.",
           "store": "CoreWiFi/WiFiAgent associate XPC",
           "sources": [
             "ax:Add a Wi-Fi Network Profile/OK",
+            "binary:_showOtherNetworkAlert"
+          ]
+        },
+        {
+          "id": "other-network-enterprise",
+          "label": "Other… · Enterprise identity / certificate",
+          "kind": "action",
+          "state": "unimplemented",
+          "notes": "Not crate-wired. Personal/open Other… OK is sibling verified feature other-network-submit.",
+          "store": "CoreWiFi enterprise EAP / identity association",
+          "sources": [
+            "ax:Add a Wi-Fi Network Profile",
             "binary:_showOtherNetworkAlert"
           ]
         },
@@ -1703,8 +1719,8 @@
           "id": "wifi-6e-mode",
           "label": "Wi-Fi 6E mode",
           "kind": "toggle",
-          "state": "verified",
-          "notes": "Host-absent like managed-profile. Appex has Localizable-6E.loctable; live Settings AX has no 6E control (BCM_4378 / not 6E). Crate get=`absent`; set of on is Unsupported. Both sides hide the control.",
+          "state": "unsupported",
+          "notes": "Host-absent. Appex has Localizable-6E.loctable; live Settings AX has no 6E control (BCM_4378 / not 6E). Crate get=`absent`; set on returns unsupported. Both sides hide — not a green verified control.",
           "store": "known-network/CoreWiFi profile; exact field pending 6E-capable UI",
           "sources": [
             "Localizable-6E.loctable",
@@ -1726,8 +1742,8 @@
           "id": "lockdown-join-confirmation",
           "label": "Lockdown Mode join confirmation",
           "kind": "sheet",
-          "state": "verified",
-          "notes": "Host-absent like managed-profile. `DidSeeLockdownMode=0`; Settings AX has no LOCKDOWN_JOIN_* sheet. Crate get=`absent`; enabling the sheet is Unsupported. Both sides hide the flow.",
+          "state": "unsupported",
+          "notes": "Host-absent. `DidSeeLockdownMode=0`; Settings AX has no LOCKDOWN_JOIN_* sheet. Crate get=`absent`; enabling the sheet returns unsupported. Both sides hide — not a green verified control.",
           "store": "Lockdown Mode policy + association request",
           "sources": [
             "loctable:LOCKDOWN_JOIN_* alert titles/messages"
@@ -2447,7 +2463,8 @@
       },
       "feature_count": 16,
       "counts": {
-        "verified": 16
+        "verified": 15,
+        "partial": 1
       },
       "reversed_count": 16,
       "reversed_share": 1.0,
@@ -2543,8 +2560,8 @@
           "id": "hosted-autofill",
           "label": "AutoFill & Passwords",
           "kind": "nav",
-          "state": "verified",
-          "notes": "27.2.1 live AX: AutoFill & Passwords row 6/14; Info.plist hosted_bundles includes Passwords. Deep-link `x-apple.systempreferences:com.apple.Passwords-Settings.extension` opens Passwords pane (2026-12-05). Child section `passwords` already pct 100. Conditional visibility across account/MDM states still open (GG-65).",
+          "state": "partial",
+          "notes": "27.2.1 live AX: AutoFill & Passwords row 6/14; Info.plist hosted_bundles includes Passwords. Deep-link opens Passwords pane (2026-12-05). Child section `passwords` already pct 100. Conditional visibility across account/MDM states (GG-65) still open — keep partial until that gap closes.",
           "store": "com.apple.Passwords-Settings.extension",
           "sources": [
             "ax",
@@ -4493,14 +4510,15 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 24,
+      "feature_count": 27,
       "counts": {
-        "verified": 13,
-        "partial": 5,
-        "read": 6
+        "verified": 12,
+        "partial": 6,
+        "read": 6,
+        "unimplemented": 3
       },
       "reversed_count": 24,
-      "reversed_share": 1.0,
+      "reversed_share": 0.889,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4628,13 +4646,35 @@
           "id": "apple-advertising",
           "label": "Apple Advertising",
           "kind": "toggle",
-          "state": "verified",
-          "notes": "Store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Live Settings 2026-12-05: Apple Advertising pane shows Personalized Ads checkbox after ack. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About/View Ad Targeting Information sheets still open.",
+          "state": "partial",
+          "notes": "Personalized Ads toggle: store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About Apple Advertising / View Ad Targeting Information sheets are unimplemented (see sibling features) — pane is not fully green.",
           "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
           "sources": [
             "store:com.apple.AdLib",
             "helper:ss2-adread",
             "LimitAdTracking:ADTrackingTransparency"
+          ]
+        },
+        {
+          "id": "apple-advertising-about",
+          "label": "Apple Advertising · About…",
+          "kind": "action",
+          "state": "unimplemented",
+          "notes": "Settings sheet only. Not in crate/ss2/Slint.",
+          "store": "informational sheet (no crate apply)",
+          "sources": [
+            "ax:About Apple Advertising"
+          ]
+        },
+        {
+          "id": "apple-advertising-ad-targeting",
+          "label": "Apple Advertising · View Ad Targeting Information…",
+          "kind": "action",
+          "state": "unimplemented",
+          "notes": "Settings sheet only. Not in crate/ss2/Slint.",
+          "store": "informational sheet (no crate apply)",
+          "sources": [
+            "ax:View Ad Targeting Information"
           ]
         },
         {
@@ -4651,14 +4691,26 @@
         },
         {
           "id": "apple-intelligence-report",
-          "label": "Apple Intelligence Report",
+          "label": "Apple Intelligence Report · Report Duration",
           "kind": "select",
           "state": "verified",
-          "notes": "Crate read/write, ss2 token and Slint cycle row. Crate->Settings proven for off and 7 days; Settings->crate: Off sheet + 15-minute write + upward 15m->7d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Export Activity remains a handoff surface (unimplemented). Restored 15-minutes.",
+          "notes": "Duration popup only. Crate/ss2/Slint tokens off|15-minutes|7-days. Crate→Settings off/7-days; Settings→crate Off sheet + 15m + upward 15m→7d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Sibling card apple-intelligence-report-export covers Export Activity — this card is not the whole Apple Intelligence Report pane.",
           "store": "reportDuration seconds (0 off, 900 15 minutes, 604800 7 days)",
           "sources": [
             "store:com.apple.AppleIntelligenceReport",
             "cli:ss2 set privacy apple-intelligence-report"
+          ]
+        },
+        {
+          "id": "apple-intelligence-report-export",
+          "label": "Apple Intelligence Report · Export Activity",
+          "kind": "action",
+          "state": "unimplemented",
+          "notes": "Settings pane button next to Report Duration. Not wired in system-settings-core / ss2 / Slint. Must stay unimplemented (red) until export path is trapped and clients sync. Duration popup is the sibling verified feature.",
+          "store": "export / handoff surface (no crate apply)",
+          "sources": [
+            "ax:Export Activity",
+            "framework:AppleIntelligenceReporting"
           ]
         },
         {

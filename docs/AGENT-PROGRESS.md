@@ -100,7 +100,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Appearance `accessibility-settings-link` nav handoff → verified (Seeing_Display)
 - [x] Wallpaper Screen Saver… / Clock Appearance… nav → verified (child stores already trapped in wallpaper.md)
 - [x] sleep-timing-warning predicate live both ways (idleTime 1200 hide / 7200 show; restore 1200); Lock Screen Settings CTA = inline StaticText (partial)
-- [x] AI Report upward 15m→7d: commit on **Go Back** (604800); feature → verified; restored 15-minutes
+- [x] AI Report upward 15m→7d: commit on **Go Back** (604800); **Report Duration** verified; **Export Activity** split as `unimplemented` (red) — never green-wash pane
+- [x] Ledger honesty: treemap refuses `verified` notes that admit unfinished work; Advertising About sheets + Wi-Fi enterprise gaps split out
 - [x] Location Access Report: Age=0; row absent on Privacy root; Age plist write alone no-ops UI; CHANGE_* alert on LocationAccessReportModel
 - [x] `ss2-locaccess` + crate/ss2/Slint `off`/`7-days` wired; GET Age ok; SET AMFI 137 (empty-sign times out)
 - [x] RE error log: appex deaths → `Extension process \`…\` exited.` (`scripts/ss2-watch-pid.sh` / `ss2-frida-attach.py`; Privacy **69188**/**3930** backfilled)

@@ -139,8 +139,26 @@
         "LimitAdTracking:ADTrackingTransparency"
       ],
       "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
-      "state": "verified",
-      "notes": "Store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Live Settings 2026-12-05: Apple Advertising pane shows Personalized Ads checkbox after ack. Crate on/off \u2194 ss2-adread proven; baseline personalized=off. About/View Ad Targeting Information sheets still open."
+      "state": "partial",
+      "notes": "Personalized Ads toggle: store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About Apple Advertising / View Ad Targeting Information sheets are unimplemented (see sibling features) — pane is not fully green."
+    },
+    {
+      "id": "apple-advertising-about",
+      "label": "Apple Advertising · About…",
+      "kind": "action",
+      "sources": ["ax:About Apple Advertising"],
+      "store": "informational sheet (no crate apply)",
+      "state": "unimplemented",
+      "notes": "Settings sheet only. Not in crate/ss2/Slint."
+    },
+    {
+      "id": "apple-advertising-ad-targeting",
+      "label": "Apple Advertising · View Ad Targeting Information…",
+      "kind": "action",
+      "sources": ["ax:View Ad Targeting Information"],
+      "store": "informational sheet (no crate apply)",
+      "state": "unimplemented",
+      "notes": "Settings sheet only. Not in crate/ss2/Slint."
     },
     {
       "id": "advertising-toggle-visibility",
@@ -156,7 +174,7 @@
     },
     {
       "id": "apple-intelligence-report",
-      "label": "Apple Intelligence Report",
+      "label": "Apple Intelligence Report · Report Duration",
       "kind": "select",
       "sources": [
         "store:com.apple.AppleIntelligenceReport",
@@ -164,7 +182,19 @@
       ],
       "store": "reportDuration seconds (0 off, 900 15 minutes, 604800 7 days)",
       "state": "verified",
-      "notes": "Crate read/write, ss2 token and Slint cycle row. Crate->Settings proven for off and 7 days; Settings->crate: Off sheet + 15-minute write + upward 15m->7d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Export Activity remains a handoff surface (unimplemented). Restored 15-minutes."
+      "notes": "Duration popup only. Crate/ss2/Slint tokens off|15-minutes|7-days. Crate→Settings off/7-days; Settings→crate Off sheet + 15m + upward 15m→7d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Sibling card apple-intelligence-report-export covers Export Activity — this card is not the whole Apple Intelligence Report pane."
+    },
+    {
+      "id": "apple-intelligence-report-export",
+      "label": "Apple Intelligence Report · Export Activity",
+      "kind": "action",
+      "sources": [
+        "ax:Export Activity",
+        "framework:AppleIntelligenceReporting"
+      ],
+      "store": "export / handoff surface (no crate apply)",
+      "state": "unimplemented",
+      "notes": "Settings pane button next to Report Duration. Not wired in system-settings-core / ss2 / Slint. Must stay unimplemented (red) until export path is trapped and clients sync. Duration popup is the sibling verified feature."
     },
     {
       "id": "location-access-report",

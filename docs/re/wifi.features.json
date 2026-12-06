@@ -836,7 +836,16 @@
       "sources": ["ax:Add a Wi-Fi Network Profile/OK", "binary:_showOtherNetworkAlert"],
       "store": "CoreWiFi/WiFiAgent associate XPC",
       "state": "verified",
-      "notes": "Personal/open submit is join_network, already verified. Enterprise identity/certificate association remains a separate identified gap."
+      "notes": "Personal/open submit is join_network (proven). Enterprise identity/certificate association is sibling card other-network-enterprise."
+    },
+    {
+      "id": "other-network-enterprise",
+      "label": "Other… · Enterprise identity / certificate",
+      "kind": "action",
+      "sources": ["ax:Add a Wi-Fi Network Profile", "binary:_showOtherNetworkAlert"],
+      "store": "CoreWiFi enterprise EAP / identity association",
+      "state": "unimplemented",
+      "notes": "Not crate-wired. Personal/open Other… OK is sibling verified feature other-network-submit."
     },
     {
       "id": "advanced",
@@ -936,8 +945,8 @@
       "kind": "toggle",
       "sources": ["Localizable-6E.loctable", "binary:Saving 6e mode=%d for network"],
       "store": "known-network/CoreWiFi profile; exact field pending 6E-capable UI",
-      "state": "verified",
-      "notes": "Host-absent like managed-profile. Appex has Localizable-6E.loctable; live Settings AX has no 6E control (BCM_4378 / not 6E). Crate get=`absent`; set of on is Unsupported. Both sides hide the control."
+      "state": "unsupported",
+      "notes": "Host-absent. Appex has Localizable-6E.loctable; live Settings AX has no 6E control (BCM_4378 / not 6E). Crate get=`absent`; set on returns unsupported. Both sides hide — not a green verified control."
     },
     {
       "id": "managed-profile-indicator",
@@ -954,8 +963,8 @@
       "kind": "sheet",
       "sources": ["loctable:LOCKDOWN_JOIN_* alert titles/messages"],
       "store": "Lockdown Mode policy + association request",
-      "state": "verified",
-      "notes": "Host-absent like managed-profile. `DidSeeLockdownMode=0`; Settings AX has no LOCKDOWN_JOIN_* sheet. Crate get=`absent`; enabling the sheet is Unsupported. Both sides hide the flow."
+      "state": "unsupported",
+      "notes": "Host-absent. `DidSeeLockdownMode=0`; Settings AX has no LOCKDOWN_JOIN_* sheet. Crate get=`absent`; enabling the sheet returns unsupported. Both sides hide — not a green verified control."
     }
   ]
 }

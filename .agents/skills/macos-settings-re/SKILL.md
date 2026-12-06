@@ -165,6 +165,14 @@ done
 Re-resolve appex pid after Settings relaunch. First Frida attach can
 recycle the extension.
 
+## Ledger honesty (Pages / treemap)
+
+`state=verified` = **whole** Settings control done. Never bury
+“Export Activity remains unimplemented” (or any sibling gap) under a green
+card. Split a sibling feature with `state=unimplemented` (red) or demote the
+parent to `partial`. `scripts/treemap_data.py` **fails the build** if verified
+notes still admit unfinished work. Atlas legend shows unimplemented explicitly.
+
 ## What works best (use this ranking)
 
 1. Loctable / AX English first. Do not invent copy.

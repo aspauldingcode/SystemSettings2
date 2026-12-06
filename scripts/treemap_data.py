@@ -46,7 +46,26 @@ STATE_ORDER = [
     "identified",
     "observed",
     "unsupported",
+    "unimplemented",
 ]
+
+# A feature marked verified must not still admit open work in notes.
+# Split sibling features (or demote to partial/unimplemented) instead of
+# burying "Export Activity remains unimplemented" under a green card.
+VERIFIED_FORBIDDEN_NOTE = re.compile(
+    r"unimplement|"
+    r"handoff surface|"
+    r"remains (a |an )?(open|unimplemented|handoff)|"
+    r"still open|"
+    r"not yet (proven|implemented|wired)|"
+    r"never claim|"
+    r"AMFI blocks claim|"
+    r"no crate|"
+    r"not (in|wired in) crate|"
+    r"SET.*timed? out|"
+    r"write.*unsupported",
+    re.I,
+)
 
 
 def load_json(path: Path):
@@ -83,6 +102,27 @@ def parse_ps(readme: str) -> list[dict]:
             }
         )
     return items
+
+
+def ledger_honesty_errors(path: Path, features: list[dict]) -> list[str]:
+    """Fail closed: verified + gap language in notes = deceptive green tile."""
+    errors: list[str] = []
+    for feature in features:
+        state = str(feature.get("state", "unknown")).lower()
+        notes = str(feature.get("notes", ""))
+        fid = feature.get("id", "?")
+        if state == "verified" and VERIFIED_FORBIDDEN_NOTE.search(notes):
+            errors.append(
+                f"{path.relative_to(ROOT)} feature `{fid}` is state=verified "
+                f"but notes still admit unfinished work — demote to partial/"
+                f"unimplemented or split a sibling feature"
+            )
+        if state == "verified" and "unimplemented" in notes.lower():
+            errors.append(
+                f"{path.relative_to(ROOT)} feature `{fid}` says unimplemented "
+                f"while verified"
+            )
+    return errors
 
 
 def section_payload(section: dict) -> dict:
@@ -165,10 +205,25 @@ def build() -> dict:
     }
 
 
+def collect_honesty_errors() -> list[str]:
+    errors: list[str] = []
+    for path in sorted((DOCS / "re").glob("*.features.json")):
+        data = load_json(path)
+        errors.extend(ledger_honesty_errors(path, data.get("features", [])))
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+
+    honesty = collect_honesty_errors()
+    if honesty:
+        print("ledger honesty failed (verified must not hide unfinished work):", file=sys.stderr)
+        for err in honesty:
+            print(f"  - {err}", file=sys.stderr)
+        return 2
 
     payload = build()
     text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

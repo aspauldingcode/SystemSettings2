@@ -80,8 +80,8 @@
       "kind": "nav",
       "sources": ["ax", "GeneralSettings.appex strings", "Golden Gate Info.plist hosted_bundles"],
       "store": "com.apple.Passwords-Settings.extension",
-      "state": "verified",
-      "notes": "27.2.1 live AX: AutoFill & Passwords row 6/14; Info.plist hosted_bundles includes Passwords. Deep-link `x-apple.systempreferences:com.apple.Passwords-Settings.extension` opens Passwords pane (2026-12-05). Child section `passwords` already pct 100. Conditional visibility across account/MDM states still open (GG-65)."
+      "state": "partial",
+      "notes": "27.2.1 live AX: AutoFill & Passwords row 6/14; Info.plist hosted_bundles includes Passwords. Deep-link opens Passwords pane (2026-12-05). Child section `passwords` already pct 100. Conditional visibility across account/MDM states (GG-65) still open — keep partial until that gap closes."
     },
     {
       "id": "hosted-date-time",

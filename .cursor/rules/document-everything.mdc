@@ -13,6 +13,7 @@ finds it without this chat.
 | Store trap / new key | `docs/re/<section>.md` + `docs/re/<section>.features.json` |
 | Method / wall / workaround | `.agents/skills/macos-settings-re/SKILL.md` (+ `LEARNINGS.md` if essay) |
 | Progress checkpoint | `docs/AGENT-PROGRESS.md` + README / treemap ledgers when status changes |
+| Partial pane | Split sibling features: finished control `verified`, leftover actions `unimplemented` (red). Never bury “remains unimplemented” under a green card — `treemap_data.py` fails honesty check |
 | Host-only secret path | `passwd.file` (gitignored) — never in docs |
 | 27.2 / Golden Gate delta | Note build (`26B131`) and Tahoe vs Golden Gate difference |
 

@@ -23,9 +23,12 @@ description: >
 | Claim | Means |
 | --- | --- |
 | `sections.json` pct 100 | Sidebar inventory only |
-| features `verified` | Inject/trap + crate + both-way + clients sync |
-| features `identified` / `partial` / `read` | Not done — continue RE |
+| features `verified` | **Whole** Settings control done: inject/trap + crate + both-way + clients sync. **Forbidden** to leave sibling actions (Export Activity, About sheets, …) unfinished inside the same green card |
+| features `unimplemented` | Explicit gap tile (red). Prefer split sibling cards over burying “remains unimplemented” in verified notes |
+| features `partial` / `read` / `identified` | Not done — continue RE |
 | Golden Gate open | New 27.2 controls or re-verify required |
+
+`scripts/treemap_data.py` **fails** when `state=verified` notes still admit unfinished work (`unimplemented`, handoff surface, still open, …). Split or demote — never green-wash.
 
 ## Output
 

@@ -58,6 +58,7 @@
     .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
     .swatch.verified { background: var(--green); }
     .swatch.partial { background: var(--amber); }
+    .swatch.unimplemented { background: #9f1239; }
     .swatch.in-progress { background: var(--blue); }
     .swatch.unknown { background: #737782; }
     .legend-note { color: var(--dim); margin-left: auto; }
@@ -83,6 +84,7 @@
     .tone-partial, .tone-read, .tone-observed { --tone: var(--amber); }
     .tone-crate, .tone-implemented, .tone-slint, .tone-trapped { --tone: var(--blue); }
     .tone-identified { --tone: var(--violet); }
+    .tone-unsupported, .tone-unimplemented { --tone: #9f1239; }
     .tone-catalogued, .tone-unknown { --tone: #838792; }
     .section-card[hidden] { display: none; }
     .empty { color: var(--muted); border: 1px dashed var(--line); padding: 28px; text-align: center; border-radius: var(--radius); font-size: 13px; grid-column: 1/-1; }
@@ -169,8 +171,9 @@
       <span class="result-count" id="resultCount" aria-live="polite">Loading source ledgers…</span>
     </section>
     <div class="legend" aria-label="Historical state legend">
-      <span class="legend-item"><i class="swatch verified"></i>Verified (historical)</span>
+      <span class="legend-item"><i class="swatch verified"></i>Verified (whole control done)</span>
       <span class="legend-item"><i class="swatch partial"></i>Partial / read / observed</span>
+      <span class="legend-item"><i class="swatch unimplemented"></i>Unimplemented (explicit gap)</span>
       <span class="legend-item"><i class="swatch in-progress"></i>Crate / Slint / implemented</span>
       <span class="legend-item"><i class="swatch unknown"></i>Identified / catalogued</span>
       <span class="legend-note">Tile area = tracked controls, not effort or completion.</span>
@@ -197,7 +200,7 @@
       const escapeHtml = value => safe(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
       const stateName = state => safe(state || "unknown").toLowerCase();
       const classForState = state => `tone-${slug(stateName(state))}`;
-      const toneForState = state => ({verified:"var(--green)",partial:"var(--amber)",read:"var(--amber)",observed:"var(--amber)",crate:"var(--blue)",implemented:"var(--blue)",slint:"var(--blue)",trapped:"var(--blue)",identified:"var(--violet)",catalogued:"#838792"}[stateName(state)] || "#838792");
+      const toneForState = state => ({verified:"var(--green)",partial:"var(--amber)",read:"var(--amber)",observed:"var(--amber)",crate:"var(--blue)",implemented:"var(--blue)",slint:"var(--blue)",trapped:"var(--blue)",identified:"var(--violet)",unsupported:"#9f1239",unimplemented:"#9f1239",catalogued:"#838792"}[stateName(state)] || "#838792");
       const showText = (value, fallback="Not recorded in this ledger.") => value ? safe(value) : fallback;
       let sections = [];
       let roadmap = null;
