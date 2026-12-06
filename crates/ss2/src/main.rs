@@ -1385,6 +1385,16 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             );
             print_one("gatekeeper-source", key, &status.gatekeeper_source);
             print_one(
+                "analytics-managed",
+                key,
+                status
+                    .diagnostics
+                    .as_ref()
+                    .and_then(|value| value.locked)
+                    .map(|on| if on { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
                 "analytics-share-mac",
                 key,
                 status

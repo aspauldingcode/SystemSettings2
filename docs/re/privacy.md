@@ -379,7 +379,7 @@ locations, not yet two-way Settings proofs.
 
 | Category | Store | Key / value | Crate |
 | --- | --- | --- | --- |
-| Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist`; `com.apple.assistant.support`; `com.apple.Accessibility` | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); `Siri Data Sharing Opt-In Status` (`1` on, `2` off); `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`) | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers`, `share_siri_analytics` / `set_share_siri_analytics`, `improve_assistive_voice` / `set_improve_assistive_voice` |
+| Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist`; `com.apple.assistant.support`; `com.apple.Accessibility`; `CrashReporterSupport.framework` read API | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); `Siri Data Sharing Opt-In Status` (`1` on, `2` off); `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`); `CRIsAutoSubmitEnabled`, `CRIsThirdPartyApplicationDataSubmissionEnabled`, `CRAutoSubmitPreferenceIsLocked` | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers`, `share_siri_analytics` / `set_share_siri_analytics`, `improve_assistive_voice` / `set_improve_assistive_voice`; `privacy::DiagnosticsStatus` (`ss2-crread`) |
 | Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`); `ADTrackingTransparency` adds `shouldShowPersonalizedAdsToggle` and the switch/reason flags | `privacy::personalized_ads` / `set_personalized_ads`; `privacy::AdvertisingStatus` (`ss2-adread`) |
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
@@ -451,6 +451,28 @@ build; end users approve extensions in **General → Login Items & Extensions**
 (the pane the `systemextensionsctl` header also points at). That is why PS-34 is
 a read/inventory surface here and the interactive approval UI belongs to the
 Login Items & Extensions section.
+
+### Diagnostics read API parity (2026-12-05)
+
+The plist is the store, but Settings and the daemon read through
+`CrashReporterSupport.framework`. A read-only `ss2-crread` helper calls the
+exported functions:
+
+| Symbol | Host | Meaning |
+| --- | --- | --- |
+| `CRIsAutoSubmitEnabled` | on | Authoritative Share Mac Analytics value. |
+| `CRIsThirdPartyApplicationDataSubmissionEnabled` | on | Authoritative Share with App Developers value. |
+| `CRAutoSubmitPreferenceIsLocked` | off | A profile/MDM locks the AutoSubmit choice. |
+| `CRSetIsAutoSubmitEnabled` | **not exported** (`dlsym` null) | Not callable on this OS. |
+
+A crate write round-trip proves the plist is the same store the API reads:
+`ss2 set privacy analytics-share-mac off` changed `AutoSubmit` to `0` and
+`CRIsAutoSubmitEnabled` immediately returned off; restoring on returned it to
+on. `privacy::DiagnosticsStatus` prefers those authoritative values for
+`share_mac_analytics` / `share_with_app_developers`, and `ss2 get privacy
+analytics-managed` reports the profile lock; the Slint Share Mac Analytics hint
+says the switch is managed when the flag is on. Share iCloud Analytics stays
+account-scoped.
 
 ### Analytics & Improvements store (2026-12-03)
 

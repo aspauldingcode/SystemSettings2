@@ -457,6 +457,9 @@ pub struct PrivacyStatus {
     /// Settings' "Improve Assistive Voice Features" (`AXSAudioDonation…`).
     pub improve_assistive_voice: Option<bool>,
     pub share_with_app_developers: Option<bool>,
+    /// Authoritative diagnostics flags from `CrashReporterSupport` (the same
+    /// API Settings asks), including whether a profile locks AutoSubmit.
+    pub diagnostics: Option<DiagnosticsStatus>,
     pub location_access_days: Option<i64>,
     /// Master Location Services switch (`locationd`, not TCC).
     pub location_enabled: Option<bool>,
@@ -541,6 +544,62 @@ impl PreferencesLock {
     /// Every readable right shares one unlock for the login session.
     pub fn all_shared(&self) -> bool {
         self.checked > 0 && self.shared == self.checked
+    }
+}
+
+/// Authoritative diagnostics-submission state from `CrashReporterSupport`.
+///
+/// The plist is the store, but these functions are what Settings and the
+/// daemon read. `locked` is the managed/configuration-profile gate.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DiagnosticsStatus {
+    pub auto_submit: Option<bool>,
+    pub third_party: Option<bool>,
+    pub locked: Option<bool>,
+}
+
+impl DiagnosticsStatus {
+    pub fn read() -> Option<Self> {
+        let helper = crate::user_store::sidecar_helper(
+            "SS2_CRREAD_HELPER",
+            option_env!("SS2_CRREAD_HELPER"),
+            "ss2-crread",
+        )?;
+        let text = output(helper.to_str()?, &[])?;
+        Self::from_text(&text)
+    }
+
+    fn from_text(text: &str) -> Option<Self> {
+        let mut auto_submit = None;
+        let mut third_party = None;
+        let mut locked = None;
+        let mut seen = false;
+        for line in text.lines() {
+            let Some((key, value)) = line.trim().split_once('=') else {
+                continue;
+            };
+            let flag = parse_flag(value);
+            match key {
+                "auto-submit" => {
+                    auto_submit = flag;
+                    seen = true;
+                }
+                "third-party" => {
+                    third_party = flag;
+                    seen = true;
+                }
+                "locked" => {
+                    locked = flag;
+                    seen = true;
+                }
+                _ => {}
+            }
+        }
+        seen.then_some(Self {
+            auto_submit,
+            third_party,
+            locked,
+        })
     }
 }
 
@@ -1407,6 +1466,7 @@ pub fn get() -> Result<PrivacyStatus> {
     let system_grants = load_db(Path::new(SYSTEM_TCC), "system");
     let filevault_detail = FileVaultStatus::read();
     let lockdown_detail = LockdownStatus::read();
+    let diagnostics = DiagnosticsStatus::read();
     Ok(PrivacyStatus {
         user_grants,
         system_grants,
@@ -1421,10 +1481,17 @@ pub fn get() -> Result<PrivacyStatus> {
             .unwrap_or_else(lockdown_on),
         lockdown_detail,
         personalized_ads: personalized_ads(),
-        share_mac_analytics: share_mac_analytics(),
+        share_mac_analytics: diagnostics
+            .as_ref()
+            .and_then(|value| value.auto_submit)
+            .or_else(share_mac_analytics),
         share_siri_analytics: share_siri_analytics(),
         improve_assistive_voice: improve_assistive_voice(),
-        share_with_app_developers: share_with_app_developers(),
+        share_with_app_developers: diagnostics
+            .as_ref()
+            .and_then(|value| value.third_party)
+            .or_else(share_with_app_developers),
+        diagnostics,
         location_access_days: location_access_days(),
         location_enabled: crate::location::global_enabled(),
         location_clients: crate::location::clients().unwrap_or_default(),
@@ -1942,8 +2009,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        parse_request_url, resolve_client, resolve_service, AdvertisingStatus, FileVaultStatus,
-        LockdownStatus, ReportDuration, SensitiveContentStatus,
+        parse_request_url, resolve_client, resolve_service, AdvertisingStatus,
+        DiagnosticsStatus, FileVaultStatus, LockdownStatus, ReportDuration,
+        SensitiveContentStatus,
     };
 
     #[test]
@@ -2078,6 +2146,24 @@ mod tests {
     }
 
     #[test]
+    fn diagnostics_model_text_is_parsed() {
+        let status = DiagnosticsStatus::from_text(
+            "auto-submit=on\nthird-party=off\nlocked=off\n",
+        )
+        .expect("status");
+        assert_eq!(status.auto_submit, Some(true));
+        assert_eq!(status.third_party, Some(false));
+        assert_eq!(status.locked, Some(false));
+
+        let unavailable = DiagnosticsStatus::from_text(
+            "auto-submit=unavailable\nthird-party=unavailable\nlocked=unavailable\n",
+        )
+        .expect("status");
+        assert_eq!(unavailable.auto_submit, None);
+        assert!(!DiagnosticsStatus::from_text("").is_some());
+    }
+
+    #[test]
     fn lockdown_model_text_is_parsed() {
         let off = LockdownStatus::from_text(
             "enabled=off\nenabled-in-account=off\nthreat-notification-date=none\n\
@@ -2191,6 +2277,7 @@ mod tests {
             share_siri_analytics: None,
             improve_assistive_voice: None,
             share_with_app_developers: None,
+            diagnostics: None,
             location_access_days: None,
             location_enabled: None,
             location_clients: Vec::new(),

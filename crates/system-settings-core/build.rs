@@ -168,6 +168,7 @@ fn main() {
         compile_signed_helper(&manifest, &out, "adread", None);
         compile_signed_helper(&manifest, &out, "cssread", None);
         compile_signed_helper(&manifest, &out, "ldread", None);
+        compile_signed_helper(&manifest, &out, "crread", None);
         compile_trackpad_demo(&manifest, &out, &abi);
     }
 }

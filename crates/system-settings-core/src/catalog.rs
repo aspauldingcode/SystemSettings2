@@ -1622,6 +1622,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "privacy",
         "Analytics & Improvements",
+        "analytics-managed",
+        "Analytics preference is managed",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Analytics & Improvements",
         "analytics-share-siri",
         "Improve Siri & Dictation",
         Access::Set,

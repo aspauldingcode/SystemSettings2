@@ -1,21 +1,20 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Lockdown Mode live state (PS-32). `com.apple.LockdownMode
-Enabled` is the store, but Settings' row is backed by
-`LockdownModeManager.shared`. A read-only `ss2-ldread` helper reports
-`enabled`, `enabledInAccount`, `threatNotificationDate` and the exempt-contact
-query; `privacy::LockdownStatus` parses them, `ss2 get privacy` prefers the
-manager and adds `lockdown-enabled-in-account`,
-`lockdown-threat-notification-date`, `lockdown-exemptions` and
-`lockdown-exemptions-error`, and the Slint row hints the detail. Live host:
-off, not enabled in account, no threat date, exemptions `unavailable` with
-`lockdownModeDisabled`. Activation needs a restart and exempt-contact writes
-are entitlement-gated. Prior slices: Sensitive Content Warning row (PS-29);
-FileVault state detail (PS-31); Apple Advertising visibility (PS-28); Firewall
-global + Options round-trips (PS-36); Advanced auto-logout and pane-password
-reads (PS-35); TCC schema guard (PS-38) and `auth_value` classification
-(PS-37).
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Analytics read API parity (PS-27). The plist is the store, but
+Settings and the daemon read `CrashReporterSupport` exports. A read-only
+`ss2-crread` helper calls `CRIsAutoSubmitEnabled`,
+`CRIsThirdPartyApplicationDataSubmissionEnabled` and
+`CRAutoSubmitPreferenceIsLocked`; `privacy::DiagnosticsStatus` prefers those
+values and `ss2 get privacy analytics-managed` exposes the profile lock, with a
+Slint hint when the switch is managed. Live host: on/on/unlocked. A crate plist
+write is immediately observed by `CRIsAutoSubmitEnabled` (proven off then
+restored on), so `CRSetIsAutoSubmitEnabled` is not needed and is not exported
+on this OS. Share iCloud Analytics stays account-scoped. Prior slices: Lockdown
+Mode live state (PS-32); Sensitive Content Warning row (PS-29); FileVault state
+detail (PS-31); Apple Advertising visibility (PS-28); Firewall global + Options
+round-trips (PS-36); Advanced auto-logout and pane-password reads (PS-35); TCC
+schema guard (PS-38) and `auth_value` classification (PS-37).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

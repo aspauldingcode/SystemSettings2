@@ -107,11 +107,25 @@
       "label": "Analytics & Improvements",
       "kind": "toggle",
       "sources": [
-        "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist"
+        "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist",
+        "helper:ss2-crread",
+        "CrashReporterSupport:CRIsAutoSubmitEnabled"
       ],
       "store": "AutoSubmit (Share Mac Analytics), ThirdPartyDataSubmit (Share with App Developers); com.apple.assistant.support Siri Data Sharing Opt-In Status (1 on/2 off); com.apple.Accessibility AXSAudioDonationSiriImprovementEnabled (1/0)",
       "state": "partial",
-      "notes": "Four of five rows are read/write with crate ↔ Settings two-way proof: Share Mac Analytics, Improve Siri & Dictation, Improve Assistive Voice Features, Share with App Developers. Share iCloud Analytics stays account-scoped (AuthKit/CoreAnalytics, no local plist), and the CRSetIsAutoSubmitEnabled notification is still unimplemented."
+      "notes": "Four of five rows are read/write with crate ↔ Settings two-way proof. The CrashReporterSupport read API now provides the authoritative AutoSubmit/ThirdParty values plus the profile lock; a crate plist write is observed by CRIsAutoSubmitEnabled. CRSetIsAutoSubmitEnabled is not exported on this OS. Share iCloud Analytics stays account-scoped."
+    },
+    {
+      "id": "analytics-managed",
+      "label": "Analytics preference managed",
+      "kind": "read",
+      "sources": [
+        "helper:ss2-crread",
+        "CrashReporterSupport:CRAutoSubmitPreferenceIsLocked"
+      ],
+      "store": "CRAutoSubmitPreferenceIsLocked",
+      "state": "read",
+      "notes": "Read-only profile/MDM lock for the Share Mac Analytics choice. Live host: unlocked; Slint says the switch is managed when locked."
     },
     {
       "id": "apple-advertising",

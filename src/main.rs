@@ -1596,13 +1596,22 @@ fn privacy_fields() -> Vec<LiveField> {
         }
     }
 
+    let analytics_managed = status
+        .as_ref()
+        .and_then(|value| value.diagnostics.as_ref())
+        .and_then(|value| value.locked)
+        .unwrap_or(false);
     fields.push(row(
         "Analytics & Improvements",
         "Share Mac Analytics",
         "analytics-share-mac",
         on_off(status.as_ref().and_then(|value| value.share_mac_analytics)),
         Kind::Toggle,
-        "Help Apple improve its products and services.",
+        if analytics_managed {
+            "Managed by a profile; the switch is locked."
+        } else {
+            "Help Apple improve its products and services."
+        },
     ));
     fields.push(row(
         "Analytics & Improvements",

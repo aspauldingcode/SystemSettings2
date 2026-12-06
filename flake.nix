@@ -216,6 +216,7 @@
                       "adread.rs"
                       "cssread.rs"
                       "ldread.rs"
+                      "crread.rs"
                       "appkit_abi.m"
                       "stmgmt.entitlements"
                       "aamgmt.entitlements"
@@ -225,6 +226,7 @@
                       "adread.entitlements"
                       "cssread.entitlements"
                       "ldread.entitlements"
+                      "crread.entitlements"
                       "tidmgmt.Info.plist"
                     ]
                   );
@@ -250,6 +252,8 @@
                     cssread.rs -o ss2-cssread -l objc -l framework=Foundation
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
                     ldread.rs -o ss2-ldread -l objc -l framework=Foundation
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    crread.rs -o ss2-crread -l objc -l framework=Foundation
                   clang -fobjc-arc -c appkit_abi.m -o appkit_abi.o
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
                     tidmgmt.rs -o ss2-tidmgmt -l objc -l framework=Foundation \
@@ -270,7 +274,8 @@
                   runHook preInstall
                   mkdir -p "$out/bin/ss2-tidmgmt.app/Contents/MacOS"
                   cp ss2-stmgmt ss2-aamgmt ss2-usermgmt ss2-trackpad-demo \
-                    ss2-locread ss2-adread ss2-cssread ss2-ldread "$out/bin/"
+                    ss2-locread ss2-adread ss2-cssread ss2-ldread \
+                    ss2-crread "$out/bin/"
                   cp ss2-tidmgmt "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
                   cp tidmgmt.Info.plist "$out/bin/ss2-tidmgmt.app/Contents/Info.plist"
                   runHook postInstall
@@ -297,6 +302,8 @@
                     --entitlements cssread.entitlements "$out/bin/ss2-cssread"
                   /usr/bin/codesign --force --sign - --timestamp=none \
                     --entitlements ldread.entitlements "$out/bin/ss2-ldread"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements crread.entitlements "$out/bin/ss2-crread"
                   /usr/bin/codesign -d --entitlements :- "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt" 2>/dev/null | grep -q com.apple.private
                 '';
               }
@@ -327,7 +334,8 @@
                 cp ${ss2Helpers}/bin/ss2-stmgmt ${ss2Helpers}/bin/ss2-aamgmt \
                   ${ss2Helpers}/bin/ss2-usermgmt ${ss2Helpers}/bin/ss2-trackpad-demo \
                   ${ss2Helpers}/bin/ss2-locread ${ss2Helpers}/bin/ss2-adread \
-                  ${ss2Helpers}/bin/ss2-cssread ${ss2Helpers}/bin/ss2-ldread "$out/bin/"
+                  ${ss2Helpers}/bin/ss2-cssread ${ss2Helpers}/bin/ss2-ldread \
+                  ${ss2Helpers}/bin/ss2-crread "$out/bin/"
                 chmod -R u+w \
                   "$out/bin/ss2-tidmgmt.app" \
                   "$out/bin/ss2-stmgmt" \
@@ -337,7 +345,8 @@
                   "$out/bin/ss2-locread" \
                   "$out/bin/ss2-adread" \
                   "$out/bin/ss2-cssread" \
-                  "$out/bin/ss2-ldread"
+                  "$out/bin/ss2-ldread" \
+                  "$out/bin/ss2-crread"
                 /usr/bin/codesign --force --sign - --timestamp=none \
                   --entitlements ${./crates/system-settings-core/native/tidmgmt.entitlements} \
                   "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
@@ -359,6 +368,7 @@
                   --set SS2_ADREAD_HELPER "$out/bin/ss2-adread" \
                   --set SS2_CSSREAD_HELPER "$out/bin/ss2-cssread" \
                   --set SS2_LDREAD_HELPER "$out/bin/ss2-ldread" \
+                  --set SS2_CRREAD_HELPER "$out/bin/ss2-crread" \
                   --set SS2_TRACKPAD_DEMO "$out/bin/ss2-trackpad-demo"
               '';
             meta = (old.meta or { }) // {

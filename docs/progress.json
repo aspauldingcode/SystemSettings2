@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 456,
+    "features": 457,
     "states": {
       "verified": 390,
       "partial": 9,
@@ -88,7 +88,7 @@
       "identified": 13,
       "crate": 6,
       "implemented": 4,
-      "read": 14,
+      "read": 15,
       "slint": 16
     },
     "ps_items": 42,
@@ -4486,13 +4486,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 23,
+      "feature_count": 24,
       "counts": {
         "verified": 9,
         "partial": 7,
-        "read": 7
+        "read": 8
       },
-      "reversed_count": 23,
+      "reversed_count": 24,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4596,10 +4596,24 @@
           "label": "Analytics & Improvements",
           "kind": "toggle",
           "state": "partial",
-          "notes": "Four of five rows are read/write with crate ↔ Settings two-way proof: Share Mac Analytics, Improve Siri & Dictation, Improve Assistive Voice Features, Share with App Developers. Share iCloud Analytics stays account-scoped (AuthKit/CoreAnalytics, no local plist), and the CRSetIsAutoSubmitEnabled notification is still unimplemented.",
+          "notes": "Four of five rows are read/write with crate ↔ Settings two-way proof. The CrashReporterSupport read API now provides the authoritative AutoSubmit/ThirdParty values plus the profile lock; a crate plist write is observed by CRIsAutoSubmitEnabled. CRSetIsAutoSubmitEnabled is not exported on this OS. Share iCloud Analytics stays account-scoped.",
           "store": "AutoSubmit (Share Mac Analytics), ThirdPartyDataSubmit (Share with App Developers); com.apple.assistant.support Siri Data Sharing Opt-In Status (1 on/2 off); com.apple.Accessibility AXSAudioDonationSiriImprovementEnabled (1/0)",
           "sources": [
-            "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist"
+            "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist",
+            "helper:ss2-crread",
+            "CrashReporterSupport:CRIsAutoSubmitEnabled"
+          ]
+        },
+        {
+          "id": "analytics-managed",
+          "label": "Analytics preference managed",
+          "kind": "read",
+          "state": "read",
+          "notes": "Read-only profile/MDM lock for the Share Mac Analytics choice. Live host: unlocked; Slint says the switch is managed when locked.",
+          "store": "CRAutoSubmitPreferenceIsLocked",
+          "sources": [
+            "helper:ss2-crread",
+            "CrashReporterSupport:CRAutoSubmitPreferenceIsLocked"
           ]
         },
         {
@@ -7320,7 +7334,7 @@
         "—"
       ],
       "ready": 2,
-      "detail": "Four of five rows are read/write in `privacy.rs`: `AutoSubmit` + `ThirdPartyDataSubmit` (`DiagnosticMessagesHistory.plist`), `Siri Data Sharing Opt-In Status` (`com.apple.assistant.support`, `1` on/`2` off) and `AXSAudioDonationSiriImprovementEnabled` (`com.apple.Accessibility`, `1`/`0`). Crate ↔ Settings is two-way proven for the Siri and Assistive Voice rows; the extension caches checkbox state until the pane is re-entered or Settings relaunches. Share iCloud Analytics remains account-scoped (AuthKit/CoreAnalytics, no local plist); managed state and `CRSetIsAutoSubmitEnabled` parity stay open."
+      "detail": "Four of five rows are read/write in `privacy.rs`: `AutoSubmit` + `ThirdPartyDataSubmit` (`DiagnosticMessagesHistory.plist`), `Siri Data Sharing Opt-In Status` (`1` on/`2` off) and `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`). A new read-only `ss2-crread` helper calls the authoritative `CrashReporterSupport` API: `CRIsAutoSubmitEnabled`, `CRIsThirdPartyApplicationDataSubmissionEnabled` and `CRAutoSubmitPreferenceIsLocked`; `privacy::DiagnosticsStatus` prefers those values and `analytics-managed` exposes the profile lock, with the Slint hint saying the switch is managed. A crate plist write is immediately observed by `CRIsAutoSubmitEnabled` (proven on/off, baseline restored), so `CRSetIsAutoSubmitEnabled` is not needed — and is not exported on this OS. Share iCloud Analytics remains account-scoped."
     },
     {
       "id": "PS-28",
