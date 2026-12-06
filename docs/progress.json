@@ -2752,7 +2752,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md GG 27.2: partial — liquid-glass-tint-amount 0↔50↔0 on 27.2.1; other Appearance keys historically verified, GG AX still owed",
+      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md. GG 27.2.1: liquid-glass-tint-amount store+AX both-way (bounce/cold relaunch); other keys historically verified",
       "github": {
         "issue": 2,
         "milestone": 2
@@ -2761,7 +2761,7 @@
         "issue": 67,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       },
       "feature_count": 13,
       "counts": {
@@ -4477,7 +4477,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2: partial — ads personalized, splat, analytics, gatekeeper GET, filevault GET on 27.2.1; writes/auth still gated",
+      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2: partial — ads/splat/analytics-GET/gatekeeper-GET/filevault-GET; Share iCloud Analytics SET=AuthKit (ss2-aamgmt) AMFI-walled",
       "github": {
         "issue": 20,
         "milestone": 5

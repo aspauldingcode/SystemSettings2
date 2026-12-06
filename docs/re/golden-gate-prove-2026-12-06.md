@@ -26,11 +26,22 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | Privacy `advertising-personalized` | off→on→off | PASS |
 | Passwords GET | autofill + delete-after-use `on`; `set-up-codes-in=passwords` | PASS |
 
+## AX both-way (same session, continued)
+
+| Control | Probe | Result |
+| --- | --- | --- |
+| Appearance tint crate→AX | `ss2 set … 50` → pane bounce → AXSlider value=`0.5`; cold relaunch after set `0` → AX `0` | PASS |
+| Wallpaper `all-spaces` | store on→off→on; AX row absent on this host | PASS store / AX N/A |
+| Share iCloud Analytics UI | AX `iCloud_Analytics_Toggle` 0→1→0; Accounts + `akd` | PASS UI; AuthKit helper SET AMFI-killed (137) |
+
+**Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
+Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.
+
 ## Still owed on GG
 
-- Settings AX both-way for Appearance / Wallpaper / Privacy panes (crate→UI after relaunch where needed)
+- More Privacy / Wallpaper AX where rows exist
 - Remaining prove surface: sound, wifi, bluetooth, displays, focus, lock-screen, touch-id helpers, privacy firewall (auth), Gatekeeper write ceiling
 - `nix run` launch smoke; entitled-helper smoke (Touch ID list / Screen Time read)
-- Set Up Codes In write; Analytics Share iCloud gap
+- Set Up Codes In write; Analytics Share iCloud **SET** (AuthKit coded; AMFI SIGKILL wall on ad-hoc `ss2-aamgmt`)
 
 Never: Lockdown on, erase/reset, FileVault off, Startup Disk bless.

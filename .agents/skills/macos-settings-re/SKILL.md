@@ -90,6 +90,15 @@ target/debug/build/system-settings-core-*/out/ss2-aamgmt family-photos
 # SS2_AAMGMT_DUMP=1 prints FMFSession / FAFamilyViewContext / checklist classes
 target/debug/build/system-settings-core-*/out/ss2-aamgmt family-home
 
+# Share iCloud Analytics — AuthKit IDMS (same as PrivacyAnalyticsService)
+# GET also via crate Accounts4.sqlite; SET needs this helper (AMFI may SIGKILL)
+target/debug/build/system-settings-core-*/out/ss2-aamgmt icloud-analytics
+target/debug/build/system-settings-core-*/out/ss2-aamgmt icloud-analytics on|off
+
+# 27.2 AX when swift -target-arch-variant breaks — tiny C ApplicationServices probe
+# clang -O2 -framework ApplicationServices -framework CoreFoundation -o /tmp/ss2-ax-slider …
+/tmp/ss2-ax-slider "$(pgrep -x 'System Settings' | head -1)"
+
 # arm64e Swift dylib — Rust cdylib is rejected by dyld
 bash crates/system-settings-hook/native/build-swiftui-dump.sh
 env DYLD_INSERT_LIBRARIES=$PWD/target/debug/libss2_swiftui_dump.dylib \
@@ -190,6 +199,7 @@ recycle the extension.
 | `agent-device snapshot` prints the previous pane after `open <url>` | Golden Gate paints the old extension first and the selected sidebar cell is often absent | Poll the snapshot 3–4 times without re-opening; accept only when a pane-specific content marker appears. `[selected]` alone is not a Golden Gate routing signal |
 | GhidraVibe MCP namespaces missing but `:8089` healthy | Client discovery failed; analysis engine still runs | The engine answers plain GET: `/list_functions`, `/list_exports`, `/decompile_function?address=0x…`, `/list_strings`. Map a symbol with `nm -n` on the thin slice, then decompile by virtual address (base `0x100000000`) |
 | `ss2-stmgmt` exits **137** (SIGKILL); no output; `lldb` says “process exited with status -1” | Golden Gate AMFI treats `com.apple.private.screen-time` as restricted. Ad-hoc dies at exec; Developer ID execs but is killed on the first `STManagementState` call. Not a build/sign bug | Screen Time **writes** need an Apple-granted entitlement (or `amfi_get_out_of_my_way=1` + reboot). Without the entitlement the helper runs and the XPC returns `ScreenTimeSettingsServiceClientError 0` — clean denial, not success. Reads (`ss2 get screen-time`) still work; do not claim write parity. Other private entitlements (BiometricKit, accounts) still run ad-hoc |
+| `ss2-aamgmt icloud-analytics` → **137**; `status`/`devices` often OK | Share iCloud Analytics SET is AuthKit `setConfigurationInfo:forIdentifier:forAltDSID:` (`com.apple.idms.config.privacy.icloud.data`). Reading/writing that path under ad-hoc `authkit.writer` / accounts entitlements is SIGKILL-flaky on 27.2.1; bare binary reaches the CLI but sees no Apple Account | Keep GET via Accounts4.sqlite. SET stays `ss2-aamgmt icloud-analytics on\|off` (crate exec). Do **not** SQL-only UPDATE. UI trap + API named; claim SET only after helper survives AMFI and AX flips. Lighter readers (`ss2-crread`/`ss2-gkread`) still fine |
 | Location Services treated as TCC | `TCCServiceList.plist` names it, so assumed a `kTCCServiceLocation` grant | It is **`locationd`**: `/var/db/locationd/clients.plist` per-client tri-state `Authorized` (true Allow / key absent Ask / false Never) + ByHost `LocationServicesEnabled`. Public `location:<bundle>` and `location-enabled`; do not fake a TCC row |
 | Location master write looks applied, reads back off | Wrote ByHost plist and restarted only `locationd`; it started from a stale `cfprefsd` cache | Write plists → `killall locationd` → ~700 ms → `killall cfprefsd`. Verify with `ss2-locread` (`CLLocationManager.locationServicesEnabled`), never the plist alone |
 | Location master toggle in Settings prompts for a password | Settings gates the master switch behind administrator authorization (“Enter your password to continue with Privacy & Security.”). Per-app switches do not | Crate write is non-interactive (`sudo -n`); return an explicit error when the effective state does not change. Do not claim parity without passwordless sudo |

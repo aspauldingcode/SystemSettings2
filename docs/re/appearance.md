@@ -117,3 +117,9 @@ stayed `0`. Restored to `0.0` via `defaults write -g NSGlassTintAmount -float 0`
 `AXSlider` **Liquid Glass Tint Amount** `value=0.5`. Restored to `0`.
 Notify uses `AppleInterfaceThemeChangedNotification` (open pane may need
 re-entry; prove used relaunch).
+
+**GG 27.2.1 re-prove 2026-12-06:** crate→AX PASS after Desktop↔Appearance bounce
+(`value=0.5`). Soft navigate while Settings held in-memory `0.5` could rewrite
+prefs after a crate restore — **cold `killall 'System Settings'`** then write
+`0` → relaunch → AX `0`. Swift AX scripts still broken (`-target-arch-variant`);
+use `/tmp/ss2-ax-slider` (ApplicationServices C) or Computer Use.

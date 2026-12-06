@@ -1656,8 +1656,8 @@ fn privacy_fields() -> Vec<LiveField> {
                 .as_ref()
                 .and_then(|value| value.share_icloud_analytics),
         ),
-        Kind::Fixed,
-        "GET from Apple Account idms privacy.icloud.data; SET needs IDMS.",
+        Kind::Toggle,
+        "AuthKit IDMS via ss2-aamgmt (AMFI may refuse ad-hoc on 27.2).",
     ));
     // Settings renders this switch only when ADTrackingTransparency says so;
     // on hosts where the consent model hides it, the footer is the whole row.

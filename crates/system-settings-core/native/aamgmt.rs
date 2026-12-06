@@ -1556,8 +1556,240 @@ fn fmf_handle_count(session: Id) -> usize {
     0
 }
 
+/// Same IDMS key Settings `PrivacyAnalyticsService.updateICloudAnalytics` writes
+/// via `AKAppleIDAuthenticationController.setConfigurationInfo:…`.
+const ICLOUD_ANALYTICS_KEY: &str = "com.apple.idms.config.privacy.icloud.data";
+
+fn ak_controller() -> Id {
+    load_apple_account_fw();
+    let cls = class("AKAppleIDAuthenticationController");
+    if cls.is_null() {
+        errln("AKAppleIDAuthenticationController missing");
+        return NIL;
+    }
+    alloc_init(cls)
+}
+
+fn parse_icloud_on(raw: &str) -> Option<bool> {
+    let t = raw.trim();
+    if t.is_empty() {
+        return None;
+    }
+    match t {
+        "1" | "true" | "YES" | "on" => Some(true),
+        "0" | "false" | "NO" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+fn local_icloud_analytics(account: Id) -> Option<bool> {
+    let raw = account_property(account, ICLOUD_ANALYTICS_KEY);
+    parse_icloud_on(&raw)
+}
+
+fn read_icloud_analytics_ak(alt: &str) -> Option<bool> {
+    if alt.is_empty() {
+        return None;
+    }
+    let ctl = ak_controller();
+    if ctl.is_null() {
+        return None;
+    }
+    let ids = unsafe {
+        msg1(
+            class("NSArray") as Id,
+            "arrayWithObject:",
+            nsstring(ICLOUD_ANALYTICS_KEY),
+        )
+    };
+    let sem = unsafe { dispatch_semaphore_create(0) };
+    let mut info = NIL;
+    let mut err = NIL;
+    let sig = CStr::from_bytes_with_nul(b"v@?@@\0").unwrap();
+    let block = stack_block(
+        invoke_id_id as *const _,
+        sig,
+        IdIdSlot {
+            a: &mut info,
+            b: &mut err,
+            sem,
+        },
+    );
+    unsafe {
+        msg_void3(
+            ctl,
+            "configurationInfoWithIdentifiers:forAltDSID:completion:",
+            ids,
+            nsstring(alt),
+            block_id(&block),
+        );
+    }
+    if !wait_timeout_ns(sem, 15) {
+        errln("configurationInfo timed out");
+        return None;
+    }
+    if !err.is_null() {
+        errln(&format!("configurationInfo: {}", err_desc(err)));
+    }
+    if info.is_null() {
+        return None;
+    }
+    // NSDictionary keyed by identifier, or a bare string/number.
+    if is_kind(info, "NSDictionary") {
+        let v = value_for_key(info, ICLOUD_ANALYTICS_KEY);
+        let s = if v.is_null() {
+            // Sometimes the only value is under an arbitrary key.
+            let keys = dict_keys(info);
+            if keys.len() == 1 {
+                nsstring_utf8(value_for_key(info, &keys[0]))
+            } else {
+                String::new()
+            }
+        } else {
+            nsstring_utf8(v)
+        };
+        return parse_icloud_on(&s);
+    }
+    parse_icloud_on(&nsstring_utf8(info))
+}
+
+fn set_icloud_analytics_ak(alt: &str, on: bool) -> i32 {
+    if alt.is_empty() {
+        errln("altDSID missing");
+        return 2;
+    }
+    let ctl = ak_controller();
+    if ctl.is_null() {
+        return 3;
+    }
+    let val = if on { "1" } else { "0" };
+    let sem = unsafe { dispatch_semaphore_create(0) };
+    let mut ok = 1i8;
+    let mut err = NIL;
+    let sig = CStr::from_bytes_with_nul(b"v@?B@\0").unwrap();
+    let block = stack_block(
+        invoke_bool_err as *const _,
+        sig,
+        BoolErr {
+            ok: &mut ok,
+            err: &mut err,
+            sem,
+        },
+    );
+    unsafe {
+        msg_void4(
+            ctl,
+            "setConfigurationInfo:forIdentifier:forAltDSID:completion:",
+            nsstring(val),
+            nsstring(ICLOUD_ANALYTICS_KEY),
+            nsstring(alt),
+            block_id(&block),
+        );
+    }
+    if !wait_timeout_ns(sem, 25) {
+        errln("setConfigurationInfo timed out");
+        return 4;
+    }
+    if ok == 0 {
+        errln(&format!("setConfigurationInfo failed: {}", err_desc(err)));
+        return 3;
+    }
+    0
+}
+
+fn print_icloud_analytics() -> i32 {
+    let account = apple_account();
+    if account.is_null() {
+        errln("no Apple Account");
+        return 2;
+    }
+    // Accounts mirror of IDMS key (Settings reads this after updateICloudAnalytics).
+    let raw = account_property(account, ICLOUD_ANALYTICS_KEY);
+    match parse_icloud_on(&raw) {
+        Some(true) => println!("analytics-share-icloud=on"),
+        Some(false) => println!("analytics-share-icloud=off"),
+        None => {
+            errln(&format!(
+                "icloud analytics state unknown (raw_len={})",
+                raw.len()
+            ));
+            return 5;
+        }
+    }
+    if dump_on() {
+        println!("altDSID.len={}", account_alt_dsid(account).len());
+        println!("raw={raw}");
+    }
+    0
+}
+
+fn set_icloud_analytics(on: bool) -> i32 {
+    let account = apple_account();
+    if account.is_null() {
+        errln("no Apple Account");
+        return 2;
+    }
+    let alt = account_alt_dsid(account);
+    // Prefer AuthKit IDMS write (same path as PrivacyAnalyticsService).
+    let rc = set_icloud_analytics_ak(&alt, on);
+    if rc == 0 {
+        let _ = print_icloud_analytics();
+        return 0;
+    }
+    // Fallback: ACAccount property + saveAccount (may leave IDMS stale).
+    errln("AuthKit setConfigurationInfo failed; trying ACAccount saveAccount");
+    let val = if on { "1" } else { "0" };
+    if responds(account, "setAccountProperty:forKey:") {
+        unsafe {
+            msg_void2(
+                account,
+                "setAccountProperty:forKey:",
+                nsstring(val),
+                nsstring(ICLOUD_ANALYTICS_KEY),
+            );
+        }
+    } else {
+        errln("setAccountProperty:forKey: missing");
+        return 3;
+    }
+    let store = account_store();
+    let sem = unsafe { dispatch_semaphore_create(0) };
+    let mut ok = 1i8;
+    let mut err = NIL;
+    let sig = CStr::from_bytes_with_nul(b"v@?B@\0").unwrap();
+    let block = stack_block(
+        invoke_bool_err as *const _,
+        sig,
+        BoolErr {
+            ok: &mut ok,
+            err: &mut err,
+            sem,
+        },
+    );
+    unsafe {
+        msg_void2(
+            store,
+            "saveAccount:withCompletionHandler:",
+            account,
+            block_id(&block),
+        );
+    }
+    if !wait_timeout_ns(sem, 15) {
+        errln("saveAccount timed out");
+        return 4;
+    }
+    if ok == 0 {
+        errln(&format!("saveAccount failed: {}", err_desc(err)));
+        return 3;
+    }
+    let _ = print_icloud_analytics();
+    0
+}
+
 fn usage() {
-    errln("usage: ss2-aamgmt status | devices | family-photos | family-home | set <dataclass> on|off");
+    errln(
+        "usage: ss2-aamgmt status | devices | family-photos | family-home | icloud-analytics [on|off] | set <dataclass> on|off",
+    );
 }
 
 fn main() {
@@ -1571,6 +1803,16 @@ fn main() {
         "devices" => print_devices(),
         "family-photos" => print_family_photos(),
         "family-home" => print_family_home(),
+        "icloud-analytics" if args.len() == 2 => print_icloud_analytics(),
+        "icloud-analytics" if args.len() >= 3 => {
+            let on = args[2] == "on" || args[2] == "1";
+            if !on && args[2] != "off" && args[2] != "0" {
+                errln("value must be on or off");
+                1
+            } else {
+                set_icloud_analytics(on)
+            }
+        }
         "set" if args.len() >= 4 => {
             let on = args[3] == "on" || args[3] == "1";
             if !on && args[3] != "off" && args[3] != "0" {

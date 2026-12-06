@@ -1664,7 +1664,7 @@ const ITEMS: &[CatalogItem] = &[
         "Analytics & Improvements",
         "analytics-share-icloud",
         "Share iCloud Analytics",
-        Access::Get,
+        Access::Set,
         false,
     ),
     item(

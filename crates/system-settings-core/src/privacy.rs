@@ -1414,14 +1414,41 @@ pub fn share_icloud_analytics() -> Option<bool> {
     parse_icloud_analytics_blob(&bytes)
 }
 
-pub fn set_share_icloud_analytics(_on: bool) -> Result<()> {
-    // Local Accounts4.sqlite mirrors Settings after a UI flip, but writing the
-    // blob alone leaves PrivacyAnalyticsService / IDMS (`akaController`) stale —
-    // Settings AX stayed off after a crate-only UPDATE (2026-12-06). Need the
-    // same Apple Account privacy update `updateICloudAnalytics` calls.
-    Err(Error::Unsupported(
-        "Share iCloud Analytics writes need Apple Account IDMS update (GET works)",
-    ))
+pub fn set_share_icloud_analytics(on: bool) -> Result<()> {
+    // Settings `PrivacyAnalyticsService.updateICloudAnalytics` →
+    // `AKAppleIDAuthenticationController.setConfigurationInfo:forIdentifier:forAltDSID:`
+    // with identifier `com.apple.idms.config.privacy.icloud.data` ("0"/"1").
+    // Local Accounts4.sqlite UPDATE alone leaves IDMS/AX stale (proven 2026-12-06).
+    let helper = crate::user_store::sidecar_helper(
+        "SS2_AAMGMT_HELPER",
+        option_env!("SS2_AAMGMT_HELPER"),
+        "ss2-aamgmt",
+    )
+    .ok_or_else(|| {
+        Error::Unsupported("ss2-aamgmt helper missing for Share iCloud Analytics SET")
+    })?;
+    let token = if on { "on" } else { "off" };
+    let output = Command::new(&helper)
+        .args(["icloud-analytics", token])
+        .output()
+        .map_err(|e| Error::Database(format!("ss2-aamgmt spawn: {e}")))?;
+    if !output.status.success() {
+        let code = output.status.code().unwrap_or(-1);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        // 137 = SIGKILL — ad-hoc authkit.writer / accounts helpers have been
+        // AMFI-killed on this 27.2 host while lighter readers still run.
+        return Err(Error::Database(format!(
+            "Share iCloud Analytics SET via AuthKit failed (ss2-aamgmt exit {code}): {stderr}"
+        )));
+    }
+    // Prefer live Accounts mirror after a successful IDMS write.
+    match share_icloud_analytics() {
+        Some(v) if v == on => Ok(()),
+        Some(_) => Err(Error::Unsupported(
+            "Share iCloud Analytics SET did not stick in Accounts mirror",
+        )),
+        None => Ok(()), // helper printed success; mirror lag
+    }
 }
 
 /// `LocationAccessRecordsAge` is the retention window written by

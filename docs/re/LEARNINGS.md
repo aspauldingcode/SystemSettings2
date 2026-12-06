@@ -641,3 +641,12 @@ Ammonia: host `System Settings` was already on `libShojiAqua` blacklist, but
 ExtensionKit panes (`FamilySettings`, `AppleIDSettings`, …) still loaded MD3.
 Appended Settings appex exec names to that blacklist; quit+reopen Settings
 verified Passwords/Family appexes clean.
+
+## Share iCloud Analytics SET (2026-12-06)
+
+Settings UI writes through `AKAppleIDAuthenticationController.setConfigurationInfo:forIdentifier:forAltDSID:`
+(`com.apple.idms.config.privacy.icloud.data`), not a local plist. Accounts4.sqlite
+is a mirror. `ss2-aamgmt icloud-analytics` implements that path; crate SET execs it.
+On Golden Gate 27.2.1 ad-hoc helper often dies SIGKILL (137) on that command while
+`status`/`devices` and lighter privacy readers still run — same class of AMFI wall
+as Screen Time writes. Do not SQL-only UPDATE and claim SET.

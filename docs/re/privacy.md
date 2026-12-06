@@ -903,3 +903,27 @@ Crate **GET** `analytics-share-icloud` reads it. Local SQL UPDATE alone does
 **not** move Settings AX — `PrivacyAnalyticsService.updateICloudAnalytics` /
 AuthKit (`akaController`) IDMS write still required for SET.
 
+### Share iCloud Analytics SET lead (2026-12-06, continued)
+
+Appex strings + runtime method dump:
+
+| Layer | Symbol |
+| --- | --- |
+| UI service | `PrivacyAnalyticsService.updateICloudAnalytics()` |
+| Controller ivar | `$__lazy_storage_$_akaController` → `AKAppleIDAuthenticationController` |
+| IDMS write | `setConfigurationInfo:forIdentifier:forAltDSID:completion:` |
+| IDMS read | `configurationInfoWithIdentifiers:forAltDSID:completion:` |
+| Identifier | `com.apple.idms.config.privacy.icloud.data` (`"0"` / `"1"`) |
+| Local mirror | `ACAccount accountPropertyForKey:` / `Accounts4.sqlite` |
+
+Live UI flip (AX `iCloud_Analytics_Toggle` 0→1→0) woke `akd` + `accountsd`
+(`authorization.db`, `Accounts4.sqlite`) — confirms IDMS path.
+
+`ss2-aamgmt icloud-analytics [on\|off]` implements the AuthKit write (with
+`ACAccount saveAccount` fallback). Crate `set_share_icloud_analytics` execs it.
+On this 27.2.1 host, ad-hoc entitled `ss2-aamgmt` is often **SIGKILL (137)**
+when the `icloud-analytics` path runs (lighter helpers `ss2-crread` /
+`ss2-gkread` still OK). Bare (no entitlements) reaches the command but cannot
+see the Apple Account. **Wall:** AMFI vs `authkit.writer.internal` /
+`private.accounts.allaccounts` for this write — GET + UI trap remain proven.
+
