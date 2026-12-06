@@ -10,10 +10,17 @@ if [[ ! -x "$SS2" ]]; then
 fi
 
 fail=0
+declare -A BASE=()
+
+get_val() {
+  local key="$1"
+  "$SS2" get desktop-dock "$key" | sed -n "s/^${key}=//p"
+}
+
 assert_eq() {
   local key="$1" want="$2"
   local got
-  got="$("$SS2" get desktop-dock "$key" | sed -n "s/^${key}=//p")"
+  got="$(get_val "$key")"
   if [[ "$got" != "$want" ]]; then
     echo "FAIL $key: got='$got' want='$want'"
     fail=1
@@ -22,8 +29,19 @@ assert_eq() {
   fi
 }
 
+# Probe an alternate token, then restore the captured baseline (not a hardcoded host).
 flip() {
-  local key="$1" probe="$2" restore="$3"
+  local key="$1" probe="$2"
+  local restore="${BASE[$key]:-}"
+  if [[ -z "$restore" ]]; then
+    echo "FAIL $key: no baseline"
+    fail=1
+    return
+  fi
+  if [[ "$probe" == "$restore" ]]; then
+    echo "skip $key (probe==baseline $probe)"
+    return
+  fi
   echo "--- $key $probe ---"
   "$SS2" set desktop-dock "$key" "$probe" >/dev/null
   assert_eq "$key" "$probe"
@@ -33,62 +51,59 @@ flip() {
 
 echo "=== baseline ==="
 "$SS2" get desktop-dock
+while IFS='=' read -r k v; do
+  [[ -n "$k" ]] || continue
+  BASE["$k"]="$v"
+done < <("$SS2" get desktop-dock)
 
 # Dock
-flip size large small
+flip size large
 defaults write com.apple.dock tilesize -int 40
-flip magnification small off
-flip orientation right bottom
-flip minimize-effect scale genie
-flip title-bar-double-click fill zoom
-flip minimize-to-application off on
-flip autohide on off
-flip animate-opening off on
-flip show-process-indicators off on
-flip show-recents on off
+flip magnification small
+flip orientation right
+flip minimize-effect scale
+flip title-bar-double-click fill
+flip minimize-to-application off
+flip autohide off
+flip animate-opening off
+flip show-process-indicators off
+flip show-recents on
 
-# Windows / MC already proven + new
-flip tile-margins on off
-flip tile-option-accelerator on off
-flip ask-to-keep-changes on off
-flip close-windows-when-quitting off on
-flip rearrange-spaces off on
-flip prefer-tabs always in-full-screen
-flip tile-on-edge-drag off on
-flip tile-on-menu-bar off on
+# Windows / MC
+flip tile-margins on
+flip tile-option-accelerator on
+flip ask-to-keep-changes on
+flip close-windows-when-quitting off
+flip rearrange-spaces off
+flip prefer-tabs always
+flip tile-on-edge-drag off
+flip tile-on-menu-bar off
 
 # Desktop / widgets (Stage Manager *enable* is not shipped)
-flip show-desktop-items off on
-flip show-stage-manager-items on off
-flip click-wallpaper stage-manager always
-flip show-recent-apps off on
-flip stage-manager-windows one-at-a-time all-at-once
-flip show-desktop-widgets off on
-flip show-stage-manager-widgets off on
-flip dim-widgets never automatic
+flip show-desktop-items off
+flip show-stage-manager-items on
+flip click-wallpaper stage-manager
+flip show-recent-apps off
+flip stage-manager-windows one-at-a-time
+flip show-desktop-widgets off
+flip show-stage-manager-widgets off
+flip dim-widgets never
 
 # Mission Control
-flip switch-space-on-activate off on
-flip group-windows-by-application on off
-flip separate-spaces off on
-flip mission-control-top-drag off on
+flip switch-space-on-activate off
+flip group-windows-by-application on
+flip separate-spaces off
+flip mission-control-top-drag off
 
 # Hot Corners
-flip hot-corner-top-left mission-control off
-flip hot-corner-top-right desktop off
-flip hot-corner-bottom-left apps off
-flip hot-corner-bottom-right quick-note off
+flip hot-corner-top-left mission-control
+flip hot-corner-top-right desktop
+flip hot-corner-bottom-left apps
+flip hot-corner-bottom-right quick-note
 
 # Exact host Dock size (token small writes 32)
 defaults write com.apple.dock tilesize -int 40
 killall Dock 2>/dev/null || true
-defaults delete -g NSCloseAlwaysConfirmsChanges 2>/dev/null || true
-defaults delete -g NSQuitAlwaysKeepsWindows 2>/dev/null || true
-defaults delete -g AppleSpacesSwitchOnActivate 2>/dev/null || true
-defaults delete com.apple.dock mru-spaces 2>/dev/null || true
-defaults delete com.apple.dock expose-group-apps 2>/dev/null || true
-defaults delete com.apple.WindowManager GloballyEnabled 2>/dev/null || true
-defaults write com.apple.WindowManager GloballyEnabled -bool false
 
 echo "=== restored ==="
 "$SS2" get desktop-dock

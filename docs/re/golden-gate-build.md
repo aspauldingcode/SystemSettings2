@@ -99,7 +99,10 @@ report the clean `error 0` denial as success.
 | `nix run` launch smoke on Golden Gate | open |
 | Entitled-helper runtime smoke (Touch ID list, Screen Time read) on Golden Gate | open |
 | Clean-machine build (no host state) | open |
+| Store prove scripts on 27.2.1 | **PASS** 2026-12-06 — see `docs/re/golden-gate-prove-2026-12-06.md` |
 
 Runtime acceptance for Touch ID, passwords, Screen Time and account helpers
 stays with their section issues; this gate only proves the binaries build and
-carry their entitlements.
+carry their entitlements. Store round-trips for menu-bar / date-time /
+language / login-items GET / airdrop-handoff / desktop-dock / keyboard prove
+scripts landed on this host.

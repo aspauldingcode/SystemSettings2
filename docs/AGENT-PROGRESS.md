@@ -66,7 +66,7 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 2. ~~Wallpaper all-spaces OFF/ON~~ done (crate + Index + Settings OFF visual).
 3. ~~**AutoFill & Passwords** pane writes~~ — trapped + crate + ss2/Slint (Safari container AutoFill* + DeleteVerificationCodes). Set Up Codes In GET-only.
 4. Privacy: ~~advertising visibility/consent~~; ~~background security Splat off/on~~ (AX AutoUpdateSection); FileVault enable path (host already On — never disable).
-5. Re-run prove scripts after 27.2 for Appearance / Wallpaper / Privacy.
+5. ~~Re-run prove scripts after 27.2~~ — batch PASS 2026-12-06 (`docs/re/golden-gate-prove-2026-12-06.md`); AX both-way still owed for some panes.
 
 ## Next agent checklist
 
@@ -90,7 +90,9 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Background Security: ss2 off/on ↔ SplatEnabled ↔ AutoUpdateSection AX
 - [x] FileVault On chrome inventory (`FileVault_Toggle=1`, Recovery Key Show); enable path deferred (never FV-off)
 - [x] GH Pages sync: pushed `c929cf0` passwords, `b27a865` splat, `d16b44c` FileVault chrome
-- [ ] Next (after load cool): Analytics Share iCloud gap / Gatekeeper write ceiling / Set Up Codes In
+- [x] GG prove scripts batch + appearance tint / wallpaper all-spaces / ads / passwords GET (`docs/re/golden-gate-prove-2026-12-06.md`)
+- [x] Fix `prove-desktop-dock.sh` restore from captured baseline (was hardcoding `autohide=off`)
+- [ ] Next: AX both-way for Appearance/Wallpaper/Privacy; sound/wifi/bluetooth/displays proves; Analytics Share iCloud; Gatekeeper write ceiling; Set Up Codes In
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

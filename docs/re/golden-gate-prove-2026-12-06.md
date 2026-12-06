@@ -1,0 +1,36 @@
+# Golden Gate 27.2.1 — prove batch (2026-12-06)
+
+Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
+
+## Scripts (`scripts/prove-*.sh`)
+
+| Script | Result |
+| --- | --- |
+| `prove-menu-bar.sh` | PASS |
+| `prove-date-time.sh` | PASS |
+| `prove-language-region.sh` | PASS |
+| `prove-login-items-get.sh` | PASS |
+| `prove-airdrop-handoff.sh` | PASS (handoff SET; discoverable/widgets/airplay GET) |
+| `prove-desktop-dock.sh` | PASS (store round-trip). Note: hardcoded restore left `autohide=off` on this host — fixed script to restore captured baseline; host restored `on` |
+| `prove-keyboard-brightness.sh` | PASS |
+| `prove-keyboard-shortcuts.sh` | PASS (`shortcut:52`) |
+| `prove-keyboard-modifiers.sh` | PASS (GET identity) |
+| `prove-keyboard-combos.sh` | PASS (`combo:52`) |
+
+## Manual crate probes (same session)
+
+| Control | Probe | Result |
+| --- | --- | --- |
+| Appearance `liquid-glass-tint-amount` | 0→50→0; `NSGlassTintAmount` 0.5 mid | PASS |
+| Wallpaper `all-spaces` | on→off→on | PASS |
+| Privacy `advertising-personalized` | off→on→off | PASS |
+| Passwords GET | autofill + delete-after-use `on`; `set-up-codes-in=passwords` | PASS |
+
+## Still owed on GG
+
+- Settings AX both-way for Appearance / Wallpaper / Privacy panes (crate→UI after relaunch where needed)
+- Remaining prove surface: sound, wifi, bluetooth, displays, focus, lock-screen, touch-id helpers, privacy firewall (auth), Gatekeeper write ceiling
+- `nix run` launch smoke; entitled-helper smoke (Touch ID list / Screen Time read)
+- Set Up Codes In write; Analytics Share iCloud gap
+
+Never: Lockdown on, erase/reset, FileVault off, Startup Disk bless.
