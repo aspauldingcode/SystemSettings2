@@ -92,8 +92,8 @@
       "slint": 16
     },
     "ps_items": 42,
-    "ps_ready": 0,
-    "ps_partial": 35
+    "ps_ready": 5,
+    "ps_partial": 30
   },
   "sections": [
     {
@@ -553,7 +553,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md.",
+      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md. GG 27.2: get-smoke — ss2 get wifi OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 5,
         "milestone": 3
@@ -562,7 +562,7 @@
         "issue": 58,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 101,
       "counts": {
@@ -1743,7 +1743,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md.",
+      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md. GG 27.2: get-smoke — ss2 get bluetooth OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -1752,7 +1752,7 @@
         "issue": 59,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 13,
       "counts": {
@@ -2752,7 +2752,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md",
+      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md GG 27.2: partial — liquid-glass-tint-amount 0↔50↔0 on 27.2.1; other Appearance keys historically verified, GG AX still owed",
       "github": {
         "issue": 2,
         "milestone": 2
@@ -2761,7 +2761,7 @@
         "issue": 67,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "partial"
       },
       "feature_count": 13,
       "counts": {
@@ -2943,7 +2943,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md",
+      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md GG 27.2: get-smoke — ss2 get siri OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 19,
         "milestone": 5
@@ -2952,7 +2952,7 @@
         "issue": 68,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 10,
       "counts": {
@@ -3093,7 +3093,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts… action. Restore SM off. See docs/re/desktop-dock.md.",
+      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts… action. Restore SM off. See docs/re/desktop-dock.md. GG 27.2: store-proven — prove-desktop-dock.sh PASS 2026-12-06 (baseline restore)",
       "github": {
         "issue": 14,
         "milestone": 5
@@ -3102,7 +3102,7 @@
         "issue": 69,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 15,
       "counts": {
@@ -3316,7 +3316,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md.",
+      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md. GG 27.2: get-smoke — ss2 get displays OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 15,
         "milestone": 5
@@ -3325,7 +3325,7 @@
         "issue": 70,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 4,
       "counts": {
@@ -3388,7 +3388,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md.",
+      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md. GG 27.2: store-proven — prove-menu-bar.sh PASS 2026-12-06",
       "github": {
         "issue": 16,
         "milestone": 5
@@ -3397,7 +3397,7 @@
         "issue": 71,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 5,
       "counts": {
@@ -3471,7 +3471,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md.",
+      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md. GG 27.2: get-smoke — ss2 get spotlight OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 17,
         "milestone": 5
@@ -3480,7 +3480,7 @@
         "issue": 72,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 2,
       "counts": {
@@ -3521,7 +3521,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md",
+      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md GG 27.2: partial — all-spaces on↔off↔on on 27.2.1; nested gallery routes still open",
       "github": {
         "issue": 3,
         "milestone": 2
@@ -3530,7 +3530,7 @@
         "issue": 73,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "partial"
       },
       "feature_count": 21,
       "counts": {
@@ -3812,7 +3812,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md.",
+      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md. GG 27.2: get-smoke — ss2 get notifications OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 10,
         "milestone": 4
@@ -3821,7 +3821,7 @@
         "issue": 74,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 8,
       "counts": {
@@ -3929,7 +3929,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md.",
+      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md. GG 27.2: get-smoke — ss2 get sound OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 11,
         "milestone": 4
@@ -3938,7 +3938,7 @@
         "issue": 75,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 14,
       "counts": {
@@ -4116,7 +4116,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md.",
+      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md. GG 27.2: get-smoke — ss2 get focus OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 12,
         "milestone": 4
@@ -4125,7 +4125,7 @@
         "issue": 76,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 6,
       "counts": {
@@ -4354,7 +4354,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md.",
+      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md. GG 27.2: get-smoke — ss2 get lock-screen OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 21,
         "milestone": 6
@@ -4363,7 +4363,7 @@
         "issue": 78,
         "milestone": "GG-06",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 8,
       "counts": {
@@ -4477,7 +4477,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md.",
+      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2: partial — ads personalized, splat, analytics, gatekeeper GET, filevault GET on 27.2.1; writes/auth still gated",
       "github": {
         "issue": 20,
         "milestone": 5
@@ -4486,7 +4486,7 @@
         "issue": 79,
         "milestone": null,
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "partial"
       },
       "feature_count": 24,
       "counts": {
@@ -4802,7 +4802,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md.",
+      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md. GG 27.2: get-smoke — ss2 get touch-id OK on 27.2.1 2026-12-06",
       "github": {
         "issue": 22,
         "milestone": 6
@@ -4811,7 +4811,7 @@
         "issue": 80,
         "milestone": "GG-06",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-smoke"
       },
       "feature_count": 10,
       "counts": {
@@ -5311,7 +5311,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only.",
+      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only. GG 27.2: partial — autofill Safari container + DeleteVerificationCodes; set-up-codes-in GET-only",
       "github": {
         "issue": 26,
         "milestone": 7
@@ -5320,7 +5320,7 @@
         "issue": 86,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "partial"
       },
       "feature_count": 5,
       "counts": {
@@ -5440,7 +5440,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md.",
+      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md. GG 27.2: partial — prove brightness/shortcuts/combos/modifiers PASS 2026-12-06",
       "github": {
         "issue": 31,
         "milestone": 8
@@ -5449,7 +5449,7 @@
         "issue": 88,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "partial"
       },
       "feature_count": 22,
       "counts": {
@@ -6508,7 +6508,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md.",
+      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md. GG 27.2: partial — prove-airdrop-handoff.sh: handoff SET; discoverable/widgets/airplay GET",
       "github": {
         "issue": 40,
         "milestone": 9
@@ -6517,7 +6517,7 @@
         "issue": 99,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "partial"
       },
       "feature_count": 4,
       "counts": {
@@ -6585,7 +6585,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2: store-proven — prove-date-time.sh PASS 2026-12-06",
       "github": {
         "issue": 44,
         "milestone": 9
@@ -6594,7 +6594,7 @@
         "issue": 100,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 4,
       "counts": {
@@ -6662,7 +6662,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2: store-proven — prove-language-region.sh PASS 2026-12-06",
       "github": {
         "issue": 43,
         "milestone": 9
@@ -6671,7 +6671,7 @@
         "issue": 101,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 8,
       "counts": {
@@ -6792,7 +6792,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md.",
+      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md. GG 27.2: get-proven — prove-login-items-get.sh PASS 2026-12-06",
       "github": {
         "issue": 41,
         "milestone": 9
@@ -6801,7 +6801,7 @@
         "issue": 102,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 2,
       "counts": {
@@ -7075,9 +7075,9 @@
       "readiness": [
         "P",
         "P",
-        "—"
+        "P"
       ],
-      "ready": 2,
+      "ready": 3,
       "detail": "Not TCC: `locationd` `clients.plist` per-app `Authorized` (true Allow / missing Ask / false Never) plus the ByHost master switch. Crate reads/writes both, verifies the master through `CLLocationManager` and proves Settings two-way. System Services detail, history and the Add picker identity check remain open."
     },
     {
@@ -7387,9 +7387,9 @@
       "readiness": [
         "P",
         "P",
-        "—"
+        "P"
       ],
-      "ready": 2,
+      "ready": 3,
       "detail": "Four of five rows are read/write in `privacy.rs`: `AutoSubmit` + `ThirdPartyDataSubmit` (`DiagnosticMessagesHistory.plist`), `Siri Data Sharing Opt-In Status` (`1` on/`2` off) and `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`). A new read-only `ss2-crread` helper calls the authoritative `CrashReporterSupport` API: `CRIsAutoSubmitEnabled`, `CRIsThirdPartyApplicationDataSubmissionEnabled` and `CRAutoSubmitPreferenceIsLocked`; `privacy::DiagnosticsStatus` prefers those values and `analytics-managed` exposes the profile lock, with the Slint hint saying the switch is managed. A crate plist write is immediately observed by `CRIsAutoSubmitEnabled` (proven on/off, baseline restored), so `CRSetIsAutoSubmitEnabled` is not needed — and is not exported on this OS. Share iCloud Analytics remains account-scoped."
     },
     {
@@ -7399,9 +7399,9 @@
       "readiness": [
         "P",
         "P",
-        "—"
+        "P"
       ],
-      "ready": 2,
+      "ready": 3,
       "detail": "`com.apple.AdLib allowApplePersonalizedAdvertising` read/write, and a direct write is observed by the private `ADTrackingTransparency` model Settings asks. A new read-only `ss2-adread` helper exposes `shouldShowPersonalizedAdsToggle`, `personalizedAdsAvailable`, `personalizedAdsSwitchEnabled` and the disabled reason; on this host the toggle is hidden (`visible=off`) because consent is unacknowledged (`ack 0 < latest 1`), so Slint now shows the row only when it is visible. `setPersonalizedAds:` from an ad-hoc process did not commit, so the service write path, info sheet and live Settings proof remain open."
     },
     {
@@ -7423,9 +7423,9 @@
       "readiness": [
         "P",
         "P",
-        "—"
+        "P"
       ],
-      "ready": 2,
+      "ready": 3,
       "detail": "`ss2-gkread` reads the same `SecAssessmentControl` SPI as the Settings popup (`ui-status`, `ui-get-devid`, `ui-get-notarized` → App Store / App Store & Known Developers / Anywhere), and `ss2 get privacy` exposes the detail. All non-interactive writes are authorization-gated (`errKCAuthFailed`, `SPErrorDomain 4`, or “confirmed in System Settings”); write parity remains open."
     },
     {
@@ -7434,10 +7434,10 @@
       "title": "FileVault",
       "readiness": [
         "P",
-        "—",
-        "—"
+        "P",
+        "P"
       ],
-      "ready": 1,
+      "ready": 3,
       "detail": "`fdesetup status -verbose` is parsed into `FileVaultStatus`: five states (including the `off-pending-enable`, `on-pending-restart` and `off-pending-revert` transitions the old substring check collapsed), deferred-enablement user, encryption/decryption progress, and `supportsauthrestart`. `ss2 get privacy filevault-*` prints the detail and Slint hints it. Enable/disable (privileged disk op), recovery-key/user management (`fdesetup list` is root-only) and authenticated restart execution remain open."
     },
     {

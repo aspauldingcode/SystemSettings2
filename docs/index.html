@@ -158,6 +158,14 @@
     #panel.open { transform: translateY(0); }
     #panel .close { top: 12px; right: 12px; padding: 10px 16px; }
   }
+  .gg-badge {
+    position: absolute; top: 4px; right: 4px;
+    font-size: 9px; font-weight: 700; letter-spacing: .04em;
+    padding: 1px 5px; border-radius: 999px;
+    background: rgba(255,255,255,.18); color: #fff;
+  }
+  #map.grid .gg-badge { position: static; margin-left: 6px; display: inline-block; vertical-align: middle; }
+  .tile.gg-store-proven { box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
   @media (max-width: 1180px) { .stats .stamp { display: none; } }
 </style>
 </head>
@@ -378,6 +386,15 @@ function render() {
     el.setAttribute("role", "listitem");
     el.setAttribute("aria-label", `${tile.name}, ${tile.sub}`);
     el.title = `${tile.name} — ${tile.sub}`;
+    if (VIEW === "sections" && tile.payload.gg && tile.payload.gg.acceptance && tile.payload.gg.acceptance !== "pending") {
+      el.dataset.gg = tile.payload.gg.acceptance;
+      el.classList.add("gg-" + String(tile.payload.gg.acceptance).replace(/[^a-z0-9-]/gi, "-"));
+      const badge = document.createElement("span");
+      badge.className = "gg-badge";
+      badge.textContent = "GG";
+      badge.title = "Golden Gate " + tile.payload.gg.acceptance;
+      el.appendChild(badge);
+    }
     el.innerHTML = `<span class="name">${esc(tile.name)}</span><span class="sub">${esc(tile.sub)}</span>`;
     el.addEventListener("click", () => select(tile.key, tile.payload));
     map.appendChild(el);
@@ -396,10 +413,17 @@ function select(key, payload) {
       .map(([state, n]) => `<span class="chip"><b>${n}</b> ${esc(state)}</span>`)
       .join("");
     $("#panel-title").textContent = payload.title;
+    const ggAcc = payload.gg && payload.gg.acceptance && payload.gg.acceptance !== "pending"
+      ? payload.gg.acceptance
+      : null;
     $("#panel-meta").textContent =
       `${payload.feature_count} features · ${payload.reversed_count} reversed · ` +
       `wave ${payload.wave} · ${payload.status || "—"}` +
-      (payload.gg ? ` · GG ${payload.gg.state || "—"}/${payload.gg.acceptance || "—"}` : "");
+      (ggAcc
+        ? ` · GG ✓ ${ggAcc}`
+        : payload.gg
+          ? ` · GG ${payload.gg.state || "—"}/${payload.gg.acceptance || "—"}`
+          : "");
     $("#panel-body").innerHTML =
       `<div class="chips">${counts}</div>` +
       payload.features.map((f) => `

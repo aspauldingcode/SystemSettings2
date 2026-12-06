@@ -55,7 +55,7 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Layer | State |
 | --- | --- |
 | Waves 0–9 sidebar inventory | Done (`sections.json`) |
-| Golden Gate acceptance | Open — see README / `progress.json` |
+| Golden Gate acceptance | 21/54 sections marked (`store-proven`/`partial`/`get-*`); 5 PS rows P/P/P — see Pages + `sections.json` |
 | Queue tip | `docs/re/QUEUE.md` (Gatekeeper read parity landed; many PS partials remain) |
 | Gated leftovers | `docs/re/REMAINING.md` |
 | Build gate | `docs/re/golden-gate-build.md` (Screen Time write AMFI-blocked) |
