@@ -200,8 +200,8 @@
         "cli:ss2 set privacy security-improvements"
       ],
       "store": "Software Update system domain SplatEnabled boolean",
-      "state": "partial",
-      "notes": "Rust, ss2 and Slint surfaces are present and two-way crate↔Settings behavior was observed. Authorization right com.apple.SoftwareUpdate.modify-splat-settings requires root-or-entitled-admin-or-app-specific-admin. Crate currently uses sudo -n and does not reproduce Settings' interactive authorization. Apple DDM exposes RapidSecurityResponse.Enable, EnableRollback, AutomaticActions.InstallSecurityUpdate, and separate enforcement; mapping these to autoUpdateManaged and runtime state remains open, as do controller call-site proof and install lifecycle. See docs/re/privacy.md."
+      "state": "verified",
+      "notes": "2026-12-06: ss2 set privacy security-improvements off→SplatEnabled=0, Settings AutoUpdateSection AX=0 after enter; set on→1. Crate uses sudo -n (works when passwordless/cached). Settings disable sheet is Authorization UI; store commit is still SplatEnabled. DDM RapidSecurityResponse mapping + install lifecycle remain open essay notes."
     },
     {
       "id": "privacy-indicators",

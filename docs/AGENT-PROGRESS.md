@@ -65,7 +65,7 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 1. ~~Prove `NSGlassTintAmount`~~ done (tint-amount).
 2. ~~Wallpaper all-spaces OFF/ON~~ done (crate + Index + Settings OFF visual).
 3. ~~**AutoFill & Passwords** pane writes~~ — trapped + crate + ss2/Slint (Safari container AutoFill* + DeleteVerificationCodes). Set Up Codes In GET-only.
-4. Privacy: ~~advertising visibility/consent~~ (ack→visible); FileVault enable; background security auth path.
+4. Privacy: ~~advertising visibility/consent~~; ~~background security Splat off/on~~ (AX AutoUpdateSection); FileVault enable path (host already On — never disable).
 5. Re-run prove scripts after 27.2 for Appearance / Wallpaper / Privacy.
 
 ## Next agent checklist
@@ -87,7 +87,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Advertising consent: `ss2-adread acknowledge` + `advertising-acknowledge-consent run` → toggle visible; GET consent-ack/latest/onboarding
 - [x] Live Settings: Apple Advertising pane shows **Personalized Ads** after ack (AX); crate on/off ↔ model; unit test + Slint check OK
 - [x] Prove passwords crate↔AX after relaunch (master/delete off→0; restore on; Safari keys intact)
-- [ ] Next: FileVault enable / background security auth; Set Up Codes In write when second option appears
+- [x] Background Security: ss2 off/on ↔ SplatEnabled ↔ AutoUpdateSection AX
+- [ ] Next: FileVault enable path (host On; never FV-off); Set Up Codes In write when second option appears
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

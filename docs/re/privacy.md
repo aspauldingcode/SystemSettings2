@@ -725,6 +725,15 @@ per-app grants. Always scope traversal to the `AXSheet` element and copy
 from memory and silently discards an on-disk edit; use `killall -9 locationd`
 when the edit must survive.
 
+
+### Background Security Improvements prove (2026-12-06)
+
+`ss2 set privacy security-improvements off` → `SplatEnabled=0` → enter
+**Background Security Improvements** → `AutoUpdateSection` AX `0`.
+`ss2 set … on` → `SplatEnabled=1`. Passwordless `sudo -n` succeeded on this
+host for both directions; Settings' disable sheet is still the interactive
+Authorization path for the UI toggle.
+
 ### Background Security Improvements store (2026-12-02)
 
 The privacy root row is a Software Update flag, not a TCC service and not the
