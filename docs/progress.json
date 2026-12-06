@@ -79,18 +79,18 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 482,
+    "features": 484,
     "states": {
       "verified": 389,
       "partial": 10,
       "catalogued": 10,
-      "unimplemented": 15,
+      "unimplemented": 17,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
-      "identified": 9,
+      "identified": 8,
       "implemented": 4,
-      "read": 20,
+      "read": 21,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 25,
-      "notes": "GG 27.2 GET: Screen Sharing / File Sharing / Remote Login (launchctl disabled.plist), Content Caching (AssetCacheManagerUtil), scutil hostnames. Nested sheets + Media/BT/Printer/Internet/ARD/Remote Application Scripting + SET still open.",
+      "pct": 30,
+      "notes": "GG 27.2 GET: Screen/File/Remote Login (launchctl), Content Caching (AssetCache), Media Sharing (amp.mediasharingd any-of flags), scutil hostnames. Nested sheets + BT/Printer/Internet/ARD/Remote Application Scripting + SET still open.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6918,14 +6918,14 @@
         "state": "open",
         "acceptance": "get-proven"
       },
-      "feature_count": 19,
+      "feature_count": 21,
       "counts": {
-        "read": 6,
-        "unimplemented": 10,
-        "identified": 3
+        "read": 7,
+        "unimplemented": 12,
+        "identified": 2
       },
-      "reversed_count": 6,
-      "reversed_share": 0.316,
+      "reversed_count": 7,
+      "reversed_share": 0.333,
       "features": [
         {
           "id": "computer-name",
@@ -7021,13 +7021,40 @@
           "id": "media-sharing",
           "label": "Media Sharing",
           "kind": "toggle",
-          "state": "identified",
-          "notes": "Icon + MDM allowMediaSharingModification present; full loctable title trap still open. Not crate-wired.",
-          "store": "Media sharingd / Home Sharing style (trap pending)",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: Share media with guests → public-sharing-enabled=1 → Media Sharing: On. Root toggle alone does not enable (must activate a nested service). Home Sharing needs Apple Account password sheet. GET crate on/off. Nested Options / library name SET not wired.",
+          "store": "~/Library/Preferences/com.apple.amp.mediasharingd.plist — any of home-sharing-enabled / public-sharing-enabled / photo-sharing-enabled",
           "sources": [
             "binary:com.apple.graphic-icon.media-sharing",
             "binary:allowMediaSharingModification",
-            "loctable:CONTENT_MEDIA_SECTION_TITLE"
+            "loctable:CONTENT_MEDIA_SECTION_TITLE",
+            "ax:Media Sharing",
+            "plist:com.apple.amp.mediasharingd",
+            "crate:sharing_pane::get"
+          ]
+        },
+        {
+          "id": "media-sharing-home",
+          "label": "Media Sharing · Home Sharing",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Opens Apple Account Home Share sheet. Not crate-wired.",
+          "store": "com.apple.amp.mediasharingd home-sharing-enabled (+ Apple Account auth)",
+          "sources": [
+            "ax:Home Sharing",
+            "plist:home-sharing-enabled"
+          ]
+        },
+        {
+          "id": "media-sharing-guests",
+          "label": "Media Sharing · Share media with guests",
+          "kind": "toggle",
+          "state": "unimplemented",
+          "notes": "Trapped for master GET proof; dedicated apply_field not shipped.",
+          "store": "com.apple.amp.mediasharingd public-sharing-enabled",
+          "sources": [
+            "ax:Share media with guests",
+            "plist:public-sharing-enabled"
           ]
         },
         {

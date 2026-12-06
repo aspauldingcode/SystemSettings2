@@ -105,11 +105,38 @@
       "sources": [
         "binary:com.apple.graphic-icon.media-sharing",
         "binary:allowMediaSharingModification",
-        "loctable:CONTENT_MEDIA_SECTION_TITLE"
+        "loctable:CONTENT_MEDIA_SECTION_TITLE",
+        "ax:Media Sharing",
+        "plist:com.apple.amp.mediasharingd",
+        "crate:sharing_pane::get"
       ],
-      "store": "Media sharingd / Home Sharing style (trap pending)",
-      "state": "identified",
-      "notes": "Icon + MDM allowMediaSharingModification present; full loctable title trap still open. Not crate-wired."
+      "store": "~/Library/Preferences/com.apple.amp.mediasharingd.plist — any of home-sharing-enabled / public-sharing-enabled / photo-sharing-enabled",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: Share media with guests → public-sharing-enabled=1 → Media Sharing: On. Root toggle alone does not enable (must activate a nested service). Home Sharing needs Apple Account password sheet. GET crate on/off. Nested Options / library name SET not wired."
+    },
+    {
+      "id": "media-sharing-home",
+      "label": "Media Sharing · Home Sharing",
+      "kind": "toggle",
+      "sources": [
+        "ax:Home Sharing",
+        "plist:home-sharing-enabled"
+      ],
+      "store": "com.apple.amp.mediasharingd home-sharing-enabled (+ Apple Account auth)",
+      "state": "unimplemented",
+      "notes": "Opens Apple Account Home Share sheet. Not crate-wired."
+    },
+    {
+      "id": "media-sharing-guests",
+      "label": "Media Sharing · Share media with guests",
+      "kind": "toggle",
+      "sources": [
+        "ax:Share media with guests",
+        "plist:public-sharing-enabled"
+      ],
+      "store": "com.apple.amp.mediasharingd public-sharing-enabled",
+      "state": "unimplemented",
+      "notes": "Trapped for master GET proof; dedicated apply_field not shipped."
     },
     {
       "id": "printer-sharing",

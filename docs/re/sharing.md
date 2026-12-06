@@ -36,10 +36,14 @@ Probe: Screen Sharing toggle → admin sheet (“Screen Sharing is trying to mod
 
 Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactivate`). Detail sheet: Cache pop-up, Share Internet Connection, Options…. Nested not crate-wired.
 
+## Media Sharing
+
+Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `~/Library/Preferences/com.apple.amp.mediasharingd.plist`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”.
+
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
 
 ## Still open
 
-Nested detail sheets (VNC password, SMB users/folders, ARD privileges, Content Caching Options), Media / Bluetooth / Printer / Internet / Remote Management / Remote Application Scripting toggles, SET path (entitled helper or AuthorizationExecute).
+Nested detail sheets (VNC password, SMB users/folders, ARD privileges, Content Caching Options, Media Options), Bluetooth / Printer / Internet / Remote Management / Remote Application Scripting toggles, SET path (entitled helper or AuthorizationExecute).

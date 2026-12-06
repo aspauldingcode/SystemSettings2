@@ -27,6 +27,8 @@ pub struct SharingPaneStatus {
     pub file_sharing: bool,
     /// Content Caching (`AssetCacheManagerUtil`).
     pub content_caching: bool,
+    /// Media Sharing master (Home Sharing / guest / photos any on).
+    pub media_sharing: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -39,6 +41,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         screen_sharing: launchd_enabled(SCREENSHARING),
         file_sharing: launchd_enabled(SMBD),
         content_caching: content_caching_activated(),
+        media_sharing: media_sharing_on(),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })
@@ -82,6 +85,35 @@ fn content_caching_activated() -> bool {
         }
     }
     false
+}
+
+/// Live trap 2026-12-06: Media Sharing: On when any of Home Sharing /
+/// Share media with guests / Share photos is enabled in
+/// `~/Library/Preferences/com.apple.amp.mediasharingd.plist`.
+fn media_sharing_on() -> bool {
+    let Some(home) = std::env::var_os("HOME") else {
+        return false;
+    };
+    let path = std::path::PathBuf::from(home)
+        .join("Library/Preferences/com.apple.amp.mediasharingd.plist");
+    let Ok(dict) = plist::Value::from_file(&path) else {
+        return false;
+    };
+    let Some(dict) = dict.as_dictionary() else {
+        return false;
+    };
+    plist_truthy(dict.get("home-sharing-enabled"))
+        || plist_truthy(dict.get("public-sharing-enabled"))
+        || plist_truthy(dict.get("photo-sharing-enabled"))
+}
+
+fn plist_truthy(v: Option<&plist::Value>) -> bool {
+    match v {
+        Some(plist::Value::Boolean(b)) => *b,
+        Some(plist::Value::Integer(i)) => i.as_signed().unwrap_or(0) != 0
+            || i.as_unsigned().unwrap_or(0) != 0,
+        _ => false,
+    }
 }
 
 #[cfg(test)]
