@@ -1393,12 +1393,9 @@ fn parse_icloud_analytics_blob(bytes: &[u8]) -> Option<bool> {
     }
 }
 
-/// Share iCloud Analytics — Apple Account `idms.config.privacy.icloud.data`.
-pub fn share_icloud_analytics() -> Option<bool> {
+fn account_property_hex(key: &str) -> Option<Vec<u8>> {
     let path = accounts_db_path()?;
-    let sql = format!(
-        "SELECT hex(ZVALUE) FROM ZACCOUNTPROPERTY WHERE ZKEY='{ICLOUD_ANALYTICS_KEY}' LIMIT 1;"
-    );
+    let sql = format!("SELECT hex(ZVALUE) FROM ZACCOUNTPROPERTY WHERE ZKEY='{key}' LIMIT 1;");
     let hex = sqlite(&path, &sql).ok()?;
     let hex = hex.trim();
     if hex.is_empty() || hex.len() % 2 != 0 {
@@ -1411,6 +1408,24 @@ pub fn share_icloud_analytics() -> Option<bool> {
         let lo = pair[1].to_digit(16)?;
         bytes.push(((hi << 4) | lo) as u8);
     }
+    Some(bytes)
+}
+
+fn keyed_archive_string(bytes: &[u8]) -> Option<String> {
+    let value = plist::Value::from_reader(std::io::Cursor::new(bytes)).ok()?;
+    let dict = value.as_dictionary()?;
+    let objects = dict.get("$objects")?.as_array()?;
+    objects.get(1)?.as_string().map(str::to_owned)
+}
+
+fn apple_account_alt_dsid() -> Option<String> {
+    let bytes = account_property_hex("altDSID")?;
+    keyed_archive_string(&bytes).filter(|s| !s.is_empty())
+}
+
+/// Share iCloud Analytics — Apple Account `idms.config.privacy.icloud.data`.
+pub fn share_icloud_analytics() -> Option<bool> {
+    let bytes = account_property_hex(ICLOUD_ANALYTICS_KEY)?;
     parse_icloud_analytics_blob(&bytes)
 }
 
@@ -1419,26 +1434,26 @@ pub fn set_share_icloud_analytics(on: bool) -> Result<()> {
     // `AKAppleIDAuthenticationController.setConfigurationInfo:forIdentifier:forAltDSID:`
     // with identifier `com.apple.idms.config.privacy.icloud.data` ("0"/"1").
     // Local Accounts4.sqlite UPDATE alone leaves IDMS/AX stale (proven 2026-12-06).
+    // Prefer thin `ss2-idms` (AuthKit-only ents) over `ss2-aamgmt` (Accounts mix → SIGKILL).
+    let alt = apple_account_alt_dsid().ok_or(Error::Unsupported(
+        "Share iCloud Analytics SET needs altDSID from Accounts store",
+    ))?;
     let helper = crate::user_store::sidecar_helper(
-        "SS2_AAMGMT_HELPER",
-        option_env!("SS2_AAMGMT_HELPER"),
-        "ss2-aamgmt",
+        "SS2_IDMS_HELPER",
+        option_env!("SS2_IDMS_HELPER"),
+        "ss2-idms",
     )
-    .ok_or_else(|| {
-        Error::Unsupported("ss2-aamgmt helper missing for Share iCloud Analytics SET")
-    })?;
+    .ok_or_else(|| Error::Unsupported("ss2-idms helper missing for Share iCloud Analytics SET"))?;
     let token = if on { "on" } else { "off" };
     let output = Command::new(&helper)
-        .args(["icloud-analytics", token])
+        .args(["icloud-analytics", &alt, token])
         .output()
-        .map_err(|e| Error::Database(format!("ss2-aamgmt spawn: {e}")))?;
+        .map_err(|e| Error::Database(format!("ss2-idms spawn: {e}")))?;
     if !output.status.success() {
         let code = output.status.code().unwrap_or(-1);
         let stderr = String::from_utf8_lossy(&output.stderr);
-        // 137 = SIGKILL — ad-hoc authkit.writer / accounts helpers have been
-        // AMFI-killed on this 27.2 host while lighter readers still run.
         return Err(Error::Database(format!(
-            "Share iCloud Analytics SET via AuthKit failed (ss2-aamgmt exit {code}): {stderr}"
+            "Share iCloud Analytics SET via AuthKit failed (ss2-idms exit {code}): {stderr}"
         )));
     }
     // Prefer live Accounts mirror after a successful IDMS write.

@@ -209,6 +209,7 @@
                       "objc_rt.rs"
                       "stmgmt.rs"
                       "aamgmt.rs"
+                      "idms.rs"
                       "tidmgmt.rs"
                       "usermgmt.rs"
                       "trackpad-demo.rs"
@@ -221,6 +222,7 @@
                       "appkit_abi.m"
                       "stmgmt.entitlements"
                       "aamgmt.entitlements"
+                      "idms.entitlements"
                       "tidmgmt.entitlements"
                       "usermgmt.entitlements"
                       "locread.entitlements"
@@ -246,6 +248,8 @@
                     stmgmt.rs -o ss2-stmgmt -l objc -l framework=Foundation
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
                     aamgmt.rs -o ss2-aamgmt -l objc -l framework=Foundation
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    idms.rs -o ss2-idms -l objc -l framework=Foundation
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
                     locread.rs -o ss2-locread -l objc -l framework=Foundation
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
@@ -277,7 +281,7 @@
                 installPhase = ''
                   runHook preInstall
                   mkdir -p "$out/bin/ss2-tidmgmt.app/Contents/MacOS"
-                  cp ss2-stmgmt ss2-aamgmt ss2-usermgmt ss2-trackpad-demo \
+                  cp ss2-stmgmt ss2-aamgmt ss2-idms ss2-usermgmt ss2-trackpad-demo \
                     ss2-locread ss2-adread ss2-cssread ss2-ldread \
                     ss2-crread ss2-gkread "$out/bin/"
                   cp ss2-tidmgmt "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
@@ -296,6 +300,8 @@
                     --entitlements usermgmt.entitlements "$out/bin/ss2-usermgmt"
                   /usr/bin/codesign --force --sign - --timestamp=none \
                     --entitlements aamgmt.entitlements "$out/bin/ss2-aamgmt"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements idms.entitlements "$out/bin/ss2-idms"
                   /usr/bin/codesign --force --sign - --timestamp=none \
                     --entitlements stmgmt.entitlements "$out/bin/ss2-stmgmt"
                   /usr/bin/codesign --force --sign - --timestamp=none \
@@ -338,6 +344,7 @@
                   --entitlements ${systemSettingsEntitlements} "$out/bin/system-settings"
                 cp -R ${ss2Helpers}/bin/ss2-tidmgmt.app "$out/bin/"
                 cp ${ss2Helpers}/bin/ss2-stmgmt ${ss2Helpers}/bin/ss2-aamgmt \
+                  ${ss2Helpers}/bin/ss2-idms \
                   ${ss2Helpers}/bin/ss2-usermgmt ${ss2Helpers}/bin/ss2-trackpad-demo \
                   ${ss2Helpers}/bin/ss2-locread ${ss2Helpers}/bin/ss2-adread \
                   ${ss2Helpers}/bin/ss2-cssread ${ss2Helpers}/bin/ss2-ldread \
@@ -346,6 +353,7 @@
                   "$out/bin/ss2-tidmgmt.app" \
                   "$out/bin/ss2-stmgmt" \
                   "$out/bin/ss2-aamgmt" \
+                  "$out/bin/ss2-idms" \
                   "$out/bin/ss2-usermgmt" \
                   "$out/bin/ss2-trackpad-demo" \
                   "$out/bin/ss2-locread" \
@@ -364,12 +372,16 @@
                   --entitlements ${./crates/system-settings-core/native/aamgmt.entitlements} \
                   "$out/bin/ss2-aamgmt"
                 /usr/bin/codesign --force --sign - --timestamp=none \
+                  --entitlements ${./crates/system-settings-core/native/idms.entitlements} \
+                  "$out/bin/ss2-idms"
+                /usr/bin/codesign --force --sign - --timestamp=none \
                   --entitlements ${./crates/system-settings-core/native/stmgmt.entitlements} \
                   "$out/bin/ss2-stmgmt"
                 wrapProgram "$out/bin/system-settings" \
                   --set SS2_TIDMGMT_HELPER "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt" \
                   --set SS2_USERMGMT_HELPER "$out/bin/ss2-usermgmt" \
                   --set SS2_AAMGMT_HELPER "$out/bin/ss2-aamgmt" \
+                  --set SS2_IDMS_HELPER "$out/bin/ss2-idms" \
                   --set SS2_STMGMT_HELPER "$out/bin/ss2-stmgmt" \
                   --set SS2_LOCREAD_HELPER "$out/bin/ss2-locread" \
                   --set SS2_ADREAD_HELPER "$out/bin/ss2-adread" \

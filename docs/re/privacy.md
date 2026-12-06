@@ -919,11 +919,10 @@ Appex strings + runtime method dump:
 Live UI flip (AX `iCloud_Analytics_Toggle` 0→1→0) woke `akd` + `accountsd`
 (`authorization.db`, `Accounts4.sqlite`) — confirms IDMS path.
 
-`ss2-aamgmt icloud-analytics [on\|off]` implements the AuthKit write (with
-`ACAccount saveAccount` fallback). Crate `set_share_icloud_analytics` execs it.
-On this 27.2.1 host, ad-hoc entitled `ss2-aamgmt` is often **SIGKILL (137)**
-when the `icloud-analytics` path runs (lighter helpers `ss2-crread` /
-`ss2-gkread` still OK). Bare (no entitlements) reaches the command but cannot
-see the Apple Account. **Wall:** AMFI vs `authkit.writer.internal` /
-`private.accounts.allaccounts` for this write — GET + UI trap remain proven.
+`ss2-aamgmt icloud-analytics` (Accounts+AuthKit) and thin `ss2-idms`
+(AuthKit-only, altDSID from argv / Accounts4.sqlite) both implement the write.
+Crate SET prefers `ss2-idms`. On 27.2.1 ad-hoc `ss2-idms` still **SIGKILL (137)**
+(or 139 bare) when calling `setConfigurationInfo` — same AMFI class as
+`ss2-stmgmt` / `ss2-tidmgmt` writes. GET + UI trap remain proven; SET waits on
+Apple-signed / `amfi_get_out_of_my_way` path.
 

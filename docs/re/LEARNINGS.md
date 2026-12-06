@@ -650,3 +650,10 @@ is a mirror. `ss2-aamgmt icloud-analytics` implements that path; crate SET execs
 On Golden Gate 27.2.1 ad-hoc helper often dies SIGKILL (137) on that command while
 `status`/`devices` and lighter privacy readers still run — same class of AMFI wall
 as Screen Time writes. Do not SQL-only UPDATE and claim SET.
+
+## ss2-idms AuthKit-only still SIGKILL (2026-12-06)
+
+Split Share iCloud Analytics SET into `ss2-idms` (AuthKit ents only; altDSID
+from Accounts4.sqlite via crate). Avoids ACAccountStore entitlement mix that
+killed `ss2-aamgmt icloud-analytics`. Ad-hoc `ss2-idms` still exits 137 on
+`setConfigurationInfo:…` (bare 139). Architecture correct; AMFI blocks claim.
