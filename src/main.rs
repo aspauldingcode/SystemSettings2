@@ -3828,6 +3828,11 @@ fn sharing_fields() -> Vec<LiveField> {
             on_off(status.as_ref().map(|s| s.remote_login)),
             Kind::Fixed,
         ),
+        live(
+            "Remote Application Scripting",
+            on_off(status.as_ref().map(|s| s.remote_application_scripting)),
+            Kind::Fixed,
+        ),
     ]
 }
 

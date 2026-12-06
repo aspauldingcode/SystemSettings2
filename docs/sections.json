@@ -1225,12 +1225,12 @@
       "kind": "hosted",
       "parent": "general",
       "status": "partial",
-      "pct": 30,
+      "pct": 35,
       "github": {
         "issue": 45,
         "milestone": 9
       },
-      "notes": "GG 27.2 GET: Screen/File/Remote Login (launchctl), Content Caching (AssetCache), Media Sharing (amp.mediasharingd any-of flags), scutil hostnames. Nested sheets + BT/Printer/Internet/ARD/Remote Application Scripting + SET still open.",
+      "notes": "GG 27.2 GET: Screen/File/Remote Login/Remote Application Scripting (launchctl), Content Caching, Media Sharing, scutil hostnames. Nested + BT/Printer/Internet/ARD + SET still open.",
       "golden_gate_tracking": {
         "issue": 103,
         "milestone": "GG-09",

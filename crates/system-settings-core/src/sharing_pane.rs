@@ -16,6 +16,7 @@ use crate::{Error, Result};
 const SSHD: &str = "com.openssh.sshd";
 const SCREENSHARING: &str = "com.apple.screensharing";
 const SMBD: &str = "com.apple.smbd";
+const AESERVER: &str = "com.apple.AEServer";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SharingPaneStatus {
@@ -29,6 +30,8 @@ pub struct SharingPaneStatus {
     pub content_caching: bool,
     /// Media Sharing master (Home Sharing / guest / photos any on).
     pub media_sharing: bool,
+    /// Remote Application Scripting (AEServer / eppc).
+    pub remote_application_scripting: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -42,6 +45,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         file_sharing: launchd_enabled(SMBD),
         content_caching: content_caching_activated(),
         media_sharing: media_sharing_on(),
+        remote_application_scripting: launchd_enabled(AESERVER),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })

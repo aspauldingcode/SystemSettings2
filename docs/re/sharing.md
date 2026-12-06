@@ -22,6 +22,7 @@ Settings flips write `/var/db/com.apple.xpc.launchd/disabled.plist` (visible via
 | Screen Sharing | `com.apple.screensharing` | `=> enabled` / plist `false` | `=> disabled` / plist `true` |
 | Remote Login | `com.openssh.sshd` | same | same |
 | File Sharing | `com.apple.smbd` | appears `enabled` / `false` | `disabled` / `true` (or absent before first enable) |
+| Remote Application Scripting | `com.apple.AEServer` | same as smbd | same as smbd |
 
 Do **not** use `launchctl print … state = running` for GET — these are on-demand (Bonjour / sockets). Process idle ≠ Settings off.
 

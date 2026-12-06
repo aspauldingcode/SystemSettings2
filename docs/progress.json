@@ -84,13 +84,13 @@
       "verified": 389,
       "partial": 10,
       "catalogued": 10,
-      "unimplemented": 17,
+      "unimplemented": 16,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 21,
+      "read": 22,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 30,
-      "notes": "GG 27.2 GET: Screen/File/Remote Login (launchctl), Content Caching (AssetCache), Media Sharing (amp.mediasharingd any-of flags), scutil hostnames. Nested sheets + BT/Printer/Internet/ARD/Remote Application Scripting + SET still open.",
+      "pct": 35,
+      "notes": "GG 27.2 GET: Screen/File/Remote Login/Remote Application Scripting (launchctl), Content Caching, Media Sharing, scutil hostnames. Nested + BT/Printer/Internet/ARD + SET still open.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6920,12 +6920,12 @@
       },
       "feature_count": 21,
       "counts": {
-        "read": 7,
-        "unimplemented": 12,
+        "read": 8,
+        "unimplemented": 11,
         "identified": 2
       },
-      "reversed_count": 7,
-      "reversed_share": 0.333,
+      "reversed_count": 8,
+      "reversed_share": 0.381,
       "features": [
         {
           "id": "computer-name",
@@ -7141,15 +7141,17 @@
           "id": "remote-apple-events",
           "label": "Remote Application Scripting",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "GG 27.2 root label is Remote Application Scripting (legacy: Remote Apple Events). Trap pending.",
-          "store": "com.apple.AEServer / eppc (LaunchDaemon Disabled flag)",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: Settings ON → AEServer enabled/submitted; OFF → disabled/unloaded. Public key remote-application-scripting. SET admin-gated. Feature id keeps remote-apple-events for ledger continuity.",
+          "store": "launchd com.apple.AEServer (print-disabled; smbd-style absent=off)",
           "sources": [
             "loctable:Remote Application Scripting",
             "ax:Remote Application Scripting",
             "binary:RemoteAppleEvents",
             "Services_RemoteAppleEvent",
-            "Services_RemoteApplicationScripting"
+            "Services_RemoteApplicationScripting",
+            "cli:launchctl print-disabled system",
+            "crate:sharing_pane::get"
           ]
         },
         {

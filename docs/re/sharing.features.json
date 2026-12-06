@@ -227,11 +227,13 @@
         "ax:Remote Application Scripting",
         "binary:RemoteAppleEvents",
         "Services_RemoteAppleEvent",
-        "Services_RemoteApplicationScripting"
+        "Services_RemoteApplicationScripting",
+        "cli:launchctl print-disabled system",
+        "crate:sharing_pane::get"
       ],
-      "store": "com.apple.AEServer / eppc (LaunchDaemon Disabled flag)",
-      "state": "unimplemented",
-      "notes": "GG 27.2 root label is Remote Application Scripting (legacy: Remote Apple Events). Trap pending."
+      "store": "launchd com.apple.AEServer (print-disabled; smbd-style absent=off)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: Settings ON → AEServer enabled/submitted; OFF → disabled/unloaded. Public key remote-application-scripting. SET admin-gated. Feature id keeps remote-apple-events for ledger continuity."
     },
     {
       "id": "bluetooth-sharing",
