@@ -4666,7 +4666,7 @@
           "label": "Location Access Report",
           "kind": "read",
           "state": "read",
-          "notes": "Read-only in the crate. The appex writes through CLLocationAccessRecorder / setLocationAccessRecordAsActiveForDays:completionHandler:, which is not implemented.",
+          "notes": "GET: com.apple.locationaccessstored LocationAccessRecordsAge + LastRecordingTime (this host Age=0 off). SET via CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays:completionHandler: (not implemented). Change-duration alert is LocationAccessReportModel._presentChangeDurationReportAlert (loctable LOCATION_ACCESS_REPORT_CHANGE_*); distinct from AI Report leave-pane commit.",
           "store": "LocationAccessRecordsAge, LastRecordingTime",
           "sources": [
             "store:com.apple.locationaccessstored"
