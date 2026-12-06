@@ -110,6 +110,13 @@ echo '<pane>' > /tmp/ss2-dump.request
 
 # Frida: keep stdin open or CLI exits and drops hooks
 # Attach the APPEX pid, not only System Settings (NSRemoteView)
+# ALWAYS watch the appex — if it dies, LOG (do not silent-continue):
+#   Extension process `Privacy & Security(69188)` exited.
+scripts/ss2-watch-pid.sh --appex SecurityPrivacyExtension 'Privacy & Security' &
+# Prefer wrapper (logs detach/death → artifacts/re-errors.log):
+scripts/ss2-frida-attach.py --appex SecurityPrivacyExtension \
+  --label 'Privacy & Security' --objc-bridge --script artifacts/frida/<slice>.js
+# Raw CLI still needs the watch-pid side process:
 sleep 86400 | sudo -n /tmp/ss2-frida-tools/bin/frida -p <appex-pid> \
   -l artifacts/frida/<slice>.js -o /tmp/ss2-re/<slice>.log
 
@@ -163,7 +170,12 @@ recycle the extension.
 1. Loctable / AX English first. Do not invent copy.
 2. Inject dump of the **nested** sheet (home AX is the sidebar).
 3. Narrow Frida, persist session, log to file. Method-only. No XPC/notify
-   interpose on an appex unless a prior session proved it safe.
+   interpose on an appex unless a prior session proved it safe. **If the
+   appex dies** (`script has been destroyed`, pid gone, Settings toast
+   “Extension process … exited”), **log it** to stderr +
+   `artifacts/re-errors.log` in the form
+   `Extension process \`Privacy & Security(<pid>)\` exited.` then relaunch
+   before the next probe. Silent continue after an appex kill is forbidden.
 4. One live user session as spec for stateful sheets (enroll, pairing).
 5. Trap + restore. Host baseline is part of the method.
 6. Entitled Rust twin when AMFI says no. `objc_rt` + `rustc` + codesign.
@@ -218,6 +230,7 @@ recycle the extension.
 | Apple Intelligence Report popup shows `7 days` but plist stays `900` | `ReportDurationUIState` updates `userPresentedValue` on pick; `committedValue`/plist write happens on **leave nested page** (Go Back), not on pick. `_presentChangeDurationReportAlert` is Location Access Report only | After upward pick, dismiss the page then read `reportDuration`. Or crate-write `7-days` + relaunch. Do not wait for a missing confirmation sheet |
 | Location Access Report missing from Privacy root / Age write ignored | Row gated on recorder state; `LocationAccessRecordsAge` plist is a mirror. `defaults write` Age alone does not create the AX row | `ss2-locaccess set <days>` / `off` → `CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays:completionHandler:` (`com.apple.private.locationaccessstore.administer`). Public tokens `off`/`7-days`. Change-duration alert (`LOCATION_ACCESS_REPORT_CHANGE_*`) only after report is on |
 | `ss2-locaccess` with administer ent → **137**; without ent SET times out | Same AMFI class as `ss2-idms`: ad-hoc + `com.apple.private.locationaccessstore.administer` dies at exec; bare/empty-sign runs `status` (`interval=0`) but `setLocationAccessRecordAsActiveForDays:` never completes | Keep helper + crate wiring. GET via Age plist. Claim SET only after AMFI/Apple-signed survival + Age/AX flip. Frida 17 needs `frida_tools/bridges/objc.js` (`var ObjC=bridge`); `ObjC.Block` into arm64e SecurityPrivacyExtension crashes — prefer native helper for SET proof |
+| Frida `script has been destroyed` / Settings “Extension process \`Privacy & Security(<pid>)\` exited.” | Probe (often `ObjC.Block` / null completion / bad IMP) killed the appex; agent continued without logging | **Log the exit** (`scripts/ss2-watch-pid.sh` or `ss2-frida-attach.py` → `artifacts/re-errors.log`). Relaunch Settings URL, re-resolve pid, do not claim store proof from a dead process. Example: Privacy & Security **69188** / **3930** died during locaccess Frida SET (2026-12-06) |
 | Settings popup shows the new choice but the plist did not change | SwiftUI updates the control before the appex commits; increasing the AI Report duration appears to need its change-duration confirmation path | Treat the visual popup value as **not** a write. Prove with `defaults read`, not AX. Crate → Settings is reliable; Settings → crate is proven by the confirmed Off sheet (`0`) and the 15-minute selection (`900`) |
 | System Services toggle press returns 0 but the checkbox stays `0` and `clients.plist` does not change | The write is behind the administrator authorization sheet (“Privacy & Security is trying to modify your system settings”); AX press succeeds, the sheet waits for a password. The row state also is **not** the per-client `Authorized` flag: `Authorized` (and `Authorized + Registered`) on a single `isSystemService` client left its row off, while `locationd` carries `promoteSystemServiceWithBundlePath:` + `isBundlePathRegisteredSystemService:` for this sheet | Treat System Services writes as **user-required**. Do not report success or retry; record the blocker and ask the user. Do not infer the row state from `clients.plist`; the promotion/gating path is the store. Never imitate approval by editing `Authorized` or killing `locationd`, which changes grants outside Settings |
 | Pressing “the first checkbox” in a sheet flips per-app grants behind it | An AX walk from the application includes the pane **behind** the modal sheet, so app-list toggles come first in traversal order | Scope the walk to the `AXSheet` element (or match the sheet’s identifiers). Take a `clients.plist` copy first; restore it and `killall locationd` if a probe mutates grants |

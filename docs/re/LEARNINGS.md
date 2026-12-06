@@ -684,4 +684,8 @@ surface it. Settings calls
 Product: `ss2-locaccess` + tokens `off`/`7-days`. Ad-hoc + administer →
 SIGKILL 137; empty ad-hoc `status` works (`interval=0`) but SET times out.
 Frida 17 needs `frida_tools/bridges/objc.js`; `ObjC.Block` into this arm64e
-appex destroys the script. GET claimed; SET AMFI-walled like `ss2-idms`.
+appex destroys the script **and kills the extension** — log
+`Extension process \`Privacy & Security(<pid>)\` exited.` (pids **3930**,
+**69188** on 2026-12-06). Use `scripts/ss2-watch-pid.sh` /
+`scripts/ss2-frida-attach.py` → `artifacts/re-errors.log`. Do not silent-
+continue after an appex death. GET claimed; SET AMFI-walled like `ss2-idms`.

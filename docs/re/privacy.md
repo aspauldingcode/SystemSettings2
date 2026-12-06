@@ -489,6 +489,12 @@ the report is on.
 Crate / ss2 / Slint cycle wired. Live: GET Age=`0`→`off`. Helper with
 administer ent → SIGKILL **137**; empty ad-hoc `status`=`interval=0` but SET
 times out. Do not claim SET until AMFI allows.
+
+**2026-12-06 Frida crash log:** in-appex `ObjC.Block` /
+`setLocationAccessRecordAsActiveForDays:` killed
+`SecurityPrivacyExtension` — Settings-style error
+`Extension process \`Privacy & Security(69188)\` exited.` (also **3930**).
+Logged under `artifacts/re-errors.log`. Relaunch before further probes.
 | Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |
 | Advanced pane password | `authorizationdb` (`/var/db/auth.db`) | `system.preferences` + 7 pane rights: `class`, `authenticate-user`, `shared`, `group` | `privacy::preferences_lock` (read); write is admin-gated |
 | Auto-logout | `com.apple.autologout` | `AutoLogOutDelay` seconds; `0` never, `< 150` ignored by `loginwindow` | `privacy::auto_logout` (read) |

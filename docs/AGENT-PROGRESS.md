@@ -103,6 +103,7 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] AI Report upward 15m→7d: commit on **Go Back** (604800); feature → verified; restored 15-minutes
 - [x] Location Access Report: Age=0; row absent on Privacy root; Age plist write alone no-ops UI; CHANGE_* alert on LocationAccessReportModel
 - [x] `ss2-locaccess` + crate/ss2/Slint `off`/`7-days` wired; GET Age ok; SET AMFI 137 (empty-sign times out)
+- [x] RE error log: appex deaths → `Extension process \`…\` exited.` (`scripts/ss2-watch-pid.sh` / `ss2-frida-attach.py`; Privacy **69188**/**3930** backfilled)
 - [ ] Next: Lock Screen Settings link; Gatekeeper write; AMFI walls (idms/locaccess)
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
