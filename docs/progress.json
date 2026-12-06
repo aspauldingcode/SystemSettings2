@@ -79,18 +79,18 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 484,
+    "features": 486,
     "states": {
       "verified": 389,
       "partial": 10,
       "catalogued": 10,
-      "unimplemented": 16,
+      "unimplemented": 17,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 22,
+      "read": 23,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 35,
-      "notes": "GG 27.2 GET: Screen/File/Remote Login/Remote Application Scripting (launchctl), Content Caching, Media Sharing, scutil hostnames. Nested + BT/Printer/Internet/ARD + SET still open.",
+      "pct": 40,
+      "notes": "GG 27.2 GET: Screen/File/Remote Login/Remote Application Scripting (launchctl), Bluetooth Sharing (IOBluetooth ServicesEnabled), Content Caching, Media Sharing, hostnames. Nested + Printer/Internet/ARD + SET still open.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6918,14 +6918,14 @@
         "state": "open",
         "acceptance": "get-proven"
       },
-      "feature_count": 21,
+      "feature_count": 23,
       "counts": {
-        "read": 8,
-        "unimplemented": 11,
+        "read": 9,
+        "unimplemented": 12,
         "identified": 2
       },
-      "reversed_count": 8,
-      "reversed_share": 0.381,
+      "reversed_count": 9,
+      "reversed_share": 0.391,
       "features": [
         {
           "id": "computer-name",
@@ -7158,13 +7158,40 @@
           "id": "bluetooth-sharing",
           "label": "Bluetooth Sharing",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "Incoming/outgoing folder sections. Requires Bluetooth on.",
-          "store": "sharingd Bluetooth file exchange prefs",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: sheet Bluetooth Sharing: On/Off ↔ ServicesEnabled 1/0. Nested When receiving items / browse folders via OBEXFileHandling + BrowseConnectionHandling + folder location APIs still unimplemented. SET not wired.",
+          "store": "IOBluetoothPreferenceGetServicesEnabled (BuildPrefsServerConnection first)",
           "sources": [
             "loctable:BlueToothService",
             "Services/BluetoothSharing.swift",
-            "binary:BluetoothSharing"
+            "binary:BluetoothSharing",
+            "ax:Bluetooth Sharing",
+            "api:IOBluetoothPreferenceGetServicesEnabled",
+            "crate:sharing_pane::get"
+          ]
+        },
+        {
+          "id": "bluetooth-sharing-receive",
+          "label": "Bluetooth Sharing · When receiving items",
+          "kind": "cycle",
+          "state": "unimplemented",
+          "notes": "Detail sheet pop-up (Accept and Save observed).",
+          "store": "IOBluetoothPreferenceGet/SetOBEXFileHandling + SaveToLocation",
+          "sources": [
+            "ax:When receiving items",
+            "api:IOBluetoothPreferenceGetOBEXFileHandling"
+          ]
+        },
+        {
+          "id": "bluetooth-sharing-browse",
+          "label": "Bluetooth Sharing · When other devices browse",
+          "kind": "cycle",
+          "state": "unimplemented",
+          "notes": "Detail sheet pop-up (Accept and Save / Public folder observed).",
+          "store": "IOBluetoothPreferenceGet/SetBrowseConnectionHandling + FTP root folder",
+          "sources": [
+            "ax:When other devices browse",
+            "api:IOBluetoothPreferenceGetBrowseConnectionHandling"
           ]
         },
         {

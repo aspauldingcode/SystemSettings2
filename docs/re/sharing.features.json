@@ -242,11 +242,38 @@
       "sources": [
         "loctable:BlueToothService",
         "Services/BluetoothSharing.swift",
-        "binary:BluetoothSharing"
+        "binary:BluetoothSharing",
+        "ax:Bluetooth Sharing",
+        "api:IOBluetoothPreferenceGetServicesEnabled",
+        "crate:sharing_pane::get"
       ],
-      "store": "sharingd Bluetooth file exchange prefs",
+      "store": "IOBluetoothPreferenceGetServicesEnabled (BuildPrefsServerConnection first)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: sheet Bluetooth Sharing: On/Off ↔ ServicesEnabled 1/0. Nested When receiving items / browse folders via OBEXFileHandling + BrowseConnectionHandling + folder location APIs still unimplemented. SET not wired."
+    },
+    {
+      "id": "bluetooth-sharing-receive",
+      "label": "Bluetooth Sharing · When receiving items",
+      "kind": "cycle",
+      "sources": [
+        "ax:When receiving items",
+        "api:IOBluetoothPreferenceGetOBEXFileHandling"
+      ],
+      "store": "IOBluetoothPreferenceGet/SetOBEXFileHandling + SaveToLocation",
       "state": "unimplemented",
-      "notes": "Incoming/outgoing folder sections. Requires Bluetooth on."
+      "notes": "Detail sheet pop-up (Accept and Save observed)."
+    },
+    {
+      "id": "bluetooth-sharing-browse",
+      "label": "Bluetooth Sharing · When other devices browse",
+      "kind": "cycle",
+      "sources": [
+        "ax:When other devices browse",
+        "api:IOBluetoothPreferenceGetBrowseConnectionHandling"
+      ],
+      "store": "IOBluetoothPreferenceGet/SetBrowseConnectionHandling + FTP root folder",
+      "state": "unimplemented",
+      "notes": "Detail sheet pop-up (Accept and Save / Public folder observed)."
     },
     {
       "id": "content-caching",

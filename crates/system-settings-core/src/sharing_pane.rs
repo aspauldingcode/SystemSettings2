@@ -32,6 +32,8 @@ pub struct SharingPaneStatus {
     pub media_sharing: bool,
     /// Remote Application Scripting (AEServer / eppc).
     pub remote_application_scripting: bool,
+    /// Bluetooth Sharing (`IOBluetoothPreferenceGetServicesEnabled`).
+    pub bluetooth_sharing: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -46,6 +48,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         content_caching: content_caching_activated(),
         media_sharing: media_sharing_on(),
         remote_application_scripting: launchd_enabled(AESERVER),
+        bluetooth_sharing: bluetooth_sharing_on(),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })
@@ -117,6 +120,36 @@ fn plist_truthy(v: Option<&plist::Value>) -> bool {
         Some(plist::Value::Integer(i)) => i.as_signed().unwrap_or(0) != 0
             || i.as_unsigned().unwrap_or(0) != 0,
         _ => false,
+    }
+}
+
+/// Live trap 2026-12-06: Bluetooth Sharing: On/Off ↔
+/// `IOBluetoothPreferenceGetServicesEnabled` (call BuildPrefsServerConnection first).
+fn bluetooth_sharing_on() -> bool {
+    unsafe {
+        let handle = libc::dlopen(
+            c"/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth".as_ptr(),
+            libc::RTLD_LAZY,
+        );
+        if handle.is_null() {
+            return false;
+        }
+        type VoidFn = unsafe extern "C" fn();
+        type GetBool = unsafe extern "C" fn() -> u8;
+        let build = libc::dlsym(
+            handle,
+            c"IOBluetoothPreferenceBuildPrefsServerConnection".as_ptr(),
+        );
+        if !build.is_null() {
+            let build: VoidFn = std::mem::transmute_copy(&build);
+            build();
+        }
+        let get = libc::dlsym(handle, c"IOBluetoothPreferenceGetServicesEnabled".as_ptr());
+        if get.is_null() {
+            return false;
+        }
+        let get: GetBool = std::mem::transmute_copy(&get);
+        get() != 0
     }
 }
 

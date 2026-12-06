@@ -3833,6 +3833,11 @@ fn sharing_fields() -> Vec<LiveField> {
             on_off(status.as_ref().map(|s| s.remote_application_scripting)),
             Kind::Fixed,
         ),
+        live(
+            "Bluetooth Sharing",
+            on_off(status.as_ref().map(|s| s.bluetooth_sharing)),
+            Kind::Fixed,
+        ),
     ]
 }
 

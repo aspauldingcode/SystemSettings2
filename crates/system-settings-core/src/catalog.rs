@@ -3808,6 +3808,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "sharing",
         "status",
+        "bluetooth-sharing",
+        "Bluetooth Sharing",
+        Access::Get,
+        false,
+    ),
+    item(
+        "sharing",
+        "status",
         "computer-name",
         "Computer Name",
         Access::Get,
