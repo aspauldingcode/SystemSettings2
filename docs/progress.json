@@ -84,13 +84,13 @@
       "verified": 389,
       "partial": 10,
       "catalogued": 10,
-      "unimplemented": 15,
+      "unimplemented": 14,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 25,
+      "read": 26,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 50,
-      "notes": "GG 27.2 GET: launchd + Bluetooth + Printer + Remote Management (RemoteManagement.launchd) + Content Caching + Media + hostnames. Internet Sharing + nested SET still open.",
+      "pct": 55,
+      "notes": "GG 27.2 GET: launchd + Bluetooth + Printer + Remote Management + Internet Sharing (com.apple.nat NAT.Enabled) + Content Caching + Media + hostnames. Nested sheets + SET still open.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6920,12 +6920,12 @@
       },
       "feature_count": 23,
       "counts": {
-        "read": 11,
-        "unimplemented": 10,
+        "read": 12,
+        "unimplemented": 9,
         "identified": 2
       },
-      "reversed_count": 11,
-      "reversed_share": 0.478,
+      "reversed_count": 12,
+      "reversed_share": 0.522,
       "features": [
         {
           "id": "computer-name",
@@ -7218,12 +7218,15 @@
           "id": "internet-sharing",
           "label": "Internet Sharing",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "Can be controlled by Content Caching. Admin + network impact — probe carefully.",
-          "store": "InternetSharing / bootpd / NAT",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: master disabled until ≥1 To-devices iface checked; Turn On confirm sheet → NAT.Enabled=1, SharingDevices=(bridge0); Off → Enabled=0 + empty SharingDevices. GET crate on/off. Nested share-from/to iface + SET still open. Network-impact probe — restore Off.",
+          "store": "com.apple.nat NAT.Enabled (+ SharingDevices / PrimaryInterface)",
           "sources": [
             "loctable:Internet Sharing",
-            "binary:InternetSharing"
+            "binary:InternetSharing",
+            "ax:Internet Sharing",
+            "plist:/Library/Preferences/SystemConfiguration/com.apple.nat.plist",
+            "crate:sharing_pane::get"
           ]
         },
         {

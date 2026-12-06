@@ -38,6 +38,8 @@ pub struct SharingPaneStatus {
     pub printer_sharing: bool,
     /// Remote Management / ARD (`RemoteManagement.launchd`).
     pub remote_management: bool,
+    /// Internet Sharing (`com.apple.nat` NAT.Enabled).
+    pub internet_sharing: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -55,6 +57,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         bluetooth_sharing: bluetooth_sharing_on(),
         printer_sharing: printer_sharing_on(),
         remote_management: remote_management_on(),
+        internet_sharing: internet_sharing_on(),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })
@@ -147,6 +150,25 @@ fn remote_management_on() -> bool {
         return false;
     };
     text.trim() == "enabled" || text.contains("enabled")
+}
+
+/// Live trap 2026-12-06: Internet Sharing On ↔
+/// `/Library/Preferences/SystemConfiguration/com.apple.nat.plist` →
+/// `NAT.Enabled` 1. Master toggle stays disabled until ≥1 “To devices using”
+/// iface is checked; Turn On confirmation sheet; SharingDevices lists
+/// bridge/en iface names. Absent plist ⇒ off.
+fn internet_sharing_on() -> bool {
+    const PATH: &str = "/Library/Preferences/SystemConfiguration/com.apple.nat.plist";
+    let Ok(root) = plist::Value::from_file(PATH) else {
+        return false;
+    };
+    let Some(dict) = root.as_dictionary() else {
+        return false;
+    };
+    let Some(nat) = dict.get("NAT").and_then(|v| v.as_dictionary()) else {
+        return false;
+    };
+    plist_truthy(nat.get("Enabled"))
 }
 
 /// Live trap 2026-12-06: Bluetooth Sharing: On/Off ↔

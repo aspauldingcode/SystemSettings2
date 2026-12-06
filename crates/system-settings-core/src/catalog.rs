@@ -3832,6 +3832,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "sharing",
         "status",
+        "internet-sharing",
+        "Internet Sharing",
+        Access::Get,
+        false,
+    ),
+    item(
+        "sharing",
+        "status",
         "computer-name",
         "Computer Name",
         Access::Get,

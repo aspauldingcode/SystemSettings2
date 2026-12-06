@@ -301,11 +301,14 @@
       "kind": "toggle",
       "sources": [
         "loctable:Internet Sharing",
-        "binary:InternetSharing"
+        "binary:InternetSharing",
+        "ax:Internet Sharing",
+        "plist:/Library/Preferences/SystemConfiguration/com.apple.nat.plist",
+        "crate:sharing_pane::get"
       ],
-      "store": "InternetSharing / bootpd / NAT",
-      "state": "unimplemented",
-      "notes": "Can be controlled by Content Caching. Admin + network impact — probe carefully."
+      "store": "com.apple.nat NAT.Enabled (+ SharingDevices / PrimaryInterface)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: master disabled until ≥1 To-devices iface checked; Turn On confirm sheet → NAT.Enabled=1, SharingDevices=(bridge0); Off → Enabled=0 + empty SharingDevices. GET crate on/off. Nested share-from/to iface + SET still open. Network-impact probe — restore Off."
     },
     {
       "id": "dvd-cd-sharing",

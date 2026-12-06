@@ -215,7 +215,9 @@ unimplemented explicitly.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Sharing Screen Sharing / SSH GET says off while Settings shows on | Used `launchctl print … state=running` / pid — on-demand listeners idle | `launchctl print-disabled system` / `disabled.plist` (`false`=on, `true`=off). Labels: `com.apple.screensharing`, `com.openssh.sshd`, `com.apple.smbd` |
+| Sharing Screen Sharing / SSH GET says off while Settings shows on | Used `launchctl print … state=running` / pid — on-demand listeners idle | `launchctl print-disabled system` / `disabled.plist` (`false`=on, `true`=off). Labels: `com.apple.screensharing`, `com.openssh.sshd`, `com.apple.smbd`, `com.apple.AEServer` |
+| Remote Management On/Off store unknown | kickstart -q silent; RemoteManagement.plist sparse | `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd` text `enabled` when On, **absent** when Off. Cross-check `ADMARDConfig.isARDOn`. On owns Screen Sharing UI |
+| Internet Sharing master checkbox disabled / no NAT write | Need ≥1 “To devices using” iface checked first; then Turn On confirm sheet | Trap `/Library/Preferences/SystemConfiguration/com.apple.nat.plist` → `NAT.Enabled` + `SharingDevices`. Restore Off after probe (network impact) |
 | Catalog says 100% after an OS upgrade, but setters remain withheld | Inventory milestones and GET-only/identify rows were marked verified; old-build proof was treated as current | Preserve historical proof, record current OS/build, inventory missing controls before calculating percentages, and track Rust, Slint and current-build bidirectional acceptance separately in README |
 | Crash on first event | Wrong IMP (`v@:@@` vs `v@:IQ`) | Encoding from live method, not selector words |
 | BiometricKit error 1 | `setUserID:` got `NSNumber` | `unsigned int` / `getuid()` |

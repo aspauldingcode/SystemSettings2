@@ -1225,12 +1225,12 @@
       "kind": "hosted",
       "parent": "general",
       "status": "partial",
-      "pct": 50,
+      "pct": 55,
       "github": {
         "issue": 45,
         "milestone": 9
       },
-      "notes": "GG 27.2 GET: launchd + Bluetooth + Printer + Remote Management (RemoteManagement.launchd) + Content Caching + Media + hostnames. Internet Sharing + nested SET still open.",
+      "notes": "GG 27.2 GET: launchd + Bluetooth + Printer + Remote Management + Internet Sharing (com.apple.nat NAT.Enabled) + Content Caching + Media + hostnames. Nested sheets + SET still open.",
       "golden_gate_tracking": {
         "issue": 103,
         "milestone": "GG-09",

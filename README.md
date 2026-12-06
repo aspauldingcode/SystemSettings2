@@ -170,7 +170,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `date-time` — [Date & Time](docs/re/date-time.features.json) | 8 / [#44](https://github.com/aspauldingcode/SystemSettings2/issues/44) · [GG #100](https://github.com/aspauldingcode/SystemSettings2/issues/100) | 4 verified | Automatic/manual time, server, timezone, location-driven timezone and clock display options. | store-proven |
 | `language-region` — [Language & Region](docs/re/language-region.features.json) | 8 / [#43](https://github.com/aspauldingcode/SystemSettings2/issues/43) · [GG #101](https://github.com/aspauldingcode/SystemSettings2/issues/101) | 8 verified | Preferred-language CRUD/order, region, per-app languages, all formats and restart prompts. | store-proven |
 | `login-items` — [Login Items & Extensions](docs/re/login-items.features.json) | 8 / [#41](https://github.com/aspauldingcode/SystemSettings2/issues/41) · [GG #102](https://github.com/aspauldingcode/SystemSettings2/issues/102) | 1 identified, 1 verified | Open-at-login add/remove, background-item toggles, all extension categories and entitled BTMManager path. | get-proven |
-| `sharing` — [Sharing](docs/re/sharing.features.json) | 8 / [#45](https://github.com/aspauldingcode/SystemSettings2/issues/45) · [GG #103](https://github.com/aspauldingcode/SystemSettings2/issues/103) | 11 read, 10 unimplemented, 2 identified | GET adds Remote Management (`RemoteManagement.launchd`). Internet Sharing + SET still open. | pane |
+| `sharing` — [Sharing](docs/re/sharing.features.json) | 8 / [#45](https://github.com/aspauldingcode/SystemSettings2/issues/45) · [GG #103](https://github.com/aspauldingcode/SystemSettings2/issues/103) | 12 read, 9 unimplemented, 2 identified | GET adds Internet Sharing (`com.apple.nat` NAT.Enabled). Nested sheets + SET still open. | pane |
 | `startup-disk` — [Startup Disk](docs/re/startup-disk.features.json) | 8 / [#48](https://github.com/aspauldingcode/SystemSettings2/issues/48) · [GG #104](https://github.com/aspauldingcode/SystemSettings2/issues/104) | 2 verified | Bootable-volume enumeration, authenticated selection, restart and recovery constraints; bless write withheld. | pane |
 | `time-machine` — [Time Machine](docs/re/time-machine.features.json) | 8 / [#46](https://github.com/aspauldingcode/SystemSettings2/issues/46) · [GG #105](https://github.com/aspauldingcode/SystemSettings2/issues/105) | 2 verified | Destination add/remove, encryption, scheduling, exclusions, backup lifecycle and restore handoffs; writes withheld. | pane |
 | `profiles` — [Device Management](docs/re/profiles.features.json) | 8 / [#49](https://github.com/aspauldingcode/SystemSettings2/issues/49) · [GG #106](https://github.com/aspauldingcode/SystemSettings2/issues/106) | 1 verified | Profile details, installation/removal/enrollment, restrictions and managed/read-only states; empty inventory is not completion. | pane |
@@ -1167,7 +1167,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-  <summary>Sharing — 19 feature records</summary>
+  <summary>Sharing — 23 feature records</summary>
 
 [Source ledger](docs/re/sharing.features.json)
 
@@ -1179,17 +1179,21 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `screen-sharing-vnc-password` | Screen Sharing · VNC password | unimplemented | — | — |
 | `file-sharing` | File Sharing | read | — | — |
 | `file-sharing-windows-smb` | File Sharing · Windows SMB | unimplemented | — | — |
-| `media-sharing` | Media Sharing | identified | — | — |
-| `printer-sharing` | Printer Sharing | unimplemented | — | — |
+| `media-sharing` | Media Sharing | read | — | — |
+| `media-sharing-home` | Media Sharing · Home Sharing | unimplemented | — | — |
+| `media-sharing-guests` | Media Sharing · Guests | unimplemented | — | — |
+| `printer-sharing` | Printer Sharing | read | — | — |
 | `scanner-sharing` | Scanner Sharing | identified | — | — |
 | `remote-login` | Remote Login | read | — | — |
-| `remote-management` | Remote Management | unimplemented | — | — |
+| `remote-management` | Remote Management | read | — | — |
 | `remote-management-vnc-password` | Remote Management · VNC password | unimplemented | — | — |
 | `remote-management-access` | Remote Management · Access | unimplemented | — | — |
-| `remote-apple-events` | Remote Application Scripting | unimplemented | — | — |
-| `bluetooth-sharing` | Bluetooth Sharing | unimplemented | — | — |
-| `content-caching` | Content Caching | unimplemented | — | — |
-| `internet-sharing` | Internet Sharing | unimplemented | — | — |
+| `remote-apple-events` | Remote Application Scripting | read | — | — |
+| `bluetooth-sharing` | Bluetooth Sharing | read | — | — |
+| `bluetooth-sharing-receive` | Bluetooth Sharing · Receive | unimplemented | — | — |
+| `bluetooth-sharing-browse` | Bluetooth Sharing · Browse | unimplemented | — | — |
+| `content-caching` | Content Caching | read | — | — |
+| `internet-sharing` | Internet Sharing | read | — | — |
 | `dvd-cd-sharing` | DVD or CD Sharing | unimplemented | — | — |
 | `service-toggle` | service-toggle (generic) | identified | — | — |
 

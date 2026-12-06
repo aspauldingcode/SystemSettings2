@@ -53,10 +53,14 @@ Master ↔ `cupsctl` `_share_printers=1|0` (same global CUPS share as Printers &
 
 Master On ↔ `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd` text `enabled` (file removed when Off). `ADMARDConfig.isARDOn` agrees. When On, Screen Sharing UI disabled (controlled by ARD). Nested: menu bar status, request permission, VNC password, Allow access for, Options…, Computer Info fields.
 
+## Internet Sharing
+
+Master On ↔ `/Library/Preferences/SystemConfiguration/com.apple.nat.plist` → `NAT.Enabled` 1 (0 / absent plist ⇒ off). Nested keys observed: `PrimaryInterface` (share-from, e.g. Wi-Fi/`en0`), `SharingDevices` (share-to iface names, e.g. `bridge0`). UI: master checkbox stays disabled until ≥1 “To devices using” row checked; Turn On confirmation sheet warns about network impact. Restore Off after probes.
+
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`, `printer-sharing`, `remote-management`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`, `printer-sharing`, `remote-management`, `internet-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
 
 ## Still open
 
-Nested detail sheets (VNC password, SMB users/folders, ARD Options, Content Caching Options, Media Options, BT receive/browse), Internet Sharing toggle, SET path (entitled helper or AuthorizationExecute).
+Nested detail sheets (VNC password, SMB users/folders, ARD Options, Content Caching Options, Media Options, BT receive/browse, Internet share-from/to), SET path (entitled helper or AuthorizationExecute).
