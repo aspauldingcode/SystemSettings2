@@ -1749,13 +1749,30 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Fixed,
         &filevault_hint,
     ));
+    let lockdown_hint = status
+        .as_ref()
+        .and_then(|value| value.lockdown_detail.as_ref())
+        .map(|lockdown| {
+            let mut parts = Vec::new();
+            if lockdown.enabled_in_account {
+                parts.push("enabled in account".to_string());
+            }
+            if let Some(date) = lockdown.threat_notification_date {
+                parts.push(format!("threat notification at {date}"));
+            }
+            if let Some(count) = lockdown.exemptions {
+                parts.push(format!("{count} exempt contacts"));
+            }
+            parts.join(" · ")
+        })
+        .unwrap_or_default();
     fields.push(row(
         "Security",
         "Lockdown Mode",
         "lockdown-mode",
         on_off(status.as_ref().map(|value| value.lockdown_mode)),
         Kind::Toggle,
-        "",
+        &lockdown_hint,
     ));
     fields.push(row(
         "Security",

@@ -1,21 +1,21 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Sensitive Content Warning row identity (PS-29). The setting is
-Screen Time Communication Safety, but the Privacy & Security row's visibility,
-label and per-app availability come from the private
-`CommunicationSafetySettingsUI` framework. A read-only `ss2-cssread` helper
-asks `NudityDetectionPreferencesHelper` (`nudityDetectionFeatureEnabled`,
-`nudityDetectionRowEnabled`, `nudityDetectionRowLabel`,
-`nudityDetectionOnOffLabel`, `nudityDetectionAvailableForBundleID:`);
-`privacy::SensitiveContentStatus`, four `ss2 get privacy sensitive-content-*`
-tokens and a Slint row gated on visibility use them. Live host: visible on,
-label "Sensitive Content Warning", state off, only Messages available, which
-matches the Screen Time read. Writes stay AMFI-restricted; reporting and live
-Settings parity remain open. Prior slices: FileVault state detail (PS-31);
-Apple Advertising visibility (PS-28); Firewall global + Options round-trips
-(PS-36); Advanced auto-logout and pane-password reads (PS-35); TCC schema guard
-(PS-38) and `auth_value` classification (PS-37).
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Lockdown Mode live state (PS-32). `com.apple.LockdownMode
+Enabled` is the store, but Settings' row is backed by
+`LockdownModeManager.shared`. A read-only `ss2-ldread` helper reports
+`enabled`, `enabledInAccount`, `threatNotificationDate` and the exempt-contact
+query; `privacy::LockdownStatus` parses them, `ss2 get privacy` prefers the
+manager and adds `lockdown-enabled-in-account`,
+`lockdown-threat-notification-date`, `lockdown-exemptions` and
+`lockdown-exemptions-error`, and the Slint row hints the detail. Live host:
+off, not enabled in account, no threat date, exemptions `unavailable` with
+`lockdownModeDisabled`. Activation needs a restart and exempt-contact writes
+are entitlement-gated. Prior slices: Sensitive Content Warning row (PS-29);
+FileVault state detail (PS-31); Apple Advertising visibility (PS-28); Firewall
+global + Options round-trips (PS-36); Advanced auto-logout and pane-password
+reads (PS-35); TCC schema guard (PS-38) and `auth_value` classification
+(PS-37).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

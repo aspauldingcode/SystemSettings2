@@ -70,11 +70,33 @@ dump.
 | --- | --- | --- |
 | Firewall | `firewall` `on`/`off` | `/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate` (sudo) |
 | FileVault | `filevault`, `filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`, `filevault-deferred-user`, `filevault-encryption-progress` | `fdesetup status -verbose` + `supportsauthrestart` **GET** (enable is a privileged disk op) |
-| Lockdown Mode | `lockdown-mode` `on`/`off` | `com.apple.LockdownMode` `Enabled` |
+| Lockdown Mode | `lockdown-mode` `on`/`off`, `lockdown-enabled-in-account`, `lockdown-threat-notification-date`, `lockdown-exemptions`, `lockdown-exemptions-error` | `com.apple.LockdownMode` `Enabled` plus `LockdownModeManager.shared` (read) |
 | Sensitive Content Warning | `sensitive-content` `on`/`off` (read) | Screen Time Communication Safety; row model from `CommunicationSafetySettingsUI` |
 
 Host: Firewall **off**, FileVault **on**, Lockdown **off**. Do not leave
 Firewall or Lockdown on.
+
+### Lockdown Mode live state (2026-12-05)
+
+`com.apple.LockdownMode Enabled` is the store, but Settings' row is backed by
+`LockdownModeManager.shared` in the private `LockdownMode` framework. The
+read-only `ss2-ldread` helper asks the manager, and `LockdownStatus` parses:
+
+| Selector | This host | Meaning |
+| --- | --- | --- |
+| `enabled` | off | Live Lockdown Mode state; the crate now prefers it over the preference. |
+| `enabledInAccount` | off | Account-level state the manager tracks separately. |
+| `threatNotificationDate` | nil | Epoch seconds of a threat notification, when one exists. |
+| `getExemptContactIdentifiersAndHandlesWithError:` | `lockdownModeDisabled` | Exempt contacts; the manager refuses while the mode is off. |
+
+`ss2 get privacy` prints `lockdown-enabled-in-account`,
+`lockdown-threat-notification-date`, `lockdown-exemptions` (count or
+`unavailable`) and `lockdown-exemptions-error` (`disabled` when the mode is
+off), and the Slint Lockdown row hints the same. The preference write still goes
+through `com.apple.LockdownMode Enabled`; full activation/deactivation needs a
+restart, and exempt-contact mutation is entitlement-gated
+(`com.apple.private.lockdownmoded.contact-exemptions.read-write`), so neither is
+claimed.
 
 ### Sensitive Content Warning row (2026-12-05)
 

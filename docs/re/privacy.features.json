@@ -260,6 +260,19 @@
       "notes": "Row visibility, label, on/off state and bundle availability now come from the private helper Settings asks; live host: visible on, label 'Sensitive Content Warning', state off, only com.apple.MobileSMS available (Mail/Photos/FaceTime report unavailable). The write shares the AMFI-restricted Screen Time entitlement."
     },
     {
+      "id": "lockdown-live-state",
+      "label": "Lockdown Mode live state",
+      "kind": "read",
+      "sources": [
+        "helper:ss2-ldread",
+        "LockdownMode:LockdownModeManager",
+        "store:com.apple.LockdownMode"
+      ],
+      "store": "LockdownModeManager enabled / enabledInAccount / threatNotificationDate / exempt contacts",
+      "state": "read",
+      "notes": "Read-only manager probe for the state behind the preference. Live host: enabled off, enabledInAccount off, no threat date, exemptions unavailable with lockdownModeDisabled. Activation needs a restart and exempt-contact writes are entitlement-gated."
+    },
+    {
       "id": "tcc-schema-guard",
       "label": "TCC schema guard",
       "kind": "write",

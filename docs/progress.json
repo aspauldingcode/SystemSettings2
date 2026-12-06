@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 455,
+    "features": 456,
     "states": {
       "verified": 390,
       "partial": 9,
@@ -88,12 +88,12 @@
       "identified": 13,
       "crate": 6,
       "implemented": 4,
-      "read": 13,
+      "read": 14,
       "slint": 16
     },
     "ps_items": 42,
     "ps_ready": 0,
-    "ps_partial": 34
+    "ps_partial": 35
   },
   "sections": [
     {
@@ -4486,13 +4486,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 22,
+      "feature_count": 23,
       "counts": {
         "verified": 9,
         "partial": 7,
-        "read": 6
+        "read": 7
       },
-      "reversed_count": 22,
+      "reversed_count": 23,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4746,6 +4746,19 @@
             "helper:ss2-cssread",
             "CommunicationSafetySettingsUI:NudityDetectionPreferencesHelper",
             "screen-time:CommunicationSafety"
+          ]
+        },
+        {
+          "id": "lockdown-live-state",
+          "label": "Lockdown Mode live state",
+          "kind": "read",
+          "state": "read",
+          "notes": "Read-only manager probe for the state behind the preference. Live host: enabled off, enabledInAccount off, no threat date, exemptions unavailable with lockdownModeDisabled. Activation needs a restart and exempt-contact writes are entitlement-gated.",
+          "store": "LockdownModeManager enabled / enabledInAccount / threatNotificationDate / exempt contacts",
+          "sources": [
+            "helper:ss2-ldread",
+            "LockdownMode:LockdownModeManager",
+            "store:com.apple.LockdownMode"
           ]
         },
         {
@@ -7362,12 +7375,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/139",
       "title": "Lockdown Mode",
       "readiness": [
-        "Open",
+        "P",
         "—",
         "—"
       ],
-      "ready": 0,
-      "detail": "Preference write exists; prove full activation/deactivation, restart, exceptions and effective system behavior."
+      "ready": 1,
+      "detail": "A new read-only `ss2-ldread` helper asks `LockdownModeManager.shared` for `enabled`, `enabledInAccount`, `threatNotificationDate` and the exempt-contact query; `ss2 get privacy` now prefers the manager and prints `lockdown-enabled-in-account`, `lockdown-threat-notification-date`, `lockdown-exemptions` and `lockdown-exemptions-error`, with the Slint row hinting the same. Live host: off/off, no threat date, exemptions refused with `lockdownModeDisabled`. Full activation/deactivation (restart), exempt-contact mutation (entitlement-gated) and effective system behavior remain open."
     },
     {
       "id": "PS-33",

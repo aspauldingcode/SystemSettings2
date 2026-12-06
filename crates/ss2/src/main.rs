@@ -1613,6 +1613,34 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 if status.lockdown_mode { "on" } else { "off" },
             );
+            if let Some(lockdown) = &status.lockdown_detail {
+                print_one(
+                    "lockdown-enabled-in-account",
+                    key,
+                    if lockdown.enabled_in_account { "on" } else { "off" },
+                );
+                print_one(
+                    "lockdown-threat-notification-date",
+                    key,
+                    lockdown
+                        .threat_notification_date
+                        .map(|value| value.to_string())
+                        .unwrap_or_else(|| "none".into()),
+                );
+                print_one(
+                    "lockdown-exemptions",
+                    key,
+                    lockdown
+                        .exemptions
+                        .map(|value| value.to_string())
+                        .unwrap_or_else(|| "unavailable".into()),
+                );
+                print_one(
+                    "lockdown-exemptions-error",
+                    key,
+                    lockdown.exemptions_error.as_deref().unwrap_or("none"),
+                );
+            }
             print_one(
                 "sensitive-content-visible",
                 key,

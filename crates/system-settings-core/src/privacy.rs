@@ -447,6 +447,8 @@ pub struct PrivacyStatus {
     /// unavailable.
     pub filevault_detail: Option<FileVaultStatus>,
     pub lockdown_mode: bool,
+    /// Live `LockdownModeManager` state (account, threat date, exemptions).
+    pub lockdown_detail: Option<LockdownStatus>,
     pub personalized_ads: Option<bool>,
     pub share_mac_analytics: Option<bool>,
     /// Settings' "Improve Siri & Dictation"; `com.apple.assistant.support`
@@ -539,6 +541,77 @@ impl PreferencesLock {
     /// Every readable right shares one unlock for the login session.
     pub fn all_shared(&self) -> bool {
         self.checked > 0 && self.shared == self.checked
+    }
+}
+
+/// Live Lockdown Mode state from the private `LockdownMode` framework.
+///
+/// The preference (`com.apple.LockdownMode Enabled`) is the store, but the
+/// daemon-backed manager also reports the account state, the threat
+/// notification date and the exempt contacts. When Lockdown Mode is off, the
+/// manager refuses the exemption query with `lockdownModeDisabled`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LockdownStatus {
+    pub enabled: bool,
+    pub enabled_in_account: bool,
+    /// Epoch seconds of the threat notification, if one exists.
+    pub threat_notification_date: Option<i64>,
+    pub exemptions: Option<usize>,
+    /// Kebab token (`disabled` when the mode is off; raw text otherwise).
+    pub exemptions_error: Option<String>,
+}
+
+impl LockdownStatus {
+    pub fn read() -> Option<Self> {
+        let helper = crate::user_store::sidecar_helper(
+            "SS2_LDREAD_HELPER",
+            option_env!("SS2_LDREAD_HELPER"),
+            "ss2-ldread",
+        )?;
+        let text = output(helper.to_str()?, &[])?;
+        Self::from_text(&text)
+    }
+
+    fn from_text(text: &str) -> Option<Self> {
+        let mut enabled = None;
+        let mut enabled_in_account = None;
+        let mut threat_notification_date = None;
+        let mut exemptions = None;
+        let mut exemptions_error = None;
+        for line in text.lines() {
+            let Some((key, value)) = line.trim().split_once('=') else {
+                continue;
+            };
+            match key {
+                "enabled" => enabled = parse_flag(value),
+                "enabled-in-account" => enabled_in_account = parse_flag(value),
+                "threat-notification-date" => {
+                    if value != "none" {
+                        threat_notification_date = value.parse().ok();
+                    }
+                }
+                "exemptions" => {
+                    if value != "unavailable" {
+                        exemptions = value.parse().ok();
+                    }
+                }
+                "exemptions-error" => {
+                    exemptions_error = Some(if value.contains("lockdownModeDisabled") {
+                        "disabled".to_string()
+                    } else {
+                        value.to_string()
+                    });
+                }
+                _ => {}
+            }
+        }
+        Some(Self {
+            enabled: enabled?,
+            enabled_in_account: enabled_in_account?,
+            threat_notification_date,
+            exemptions,
+            exemptions_error,
+        })
     }
 }
 
@@ -1333,6 +1406,7 @@ pub fn get() -> Result<PrivacyStatus> {
     let user_grants = load_db(&user_tcc_path()?, "user");
     let system_grants = load_db(Path::new(SYSTEM_TCC), "system");
     let filevault_detail = FileVaultStatus::read();
+    let lockdown_detail = LockdownStatus::read();
     Ok(PrivacyStatus {
         user_grants,
         system_grants,
@@ -1341,7 +1415,11 @@ pub fn get() -> Result<PrivacyStatus> {
         firewall: firewall_on(),
         filevault: filevault_detail.as_ref().is_some_and(|value| value.on),
         filevault_detail,
-        lockdown_mode: lockdown_on(),
+        lockdown_mode: lockdown_detail
+            .as_ref()
+            .map(|value| value.enabled)
+            .unwrap_or_else(lockdown_on),
+        lockdown_detail,
         personalized_ads: personalized_ads(),
         share_mac_analytics: share_mac_analytics(),
         share_siri_analytics: share_siri_analytics(),
@@ -1865,7 +1943,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 mod tests {
     use super::{
         parse_request_url, resolve_client, resolve_service, AdvertisingStatus, FileVaultStatus,
-        ReportDuration, SensitiveContentStatus,
+        LockdownStatus, ReportDuration, SensitiveContentStatus,
     };
 
     #[test]
@@ -2000,6 +2078,31 @@ mod tests {
     }
 
     #[test]
+    fn lockdown_model_text_is_parsed() {
+        let off = LockdownStatus::from_text(
+            "enabled=off\nenabled-in-account=off\nthreat-notification-date=none\n\
+             exemptions=unavailable\n\
+             exemptions-error=LockdownMode.LockdownModeManagerError.lockdownModeDisabled\n",
+        )
+        .expect("status");
+        assert!(!off.enabled);
+        assert!(!off.enabled_in_account);
+        assert_eq!(off.threat_notification_date, None);
+        assert_eq!(off.exemptions, None);
+        assert_eq!(off.exemptions_error.as_deref(), Some("disabled"));
+
+        let on = LockdownStatus::from_text(
+            "enabled=on\nenabled-in-account=on\nthreat-notification-date=1700000000\n\
+             exemptions=2\n",
+        )
+        .expect("status");
+        assert!(on.enabled);
+        assert_eq!(on.threat_notification_date, Some(1_700_000_000));
+        assert_eq!(on.exemptions, Some(2));
+        assert!(LockdownStatus::from_text("enabled=on\n").is_none());
+    }
+
+    #[test]
     fn sensitive_content_model_text_is_parsed() {
         let status = SensitiveContentStatus::from_text(
             "feature-enabled=on\nrow-enabled=on\nrow-label=Sensitive Content Warning\n\
@@ -2082,6 +2185,7 @@ mod tests {
             filevault: false,
             filevault_detail: None,
             lockdown_mode: false,
+            lockdown_detail: None,
             personalized_ads: None,
             share_mac_analytics: None,
             share_siri_analytics: None,
