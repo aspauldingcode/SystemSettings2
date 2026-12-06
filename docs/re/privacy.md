@@ -620,12 +620,13 @@ change-duration confirmation path, which did not present an AX sheet during the
 probe. The store itself is proven because the crate-written `604800` renders as
 `7 days`. Do not treat the popup's visual state as proof of a write.
 
-**2026-12-06 retest (GG):** AX pick `15 minutes` → `7 days` → popup value
-`7 days`, `defaults read … reportDuration` still `900`, no sheet in the
-Settings AX tree. Binary string/symbol:
-`_presentChangeDurationReportAlert` on `SecurityPrivacyExtension` (also
-`ReportDurationUIState`, `AppleIntelligenceReportService`). Next: Frida/inject
-hook that method while picking upward, or Ghidra the call sites.
+**2026-12-06 retest (GG):** AX pick `15 minutes` → `7 days` paints popup
+`7 days` but leaves `reportDuration=900` until the nested page is left
+(**Go Back** → store becomes `604800`). No confirmation sheet. Model:
+`ReportDurationUIState.userPresentedValue` vs `committedValue`. Do **not**
+confuse with `LocationAccessReportModel._presentChangeDurationReportAlert`
+(Location Access Report only; loctable `LOCATION_ACCESS_REPORT_CHANGE_*`).
+Baseline restored to `15-minutes` via crate.
 
 ### Location Services store (2026-12-02)
 

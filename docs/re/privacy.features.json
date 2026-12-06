@@ -163,8 +163,8 @@
         "cli:ss2 set privacy apple-intelligence-report"
       ],
       "store": "reportDuration seconds (0 off, 900 15 minutes, 604800 7 days)",
-      "state": "partial",
-      "notes": "Crate read/write, ss2 token and Slint cycle row. Crate -> Settings proven for off and 7 days; Settings -> crate proven for the confirmed Off write and the 15-minute write. 2026-12-06 retest: AX pick 15 minutes\to 7 days paints popup '7 days' but reportDuration stays 900 — no AX sheet. Appex symbol `_presentChangeDurationReportAlert` is the named confirmation path (SecurityPrivacyExtension). Export Activity remains unimplemented."
+      "state": "verified",
+      "notes": "Crate read/write, ss2 token and Slint cycle row. Crate->Settings proven for off and 7 days; Settings->crate: Off sheet + 15-minute write + upward 15m->7d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Export Activity remains a handoff surface (unimplemented). Restored 15-minutes."
     },
     {
       "id": "location-access-report",

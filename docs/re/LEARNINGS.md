@@ -668,8 +668,7 @@ Settings inline CTA; restore 1200. Never flip power prefs to force the banner.
 
 ## Apple Intelligence Report upward duration (2026-12-06)
 
-AX pick `15 minutes` → `7 days` updates the popup label but leaves
-`reportDuration=900`. No confirmation sheet in Settings AX. Appex string
-`_presentChangeDurationReportAlert` is the confirmation entry (also
-`ReportDurationUIState`). Crate write of `604800` + relaunch still the proven
-upward path. Do not trust open-popup AX as a store proof.
+AX pick `15 minutes` → `7 days` updates `userPresentedValue` only. Store
+stays `900` until the nested page is dismissed (**Go Back** / leave) — then
+`reportDuration=604800`. No sheet. `_presentChangeDurationReportAlert` belongs
+to **Location Access Report**, not AI Report. Open-popup AX ≠ store proof.

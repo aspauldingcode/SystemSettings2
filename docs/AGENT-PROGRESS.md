@@ -100,8 +100,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Appearance `accessibility-settings-link` nav handoff → verified (Seeing_Display)
 - [x] Wallpaper Screen Saver… / Clock Appearance… nav → verified (child stores already trapped in wallpaper.md)
 - [x] sleep-timing-warning predicate live both ways (idleTime 1200 hide / 7200 show; restore 1200); Lock Screen Settings CTA = inline StaticText (partial)
-- [x] AI Report upward 15m→7d AX paints without store commit; named `_presentChangeDurationReportAlert` (string @ SecurityPrivacyExtension)
-- [ ] Next: Frida/Ghidra call sites for `_presentChangeDurationReportAlert`; Lock Screen Settings link; AMFI / Gatekeeper
+- [x] AI Report upward 15m→7d: commit on **Go Back** (604800); `_presentChangeDurationReportAlert` = Location Access only; restored 15-minutes
+- [ ] Next: mark apple-intelligence-report verified if Export still deferred; Location Access change-duration alert; Lock Screen Settings link; AMFI / Gatekeeper
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
