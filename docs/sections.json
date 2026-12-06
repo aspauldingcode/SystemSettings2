@@ -604,7 +604,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md. GG 27.2: get-smoke — ss2 get focus OK on 27.2.1 2026-12-06",
+      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md. GG 27.2.1: store-proven — dims-lock-screen:Do Not Disturb on↔off↔on 2026-12-06",
       "github": {
         "issue": 12,
         "milestone": 4
@@ -613,7 +613,7 @@
         "issue": 76,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -650,7 +650,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md. GG 27.2: get-smoke — ss2 get lock-screen OK on 27.2.1 2026-12-06",
+      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md. GG 27.2.1: store-proven — show-sleep on↔off↔on 2026-12-06",
       "github": {
         "issue": 21,
         "milestone": 6
@@ -659,7 +659,7 @@
         "issue": 78,
         "milestone": "GG-06",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {

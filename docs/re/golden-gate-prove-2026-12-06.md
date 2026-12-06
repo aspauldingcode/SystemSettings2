@@ -38,6 +38,8 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | Wi-Fi `power` | on→off→on | PASS |
 | Bluetooth `discoverable` | off→on→off | PASS |
 | Displays `brightness` | 93→88→93 | PASS |
+| Lock Screen `show-sleep` | on→off→on | PASS |
+| Focus `dims-lock-screen:Do Not Disturb` | on→off→on | PASS |
 
 **Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
 Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.
