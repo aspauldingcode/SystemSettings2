@@ -118,11 +118,25 @@
       "label": "Apple Advertising",
       "kind": "toggle",
       "sources": [
-        "store:com.apple.AdLib"
+        "store:com.apple.AdLib",
+        "helper:ss2-adread",
+        "LimitAdTracking:ADTrackingTransparency"
       ],
-      "store": "allowApplePersonalizedAdvertising",
+      "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
       "state": "partial",
-      "notes": "Toggle store confirmed in com.apple.AdLib. Toggle visibility depends on ADTrackingTransparency state; the ad-targeting info sheet and Settings two-way proof are missing."
+      "notes": "Store read/write exists and a direct write is observed by ADTrackingTransparency. The private model hides the Settings switch on this host (shouldShowPersonalizedAdsToggle=off; consent ack 0 < latest 1). The ad-targeting info sheet and live Settings proof stay open."
+    },
+    {
+      "id": "advertising-toggle-visibility",
+      "label": "Personalized Ads toggle visibility",
+      "kind": "read",
+      "sources": [
+        "helper:ss2-adread",
+        "LimitAdTracking:ADTrackingTransparency"
+      ],
+      "store": "ADTrackingTransparency shouldShowPersonalizedAdsToggle / personalizedAdsAvailable / personalizedAdsSwitchEnabled / personalizedAdsSwitchDisabledReason",
+      "state": "read",
+      "notes": "Read-only native helper asks the private model Settings asks. On this host: visible=off, available=on, switch-enabled=on, disabled-reason=0, consent ack 0 < latest 1. Slint shows the Personalized Ads row only when visible is on; ss2 exposes all five values."
     },
     {
       "id": "apple-intelligence-report",

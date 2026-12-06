@@ -1425,6 +1425,42 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .unwrap_or("unknown"),
             );
             print_one(
+                "advertising-toggle-visible",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| if ads.visible { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "advertising-available",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| if ads.available { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "advertising-switch-enabled",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| if ads.switch_enabled { "on" } else { "off" })
+                    .unwrap_or("unknown"),
+            );
+            print_one(
+                "advertising-disabled-reason",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| ads.disabled_reason.to_string())
+                    .unwrap_or_else(|| "unknown".into()),
+            );
+            print_one(
                 "location-access-report",
                 key,
                 status

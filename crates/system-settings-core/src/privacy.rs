@@ -476,6 +476,9 @@ pub struct PrivacyStatus {
     /// Read-only here: approval and enablement live in Login Items &
     /// Extensions and in the extension itself.
     pub system_extensions: Vec<SystemExtension>,
+    /// Apple Advertising model state: the store value plus the private
+    /// `ADTrackingTransparency` visibility/availability flags Settings uses.
+    pub advertising: Option<AdvertisingStatus>,
 }
 
 /// One row of `/Library/SystemExtensions/db.plist`.
@@ -530,6 +533,72 @@ impl PreferencesLock {
     /// Every readable right shares one unlock for the login session.
     pub fn all_shared(&self) -> bool {
         self.checked > 0 && self.shared == self.checked
+    }
+}
+
+/// Apple Advertising model state from the private `LimitAdTracking` framework.
+///
+/// `personalized` mirrors `com.apple.AdLib allowApplePersonalizedAdvertising`;
+/// the other fields decide whether Settings renders the toggle at all.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AdvertisingStatus {
+    pub personalized: bool,
+    /// `shouldShowPersonalizedAdsToggle`; false means Settings shows only the
+    /// footer and no switch.
+    pub visible: bool,
+    pub available: bool,
+    pub switch_enabled: bool,
+    /// `personalizedAdsSwitchDisabledReason`; `0` when not disabled.
+    pub disabled_reason: i64,
+}
+
+impl AdvertisingStatus {
+    /// Read the model through the read-only `ss2-adread` helper.
+    ///
+    /// `sidecar_helper` prefers the wrapper's runtime path and falls back to
+    /// the `build.rs` sidecar, so crate2nix builds (which skip that script)
+    /// still compile.
+    pub fn read() -> Option<Self> {
+        let helper = crate::user_store::sidecar_helper(
+            "SS2_ADREAD_HELPER",
+            option_env!("SS2_ADREAD_HELPER"),
+            "ss2-adread",
+        )?;
+        let text = output(helper.to_str()?, &[])?;
+        Self::from_text(&text)
+    }
+
+    fn from_text(text: &str) -> Option<Self> {
+        let mut personalized = None;
+        let mut visible = None;
+        let mut available = None;
+        let mut switch_enabled = None;
+        let mut disabled_reason = 0;
+        for line in text.lines() {
+            let Some((key, value)) = line.trim().split_once('=') else {
+                continue;
+            };
+            let flag = match value {
+                "on" => Some(true),
+                "off" => Some(false),
+                _ => None,
+            };
+            match key {
+                "personalized" => personalized = flag,
+                "visible" => visible = flag,
+                "available" => available = flag,
+                "switch-enabled" => switch_enabled = flag,
+                "disabled-reason" => disabled_reason = value.parse().ok()?,
+                _ => {}
+            }
+        }
+        Some(Self {
+            personalized: personalized?,
+            visible: visible?,
+            available: available?,
+            switch_enabled: switch_enabled?,
+            disabled_reason,
+        })
     }
 }
 
@@ -1137,6 +1206,7 @@ pub fn get() -> Result<PrivacyStatus> {
         auto_logout: auto_logout(),
         preferences_lock: preferences_lock(),
         system_extensions: system_extensions().unwrap_or_default(),
+        advertising: AdvertisingStatus::read(),
     })
 }
 
@@ -1642,7 +1712,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_request_url, resolve_client, resolve_service, ReportDuration};
+    use super::{parse_request_url, resolve_client, resolve_service, AdvertisingStatus, ReportDuration};
 
     #[test]
     fn report_duration_tokens_round_trip() {
@@ -1748,6 +1818,20 @@ mod tests {
     }
 
     #[test]
+    fn advertising_model_text_is_parsed() {
+        let status = AdvertisingStatus::from_text(
+            "personalized=off\nvisible=off\navailable=on\nswitch-enabled=on\ndisabled-reason=0\n",
+        )
+        .expect("status");
+        assert!(!status.personalized);
+        assert!(!status.visible);
+        assert!(status.available);
+        assert!(status.switch_enabled);
+        assert_eq!(status.disabled_reason, 0);
+        assert!(AdvertisingStatus::from_text("personalized=on\n").is_none());
+    }
+
+    #[test]
     fn auto_logout_treats_sub_minimum_delays_as_off() {
         assert!(!super::auto_logout_from_seconds(None));
         assert!(!super::auto_logout_from_seconds(Some(0)));
@@ -1814,6 +1898,7 @@ mod tests {
             auto_logout: false,
             preferences_lock: None,
             system_extensions: Vec::new(),
+            advertising: None,
         };
         assert_eq!(super::pending(&status).len(), 2);
         assert_eq!(super::denied(&status).len(), 1);

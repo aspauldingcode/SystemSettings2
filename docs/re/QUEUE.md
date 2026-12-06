@@ -1,23 +1,21 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Firewall Options (PS-36). All Options controls now read
-correctly and round-trip through `network::apply_field`:
-`--getstealthmode` prints `on`/`off` (not `enabled`), `--getblockall` prints
-`blocking all`/`disabled`, `--getallowsigned` carries both signed-software
-flags (there is no `--getallowsignedapp` query), and per-app rules use
-`--blockapp`/`--unblockapp` with public `off` = blocked. Live round-trips:
-stealth on/off, block-all on/off, downloaded-signed off/on, per-app incoming
-off/on on `/usr/bin/ruby`, add/remove 7→8→7; host baseline restored.
-`ss2 get network` prints every rule and `firewall-app-incoming:<path>` reads
-one; Slint shows the three Options toggles and per-app rows. The global
-Firewall toggle also round-tripped off→on→off and was restored. Writes use
-passwordless `sudo -n`. Still open: parity with Settings' authenticated sheet
-and the no-sudo error path. Prior slices: Advanced security options (PS-35) read stores for
-auto-logout and pane password; TCC writes validate `PRAGMA user_version` +
-`PRAGMA table_info(access)` (PS-38); permission requests classify `auth_value`
-`0` denied / `1` undetermined / `2` allowed / `3` limited (PS-37); System
-Extensions inventory reads `/Library/SystemExtensions/db.plist` (PS-34).
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Apple Advertising visibility (PS-28). The store
+`com.apple.AdLib allowApplePersonalizedAdvertising` read/write is confirmed,
+and a direct write is observed immediately by the private
+`ADTrackingTransparency` model Settings asks. The new read-only `ss2-adread`
+helper (`native/adread.rs`) reports `personalizedAds`,
+`shouldShowPersonalizedAdsToggle`, `personalizedAdsAvailable`,
+`personalizedAdsSwitchEnabled` and `personalizedAdsSwitchDisabledReason`;
+`privacy::AdvertisingStatus`, five `ss2 get privacy advertising-*` tokens and
+a Slint row gated on visibility use them. On this host the toggle is hidden
+(`visible=off`) because consent is unacknowledged (`1/0` latest/acknowledged),
+so Settings shows only the footer. Still open: the `setPersonalizedAds:`
+service write (ad-hoc calls do not commit), the ad-targeting info sheet and
+live Settings capture (session locked). Prior slices: Firewall global +
+Options round-trips (PS-36); Advanced auto-logout and pane-password reads
+(PS-35); TCC schema guard (PS-38) and `auth_value` classification (PS-37).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

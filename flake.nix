@@ -212,11 +212,15 @@
                       "tidmgmt.rs"
                       "usermgmt.rs"
                       "trackpad-demo.rs"
+                      "locread.rs"
+                      "adread.rs"
                       "appkit_abi.m"
                       "stmgmt.entitlements"
                       "aamgmt.entitlements"
                       "tidmgmt.entitlements"
                       "usermgmt.entitlements"
+                      "locread.entitlements"
+                      "adread.entitlements"
                       "tidmgmt.Info.plist"
                     ]
                   );
@@ -234,6 +238,10 @@
                     stmgmt.rs -o ss2-stmgmt -l objc -l framework=Foundation
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
                     aamgmt.rs -o ss2-aamgmt -l objc -l framework=Foundation
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    locread.rs -o ss2-locread -l objc -l framework=Foundation
+                  rustc --edition 2021 -C panic=abort -C opt-level=3 \
+                    adread.rs -o ss2-adread -l objc -l framework=Foundation
                   clang -fobjc-arc -c appkit_abi.m -o appkit_abi.o
                   rustc --edition 2021 -C panic=abort -C opt-level=3 \
                     tidmgmt.rs -o ss2-tidmgmt -l objc -l framework=Foundation \
@@ -253,7 +261,8 @@
                 installPhase = ''
                   runHook preInstall
                   mkdir -p "$out/bin/ss2-tidmgmt.app/Contents/MacOS"
-                  cp ss2-stmgmt ss2-aamgmt ss2-usermgmt ss2-trackpad-demo "$out/bin/"
+                  cp ss2-stmgmt ss2-aamgmt ss2-usermgmt ss2-trackpad-demo \
+                    ss2-locread ss2-adread "$out/bin/"
                   cp ss2-tidmgmt "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
                   cp tidmgmt.Info.plist "$out/bin/ss2-tidmgmt.app/Contents/Info.plist"
                   runHook postInstall
@@ -272,6 +281,10 @@
                     --entitlements aamgmt.entitlements "$out/bin/ss2-aamgmt"
                   /usr/bin/codesign --force --sign - --timestamp=none \
                     --entitlements stmgmt.entitlements "$out/bin/ss2-stmgmt"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements locread.entitlements "$out/bin/ss2-locread"
+                  /usr/bin/codesign --force --sign - --timestamp=none \
+                    --entitlements adread.entitlements "$out/bin/ss2-adread"
                   /usr/bin/codesign -d --entitlements :- "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt" 2>/dev/null | grep -q com.apple.private
                 '';
               }
@@ -300,13 +313,16 @@
                   --entitlements ${systemSettingsEntitlements} "$out/bin/system-settings"
                 cp -R ${ss2Helpers}/bin/ss2-tidmgmt.app "$out/bin/"
                 cp ${ss2Helpers}/bin/ss2-stmgmt ${ss2Helpers}/bin/ss2-aamgmt \
-                  ${ss2Helpers}/bin/ss2-usermgmt ${ss2Helpers}/bin/ss2-trackpad-demo "$out/bin/"
+                  ${ss2Helpers}/bin/ss2-usermgmt ${ss2Helpers}/bin/ss2-trackpad-demo \
+                  ${ss2Helpers}/bin/ss2-locread ${ss2Helpers}/bin/ss2-adread "$out/bin/"
                 chmod -R u+w \
                   "$out/bin/ss2-tidmgmt.app" \
                   "$out/bin/ss2-stmgmt" \
                   "$out/bin/ss2-aamgmt" \
                   "$out/bin/ss2-usermgmt" \
-                  "$out/bin/ss2-trackpad-demo"
+                  "$out/bin/ss2-trackpad-demo" \
+                  "$out/bin/ss2-locread" \
+                  "$out/bin/ss2-adread"
                 /usr/bin/codesign --force --sign - --timestamp=none \
                   --entitlements ${./crates/system-settings-core/native/tidmgmt.entitlements} \
                   "$out/bin/ss2-tidmgmt.app/Contents/MacOS/ss2-tidmgmt"
@@ -324,6 +340,8 @@
                   --set SS2_USERMGMT_HELPER "$out/bin/ss2-usermgmt" \
                   --set SS2_AAMGMT_HELPER "$out/bin/ss2-aamgmt" \
                   --set SS2_STMGMT_HELPER "$out/bin/ss2-stmgmt" \
+                  --set SS2_LOCREAD_HELPER "$out/bin/ss2-locread" \
+                  --set SS2_ADREAD_HELPER "$out/bin/ss2-adread" \
                   --set SS2_TRACKPAD_DEMO "$out/bin/ss2-trackpad-demo"
               '';
             meta = (old.meta or { }) // {

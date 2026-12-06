@@ -220,9 +220,14 @@ pub fn global_enabled() -> Option<bool> {
 }
 
 fn live_global_enabled() -> Option<bool> {
-    let output = std::process::Command::new(env!("SS2_LOCREAD_HELPER"))
-        .output()
-        .ok()?;
+    // Same sidecar contract as the other helpers: runtime env first, then the
+    // `build.rs` copy, then a sibling binary (crate2nix skips build.rs).
+    let helper = crate::user_store::sidecar_helper(
+        "SS2_LOCREAD_HELPER",
+        option_env!("SS2_LOCREAD_HELPER"),
+        "ss2-locread",
+    )?;
+    let output = std::process::Command::new(helper).output().ok()?;
     if !output.status.success() {
         return None;
     }

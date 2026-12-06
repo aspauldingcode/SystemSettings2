@@ -251,7 +251,7 @@ write path.
 | Area | Framework / symbols | Store lead |
 | --- | --- | --- |
 | Analytics & Improvements | `CoreAnalytics.framework`; `_shareMacAnalytics`, `_iCloudAnalyticsEnabled`, `_isShareMacAnalyticsManaged`, `updateICloudAnalytics()`, `setSiriDataSharingOptInStatus:propagateToHomeAccessories:source:reason:completion:`; `com.apple.SubmitDiagInfo`, `CRSetIsAutoSubmitEnabled:` | `com.apple.SubmitDiagInfo` + CoreAnalytics; iCloud analytics is a separate account-scoped state |
-| Apple Advertising | `LimitAdTracking.framework`; `_OBJC_CLASS_$_ADTrackingTransparency`, `ADUserTransparencySheet`; `_personalizedAds`, `setPersonalizedAds:`, `PersonalizedAdsPreferenceDidChange`, `shouldShowPersonalizedAdsToggle` | `ADTrackingTransparency` is the current API; toggle visibility is conditional |
+| Apple Advertising | `LimitAdTracking.framework`; `_OBJC_CLASS_$_ADTrackingTransparency`, `ADUserTransparencySheet`; `_personalizedAds`, `setPersonalizedAds:`, `PersonalizedAdsPreferenceDidChange`, `shouldShowPersonalizedAdsToggle`, `personalizedAdsAvailable`, `personalizedAdsSwitchEnabled`, `personalizedAdsSwitchDisabledReason`, `latestVersionForPersonalizedAdsConsent`, `acknowledgedVersionForPersonalizedAds` | `ADTrackingTransparency` is the current API; the toggle is conditional on the model, so the plist value alone is not the whole row |
 | Sensitive Content Warning | `CommunicationSafetySettingsUI.framework`, `CommunicationTrust.framework`; `PrivacyNudityDetectionService`, `_OBJC_CLASS_$_NudityDetectionPreferencesHelper`, `nudityDetectionFeatureEnabled`, `nudityDetectionRowEnabled` | Communication Safety settings model, not TCC |
 | Accessories | `InputAccessoriesSettings.framework`; `inputAccessories`, `updateAccessoryViewForExtensionIdentifier:sceneName:with:` | Accessory connection policy lives outside TCC |
 | System Extensions | `SystemExtensions.framework`; `OSSystemExtensionClient`, `OSSystemExtensionPolicyItem`, `SystemExtensionsManager`, `_pendingSystemExtensions` | systemextensionsd approval queue |
@@ -261,6 +261,39 @@ write path.
 | Gatekeeper | `SecAssessmentControl`, `com.apple.security.assessment.UIRecordRejectDidChangeNotification` | assessment UI record; unblock is not just quarantine removal |
 | Privacy Indicators | `PrivacyIndicator`, `PrivacyIndicatorToggle` | `SLSGet/SetSuppressPrivacyIndicatorOnExternalDisplays` over `NSGlobalDomain` `SuppressPrivacyIndicatorOnExternalDisplays` (confirmed below) |
 
+### Apple Advertising visibility (2026-12-05)
+
+The store is only half the row. Settings asks `ADTrackingTransparency` in the
+private `LimitAdTracking` framework, and that model decides whether the
+Personalized Ads switch is rendered:
+
+| Selector | This host | Meaning |
+| --- | --- | --- |
+| `personalizedAds` | off | Mirrors `com.apple.AdLib allowApplePersonalizedAdvertising`; a direct plist write is observed immediately by the model. |
+| `shouldShowPersonalizedAdsToggle` | **off** | Settings shows only the footer and no switch while this is off. |
+| `personalizedAdsAvailable` / `personalizedAdsSwitchEnabled` | on / on | The feature and switch are otherwise available. |
+| `personalizedAdsSwitchDisabledReason` | 0 | No management/screen-time restriction. |
+| `latestVersionForPersonalizedAdsConsent` / `acknowledgedVersionForPersonalizedAds` | 1 / 0 | Consent has not been acknowledged, which is why the toggle is hidden. |
+
+The crate builds a read-only `ss2-adread` helper (`native/adread.rs`) that asks
+the model for those five values; `privacy::AdvertisingStatus` parses it, and
+`ss2 get privacy` prints `advertising-personalized`, `advertising-toggle-visible`,
+`advertising-available`, `advertising-switch-enabled` and
+`advertising-disabled-reason`. Slint shows the **Personalized Ads** row only when
+`advertising-toggle-visible` is on (unknown ⇒ shown), matching Settings.
+Crate store write → framework read is proven: `advertising-personalized on`
+makes `personalizedAds` on, and the baseline was restored to off. Calling
+`setPersonalizedAds:` from an ad-hoc process did **not** commit the value, so the
+service write path remains open rather than being claimed.
+
+The flake installs both `ss2-adread` and the previously missing `ss2-locread`
+through `ss2-helpers` and points the `system-settings` wrapper at them
+(`SS2_ADREAD_HELPER`, `SS2_LOCREAD_HELPER`). Both readers resolve the helper
+with `sidecar_helper` (runtime env → `build.rs` copy → sibling binary), so a
+crate2nix build that skips `build.rs` still compiles. `ss2 catalog privacy`
+marks the four visibility values GET; only `advertising-personalized` is
+settable.
+
 ### Confirmed on-disk stores (Golden Gate 27.2.1)
 
 Read directly on this host after the appex symbol pass. These are store
@@ -269,7 +302,7 @@ locations, not yet two-way Settings proofs.
 | Category | Store | Key / value | Crate |
 | --- | --- | --- | --- |
 | Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist`; `com.apple.assistant.support`; `com.apple.Accessibility` | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); `Siri Data Sharing Opt-In Status` (`1` on, `2` off); `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`) | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers`, `share_siri_analytics` / `set_share_siri_analytics`, `improve_assistive_voice` / `set_improve_assistive_voice` |
-| Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`) | `privacy::personalized_ads` / `set_personalized_ads` |
+| Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`); `ADTrackingTransparency` adds `shouldShowPersonalizedAdsToggle` and the switch/reason flags | `privacy::personalized_ads` / `set_personalized_ads`; `privacy::AdvertisingStatus` (`ss2-adread`) |
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
 | Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |

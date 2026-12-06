@@ -1632,14 +1632,23 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Toggle,
         "",
     ));
-    fields.push(row(
-        "Apple Advertising",
-        "Personalized Ads",
-        "advertising-personalized",
-        on_off(status.as_ref().and_then(|value| value.personalized_ads)),
-        Kind::Toggle,
-        "Apple Delivered Advertising",
-    ));
+    // Settings renders this switch only when ADTrackingTransparency says so;
+    // on hosts where the consent model hides it, the footer is the whole row.
+    let advertising_visible = status
+        .as_ref()
+        .and_then(|value| value.advertising.as_ref())
+        .map(|ads| ads.visible)
+        .unwrap_or(true);
+    if advertising_visible {
+        fields.push(row(
+            "Apple Advertising",
+            "Personalized Ads",
+            "advertising-personalized",
+            on_off(status.as_ref().and_then(|value| value.personalized_ads)),
+            Kind::Toggle,
+            "Apple Delivered Advertising",
+        ));
+    }
     fields.push(row(
         "Apple Intelligence Report",
         "Report Duration",
