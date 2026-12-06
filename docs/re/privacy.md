@@ -472,6 +472,15 @@ locations, not yet two-way Settings proofs.
 | Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`); `ADTrackingTransparency` adds `shouldShowPersonalizedAdsToggle` and the switch/reason flags | `privacy::personalized_ads` / `set_personalized_ads`; `privacy::AdvertisingStatus` (`ss2-adread`) |
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
 | Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
+
+**2026-12-06 live root:** Privacy & Security row list includes Analytics /
+Advertising / Apple Intelligence Report / FileVault / … but **no**
+`Location Access Report` while `LocationAccessRecordsAge=0`. Writing Age=`7`
+via `defaults` alone does **not** surface the row (needs
+`setLocationAccessRecordAsActiveForDays:`). Change-duration UI
+(`LOCATION_ACCESS_REPORT_CHANGE_*` +
+`LocationAccessReportModel._presentChangeDurationReportAlert`) applies once
+the report is on.
 | Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |
 | Advanced pane password | `authorizationdb` (`/var/db/auth.db`) | `system.preferences` + 7 pane rights: `class`, `authenticate-user`, `shared`, `group` | `privacy::preferences_lock` (read); write is admin-gated |
 | Auto-logout | `com.apple.autologout` | `AutoLogOutDelay` seconds; `0` never, `< 150` ignored by `loginwindow` | `privacy::auto_logout` (read) |
