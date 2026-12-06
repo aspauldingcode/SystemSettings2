@@ -581,7 +581,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md. GG 27.2: get-smoke — ss2 get sound OK on 27.2.1 2026-12-06",
+      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md. GG 27.2.1: store-proven — alert-volume 100↔50↔100 + ui-effects on↔off↔on 2026-12-06",
       "github": {
         "issue": 11,
         "milestone": 4
@@ -590,7 +590,7 @@
         "issue": 75,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {

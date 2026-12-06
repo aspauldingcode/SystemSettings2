@@ -33,6 +33,8 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | Appearance tint crate→AX | `ss2 set … 50` → pane bounce → AXSlider value=`0.5`; cold relaunch after set `0` → AX `0` | PASS |
 | Wallpaper `all-spaces` | store on→off→on; AX row absent on this host | PASS store / AX N/A |
 | Share iCloud Analytics UI | AX `iCloud_Analytics_Toggle` 0→1→0; Accounts + `akd` | PASS UI; AuthKit helper SET AMFI-killed (137) |
+| Sound `alert-volume` | 100→50→100 | PASS |
+| Sound `ui-effects` | on→off→on | PASS |
 
 **Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
 Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.
