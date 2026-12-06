@@ -1,6 +1,6 @@
 # Sharing (com.apple.Sharing-Settings.extension)
 
-Host: Golden Gate 27.2. Live AX + launchd traps 2026-12-06.
+Host: Golden Gate 27.2.1 (26B131). Live AX + launchd traps 2026-12-06.
 
 ## Root rows (AX)
 
@@ -41,7 +41,11 @@ Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactiva
 
 Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name = `shared-library-name`. Crate SET for guests/photos/library-name writes CFPreferences 0/1 / string; Settings sheet did not refresh without AMPSharing path — treat as partial until daemon wake found.
 
-AMPSharing (Frida 2026-12-06, `SharingPrefsExtension.appex`): `AMPSPublicSharingPrefs` `-setEnabled:withReply:` / `-enabled`; `AMPSHomeSharingPrefs` / `AMPSPhotoSharingPrefs` similar; facade `AMPSSharingPrefs` `-publicPrefs` / `-loadPublicSharingPrefs:` / `-setSharedLibraryName:withReply:`. Next: live instance + both-way SET after Media sheet loads, then entitled Rust twin (not plist-only).
+AMPSharing (Frida 2026-12-06, `SharingPrefsExtension.appex`): `AMPSPublicSharingPrefs` exposes `-setEnabled:withReply:` / `-enabled`. `AMPSSharingPrefs` exposes `-publicPrefs`, `-loadPublicSharingPrefs:`, and `-setSharedLibraryName:withReply:`. A synthetic facade `init` entered `setup`, which passed an `AMPLSharingClient` to `AMPSPublicSharingPrefs -initWithClient:` and returned `1`. This is evidence of object construction, not a Settings-driven setter trace.
+
+On this build, repeated detail opens displayed only Help and Done. The extension could be present while the sheet was blank, but Frida found no existing instances of either preferences class in the sampled process. The extension could exit while the sheet remained open. Local attach by fresh PID worked (`-p`); `-U` hung. Dismiss the blank sheet with Done.
+
+Both synthetic probes lost their Frida connection before the setter entry or reply was captured. `public-sharing-enabled` remained `0` in the before/after reads. The exit cause, callback ABI, actual Settings setter path, daemon authorization and UI reload behavior remain unverified. Next: correlate the blank sheet with existing host/extension exit logs, then observe an actual Settings flip once the guest row renders. Do not infer the need for a privileged helper from a disconnect.
 
 ## Bluetooth Sharing
 

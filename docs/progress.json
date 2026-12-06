@@ -7054,12 +7054,13 @@
           "label": "Media Sharing · Share media with guests",
           "kind": "toggle",
           "state": "partial",
-          "notes": "Settings flip ↔ plist 0/1 ↔ ss2 GET. Crate SET writes same 0/1 via CFPreferences; open Media Sharing sheet stayed Off until Settings path / AMPSharing wake found. Restore Off after probes.",
+          "notes": "Settings flip ↔ plist 0/1 ↔ ss2 GET. Crate SET writes via CFPreferences but did not refresh Settings. On 26B131, Frida observed synthetic facade setup creating guest prefs with an AMPLSharingClient, but disconnected before setter entry or reply. The value stayed 0. Both-way SET remains unverified.",
           "store": "com.apple.amp.mediasharingd public-sharing-enabled (0/1)",
           "sources": [
             "ax:Share media with guests",
             "plist:public-sharing-enabled",
-            "crate:sharing_pane::get/apply_field"
+            "crate:sharing_pane::get/apply_field",
+            "frida:SharingPrefsExtension/AMPSPublicSharingPrefs initWithClient:"
           ]
         },
         {
