@@ -84,13 +84,13 @@
       "verified": 389,
       "partial": 10,
       "catalogued": 10,
-      "unimplemented": 17,
+      "unimplemented": 16,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 23,
+      "read": 24,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 40,
-      "notes": "GG 27.2 GET: Screen/File/Remote Login/Remote Application Scripting (launchctl), Bluetooth Sharing (IOBluetooth ServicesEnabled), Content Caching, Media Sharing, hostnames. Nested + Printer/Internet/ARD + SET still open.",
+      "pct": 45,
+      "notes": "GG 27.2 GET: launchd services + Bluetooth (IOBluetooth) + Printer (cupsctl) + Content Caching + Media + hostnames. Internet Sharing / Remote Management + nested SET still open.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6920,12 +6920,12 @@
       },
       "feature_count": 23,
       "counts": {
-        "read": 9,
-        "unimplemented": 12,
+        "read": 10,
+        "unimplemented": 11,
         "identified": 2
       },
-      "reversed_count": 9,
-      "reversed_share": 0.391,
+      "reversed_count": 10,
+      "reversed_share": 0.435,
       "features": [
         {
           "id": "computer-name",
@@ -7061,9 +7061,9 @@
           "id": "printer-sharing",
           "label": "Printer Sharing",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "Sharing pane toggle (related CUPS sharing also exists under Printers & Scanners). No Sharing-pane crate apply.",
-          "store": "cups sharing / printer share flags",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: Printer Sharing: On/Off ↔ _share_printers=1/0. Same global CUPS flag as Printers & Scanners sharing. Nested printers/users lists unimplemented. SET admin-gated (cupsctl --share-printers).",
+          "store": "cupsctl _share_printers (1=on, 0=off)",
           "sources": [
             "loctable:Printer Sharing",
             "binary:PrinterSharing",

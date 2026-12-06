@@ -45,10 +45,14 @@ Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo
 
 Master ↔ `IOBluetoothPreferenceGetServicesEnabled` (after `IOBluetoothPreferenceBuildPrefsServerConnection`). Nested: When receiving items / When other devices browse / folders via OBEX preference APIs. Leave Off after probes.
 
+## Printer Sharing
+
+Master ↔ `cupsctl` `_share_printers=1|0` (same global CUPS share as Printers & Scanners). Nested printers/users lists not crate-wired.
+
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`, `printer-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
 
 ## Still open
 
-Nested detail sheets (VNC password, SMB users/folders, ARD privileges, Content Caching Options, Media Options, BT receive/browse), Printer / Internet / Remote Management toggles, SET path (entitled helper or AuthorizationExecute).
+Nested detail sheets (VNC password, SMB users/folders, ARD privileges, Content Caching Options, Media Options, BT receive/browse), Internet Sharing / Remote Management toggles, SET path (entitled helper or AuthorizationExecute).

@@ -240,8 +240,8 @@ Printers:        default <name>, sharing on|off
                  remove:<name> run
                  share:<name> on|off
 Sharing:         remote-login|screen-sharing|file-sharing|content-caching|media-sharing
-                 |remote-application-scripting|bluetooth-sharing (GET on|off)
-                 computer-name|local-hostname (GET)
+                 |remote-application-scripting|bluetooth-sharing|printer-sharing
+                 (GET on|off); computer-name|local-hostname (GET)
 Apple Account:   optimize-storage, icloud-drive, photos, mail, …
                  private-relay / hide-my-email / custom-email (GET —)
                  family on|off, member:<id>, member-picture:<id>, device:<id>, picture
@@ -2367,6 +2367,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 "bluetooth-sharing",
                 key,
                 if status.bluetooth_sharing { "on" } else { "off" },
+            );
+            print_one(
+                "printer-sharing",
+                key,
+                if status.printer_sharing { "on" } else { "off" },
             );
             print_one("computer-name", key, &status.computer_name);
             print_one("local-hostname", key, &status.local_hostname);

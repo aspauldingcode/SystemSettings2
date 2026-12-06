@@ -112,7 +112,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Sharing Media Sharing GET ↔ `com.apple.amp.mediasharingd` (guest=`public-sharing-enabled`); Home Sharing needs AA sheet; pct 30
 - [x] Sharing Remote Application Scripting GET ↔ `com.apple.AEServer` launchd; pct 35
 - [x] Sharing Bluetooth Sharing GET ↔ `IOBluetoothPreferenceGetServicesEnabled`; pct 40
-- [ ] Next: Sharing Printer/Internet/ARD + nested SET; Lock Screen Settings CTA; Gatekeeper; AMFI walls
+- [x] Sharing Printer Sharing GET ↔ `cupsctl _share_printers`; pct 45
+- [ ] Next: Sharing Internet Sharing / Remote Management + nested SET; Lock Screen Settings CTA; Gatekeeper; AMFI walls
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

@@ -1225,12 +1225,12 @@
       "kind": "hosted",
       "parent": "general",
       "status": "partial",
-      "pct": 40,
+      "pct": 45,
       "github": {
         "issue": 45,
         "milestone": 9
       },
-      "notes": "GG 27.2 GET: Screen/File/Remote Login/Remote Application Scripting (launchctl), Bluetooth Sharing (IOBluetooth ServicesEnabled), Content Caching, Media Sharing, hostnames. Nested + Printer/Internet/ARD + SET still open.",
+      "notes": "GG 27.2 GET: launchd services + Bluetooth (IOBluetooth) + Printer (cupsctl) + Content Caching + Media + hostnames. Internet Sharing / Remote Management + nested SET still open.",
       "golden_gate_tracking": {
         "issue": 103,
         "milestone": "GG-09",

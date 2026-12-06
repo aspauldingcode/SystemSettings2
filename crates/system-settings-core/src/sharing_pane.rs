@@ -34,6 +34,8 @@ pub struct SharingPaneStatus {
     pub remote_application_scripting: bool,
     /// Bluetooth Sharing (`IOBluetoothPreferenceGetServicesEnabled`).
     pub bluetooth_sharing: bool,
+    /// Printer Sharing (`cupsctl _share_printers`).
+    pub printer_sharing: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -49,6 +51,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         media_sharing: media_sharing_on(),
         remote_application_scripting: launchd_enabled(AESERVER),
         bluetooth_sharing: bluetooth_sharing_on(),
+        printer_sharing: printer_sharing_on(),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })
@@ -121,6 +124,13 @@ fn plist_truthy(v: Option<&plist::Value>) -> bool {
             || i.as_unsigned().unwrap_or(0) != 0,
         _ => false,
     }
+}
+
+/// Live trap 2026-12-06: Printer Sharing: On/Off ↔ `cupsctl` `_share_printers=1|0`.
+fn printer_sharing_on() -> bool {
+    let text = output("/usr/sbin/cupsctl", &[]).unwrap_or_default();
+    text.lines()
+        .any(|line| line.trim() == "_share_printers=1")
 }
 
 /// Live trap 2026-12-06: Bluetooth Sharing: On/Off ↔

@@ -148,9 +148,9 @@
         "Services_PrinterSharing",
         "ADMPrinterSharingConfig"
       ],
-      "store": "cups sharing / printer share flags",
-      "state": "unimplemented",
-      "notes": "Sharing pane toggle (related CUPS sharing also exists under Printers & Scanners). No Sharing-pane crate apply."
+      "store": "cupsctl _share_printers (1=on, 0=off)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: Printer Sharing: On/Off ↔ _share_printers=1/0. Same global CUPS flag as Printers & Scanners sharing. Nested printers/users lists unimplemented. SET admin-gated (cupsctl --share-printers)."
     },
     {
       "id": "scanner-sharing",
