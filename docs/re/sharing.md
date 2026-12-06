@@ -41,6 +41,8 @@ Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactiva
 
 Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name = `shared-library-name`. Crate SET for guests/photos/library-name writes CFPreferences 0/1 / string; Settings sheet did not refresh without AMPSharing path — treat as partial until daemon wake found.
 
+AMPSharing (Frida 2026-12-06, `SharingPrefsExtension.appex`): `AMPSPublicSharingPrefs` `-setEnabled:withReply:` / `-enabled`; `AMPSHomeSharingPrefs` / `AMPSPhotoSharingPrefs` similar; facade `AMPSSharingPrefs` `-publicPrefs` / `-loadPublicSharingPrefs:` / `-setSharedLibraryName:withReply:`. Next: live instance + both-way SET after Media sheet loads, then entitled Rust twin (not plist-only).
+
 ## Bluetooth Sharing
 
 Master ↔ `IOBluetoothPreferenceGetServicesEnabled` (after `IOBluetoothPreferenceBuildPrefsServerConnection`). Nested: When receiving items / When other devices browse / folders via OBEX preference APIs. Leave Off after probes.

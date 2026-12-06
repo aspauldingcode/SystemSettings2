@@ -117,7 +117,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Sharing Internet Sharing GET ↔ `com.apple.nat` `NAT.Enabled` (need share-to iface before master; Turn On sheet); restore Off; pct 55
 - [x] Sharing media nested GET + guests/photos/library SET (plist); internet from/to GET; AMPSharing UI wake still open; pct 60
 - [x] Lock Screen Settings CTA: preference URL opens Lock Screen pane; crate `lock-screen-settings run`; attributed-link click still open (partial)
-- [ ] Next: AMPSharing wake / BT OBEX Frida map; Gatekeeper write wall; AMFI walls
+- [x] AMPSharing SPI named: `AMPSPublicSharingPrefs setEnabled:withReply:` in SharingPrefsExtension (Frida); live instance SET still next
+- [ ] Next: AMPS setEnabled both-way + BT OBEX Frida map; Gatekeeper write wall; AMFI walls
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
