@@ -3812,7 +3812,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md. GG 27.2: get-smoke — ss2 get notifications OK on 27.2.1 2026-12-06",
+      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md. GG 27.2.1: store-proven — summarize-previews off↔on↔off 2026-12-06",
       "github": {
         "issue": 10,
         "milestone": 4
@@ -3821,7 +3821,7 @@
         "issue": 74,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       },
       "feature_count": 8,
       "counts": {
@@ -5796,7 +5796,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength.",
+      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength. GG 27.2.1: store-proven — tap-to-click off↔on↔off 2026-12-06",
       "github": {
         "issue": 33,
         "milestone": 8
@@ -5805,7 +5805,7 @@
         "issue": 90,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 18,
       "counts": {
