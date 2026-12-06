@@ -240,8 +240,12 @@ Printers:        default <name>, sharing on|off
                  remove:<name> run
                  share:<name> on|off
 Sharing:         remote-login|screen-sharing|file-sharing|content-caching|media-sharing
+                 |media-sharing-home (GET); media-sharing-guests|media-sharing-photos on|off
+                 |library-name <string>
                  |remote-application-scripting|bluetooth-sharing|printer-sharing
-                 |remote-management|internet-sharing (GET on|off); computer-name|local-hostname (GET)
+                 |remote-management|internet-sharing (GET on|off)
+                 |internet-sharing-from|internet-sharing-to (GET)
+                 |computer-name|local-hostname (GET)
 Apple Account:   optimize-storage, icloud-drive, photos, mail, …
                  private-relay / hide-my-email / custom-email (GET —)
                  family on|off, member:<id>, member-picture:<id>, device:<id>, picture
@@ -2355,6 +2359,30 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 if status.media_sharing { "on" } else { "off" },
             );
             print_one(
+                "media-sharing-home",
+                key,
+                if status.media_sharing_home { "on" } else { "off" },
+            );
+            print_one(
+                "media-sharing-guests",
+                key,
+                if status.media_sharing_guests {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            print_one(
+                "media-sharing-photos",
+                key,
+                if status.media_sharing_photos {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            print_one("library-name", key, &status.library_name);
+            print_one(
                 "remote-application-scripting",
                 key,
                 if status.remote_application_scripting {
@@ -2382,6 +2410,24 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 "internet-sharing",
                 key,
                 if status.internet_sharing { "on" } else { "off" },
+            );
+            print_one(
+                "internet-sharing-from",
+                key,
+                if status.internet_sharing_from.is_empty() {
+                    "—"
+                } else {
+                    &status.internet_sharing_from
+                },
+            );
+            print_one(
+                "internet-sharing-to",
+                key,
+                if status.internet_sharing_to.is_empty() {
+                    "—"
+                } else {
+                    &status.internet_sharing_to
+                },
             );
             print_one("computer-name", key, &status.computer_name);
             print_one("local-hostname", key, &status.local_hostname);

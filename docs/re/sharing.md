@@ -39,7 +39,7 @@ Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactiva
 
 ## Media Sharing
 
-Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `~/Library/Preferences/com.apple.amp.mediasharingd.plist`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”.
+Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name = `shared-library-name`. Crate SET for guests/photos/library-name writes CFPreferences 0/1 / string; Settings sheet did not refresh without AMPSharing path — treat as partial until daemon wake found.
 
 ## Bluetooth Sharing
 
@@ -59,8 +59,8 @@ Master On ↔ `/Library/Preferences/SystemConfiguration/com.apple.nat.plist` →
 
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`, `printer-sharing`, `remote-management`, `internet-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+`sharing_pane::get` → public `on`/`off` for service masters + `media-sharing-home` / `media-sharing-guests` / `media-sharing-photos`; strings for `library-name`, `internet-sharing-from`, `internet-sharing-to`, `computer-name`, `local-hostname`. `apply_field`: guests/photos/library-name; Home Sharing + admin service flips Unsupported.
 
 ## Still open
 
-Nested detail sheets (VNC password, SMB users/folders, ARD Options, Content Caching Options, Media Options, BT receive/browse, Internet share-from/to), SET path (entitled helper or AuthorizationExecute).
+Nested detail sheets (VNC password, SMB users/folders, ARD Options, Content Caching Options, Media Options, BT receive/browse, Internet share-to iface SET), AMPSharing wake for media SET→UI, admin SET path (entitled helper or AuthorizationExecute).

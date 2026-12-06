@@ -3791,7 +3791,7 @@ fn sharing_fields() -> Vec<LiveField> {
     });
     vec![
         live(
-            "Computer Name",
+            "computer-name",
             status
                 .as_ref()
                 .map(|s| s.computer_name.as_str())
@@ -3799,57 +3799,99 @@ fn sharing_fields() -> Vec<LiveField> {
             Kind::Fixed,
         ),
         live(
-            "Local Hostname",
+            "local-hostname",
             local_host.as_deref().unwrap_or("—"),
             Kind::Fixed,
         ),
         live(
-            "Screen Sharing",
+            "screen-sharing",
             on_off(status.as_ref().map(|s| s.screen_sharing)),
             Kind::Fixed,
         ),
         live(
-            "File Sharing",
+            "file-sharing",
             on_off(status.as_ref().map(|s| s.file_sharing)),
             Kind::Fixed,
         ),
         live(
-            "Media Sharing",
+            "media-sharing",
             on_off(status.as_ref().map(|s| s.media_sharing)),
             Kind::Fixed,
         ),
         live(
-            "Content Caching",
+            "media-sharing-home",
+            on_off(status.as_ref().map(|s| s.media_sharing_home)),
+            Kind::Fixed,
+        ),
+        live(
+            "media-sharing-guests",
+            on_off(status.as_ref().map(|s| s.media_sharing_guests)),
+            Kind::Toggle,
+        ),
+        live(
+            "media-sharing-photos",
+            on_off(status.as_ref().map(|s| s.media_sharing_photos)),
+            Kind::Toggle,
+        ),
+        live(
+            "library-name",
+            status
+                .as_ref()
+                .map(|s| s.library_name.as_str())
+                .filter(|s| !s.is_empty())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "content-caching",
             on_off(status.as_ref().map(|s| s.content_caching)),
             Kind::Fixed,
         ),
         live(
-            "Remote Login",
+            "remote-login",
             on_off(status.as_ref().map(|s| s.remote_login)),
             Kind::Fixed,
         ),
         live(
-            "Remote Application Scripting",
+            "remote-application-scripting",
             on_off(status.as_ref().map(|s| s.remote_application_scripting)),
             Kind::Fixed,
         ),
         live(
-            "Bluetooth Sharing",
+            "bluetooth-sharing",
             on_off(status.as_ref().map(|s| s.bluetooth_sharing)),
             Kind::Fixed,
         ),
         live(
-            "Printer Sharing",
+            "printer-sharing",
             on_off(status.as_ref().map(|s| s.printer_sharing)),
             Kind::Fixed,
         ),
         live(
-            "Internet Sharing",
+            "internet-sharing",
             on_off(status.as_ref().map(|s| s.internet_sharing)),
             Kind::Fixed,
         ),
         live(
-            "Remote Management",
+            "internet-sharing-from",
+            status
+                .as_ref()
+                .map(|s| s.internet_sharing_from.as_str())
+                .filter(|s| !s.is_empty())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "internet-sharing-to",
+            status
+                .as_ref()
+                .map(|s| s.internet_sharing_to.as_str())
+                .filter(|s| !s.is_empty())
+                .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+        live(
+            "remote-management",
             on_off(status.as_ref().map(|s| s.remote_management)),
             Kind::Fixed,
         ),

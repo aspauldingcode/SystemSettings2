@@ -120,11 +120,12 @@
       "kind": "toggle",
       "sources": [
         "ax:Home Sharing",
-        "plist:home-sharing-enabled"
+        "plist:home-sharing-enabled",
+        "crate:sharing_pane::get"
       ],
       "store": "com.apple.amp.mediasharingd home-sharing-enabled (+ Apple Account auth)",
-      "state": "unimplemented",
-      "notes": "Opens Apple Account Home Share sheet. Not crate-wired."
+      "state": "read",
+      "notes": "GET on/off. SET unsupported — Apple Account Home Share sheet."
     },
     {
       "id": "media-sharing-guests",
@@ -132,11 +133,38 @@
       "kind": "toggle",
       "sources": [
         "ax:Share media with guests",
-        "plist:public-sharing-enabled"
+        "plist:public-sharing-enabled",
+        "crate:sharing_pane::get/apply_field"
       ],
-      "store": "com.apple.amp.mediasharingd public-sharing-enabled",
-      "state": "unimplemented",
-      "notes": "Trapped for master GET proof; dedicated apply_field not shipped."
+      "store": "com.apple.amp.mediasharingd public-sharing-enabled (0/1)",
+      "state": "partial",
+      "notes": "Settings flip ↔ plist 0/1 ↔ ss2 GET. Crate SET writes same 0/1 via CFPreferences; open Media Sharing sheet stayed Off until Settings path / AMPSharing wake found. Restore Off after probes."
+    },
+    {
+      "id": "media-sharing-photos",
+      "label": "Media Sharing · Share photos with Apple TV",
+      "kind": "toggle",
+      "sources": [
+        "ax:Share photos with Apple TV",
+        "plist:photo-sharing-enabled",
+        "crate:sharing_pane::get/apply_field"
+      ],
+      "store": "com.apple.amp.mediasharingd photo-sharing-enabled (0/1)",
+      "state": "partial",
+      "notes": "Same AMPSharing wake caveat as guests. GET+plist SET shipped."
+    },
+    {
+      "id": "library-name",
+      "label": "Media Sharing · Library Name",
+      "kind": "field",
+      "sources": [
+        "ax:Library Name",
+        "plist:shared-library-name",
+        "crate:sharing_pane::get/apply_field"
+      ],
+      "store": "com.apple.amp.mediasharingd shared-library-name",
+      "state": "partial",
+      "notes": "GET matches sheet TextField. SET via CFPreferences shipped; Settings refresh unproven."
     },
     {
       "id": "printer-sharing",
@@ -308,7 +336,33 @@
       ],
       "store": "com.apple.nat NAT.Enabled (+ SharingDevices / PrimaryInterface)",
       "state": "read",
-      "notes": "Live trap 2026-12-06: master disabled until ≥1 To-devices iface checked; Turn On confirm sheet → NAT.Enabled=1, SharingDevices=(bridge0); Off → Enabled=0 + empty SharingDevices. GET crate on/off. Nested share-from/to iface + SET still open. Network-impact probe — restore Off."
+      "notes": "Live trap 2026-12-06: master disabled until ≥1 To-devices iface checked; Turn On confirm sheet → NAT.Enabled=1, SharingDevices=(bridge0); Off → Enabled=0 + empty SharingDevices. GET crate on/off. Nested from/to GET shipped. SET still open. Network-impact probe — restore Off."
+    },
+    {
+      "id": "internet-sharing-from",
+      "label": "Internet Sharing · Share your connection from",
+      "kind": "cycle",
+      "sources": [
+        "ax:Share your connection from",
+        "plist:NAT.PrimaryInterface.PrimaryUserReadable",
+        "crate:sharing_pane::get"
+      ],
+      "store": "com.apple.nat PrimaryInterface.PrimaryUserReadable",
+      "state": "read",
+      "notes": "GET string (e.g. Wi-Fi). SET / iface enum still open."
+    },
+    {
+      "id": "internet-sharing-to",
+      "label": "Internet Sharing · To devices using",
+      "kind": "field",
+      "sources": [
+        "ax:To devices using",
+        "plist:NAT.SharingDevices",
+        "crate:sharing_pane::get"
+      ],
+      "store": "com.apple.nat SharingDevices (comma-joined iface names)",
+      "state": "read",
+      "notes": "GET empty when Off. Observed bridge0 when On. Per-iface SET still open."
     },
     {
       "id": "dvd-cd-sharing",
