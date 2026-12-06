@@ -114,12 +114,12 @@
         "issue": 24,
         "milestone": 7
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 identity/family GET; dataclass SET unproven this pass 2026-12-06",
       "golden_gate_tracking": {
         "issue": 55,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -137,12 +137,12 @@
         "issue": 25,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 family home fields GET 2026-12-06",
       "golden_gate_tracking": {
         "issue": 56,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -179,7 +179,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md. GG 27.2.1: store-proven — power on↔off↔on 2026-12-06",
+      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md. GG 27.2.1: store-proven \u2014 power on\u2194off\u2194on 2026-12-06",
       "github": {
         "issue": 5,
         "milestone": 3
@@ -202,7 +202,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md. GG 27.2.1: store-proven — discoverable off↔on↔off 2026-12-06",
+      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% \u2194 Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md. GG 27.2.1: store-proven \u2014 discoverable off\u2194on\u2194off 2026-12-06",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -225,7 +225,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "9/9 features verified. Thunderbolt Bridge service-enable off/on and service-details (networksetup -getinfo) match the crate both ways. Firewall Options still match socketfilterfw. See docs/re/network.md.",
+      "notes": "9/9 features verified. Thunderbolt Bridge service-enable off/on and service-details (networksetup -getinfo) match the crate both ways. Firewall Options still match socketfilterfw. See docs/re/network.md. GG 27.2.1: store-proven \u2014 firewall + firewall-stealth on\u2194off\u2194on 2026-12-06",
       "github": {
         "issue": 7,
         "milestone": 3
@@ -234,7 +234,7 @@
         "issue": 60,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -248,7 +248,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "6/6 features verified. Disposable PPPoE SS2-VPN-PROBE add/connect/disconnect/delete and empty on-demand match scutil --nc. GlobalProtect is a provider, not a connection. See docs/re/vpn.md.",
+      "notes": "6/6 features verified. Disposable PPPoE SS2-VPN-PROBE add/connect/disconnect/delete and empty on-demand match scutil --nc. GlobalProtect is a provider, not a connection. See docs/re/vpn.md. GG 27.2.1: get-proven \u2014 configs/providers GET; on-demand SET unsupported 2026-12-06",
       "github": {
         "issue": 8,
         "milestone": 3
@@ -257,7 +257,7 @@
         "issue": 61,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -275,7 +275,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "11/11 features verified. Optimized Battery Charging is PowerUISmartChargeClient (Settings client); crate off/on restore matched the live SPI. See docs/re/battery.md.",
+      "notes": "11/11 features verified. Optimized Battery Charging is PowerUISmartChargeClient (Settings client); crate off/on restore matched the live SPI. See docs/re/battery.md. GG 27.2.1: store-proven \u2014 power-nap / slightly-dim / prevent-sleep-on-power-adapter 2026-12-06",
       "github": {
         "issue": 9,
         "milestone": 3
@@ -284,7 +284,7 @@
         "issue": 62,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -345,7 +345,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md",
+      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md. GG 27.2.1: get-proven \u2014 about identity dump OK 2026-12-06",
       "github": {
         "issue": 4,
         "milestone": 2
@@ -354,7 +354,7 @@
         "issue": 65,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -369,7 +369,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Display / Zoom / VoiceOver tree writes (invert, grayscale, zoom factor, cursor size, hover text). See docs/re/accessibility.md.",
+      "notes": "Display / Zoom / VoiceOver tree writes (invert, grayscale, zoom factor, cursor size, hover text). See docs/re/accessibility.md. GG 27.2.1: store-proven \u2014 reduce-motion/transparency/contrast/voiceover 2026-12-06",
       "github": {
         "issue": 18,
         "milestone": 5
@@ -378,7 +378,7 @@
         "issue": 66,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -394,7 +394,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "All pane controls trapped + crate get/set + Slint live rows. A–D 2026-09-02. See docs/re/appearance.md. GG 27.2.1: liquid-glass-tint-amount store+AX both-way (bounce/cold relaunch); other keys historically verified",
+      "notes": "All pane controls trapped + crate get/set + Slint live rows. A\u2013D 2026-09-02. See docs/re/appearance.md. GG 27.2.1: liquid-glass-tint-amount store+AX both-way (bounce/cold relaunch); other keys historically verified",
       "github": {
         "issue": 2,
         "milestone": 2
@@ -421,7 +421,7 @@
         "issue": 19,
         "milestone": 5
       },
-      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md. GG 27.2.1: store-proven — learn-from:com.apple.Safari on↔off↔on 2026-12-06",
+      "notes": "Sidebar + crate: assistant-enabled, listen-for, language, voice, siri-responses, apple-intelligence, Suggestions blacklists. Shortcut write + delete-history stay GET. assistant-enabled stays off. See docs/re/siri.md. GG 27.2.1: store-proven \u2014 learn-from:com.apple.Safari on\u2194off\u2194on 2026-12-06",
       "golden_gate_tracking": {
         "issue": 68,
         "milestone": "GG-04",
@@ -445,7 +445,7 @@
         "issue": 14,
         "milestone": 5
       },
-      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts… action. Restore SM off. See docs/re/desktop-dock.md. GG 27.2: store-proven — prove-desktop-dock.sh PASS 2026-12-06 (baseline restore)",
+      "notes": "Dock writes + Stage Manager GloballyEnabled + default browser LS + Shortcuts\u2026 action. Restore SM off. See docs/re/desktop-dock.md. GG 27.2: store-proven \u2014 prove-desktop-dock.sh PASS 2026-12-06 (baseline restore)",
       "golden_gate_tracking": {
         "issue": 69,
         "milestone": "GG-04",
@@ -468,7 +468,7 @@
         "issue": 15,
         "milestone": 5
       },
-      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md. GG 27.2.1: store-proven — brightness nudge+restore 2026-12-06",
+      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md. GG 27.2.1: store-proven \u2014 brightness nudge+restore 2026-12-06",
       "golden_gate_tracking": {
         "issue": 70,
         "milestone": "GG-04",
@@ -491,7 +491,7 @@
         "issue": 16,
         "milestone": 5
       },
-      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md. GG 27.2: store-proven — prove-menu-bar.sh PASS 2026-12-06",
+      "notes": "Hide menu bar, clock options, Control Center module matrix (always/when-active/never). See docs/re/menu-bar.md. GG 27.2: store-proven \u2014 prove-menu-bar.sh PASS 2026-12-06",
       "golden_gate_tracking": {
         "issue": 71,
         "milestone": "GG-04",
@@ -514,7 +514,7 @@
         "issue": 17,
         "milestone": 5
       },
-      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md. GG 27.2.1: store-proven — category:fonts on↔off↔on 2026-12-06",
+      "notes": "mdutil index + orderedItems categories + Privacy exclude/include. See docs/re/spotlight.md. GG 27.2.1: store-proven \u2014 category:fonts on\u2194off\u2194on 2026-12-06",
       "golden_gate_tracking": {
         "issue": 72,
         "milestone": "GG-04",
@@ -535,7 +535,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md GG 27.2: partial — all-spaces on↔off↔on on 27.2.1; nested gallery routes still open",
+      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A\u2013D 2026-09-02. See docs/re/wallpaper.md. GG 27.2.1: store-proven \u2014 all-spaces on\u2194off\u2194on; nested gallery still open",
       "github": {
         "issue": 3,
         "milestone": 2
@@ -544,7 +544,7 @@
         "issue": 73,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -558,7 +558,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md. GG 27.2.1: store-proven — summarize-previews off↔on↔off 2026-12-06",
+      "notes": "Global kebab tokens + per-app app:<bundle> writes to usernoted plist. See docs/re/notifications.md. GG 27.2.1: store-proven \u2014 summarize-previews off\u2194on\u2194off 2026-12-06",
       "github": {
         "issue": 10,
         "milestone": 4
@@ -581,7 +581,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md. GG 27.2.1: store-proven — alert-volume 100↔50↔100 + ui-effects on↔off↔on 2026-12-06",
+      "notes": "Alert sound SET + preview. Output/Input are CoreAudio default-device writes (dOut/dIn) with Settings-style Name/Type selection pages. See docs/re/sound.md. GG 27.2.1: store-proven \u2014 alert-volume 100\u219450\u2194100 + ui-effects on\u2194off\u2194on 2026-12-06",
       "github": {
         "issue": 11,
         "milestone": 4
@@ -604,7 +604,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md. GG 27.2.1: store-proven — dims-lock-screen:Do Not Disturb on↔off↔on 2026-12-06",
+      "notes": "Mode visible/dim/badges/schedule writes to ModeConfigurations.json. Share-across-devices GET. See docs/re/focus.md. GG 27.2.1: store-proven \u2014 dims-lock-screen:Do Not Disturb on\u2194off\u2194on 2026-12-06",
       "github": {
         "issue": 12,
         "milestone": 4
@@ -627,7 +627,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Live pane has no master switch. App & Website Activity + Share across devices write via STManagementState (ss2-stmgmt). Lock passcode API wired. Nested limits/downtime/privacy/distance are sqlite reads. Home all off. See docs/re/screen-time.md.",
+      "notes": "Live pane has no master switch. App & Website Activity + Share across devices write via STManagementState (ss2-stmgmt). Lock passcode API wired. Nested limits/downtime/privacy/distance are sqlite reads. Home all off. See docs/re/screen-time.md. GG 27.2.1: get-proven \u2014 inventory GET; ss2-stmgmt SET SIGKILL AMFI 2026-12-06",
       "github": {
         "issue": 13,
         "milestone": 4
@@ -636,7 +636,7 @@
         "issue": 77,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -650,7 +650,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md. GG 27.2.1: store-proven — show-sleep on↔off↔on 2026-12-06",
+      "notes": "Idle + display-off writes. Hint GET. Lock message / login-window / power buttons via sudo loginwindow. require-password GET. See docs/re/lock-screen.md. GG 27.2.1: store-proven \u2014 show-sleep on\u2194off\u2194on 2026-12-06",
       "github": {
         "issue": 21,
         "milestone": 6
@@ -678,7 +678,7 @@
         "issue": 20,
         "milestone": 5
       },
-      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2: partial — ads/splat/analytics-GET/gatekeeper-GET/filevault-GET; Share iCloud Analytics SET=AuthKit (ss2-aamgmt) AMFI-walled",
+      "notes": "TCC add proven. Firewall write, FileVault GET, Lockdown Mode. See docs/re/privacy.md. GG 27.2: partial \u2014 ads/splat/analytics-GET/gatekeeper-GET/filevault-GET; Share iCloud Analytics SET=AuthKit (ss2-aamgmt) AMFI-walled",
       "golden_gate_tracking": {
         "issue": 79,
         "milestone": null,
@@ -701,7 +701,7 @@
         "issue": 22,
         "milestone": 6
       },
-      "notes": "Home matches Settings: password status + Change…, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md. GG 27.2.1: get-proven — GET OK; unlock SET SIGKILL via ss2-tidmgmt (AMFI) 2026-12-06",
+      "notes": "Home matches Settings: password status + Change\u2026, Finger 1, Add Fingerprint, five Use Touch ID toggles, Apple Watch off. Writes via ADMUser / PSBiometricIdentity / SecurityShared / SFAutoUnlockManager. See docs/re/touch-id.md. GG 27.2.1: get-proven \u2014 GET OK; unlock SET SIGKILL via ss2-tidmgmt (AMFI) 2026-12-06",
       "golden_gate_tracking": {
         "issue": 80,
         "milestone": "GG-06",
@@ -724,12 +724,12 @@
         "issue": 23,
         "milestone": 6
       },
-      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg.",
+      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg. GG 27.2.1: get-proven \u2014 ss2-usermgmt SIGKILL; GET path limited 2026-12-06",
       "golden_gate_tracking": {
         "issue": 81,
         "milestone": "GG-06",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -747,12 +747,12 @@
         "issue": 27,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 present=on Accounts.framework 2026-12-06",
       "golden_gate_tracking": {
         "issue": 82,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -770,12 +770,12 @@
         "issue": 28,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 present=off unattended 2026-12-06",
       "golden_gate_tracking": {
         "issue": 83,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -789,7 +789,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "Sidebar124 AppleIDSettings:icloud. Same Apple Account inventory. See docs/re/icloud.md",
+      "notes": "Sidebar124 AppleIDSettings:icloud. Same Apple Account inventory. See docs/re/icloud.md. GG 27.2.1: get-proven \u2014 routes via apple-account store 2026-12-06",
       "github": {
         "issue": 24,
         "milestone": 7
@@ -798,7 +798,7 @@
         "issue": 84,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -839,12 +839,12 @@
         "issue": 26,
         "milestone": 7
       },
-      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only. GG 27.2: partial — autofill Safari container + DeleteVerificationCodes; set-up-codes-in GET-only",
+      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only. GG 27.2.1: store-proven \u2014 delete-after-use + autofill Safari keys; set-up-codes-in GET-only",
       "golden_gate_tracking": {
         "issue": 86,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -862,12 +862,12 @@
         "issue": 30,
         "milestone": 8
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 present=off host-absent 2026-12-06",
       "golden_gate_tracking": {
         "issue": 87,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -885,12 +885,12 @@
         "issue": 31,
         "milestone": 8
       },
-      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md. GG 27.2: partial — prove brightness/shortcuts/combos/modifiers PASS 2026-12-06",
+      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md. GG 27.2.1: store-proven \u2014 keyboard-navigation + spelling/capitalize toggles 2026-12-06",
       "golden_gate_tracking": {
         "issue": 88,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -908,12 +908,12 @@
         "issue": 32,
         "milestone": 8
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 natural-scroll=\u2014 (no mouse); SET catalog exists 2026-12-06",
       "golden_gate_tracking": {
         "issue": 89,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -931,7 +931,7 @@
         "issue": 33,
         "milestone": 8
       },
-      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength. GG 27.2.1: store-proven — tap-to-click off↔on↔off 2026-12-06",
+      "notes": "18/18 live pane controls. Point & Click / Scroll & Zoom / More Gestures trapped. Gesture tutorials are Trackpad.mov chapters shown in ss2 Slint. Quiet Click = ActuationStrength. GG 27.2.1: store-proven \u2014 tap-to-click off\u2194on\u2194off 2026-12-06",
       "golden_gate_tracking": {
         "issue": 90,
         "milestone": "GG-08",
@@ -954,12 +954,12 @@
         "issue": 34,
         "milestone": 8
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 present=off host-absent 2026-12-06",
       "golden_gate_tracking": {
         "issue": 91,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1000,12 +1000,12 @@
         "issue": 36,
         "milestone": 8
       },
-      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it.",
+      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it. GG 27.2.1: store-proven \u2014 sharing on\u2194off\u2194on 2026-12-06",
       "golden_gate_tracking": {
         "issue": 93,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -1023,12 +1023,12 @@
         "issue": 53,
         "milestone": 10
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 present=off HomeKit account-mediated 2026-12-06",
       "golden_gate_tracking": {
         "issue": 94,
         "milestone": "GG-10",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1069,12 +1069,12 @@
         "issue": 38,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 recommended/used/avail dump 2026-12-06",
       "golden_gate_tracking": {
         "issue": 96,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1092,12 +1092,12 @@
         "issue": 39,
         "milestone": 9
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 used/avail dump 2026-12-06",
       "golden_gate_tracking": {
         "issue": 97,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1138,12 +1138,12 @@
         "issue": 40,
         "milestone": 9
       },
-      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md. GG 27.2: partial — prove-airdrop-handoff.sh: handoff SET; discoverable/widgets/airplay GET",
+      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md. GG 27.2.1: store-proven \u2014 handoff on\u2194off\u2194on; widgets/airplay GET-only",
       "golden_gate_tracking": {
         "issue": 99,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -1161,7 +1161,7 @@
         "issue": 44,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2: store-proven — prove-date-time.sh PASS 2026-12-06",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2: store-proven \u2014 prove-date-time.sh PASS 2026-12-06",
       "golden_gate_tracking": {
         "issue": 100,
         "milestone": "GG-09",
@@ -1184,7 +1184,7 @@
         "issue": 43,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2: store-proven — prove-language-region.sh PASS 2026-12-06",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2: store-proven \u2014 prove-language-region.sh PASS 2026-12-06",
       "golden_gate_tracking": {
         "issue": 101,
         "milestone": "GG-09",
@@ -1207,7 +1207,7 @@
         "issue": 41,
         "milestone": 9
       },
-      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md. GG 27.2: get-proven — prove-login-items-get.sh PASS 2026-12-06",
+      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md. GG 27.2.1: get-proven \u2014 inventory GET; BTMManager SET entitlement wall 2026-12-06",
       "golden_gate_tracking": {
         "issue": 102,
         "milestone": "GG-09",
@@ -1230,12 +1230,12 @@
         "issue": 45,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 ssh GET; SET needs admin auth 2026-12-06",
       "golden_gate_tracking": {
         "issue": 103,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {
@@ -1276,12 +1276,12 @@
         "issue": 46,
         "milestone": 9
       },
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 destinations=0 2026-12-06",
       "golden_gate_tracking": {
         "issue": 105,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       }
     },
     {

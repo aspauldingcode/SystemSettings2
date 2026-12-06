@@ -45,6 +45,15 @@ Host: macOS **27.2.1 (26B131)**. SIP off. `ss2` = `target/debug/ss2`.
 | Spotlight `category:fonts` | on→off→on | PASS |
 | Siri `learn-from:com.apple.Safari` | on→off→on | PASS |
 | Touch ID `unlock` SET | `ss2-tidmgmt` SIGKILL (9) | GET OK / SET AMFI wall |
+| Keyboard nav/spelling/capitalize | off↔on each | PASS |
+| Battery power-nap / dim / prevent-sleep | flip+restore | PASS |
+| AirDrop Handoff `handoff` | on↔off↔on | PASS |
+| Passwords `delete-after-use` | on↔off↔on | PASS |
+| Wallpaper `all-spaces` (re) | on↔off↔on | PASS |
+| Network firewall + stealth | off↔on each | PASS |
+| Printers `sharing` | off↔on↔off | PASS |
+| Accessibility motion/transparency/contrast/VO | flip+restore | PASS |
+| VPN / Sharing / Mouse / Host-absent panes | GET smoke | GET-proven |
 
 **Tint note:** soft navigate can leave Appearance in-memory tint rewriting prefs.
 Cold relaunch or Desktop↔Appearance bounce after write before trusting AX.

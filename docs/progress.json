@@ -212,7 +212,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — identity/family GET; dataclass SET unproven this pass 2026-12-06",
       "github": {
         "issue": 24,
         "milestone": 7
@@ -221,7 +221,7 @@
         "issue": 55,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 14,
       "counts": {
@@ -402,7 +402,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — family home fields GET 2026-12-06",
       "github": {
         "issue": 25,
         "milestone": 7
@@ -411,7 +411,7 @@
         "issue": 56,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 7,
       "counts": {
@@ -1924,7 +1924,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "9/9 features verified. Thunderbolt Bridge service-enable off/on and service-details (networksetup -getinfo) match the crate both ways. Firewall Options still match socketfilterfw. See docs/re/network.md.",
+      "notes": "9/9 features verified. Thunderbolt Bridge service-enable off/on and service-details (networksetup -getinfo) match the crate both ways. Firewall Options still match socketfilterfw. See docs/re/network.md. GG 27.2.1: store-proven — firewall + firewall-stealth on↔off↔on 2026-12-06",
       "github": {
         "issue": 7,
         "milestone": 3
@@ -1933,7 +1933,7 @@
         "issue": 60,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 10,
       "counts": {
@@ -2067,7 +2067,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "6/6 features verified. Disposable PPPoE SS2-VPN-PROBE add/connect/disconnect/delete and empty on-demand match scutil --nc. GlobalProtect is a provider, not a connection. See docs/re/vpn.md.",
+      "notes": "6/6 features verified. Disposable PPPoE SS2-VPN-PROBE add/connect/disconnect/delete and empty on-demand match scutil --nc. GlobalProtect is a provider, not a connection. See docs/re/vpn.md. GG 27.2.1: get-proven — configs/providers GET; on-demand SET unsupported 2026-12-06",
       "github": {
         "issue": 8,
         "milestone": 3
@@ -2076,7 +2076,7 @@
         "issue": 61,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 6,
       "counts": {
@@ -2163,7 +2163,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "11/11 features verified. Optimized Battery Charging is PowerUISmartChargeClient (Settings client); crate off/on restore matched the live SPI. See docs/re/battery.md.",
+      "notes": "11/11 features verified. Optimized Battery Charging is PowerUISmartChargeClient (Settings client); crate off/on restore matched the live SPI. See docs/re/battery.md. GG 27.2.1: store-proven — power-nap / slightly-dim / prevent-sleep-on-power-adapter 2026-12-06",
       "github": {
         "issue": 9,
         "milestone": 3
@@ -2172,7 +2172,7 @@
         "issue": 62,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 14,
       "counts": {
@@ -2434,7 +2434,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md",
+      "notes": "Hub 1:1 with live AX (14 nav rows including AutoFill & Continuity titles). About/SIP read. Children wave 8. See docs/re/general.md. GG 27.2.1: get-proven — about identity dump OK 2026-12-06",
       "github": {
         "issue": 4,
         "milestone": 2
@@ -2443,7 +2443,7 @@
         "issue": 65,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 16,
       "counts": {
@@ -2658,7 +2658,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Display / Zoom / VoiceOver tree writes (invert, grayscale, zoom factor, cursor size, hover text). See docs/re/accessibility.md.",
+      "notes": "Display / Zoom / VoiceOver tree writes (invert, grayscale, zoom factor, cursor size, hover text). See docs/re/accessibility.md. GG 27.2.1: store-proven — reduce-motion/transparency/contrast/voiceover 2026-12-06",
       "github": {
         "issue": 18,
         "milestone": 5
@@ -2667,7 +2667,7 @@
         "issue": 66,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 6,
       "counts": {
@@ -3521,7 +3521,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md GG 27.2: partial — all-spaces on↔off↔on on 27.2.1; nested gallery routes still open",
+      "notes": "Index.plist allDisplays + linked Automatic/Custom, ByHost idleTime including Never=0, import catalog, clock read-only. A–D 2026-09-02. See docs/re/wallpaper.md. GG 27.2.1: store-proven — all-spaces on↔off↔on; nested gallery still open",
       "github": {
         "issue": 3,
         "milestone": 2
@@ -3530,7 +3530,7 @@
         "issue": 73,
         "milestone": "GG-01",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       },
       "feature_count": 21,
       "counts": {
@@ -4210,7 +4210,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Live pane has no master switch. App & Website Activity + Share across devices write via STManagementState (ss2-stmgmt). Lock passcode API wired. Nested limits/downtime/privacy/distance are sqlite reads. Home all off. See docs/re/screen-time.md.",
+      "notes": "Live pane has no master switch. App & Website Activity + Share across devices write via STManagementState (ss2-stmgmt). Lock passcode API wired. Nested limits/downtime/privacy/distance are sqlite reads. Home all off. See docs/re/screen-time.md. GG 27.2.1: get-proven — inventory GET; ss2-stmgmt SET SIGKILL AMFI 2026-12-06",
       "github": {
         "issue": 13,
         "milestone": 4
@@ -4219,7 +4219,7 @@
         "issue": 77,
         "milestone": "GG-03",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 10,
       "counts": {
@@ -4952,7 +4952,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg.",
+      "notes": "Guest/admin/add/remove plus Edit Picture (CNAvatarViewController). Suggestions/Photos/Emoji/Monogram write ADMUser setPicturePath:. Memoji grid is AVTAnimoji animojiNames; sticker Save not committed yet. Home picture is Dendritic/profile.jpg. GG 27.2.1: get-proven — ss2-usermgmt SIGKILL; GET path limited 2026-12-06",
       "github": {
         "issue": 23,
         "milestone": 6
@@ -4961,7 +4961,7 @@
         "issue": 81,
         "milestone": "GG-06",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 12,
       "counts": {
@@ -5120,7 +5120,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — present=on Accounts.framework 2026-12-06",
       "github": {
         "issue": 27,
         "milestone": 7
@@ -5129,7 +5129,7 @@
         "issue": 82,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 1,
       "counts": {
@@ -5159,7 +5159,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — present=off unattended 2026-12-06",
       "github": {
         "issue": 28,
         "milestone": 7
@@ -5168,7 +5168,7 @@
         "issue": 83,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 1,
       "counts": {
@@ -5198,7 +5198,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Sidebar124 AppleIDSettings:icloud. Same Apple Account inventory. See docs/re/icloud.md",
+      "notes": "Sidebar124 AppleIDSettings:icloud. Same Apple Account inventory. See docs/re/icloud.md. GG 27.2.1: get-proven — routes via apple-account store 2026-12-06",
       "github": {
         "issue": 24,
         "milestone": 7
@@ -5207,7 +5207,7 @@
         "issue": 84,
         "milestone": "GG-07",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 4,
       "counts": {
@@ -5311,7 +5311,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only. GG 27.2: partial — autofill Safari container + DeleteVerificationCodes; set-up-codes-in GET-only",
+      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only. GG 27.2.1: store-proven — delete-after-use + autofill Safari keys; set-up-codes-in GET-only",
       "github": {
         "issue": 26,
         "milestone": 7
@@ -5320,7 +5320,7 @@
         "issue": 86,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       },
       "feature_count": 5,
       "counts": {
@@ -5401,7 +5401,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — present=off host-absent 2026-12-06",
       "github": {
         "issue": 30,
         "milestone": 8
@@ -5410,7 +5410,7 @@
         "issue": 87,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 1,
       "counts": {
@@ -5440,7 +5440,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md. GG 27.2: partial — prove brightness/shortcuts/combos/modifiers PASS 2026-12-06",
+      "notes": "Live KeyboardSettings.appex: repeat, backlight, globe key, navigation, Text Input, Input Sources, Dictation, Keyboard Shortcuts. See docs/re/keyboard.md. GG 27.2.1: store-proven — keyboard-navigation + spelling/capitalize toggles 2026-12-06",
       "github": {
         "issue": 31,
         "milestone": 8
@@ -5449,7 +5449,7 @@
         "issue": 88,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       },
       "feature_count": 22,
       "counts": {
@@ -5735,7 +5735,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — natural-scroll=— (no mouse); SET catalog exists 2026-12-06",
       "github": {
         "issue": 32,
         "milestone": 8
@@ -5744,7 +5744,7 @@
         "issue": 89,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 3,
       "counts": {
@@ -6063,7 +6063,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — present=off host-absent 2026-12-06",
       "github": {
         "issue": 34,
         "milestone": 8
@@ -6072,7 +6072,7 @@
         "issue": 91,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 1,
       "counts": {
@@ -6141,7 +6141,7 @@
       "kind": "sidebar",
       "status": "done",
       "pct": 100,
-      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it.",
+      "notes": "CUPS default/sharing/add/remove. Host has no physical printer; probe uses SS2Probe socket://127.0.0.1:9 + Generic PostScript and removes it. GG 27.2.1: store-proven — sharing on↔off↔on 2026-12-06",
       "github": {
         "issue": 36,
         "milestone": 8
@@ -6150,7 +6150,7 @@
         "issue": 93,
         "milestone": "GG-08",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "store-proven"
       },
       "feature_count": 5,
       "counts": {
@@ -6225,7 +6225,7 @@
       "kind": "catch-all",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — present=off HomeKit account-mediated 2026-12-06",
       "github": {
         "issue": 53,
         "milestone": 10
@@ -6234,7 +6234,7 @@
         "issue": 94,
         "milestone": "GG-10",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 2,
       "counts": {
@@ -6358,7 +6358,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — recommended/used/avail dump 2026-12-06",
       "github": {
         "issue": 38,
         "milestone": 9
@@ -6367,7 +6367,7 @@
         "issue": 96,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 2,
       "counts": {
@@ -6408,7 +6408,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — used/avail dump 2026-12-06",
       "github": {
         "issue": 39,
         "milestone": 9
@@ -6417,7 +6417,7 @@
         "issue": 97,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 3,
       "counts": {
@@ -6508,7 +6508,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md. GG 27.2: partial — prove-airdrop-handoff.sh: handoff SET; discoverable/widgets/airplay GET",
+      "notes": "AirDrop GET via SFAirDropDiscoveryController (AX No One=off). Handoff ByHost. iPhone Widgets chronod remoteWidgetsEnabled. AirPlay Receiver GET only (auth-gated write). See docs/re/airdrop-handoff.md. GG 27.2.1: store-proven — handoff on↔off↔on; widgets/airplay GET-only",
       "github": {
         "issue": 40,
         "milestone": 9
@@ -6517,7 +6517,7 @@
         "issue": 99,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "partial"
+        "acceptance": "store-proven"
       },
       "feature_count": 4,
       "counts": {
@@ -6792,7 +6792,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md. GG 27.2: get-proven — prove-login-items-get.sh PASS 2026-12-06",
+      "notes": "BTM BackgroundItems-v16.btm Open at Login + background GET. Writes need entitled BTMManager. See docs/re/login-items.md. GG 27.2.1: get-proven — inventory GET; BTMManager SET entitlement wall 2026-12-06",
       "github": {
         "issue": 41,
         "milestone": 9
@@ -6845,7 +6845,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — ssh GET; SET needs admin auth 2026-12-06",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6854,7 +6854,7 @@
         "issue": 103,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 2,
       "counts": {
@@ -6946,7 +6946,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "2/2 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — destinations=0 2026-12-06",
       "github": {
         "issue": 46,
         "milestone": 9
@@ -6955,7 +6955,7 @@
         "issue": 105,
         "milestone": "GG-09",
         "state": "open",
-        "acceptance": "pending"
+        "acceptance": "get-proven"
       },
       "feature_count": 2,
       "counts": {
