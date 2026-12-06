@@ -69,11 +69,41 @@ dump.
 | Label | Token | Store |
 | --- | --- | --- |
 | Firewall | `firewall` `on`/`off` | `/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate` (sudo) |
-| FileVault | `filevault` | `fdesetup status` **GET** (enable is a privileged disk op) |
+| FileVault | `filevault`, `filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`, `filevault-deferred-user`, `filevault-encryption-progress` | `fdesetup status -verbose` + `supportsauthrestart` **GET** (enable is a privileged disk op) |
 | Lockdown Mode | `lockdown-mode` `on`/`off` | `com.apple.LockdownMode` `Enabled` |
 
 Host: Firewall **off**, FileVault **on**, Lockdown **off**. Do not leave
 Firewall or Lockdown on.
+
+### FileVault state detail (2026-12-05)
+
+`fdesetup status` is not a boolean. Its strings distinguish five states, and
+the old `.contains("on")` check collapsed them:
+
+| Status line | Public token | `on` |
+| --- | --- | --- |
+| `FileVault is On.` | `on` | on |
+| `FileVault is On, but needs to be restarted to finish.` | `on-pending-restart` | on |
+| `FileVault is Off.` | `off` | off |
+| `FileVault is Off, but will be enabled after the next restart.` | `off-pending-enable` | off |
+| `FileVault is Off, but needs to be restarted to finish.` | `off-pending-revert` | off |
+
+`fdesetup status -verbose` also prints `Deferred enablement appears to be active
+for user '<name>'.` and `Encryption in progress: Percent completed = …` (or
+`Decryption in progress`). `FileVaultStatus::read()` parses all of it, adds
+`fdesetup supportsauthrestart`, and `ss2 get privacy` now prints
+`filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`,
+`filevault-deferred-user` and `filevault-encryption-progress`; Slint shows a
+short state/authenticated-restart/progress hint under the FileVault row.
+
+Live host evidence: `fdesetup status -verbose` prints `FileVault is On.`,
+`supportsauthrestart` prints `true`, no deferred or progress line, so
+`filevault=on filevault-state=on filevault-authenticated-restart=on
+filevault-deferred=off filevault-deferred-user=none
+filevault-encryption-progress=none`. `fdesetup list` (recovery users) requires
+root and is **not** invoked by product code; with `sudo -n` it listed three
+enabled users, which confirms the data exists but keeps the crate free of
+privilege escalation for reads.
 
 ## Still open
 

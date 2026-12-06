@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 453,
+    "features": 454,
     "states": {
       "verified": 390,
       "partial": 8,
@@ -88,12 +88,12 @@
       "identified": 13,
       "crate": 6,
       "implemented": 4,
-      "read": 12,
+      "read": 13,
       "slint": 16
     },
     "ps_items": 42,
     "ps_ready": 0,
-    "ps_partial": 32
+    "ps_partial": 33
   },
   "sections": [
     {
@@ -4486,13 +4486,13 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 20,
+      "feature_count": 21,
       "counts": {
         "verified": 9,
         "partial": 6,
-        "read": 5
+        "read": 6
       },
-      "reversed_count": 20,
+      "reversed_count": 21,
       "reversed_share": 1.0,
       "features": [
         {
@@ -4697,6 +4697,18 @@
           "sources": [
             "store:/Library/SystemExtensions/db.plist",
             "tool:/usr/bin/systemextensionsctl"
+          ]
+        },
+        {
+          "id": "filevault-status",
+          "label": "FileVault state detail",
+          "kind": "read",
+          "state": "read",
+          "notes": "Parses the transitional states the old substring check hid: on, off, off-pending-enable, on-pending-restart, off-pending-revert, plus deferred enablement, encryption/decryption progress and authenticated-restart support. Live host: on, authenticated restart on, no deferred user, no conversion running. Enable/disable, recovery-key/user management and authenticated restart stay open.",
+          "store": "fdesetup status -verbose / supportsauthrestart",
+          "sources": [
+            "store:fdesetup",
+            "store:diskutil"
           ]
         },
         {
@@ -7325,12 +7337,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/138",
       "title": "FileVault",
       "readiness": [
-        "Open",
+        "P",
         "—",
         "—"
       ],
-      "ready": 0,
-      "detail": "GET exists; enable/disable, progress, recovery-key/recovery-user management and authenticated restart remain open."
+      "ready": 1,
+      "detail": "`fdesetup status -verbose` is parsed into `FileVaultStatus`: five states (including the `off-pending-enable`, `on-pending-restart` and `off-pending-revert` transitions the old substring check collapsed), deferred-enablement user, encryption/decryption progress, and `supportsauthrestart`. `ss2 get privacy filevault-*` prints the detail and Slint hints it. Enable/disable (privileged disk op), recovery-key/user management (`fdesetup list` is root-only) and authenticated restart execution remain open."
     },
     {
       "id": "PS-32",

@@ -443,6 +443,9 @@ pub struct PrivacyStatus {
     pub gatekeeper_source: String,
     pub firewall: bool,
     pub filevault: bool,
+    /// Parsed `fdesetup status -verbose` detail; `None` when fdesetup is
+    /// unavailable.
+    pub filevault_detail: Option<FileVaultStatus>,
     pub lockdown_mode: bool,
     pub personalized_ads: Option<bool>,
     pub share_mac_analytics: Option<bool>,
@@ -1162,11 +1165,80 @@ fn firewall_on() -> bool {
     .contains("enabled")
 }
 
-fn filevault_on() -> bool {
-    output("/usr/bin/fdesetup", &["status"])
-        .unwrap_or_default()
-        .to_ascii_lowercase()
-        .contains("on")
+/// FileVault state as `fdesetup` reports it.
+///
+/// `fdesetup status -verbose` distinguishes plain on/off from the transitional
+/// strings ("Off, but will be enabled after the next restart", "On, but needs
+/// to be restarted to finish"), reports conversion progress and deferred
+/// enablement. The boolean `on` alone hides all of that, so the crate keeps the
+/// parsed detail alongside it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileVaultStatus {
+    pub on: bool,
+    /// Kebab token: `off`, `on`, `off-pending-enable`, `on-pending-restart`,
+    /// `off-pending-revert`.
+    pub state: String,
+    /// `fdesetup supportsauthrestart`; Settings' authenticated-restart support.
+    pub authenticated_restart: bool,
+    /// `Some(user)` when deferred enablement is active; `Some("")` when active
+    /// but the line names no user.
+    pub deferred_user: Option<String>,
+    /// Raw "Encryption/Decryption in progress: …" line while a conversion runs.
+    pub progress: Option<String>,
+}
+
+impl FileVaultStatus {
+    pub fn read() -> Option<Self> {
+        let text = output("/usr/bin/fdesetup", &["status", "-verbose"])?;
+        let authenticated_restart = output("/usr/bin/fdesetup", &["supportsauthrestart"])
+            .map(|value| value.trim().eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        Some(Self::from_status(&text, authenticated_restart))
+    }
+
+    fn from_status(text: &str, authenticated_restart: bool) -> Self {
+        let mut on = false;
+        let mut state = "unavailable".to_string();
+        let mut deferred_user = None;
+        let mut progress = None;
+        for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
+            if let Some(rest) = line.strip_prefix("FileVault is ") {
+                let (flag, token) = if rest.starts_with("On, but needs to be restarted") {
+                    (true, "on-pending-restart")
+                } else if rest.starts_with("On") {
+                    (true, "on")
+                } else if rest.starts_with("Off, but will be enabled after the next restart") {
+                    (false, "off-pending-enable")
+                } else if rest.starts_with("Off, but needs to be restarted") {
+                    (false, "off-pending-revert")
+                } else if rest.starts_with("Off") {
+                    (false, "off")
+                } else {
+                    continue;
+                };
+                on = flag;
+                state = token.to_string();
+            } else if line.starts_with("Deferred enablement appears to be active") {
+                let user = line
+                    .split_once("user '")
+                    .and_then(|(_, rest)| rest.strip_suffix("'."))
+                    .unwrap_or("")
+                    .to_string();
+                deferred_user = Some(user);
+            } else if line.starts_with("Encryption in progress")
+                || line.starts_with("Decryption in progress")
+            {
+                progress = Some(line.to_string());
+            }
+        }
+        Self {
+            on,
+            state,
+            authenticated_restart,
+            deferred_user,
+            progress,
+        }
+    }
 }
 
 fn lockdown_on() -> bool {
@@ -1184,13 +1256,15 @@ fn lockdown_on() -> bool {
 pub fn get() -> Result<PrivacyStatus> {
     let user_grants = load_db(&user_tcc_path()?, "user");
     let system_grants = load_db(Path::new(SYSTEM_TCC), "system");
+    let filevault_detail = FileVaultStatus::read();
     Ok(PrivacyStatus {
         user_grants,
         system_grants,
         gatekeeper_assessments: gatekeeper_assessments(),
         gatekeeper_source: gatekeeper_source(),
         firewall: firewall_on(),
-        filevault: filevault_on(),
+        filevault: filevault_detail.as_ref().is_some_and(|value| value.on),
+        filevault_detail,
         lockdown_mode: lockdown_on(),
         personalized_ads: personalized_ads(),
         share_mac_analytics: share_mac_analytics(),
@@ -1712,7 +1786,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_request_url, resolve_client, resolve_service, AdvertisingStatus, ReportDuration};
+    use super::{
+        parse_request_url, resolve_client, resolve_service, AdvertisingStatus, FileVaultStatus,
+        ReportDuration,
+    };
 
     #[test]
     fn report_duration_tokens_round_trip() {
@@ -1818,6 +1895,34 @@ mod tests {
     }
 
     #[test]
+    fn filevault_status_distinguishes_transitional_states() {
+        let on = FileVaultStatus::from_status("FileVault is On.\n", true);
+        assert!(on.on);
+        assert_eq!(on.state, "on");
+        assert!(on.authenticated_restart);
+
+        let pending = FileVaultStatus::from_status(
+            "FileVault is Off, but will be enabled after the next restart.\n             Deferred enablement appears to be active for user 'alex'.\n",
+            false,
+        );
+        assert!(!pending.on);
+        assert_eq!(pending.state, "off-pending-enable");
+        assert_eq!(pending.deferred_user.as_deref(), Some("alex"));
+        assert!(!pending.authenticated_restart);
+
+        let reverting = FileVaultStatus::from_status(
+            "FileVault is On, but needs to be restarted to finish.\n             Decryption in progress: Percent completed = 42%.\n",
+            true,
+        );
+        assert!(reverting.on);
+        assert_eq!(reverting.state, "on-pending-restart");
+        assert!(reverting
+            .progress
+            .as_deref()
+            .is_some_and(|line| line.contains("42%")));
+    }
+
+    #[test]
     fn advertising_model_text_is_parsed() {
         let status = AdvertisingStatus::from_text(
             "personalized=off\nvisible=off\navailable=on\nswitch-enabled=on\ndisabled-reason=0\n",
@@ -1883,6 +1988,7 @@ mod tests {
             gatekeeper_source: String::new(),
             firewall: false,
             filevault: false,
+            filevault_detail: None,
             lockdown_mode: false,
             personalized_ads: None,
             share_mac_analytics: None,

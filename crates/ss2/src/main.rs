@@ -1581,6 +1581,33 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 if status.filevault { "on" } else { "off" },
             );
+            if let Some(filevault) = &status.filevault_detail {
+                print_one("filevault-state", key, &filevault.state);
+                print_one(
+                    "filevault-authenticated-restart",
+                    key,
+                    if filevault.authenticated_restart { "on" } else { "off" },
+                );
+                print_one(
+                    "filevault-deferred",
+                    key,
+                    if filevault.deferred_user.is_some() { "on" } else { "off" },
+                );
+                print_one(
+                    "filevault-deferred-user",
+                    key,
+                    match filevault.deferred_user.as_deref() {
+                        Some("") => "unknown",
+                        Some(user) => user,
+                        None => "none",
+                    },
+                );
+                print_one(
+                    "filevault-encryption-progress",
+                    key,
+                    filevault.progress.as_deref().unwrap_or("none"),
+                );
+            }
             print_one(
                 "lockdown-mode",
                 key,

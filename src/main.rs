@@ -1693,13 +1693,39 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Toggle,
         "",
     ));
+    let filevault_hint = status
+        .as_ref()
+        .and_then(|value| value.filevault_detail.as_ref())
+        .map(|filevault| {
+            let mut parts = vec![match filevault.state.as_str() {
+                "on" => "On".to_string(),
+                "off" => "Off".to_string(),
+                "off-pending-enable" => "Off — turns on after restart".to_string(),
+                "on-pending-restart" => "On — restart to finish".to_string(),
+                "off-pending-revert" => "Off — restart to finish".to_string(),
+                other => other.to_string(),
+            }];
+            if filevault.authenticated_restart {
+                parts.push("authenticated restart supported".into());
+            }
+            match filevault.deferred_user.as_deref() {
+                Some("") => parts.push("deferred enablement active".into()),
+                Some(user) => parts.push(format!("deferred for {user}")),
+                None => {}
+            }
+            if let Some(progress) = &filevault.progress {
+                parts.push(progress.clone());
+            }
+            parts.join(" · ")
+        })
+        .unwrap_or_default();
     fields.push(row(
         "Security",
         "FileVault",
         "filevault",
         on_off(status.as_ref().map(|value| value.filevault)),
         Kind::Fixed,
-        "",
+        &filevault_hint,
     ));
     fields.push(row(
         "Security",

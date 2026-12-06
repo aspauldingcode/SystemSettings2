@@ -211,6 +211,18 @@
       "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write."
     },
     {
+      "id": "filevault-status",
+      "label": "FileVault state detail",
+      "kind": "read",
+      "sources": [
+        "store:fdesetup",
+        "store:diskutil"
+      ],
+      "store": "fdesetup status -verbose / supportsauthrestart",
+      "state": "read",
+      "notes": "Parses the transitional states the old substring check hid: on, off, off-pending-enable, on-pending-restart, off-pending-revert, plus deferred enablement, encryption/decryption progress and authenticated-restart support. Live host: on, authenticated restart on, no deferred user, no conversion running. Enable/disable, recovery-key/user management and authenticated restart stay open."
+    },
+    {
       "id": "advanced-auto-logout",
       "label": "Log out automatically after inactivity",
       "kind": "read",
