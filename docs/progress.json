@@ -81,16 +81,16 @@
     "sections": 54,
     "features": 465,
     "states": {
-      "verified": 399,
+      "verified": 390,
       "partial": 10,
-      "catalogued": 3,
-      "unimplemented": 4,
+      "catalogued": 10,
+      "unimplemented": 5,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 7,
       "implemented": 4,
-      "read": 13,
+      "read": 14,
       "slint": 16
     },
     "ps_items": 42,
@@ -417,18 +417,18 @@
       },
       "feature_count": 7,
       "counts": {
-        "verified": 4,
-        "catalogued": 3
+        "catalogued": 4,
+        "verified": 3
       },
-      "reversed_count": 4,
-      "reversed_share": 0.571,
+      "reversed_count": 3,
+      "reversed_share": 0.429,
       "features": [
         {
           "id": "identify",
           "label": "Family",
           "kind": "nav",
-          "state": "verified",
-          "notes": "Sidebar + Apple Account nested. English Family.",
+          "state": "catalogued",
+          "notes": "Sidebar + Apple Account nested label only. Pane controls not inventoried — catalogued, not verified.",
           "store": null,
           "sources": [
             "sections.json",
@@ -1120,7 +1120,7 @@
           "label": "Proxies",
           "kind": "nav",
           "state": "verified",
-          "notes": "Injected dumps opened Proxies. Child PAC/HTTP/HTTPS/SOCKS/bypass controls are tracked independently; Slint exposes the same engine fields inline. Authenticated proxy credentials remain a separate crate gap.",
+          "notes": "Injected dumps opened Proxies. Child PAC/HTTP/HTTPS/SOCKS/bypass/auth/username controls are tracked as their own verified features; Slint exposes the same engine fields inline. Password fields are write-only (same as Settings secure glyphs).",
           "store": "SystemConfiguration network service Proxies dictionary",
           "sources": [
             "ax:Details/Proxies",
@@ -2333,7 +2333,7 @@
           "label": "Optimized Battery Charging",
           "kind": "toggle",
           "state": "verified",
-          "notes": "PowerUISmartChargeClient initWithClientName:@\"Settings\". Live isSmartChargingCurrentlyEnabled: 1 → disableSmartCharging: → 0 → enableSmartCharging: → 1. Crate ss2 set battery optimized-charging off/on matched the same SPI and restored on. Settings Battery Health Show Detail is the UI home; the nested sheet did not appear in AX this pass.",
+          "notes": "PowerUISmartChargeClient initWithClientName:@\"Settings\". Live isSmartChargingCurrentlyEnabled: 1 → disableSmartCharging: → 0 → enableSmartCharging: → 1. Crate ss2 set battery optimized-charging off/on matched the same SPI and restored on. Toggle is this feature; Battery Health Show Detail is chrome around it.",
           "store": "PowerUI smart-charging service",
           "sources": [
             "searchTerms:batteryhealth",
@@ -2424,16 +2424,16 @@
       },
       "feature_count": 1,
       "counts": {
-        "verified": 1
+        "catalogued": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 0,
+      "reversed_share": 0.0,
       "features": [
         {
           "id": "identify",
           "label": "Classroom",
           "kind": "nav",
-          "state": "verified",
+          "state": "catalogued",
           "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
           "store": null,
           "sources": [
@@ -3551,10 +3551,10 @@
       "feature_count": 21,
       "counts": {
         "verified": 20,
-        "partial": 1
+        "unimplemented": 1
       },
-      "reversed_count": 21,
-      "reversed_share": 1.0,
+      "reversed_count": 20,
+      "reversed_share": 0.952,
       "features": [
         {
           "id": "all-spaces",
@@ -3814,8 +3814,8 @@
           "id": "lock-screen-settings-link",
           "label": "Lock Screen Settings…",
           "kind": "nav",
-          "state": "partial",
-          "notes": "Embedded in ScreenSaverWarningView StaticText ('…manage the timing in Lock Screen Settings.'), not a separate AXButton. Appears only when sleep-timing-warning shows. Attributed-link click → Lock Screen pane not yet proven; no store write.",
+          "state": "unimplemented",
+          "notes": "Embedded in ScreenSaverWarningView StaticText ('…manage the timing in Lock Screen Settings.'), not a separate AXButton. Appears only when sleep-timing-warning shows. Attributed-link click → Lock Screen pane not proven. No crate nav/apply. Red until deep-link handoff proven.",
           "store": null,
           "sources": [
             "Localizable.loctable:LOCK_SCREEN_SETTINGS",
@@ -3847,7 +3847,8 @@
       },
       "feature_count": 8,
       "counts": {
-        "verified": 8
+        "verified": 7,
+        "partial": 1
       },
       "reversed_count": 8,
       "reversed_share": 1.0,
@@ -3900,8 +3901,8 @@
           "id": "summarize-previews",
           "label": "Summarize notification previews",
           "kind": "toggle",
-          "state": "verified",
-          "notes": "Crate summarize_previews=false. Settings Notification Center did not expose a Summarize row on this host; store is the usernoted key and apply_field writes it.",
+          "state": "partial",
+          "notes": "Crate apply_field writes usernoted summarize_previews. Settings Notification Center showed no Summarize row on this host — store/UI parity unproven. Keep partial until AX row appears both ways.",
           "store": "group.com.apple.usernoted.plist summarize_previews",
           "sources": [
             "plist:summarize_previews"
@@ -5193,16 +5194,16 @@
       },
       "feature_count": 1,
       "counts": {
-        "verified": 1
+        "catalogued": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 0,
+      "reversed_share": 0.0,
       "features": [
         {
           "id": "identify",
           "label": "Internet Accounts",
           "kind": "nav",
-          "state": "verified",
+          "state": "catalogued",
           "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
           "store": null,
           "sources": [
@@ -5232,16 +5233,16 @@
       },
       "feature_count": 1,
       "counts": {
-        "verified": 1
+        "catalogued": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 0,
+      "reversed_share": 0.0,
       "features": [
         {
           "id": "identify",
           "label": "Game Center",
           "kind": "nav",
-          "state": "verified",
+          "state": "catalogued",
           "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
           "store": null,
           "sources": [
@@ -5345,16 +5346,16 @@
       },
       "feature_count": 1,
       "counts": {
-        "verified": 1
+        "catalogued": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 0,
+      "reversed_share": 0.0,
       "features": [
         {
           "id": "identify",
           "label": "Wallet & Apple Pay",
           "kind": "nav",
-          "state": "verified",
+          "state": "catalogued",
           "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
           "store": null,
           "sources": [
@@ -5513,7 +5514,8 @@
       },
       "feature_count": 22,
       "counts": {
-        "verified": 22
+        "verified": 21,
+        "read": 1
       },
       "reversed_count": 22,
       "reversed_share": 1.0,
@@ -5764,8 +5766,8 @@
           "id": "modifier-caps-lock",
           "label": "Caps Lock (⇪) key",
           "kind": "read",
-          "state": "verified",
-          "notes": "IOHID hidutil set does not persist; GET identity.",
+          "state": "read",
+          "notes": "GET identity only. IOHID hidutil SET does not persist on this host — not a green write claim.",
           "store": "HIDKeyboardModifierMappingPairs empty = identity",
           "sources": [
             "inject",
@@ -6136,16 +6138,16 @@
       },
       "feature_count": 1,
       "counts": {
-        "verified": 1
+        "catalogued": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 0,
+      "reversed_share": 0.0,
       "features": [
         {
           "id": "identify",
           "label": "Game Controllers",
           "kind": "nav",
-          "state": "verified",
+          "state": "catalogued",
           "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
           "store": null,
           "sources": [
@@ -7108,16 +7110,16 @@
       },
       "feature_count": 1,
       "counts": {
-        "verified": 1
+        "catalogued": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 0,
+      "reversed_share": 0.0,
       "features": [
         {
           "id": "identify",
           "label": "Transfer or Reset",
           "kind": "nav",
-          "state": "verified",
+          "state": "catalogued",
           "notes": "Catalog-only. No loctable harvested this pass. Wave crate waits until first-queue panes are done. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
           "store": null,
           "sources": [

@@ -457,7 +457,7 @@
       "sources": ["ax:Details/Proxies", "dump:details-proxies-selected-1788431241"],
       "store": "SystemConfiguration network service Proxies dictionary",
       "state": "verified",
-      "notes": "Injected dumps opened Proxies. Child PAC/HTTP/HTTPS/SOCKS/bypass controls are tracked independently; Slint exposes the same engine fields inline. Authenticated proxy credentials remain a separate crate gap."
+      "notes": "Injected dumps opened Proxies. Child PAC/HTTP/HTTPS/SOCKS/bypass/auth/username controls are tracked as their own verified features; Slint exposes the same engine fields inline. Password fields are write-only (same as Settings secure glyphs)."
     },
     {
       "id": "details-proxy-auto-discovery",

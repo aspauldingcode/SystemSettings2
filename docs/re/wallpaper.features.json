@@ -237,8 +237,8 @@
         "live AX: warning StaticText 2026-12-06"
       ],
       "store": null,
-      "state": "partial",
-      "notes": "Embedded in ScreenSaverWarningView StaticText ('…manage the timing in Lock Screen Settings.'), not a separate AXButton. Appears only when sleep-timing-warning shows. Attributed-link click → Lock Screen pane not yet proven; no store write."
+      "state": "unimplemented",
+      "notes": "Embedded in ScreenSaverWarningView StaticText ('…manage the timing in Lock Screen Settings.'), not a separate AXButton. Appears only when sleep-timing-warning shows. Attributed-link click → Lock Screen pane not proven. No crate nav/apply. Red until deep-link handoff proven."
     }
   ]
 }

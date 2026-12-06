@@ -170,8 +170,15 @@ recycle the extension.
 `state=verified` = **whole** Settings control done. Never bury
 “Export Activity remains unimplemented” (or any sibling gap) under a green
 card. Split a sibling feature with `state=unimplemented` (red) or demote the
-parent to `partial`. `scripts/treemap_data.py` **fails the build** if verified
-notes still admit unfinished work. Atlas legend shows unimplemented explicitly.
+parent to `partial` / `read` / `catalogued`.
+
+Forbidden under `verified` notes (build fails): unimplemented, handoff surface,
+still open, Catalog-only, Wave crate waits, does not persist, GET identity,
+did not expose/appear, crate gap, AMFI blocks claim, …
+
+Catalog-only sidebar stubs → `catalogued`. GET-only walls → `read`. Visible
+Settings actions with no crate path → `unimplemented` (red). Atlas shows
+unimplemented explicitly.
 
 ## What works best (use this ranking)
 

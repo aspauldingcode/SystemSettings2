@@ -55,15 +55,23 @@ STATE_ORDER = [
 VERIFIED_FORBIDDEN_NOTE = re.compile(
     r"unimplement|"
     r"handoff surface|"
-    r"remains (a |an )?(open|unimplemented|handoff)|"
+    r"remains (a |an )?(open|unimplemented|handoff|separate crate gap)|"
+    r"crate gap|"
     r"still open|"
     r"not yet (proven|implemented|wired)|"
     r"never claim|"
     r"AMFI blocks claim|"
     r"no crate|"
     r"not (in|wired in) crate|"
+    r"Catalog-only|"
+    r"Wave crate waits|"
+    r"does not persist|"
+    r"GET identity|"
+    r"did not (expose|appear)|"
     r"SET.*timed? out|"
-    r"write.*unsupported",
+    r"write.*unsupported|"
+    r"set of .+ is Unsupported|"
+    r"enabling .+ is Unsupported",
     re.I,
 )
 

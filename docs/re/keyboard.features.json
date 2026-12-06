@@ -187,8 +187,8 @@
       "kind": "read",
       "sources": ["inject", "ax", "iohid"],
       "store": "HIDKeyboardModifierMappingPairs empty = identity",
-      "state": "verified",
-      "notes": "IOHID hidutil set does not persist; GET identity."
+      "state": "read",
+      "notes": "GET identity only. IOHID hidutil SET does not persist on this host — not a green write claim."
     },
     {
       "id": "combo",

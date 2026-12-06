@@ -54,8 +54,8 @@
       "kind": "toggle",
       "sources": ["plist:summarize_previews"],
       "store": "group.com.apple.usernoted.plist summarize_previews",
-      "state": "verified",
-      "notes": "Crate summarize_previews=false. Settings Notification Center did not expose a Summarize row on this host; store is the usernoted key and apply_field writes it."
+      "state": "partial",
+      "notes": "Crate apply_field writes usernoted summarize_previews. Settings Notification Center showed no Summarize row on this host — store/UI parity unproven. Keep partial until AX row appears both ways."
     },
     {
       "id": "content-visibility",
