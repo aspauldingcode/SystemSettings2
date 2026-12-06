@@ -7054,7 +7054,7 @@
           "label": "Media Sharing · Share media with guests",
           "kind": "toggle",
           "state": "partial",
-          "notes": "Settings flip ↔ plist 0/1 ↔ ss2 GET. Crate SET writes via CFPreferences but did not refresh Settings. On 26B131, Frida observed synthetic facade setup creating guest prefs with an AMPLSharingClient, but disconnected before setter entry or reply. The value stayed 0. Both-way SET remains unverified.",
+          "notes": "Settings flip ↔ plist 0/1 ↔ ss2 GET. Crate SET writes via CFPreferences but did not refresh Settings. On 26B131, synthetic probes ended in a Frida-thread pointer-authentication fault before setter entry or reply; the value stayed 0. The detail sheet was also blank without Frida. Both-way SET remains unverified.",
           "store": "com.apple.amp.mediasharingd public-sharing-enabled (0/1)",
           "sources": [
             "ax:Share media with guests",

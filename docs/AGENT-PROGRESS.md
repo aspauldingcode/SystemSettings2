@@ -118,8 +118,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Sharing media nested GET + guests/photos/library SET (plist); internet from/to GET; AMPSharing UI wake still open; pct 60
 - [x] Lock Screen Settings CTA: preference URL opens Lock Screen pane; crate `lock-screen-settings run`; attributed-link click still open (partial)
 - [x] AMPSharing SPI named: `AMPSPublicSharingPrefs setEnabled:withReply:` in SharingPrefsExtension (Frida); live instance SET still next
-- [x] AMPSharing on 26B131: Media detail remained blank; synthetic facade setup constructed guest prefs with `AMPLSharingClient`. Frida disconnected before setter entry/reply, guest flag stayed `0`; no acceptance change.
-- [ ] Sharing next: resolve the blank detail from host and extension logs, then capture the Settings-driven guest setter and verify both directions before changing clients or marking the control complete.
+- [x] AMPSharing on 26B131: synthetic facade setup constructed guest prefs with `AMPLSharingClient`, then both synthetic probes failed with `PAC_EXCEPTION` on Frida's JS thread. Guest flag stayed `0`. A fresh open without Frida reproduced the blank sheet; host logs show extension request completion and connection teardown, not the cause.
+- [ ] Sharing next: trace the host-to-view-controller handoff, then capture the Settings-driven guest setter and verify both directions before changing clients or marking the control complete.
 - [ ] Next: AMPS setEnabled both-way + BT OBEX Frida map; Gatekeeper write wall; AMFI walls
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
