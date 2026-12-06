@@ -216,19 +216,29 @@
       "id": "sleep-timing-warning",
       "label": "Display sleep timing warning",
       "kind": "notice",
-      "sources": ["Localizable.loctable:%@_DISPLAY_SLEEP_TIMING", "Wallpaper.appex:ScreenSaverWarningView", "GhidraVibe: FUN_1000269a8"],
-      "store": "IOPMCopyPMPreferences AC Power / Display Sleep Timer (read-only timing input)",
-      "state": "identified",
-      "notes": "Static + host math: IOPM Display Sleep Timer (minutes→seconds) vs ByHost idleTime. Hypothesized show when 0 < displaySleepSeconds < idleTime. This host displaysleep=60min (3600s) and idleTime=1200 → expect hidden. Live sheet AX still owed; never flip pmset to force banner."
+      "sources": [
+        "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING",
+        "Wallpaper.appex:ScreenSaverWarningView",
+        "GhidraVibe: FUN_1000269a8",
+        "live AX: ScreenSaverSheet 2026-12-06"
+      ],
+      "store": "IOPM Display Sleep Timer (minutes→seconds) vs ByHost com.apple.screensaver idleTime (read-only notice)",
+      "state": "verified",
+      "notes": "Show when 0 < displaySleepSeconds < idleTime (Never/0 hides). Live: idleTime=1200 + displaysleep=60min → hidden; pick After 2 hours (idleTime=7200) → AX Warning 'Display will sleep before screen saver starts…'; restore 1200 hid it. Never flipped pmset."
     },
     {
       "id": "lock-screen-settings-link",
       "label": "Lock Screen Settings…",
       "kind": "nav",
-      "sources": ["Localizable.loctable:LOCK_SCREEN_SETTINGS", "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING", "Wallpaper.appex:ScreenSaverWarningView"],
+      "sources": [
+        "Localizable.loctable:LOCK_SCREEN_SETTINGS",
+        "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING",
+        "Wallpaper.appex:ScreenSaverWarningView",
+        "live AX: warning StaticText 2026-12-06"
+      ],
       "store": null,
-      "state": "identified",
-      "notes": "Likely CTA in the screen-saver timing warning based on the localized label and warning copy; no direct code xref, live AX, or deep-link target has been established."
+      "state": "partial",
+      "notes": "Embedded in ScreenSaverWarningView StaticText ('…manage the timing in Lock Screen Settings.'), not a separate AXButton. Appears only when sleep-timing-warning shows. Attributed-link click → Lock Screen pane not yet proven; no store write."
     }
   ]
 }

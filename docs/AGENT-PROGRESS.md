@@ -99,7 +99,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] `ss2-idms` AuthKit-only helper wired (still AMFI SIGKILL on SET); privacy.features analytics note updated
 - [x] Appearance `accessibility-settings-link` nav handoff → verified (Seeing_Display)
 - [x] Wallpaper Screen Saver… / Clock Appearance… nav → verified (child stores already trapped in wallpaper.md)
-- [ ] Next (load-hold): sleep-timing-warning / Lock Screen Settings… live predicate; then AMFI / Gatekeeper / Privacy AX
+- [x] sleep-timing-warning predicate live both ways (idleTime 1200 hide / 7200 show; restore 1200); Lock Screen Settings CTA = inline StaticText (partial)
+- [ ] Next: Lock Screen Settings attributed-link deep-link; AMFI / Gatekeeper / Privacy AX
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

@@ -660,8 +660,8 @@ killed `ss2-aamgmt icloud-analytics`. Ad-hoc `ss2-idms` still exits 137 on
 
 ## Screen Saver sleep-timing warning predicate (2026-12-06)
 
-Wallpaper.appex `ScreenSaverWarningView` reads IOPM Display Sleep Timer
-(minutes→seconds) vs ByHost `idleTime`. Host math without `pmset` writes:
-`displaysleep=60` → 3600s, `idleTime=1200` → warning should stay hidden
-(`displaySleepSeconds < idleTime` is false). Confirm via Screen Saver sheet AX
-when load allows; never flip power prefs just to force the banner.
+Wallpaper.appex `ScreenSaverWarningView` shows when
+`0 < IOPM Display Sleep Timer (sec) < ByHost idleTime`. Prove by flipping only
+the Screen Saver delay popup (not `pmset`): After 20 min (1200) + displaysleep
+60 min → hidden; After 2 hours (7200) → warning AX appears with Lock Screen
+Settings inline CTA; restore 1200. Never flip power prefs to force the banner.

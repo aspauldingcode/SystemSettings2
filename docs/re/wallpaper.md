@@ -130,13 +130,18 @@ copy. The exact show/hide condition and current live visibility remain open.
 This is read-only timing context; it does not justify a new store write or
 changing host power settings.
 
-**Host predicate probe (2026-12-06, no power write):** `pmset -g custom`
-`displaysleep` = **60** minutes on AC and Battery → **3600** seconds.
-ByHost `com.apple.screensaver` `idleTime` = **1200**. Warning copy says display
-may sleep *before* the screen saver — so show when
-`0 < displaySleepSeconds < idleTime` (and idleTime ≠ Never/`0`). On this host
-3600 ≮ 1200 → warning expected **hidden**. Live sheet AX confirmation still
-owed (load-hold); do not flip `pmset` to force the banner.
+**Host predicate proven (2026-12-06, no power write):** show when
+`0 < displaySleepSeconds < idleTime` (`idleTime` Never/`0` → hidden).
+
+| Probe | displaysleep | idleTime | AX |
+| --- | --- | --- | --- |
+| Home | 60 min → 3600s | 1200 (After 20 minutes) | warning **absent** |
+| Force | same 3600s | 7200 (After 2 hours) | Warning: "Display will sleep before screen saver starts. You can manage the timing in Lock Screen Settings." |
+| Restore | same | 1200 | warning **gone** |
+
+Do not flip `pmset` to force the banner — only change ByHost `idleTime` via the
+sheet popup (and restore). "Lock Screen Settings" is inline StaticText CTA, not
+a separate AX control; deep-link click still open.
 
 The generic REA Ghidra provider could not open this target because it validates
 the installed GhidraVibe fork as an upstream Ghidra tree and expects
