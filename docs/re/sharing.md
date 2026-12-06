@@ -32,10 +32,14 @@ Probe: Screen Sharing toggle → admin sheet (“Screen Sharing is trying to mod
 - Computer Name: `scutil --get ComputerName`
 - Local Hostname: `scutil --get LocalHostName` (UI appends `.local`)
 
+## Content Caching
+
+Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactivate`). Detail sheet: Cache pop-up, Share Internet Connection, Options…. Nested not crate-wired.
+
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
 
 ## Still open
 
-Nested detail sheets (VNC password, SMB users/folders, ARD privileges), Media / Bluetooth / Printer / Internet / Content Caching / Remote Management / Remote Application Scripting toggles, SET path (entitled helper or AuthorizationExecute).
+Nested detail sheets (VNC password, SMB users/folders, ARD privileges, Content Caching Options), Media / Bluetooth / Printer / Internet / Remote Management / Remote Application Scripting toggles, SET path (entitled helper or AuthorizationExecute).

@@ -3814,6 +3814,11 @@ fn sharing_fields() -> Vec<LiveField> {
             Kind::Fixed,
         ),
         live(
+            "Content Caching",
+            on_off(status.as_ref().map(|s| s.content_caching)),
+            Kind::Fixed,
+        ),
+        live(
             "Remote Login",
             on_off(status.as_ref().map(|s| s.remote_login)),
             Kind::Fixed,

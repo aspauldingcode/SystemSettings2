@@ -226,11 +226,14 @@
       "sources": [
         "loctable:Content Caching",
         "binary:ContentCaching",
-        "com.apple.systempreferences.sharing.contentcaching"
+        "com.apple.systempreferences.sharing.contentcaching",
+        "ax:Content Caching",
+        "cli:AssetCacheManagerUtil status",
+        "crate:sharing_pane::get"
       ],
-      "store": "AssetCache / Content Caching service",
-      "state": "unimplemented",
-      "notes": "Advanced peers/volume options nested. Hardware/network gated."
+      "store": "AssetCacheManagerUtil Activated (activate/deactivate)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: Settings ON → Activated:true (+ detail sheet Cache/Share/Options). Restore via AssetCacheManagerUtil deactivate. GET crate on/off. Nested Options… / Internet Connection share still unimplemented. SET admin-gated."
     },
     {
       "id": "internet-sharing",

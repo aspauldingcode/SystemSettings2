@@ -239,7 +239,7 @@ Printers:        default <name>, sharing on|off
                  add name[,uri][,ppd]
                  remove:<name> run
                  share:<name> on|off
-Sharing:         remote-login|screen-sharing|file-sharing (GET on|off)
+Sharing:         remote-login|screen-sharing|file-sharing|content-caching (GET on|off)
                  computer-name|local-hostname (GET)
 Apple Account:   optimize-storage, icloud-drive, photos, mail, …
                  private-relay / hide-my-email / custom-email (GET —)
@@ -2342,6 +2342,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 "file-sharing",
                 key,
                 if status.file_sharing { "on" } else { "off" },
+            );
+            print_one(
+                "content-caching",
+                key,
+                if status.content_caching { "on" } else { "off" },
             );
             print_one("computer-name", key, &status.computer_name);
             print_one("local-hostname", key, &status.local_hostname);

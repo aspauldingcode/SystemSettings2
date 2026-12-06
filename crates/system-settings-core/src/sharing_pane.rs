@@ -25,6 +25,8 @@ pub struct SharingPaneStatus {
     pub screen_sharing: bool,
     /// File Sharing (SMB / smbd).
     pub file_sharing: bool,
+    /// Content Caching (`AssetCacheManagerUtil`).
+    pub content_caching: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -36,6 +38,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         remote_login: launchd_enabled(SSHD),
         screen_sharing: launchd_enabled(SCREENSHARING),
         file_sharing: launchd_enabled(SMBD),
+        content_caching: content_caching_activated(),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })
@@ -67,6 +70,18 @@ fn scutil_get(key: &str) -> String {
         .unwrap_or_default()
         .trim()
         .to_string()
+}
+
+/// Live trap 2026-12-06: Settings Content Caching ↔ `AssetCacheManagerUtil` Activated.
+fn content_caching_activated() -> bool {
+    let text = output("/usr/bin/AssetCacheManagerUtil", &["status"]).unwrap_or_default();
+    for line in text.lines() {
+        let line = line.trim();
+        if let Some(rest) = line.strip_prefix("Activated:") {
+            return rest.trim().eq_ignore_ascii_case("true");
+        }
+    }
+    false
 }
 
 #[cfg(test)]

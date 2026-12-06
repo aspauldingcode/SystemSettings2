@@ -84,13 +84,13 @@
       "verified": 389,
       "partial": 10,
       "catalogued": 10,
-      "unimplemented": 16,
+      "unimplemented": 15,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
       "identified": 9,
       "implemented": 4,
-      "read": 19,
+      "read": 20,
       "slint": 16
     },
     "ps_items": 42,
@@ -6906,8 +6906,8 @@
       "wave": 8,
       "kind": "hosted",
       "status": "partial",
-      "pct": 20,
-      "notes": "GG 27.2: GET trap for Screen Sharing (com.apple.screensharing), File Sharing (com.apple.smbd), Remote Login (com.openssh.sshd) via launchctl disabled.plist + scutil hostnames. Nested sheets + other toggles + SET still open. Prior SSH-only 100% was green-wash.",
+      "pct": 25,
+      "notes": "GG 27.2 GET: Screen Sharing / File Sharing / Remote Login (launchctl disabled.plist), Content Caching (AssetCacheManagerUtil), scutil hostnames. Nested sheets + Media/BT/Printer/Internet/ARD/Remote Application Scripting + SET still open.",
       "github": {
         "issue": 45,
         "milestone": 9
@@ -6920,12 +6920,12 @@
       },
       "feature_count": 19,
       "counts": {
-        "read": 5,
-        "unimplemented": 11,
+        "read": 6,
+        "unimplemented": 10,
         "identified": 3
       },
-      "reversed_count": 5,
-      "reversed_share": 0.263,
+      "reversed_count": 6,
+      "reversed_share": 0.316,
       "features": [
         {
           "id": "computer-name",
@@ -7142,13 +7142,16 @@
           "id": "content-caching",
           "label": "Content Caching",
           "kind": "toggle",
-          "state": "unimplemented",
-          "notes": "Advanced peers/volume options nested. Hardware/network gated.",
-          "store": "AssetCache / Content Caching service",
+          "state": "read",
+          "notes": "Live trap 2026-12-06: Settings ON → Activated:true (+ detail sheet Cache/Share/Options). Restore via AssetCacheManagerUtil deactivate. GET crate on/off. Nested Options… / Internet Connection share still unimplemented. SET admin-gated.",
+          "store": "AssetCacheManagerUtil Activated (activate/deactivate)",
           "sources": [
             "loctable:Content Caching",
             "binary:ContentCaching",
-            "com.apple.systempreferences.sharing.contentcaching"
+            "com.apple.systempreferences.sharing.contentcaching",
+            "ax:Content Caching",
+            "cli:AssetCacheManagerUtil status",
+            "crate:sharing_pane::get"
           ]
         },
         {
