@@ -19,3 +19,4 @@ passwd.file
 *.pem
 *.p12
 *.key
+artifacts/
