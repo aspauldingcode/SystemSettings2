@@ -38,7 +38,7 @@ the section module.
 | `grant` / `deny` | `set_grant` | `grant:<service>:<client>` = `on` / `off` | per-client menu |
 | `reset` (ask next time) | `reset_client` | `reset:<service>:<client>`, or `grant:…` = `ask` | per-client menu `ask` |
 | `remove` | `remove_client` | `remove:<service>:<client>`, or `grant:…` = `remove` | per-client menu `remove` |
-| analytics / advertising / location report | read + write (location read-only) | `analytics-share-mac`, `analytics-share-developers`, `advertising-personalized`, `location-access-report` | toggles / fixed row |
+| analytics / advertising / location report | read + write | `analytics-share-mac`, `analytics-share-developers`, `advertising-personalized`, `location-access-report` (`off`/`7-days`) | toggles / cycle |
 | Gatekeeper source | `gatekeeper_source` / `set_gatekeeper_source` | `gatekeeper-source` | cycle |
 
 Still open from the contract: category-level `state`, scopes (limited photos,

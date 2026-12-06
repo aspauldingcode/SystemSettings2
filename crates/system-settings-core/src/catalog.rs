@@ -1752,7 +1752,7 @@ const ITEMS: &[CatalogItem] = &[
         "Location Access Report",
         "location-access-report",
         "Location Access Report",
-        Access::Get,
+        Access::Set,
         false,
     ),
     item(

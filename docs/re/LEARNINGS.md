@@ -672,3 +672,16 @@ AX pick `15 minutes` → `7 days` updates `userPresentedValue` only. Store
 stays `900` until the nested page is dismissed (**Go Back** / leave) — then
 `reportDuration=604800`. No sheet. `_presentChangeDurationReportAlert` belongs
 to **Location Access Report**, not AI Report. Open-popup AX ≠ store proof.
+
+## Location Access Report SET (2026-12-06)
+
+`LocationAccessRecordsAge` in `com.apple.locationaccessstored` is a mirror.
+Age=`0` hides the Privacy root row; `defaults write` Age=`7` does **not**
+surface it. Settings calls
+`CLLocationAccessRecorder.setLocationAccessRecordAsActiveForDays:completionHandler:`
+(`v32@0:8q16@?24`; ent `com.apple.private.locationaccessstore.administer` + mach
+`com.apple.locationaccessstored.registration` on SecurityPrivacyExtension).
+Product: `ss2-locaccess` + tokens `off`/`7-days`. Ad-hoc + administer →
+SIGKILL 137; empty ad-hoc `status` works (`interval=0`) but SET times out.
+Frida 17 needs `frida_tools/bridges/objc.js`; `ObjC.Block` into this arm64e
+appex destroys the script. GET claimed; SET AMFI-walled like `ss2-idms`.

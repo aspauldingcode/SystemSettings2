@@ -102,7 +102,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] sleep-timing-warning predicate live both ways (idleTime 1200 hide / 7200 show; restore 1200); Lock Screen Settings CTA = inline StaticText (partial)
 - [x] AI Report upward 15m→7d: commit on **Go Back** (604800); feature → verified; restored 15-minutes
 - [x] Location Access Report: Age=0; row absent on Privacy root; Age plist write alone no-ops UI; CHANGE_* alert on LocationAccessReportModel
-- [ ] Next (load-hold): `CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays:` SET path; Lock Screen Settings link; AMFI / Gatekeeper
+- [x] `ss2-locaccess` + crate/ss2/Slint `off`/`7-days` wired; GET Age ok; SET AMFI 137 (empty-sign times out)
+- [ ] Next: Lock Screen Settings link; Gatekeeper write; AMFI walls (idms/locaccess)
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

@@ -82,13 +82,13 @@
     "features": 461,
     "states": {
       "verified": 403,
-      "partial": 7,
+      "partial": 8,
       "catalogued": 3,
       "observed": 1,
       "crate": 6,
       "identified": 7,
       "implemented": 4,
-      "read": 14,
+      "read": 13,
       "slint": 16
     },
     "ps_items": 42,
@@ -4496,8 +4496,8 @@
       "feature_count": 24,
       "counts": {
         "verified": 13,
-        "partial": 4,
-        "read": 7
+        "partial": 5,
+        "read": 6
       },
       "reversed_count": 24,
       "reversed_share": 1.0,
@@ -4664,12 +4664,15 @@
         {
           "id": "location-access-report",
           "label": "Location Access Report",
-          "kind": "read",
-          "state": "read",
-          "notes": "GET: com.apple.locationaccessstored LocationAccessRecordsAge + LastRecordingTime (this host Age=0 off). SET via CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays:completionHandler: (not implemented). Change-duration alert is LocationAccessReportModel._presentChangeDurationReportAlert (loctable LOCATION_ACCESS_REPORT_CHANGE_*); distinct from AI Report leave-pane commit.",
-          "store": "LocationAccessRecordsAge, LastRecordingTime",
+          "kind": "cycle",
+          "state": "partial",
+          "notes": "Public tokens off/7-days. GET Age mirror works. SET path: ss2-locaccess → CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays: (ent com.apple.private.locationaccessstore.administer on SecurityPrivacyExtension). Ad-hoc helper with ent → SIGKILL 137; without ent SET times out. Architecture matches Settings; AMFI blocks claim (same class as ss2-idms). Restored Age=0.",
+          "store": "LocationAccessRecordsAge (0 off, 7 = 7-days), LastRecordingTime; SET via CLLocationAccessRecorder",
           "sources": [
-            "store:com.apple.locationaccessstored"
+            "store:com.apple.locationaccessstored",
+            "spi:CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays:",
+            "cli:ss2 set privacy location-access-report",
+            "helper:ss2-locaccess"
           ]
         },
         {

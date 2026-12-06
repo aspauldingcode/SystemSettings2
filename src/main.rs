@@ -1688,17 +1688,17 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Cycle(&["off", "15-minutes", "7-days"]),
         "Apple Intelligence activity is stored on this Mac for the selected window.",
     ));
-    let location_days = status
-        .as_ref()
-        .and_then(|value| value.location_access_days)
-        .map(|days| format!("{days} days"))
-        .unwrap_or_else(|| "Unavailable".into());
+    let location_report = match status.as_ref().and_then(|value| value.location_access_days) {
+        Some(0) | None => "off",
+        Some(7) => "7-days",
+        Some(_) => "on",
+    };
     fields.push(row(
         "Location Access Report",
-        "Keep report",
+        "Location Access Report",
         "location-access-report",
-        &location_days,
-        Kind::Fixed,
+        location_report,
+        Kind::Cycle(&["off", "7-days"]),
         "Location access activity is recorded by the system location daemon.",
     ));
     fields.push(row(

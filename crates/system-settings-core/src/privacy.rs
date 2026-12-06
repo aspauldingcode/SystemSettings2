@@ -1467,7 +1467,8 @@ pub fn set_share_icloud_analytics(on: bool) -> Result<()> {
 }
 
 /// `LocationAccessRecordsAge` is the retention window written by
-/// `CLLocationAccessRecorder`; `0` is the shipped default.
+/// `CLLocationAccessRecorder`; `0` is off (shipped default). Public tokens:
+/// `off` / `7-days` (Settings change-duration copy).
 pub fn location_access_days() -> Option<i64> {
     prefs::get_i32_app("com.apple.locationaccessstored", "LocationAccessRecordsAge")
         .ok()
@@ -1475,10 +1476,60 @@ pub fn location_access_days() -> Option<i64> {
         .map(i64::from)
 }
 
-pub fn set_location_access_days(_days: i64) -> Result<()> {
-    Err(Error::Unsupported(
-        "Location Access Report writes go through CLLocationAccessRecorder",
-    ))
+/// Public token for Location Access Report (`off` / `7-days` / `—`).
+pub fn location_access_report_token() -> &'static str {
+    match location_access_days() {
+        Some(0) | None => "off",
+        Some(7) => "7-days",
+        Some(_) => "on", // non-zero age Settings still treats as active
+    }
+}
+
+fn parse_location_access_days(token: &str) -> Result<i64> {
+    match token.trim() {
+        "off" | "0" => Ok(0),
+        "7-days" | "7" | "on" => Ok(7),
+        other => other
+            .parse::<i64>()
+            .map_err(|_| Error::Unsupported("location-access-report expects off|7-days")),
+    }
+}
+
+pub fn set_location_access_days(days: i64) -> Result<()> {
+    // Settings `LocationAccessReportModel` →
+    // `CLLocationAccessRecorder.setLocationAccessRecordAsActiveForDays:completionHandler:`.
+    // Plist Age alone does not surface the Privacy root row (proven 2026-12-06).
+    let helper = crate::user_store::sidecar_helper(
+        "SS2_LOCACCESS_HELPER",
+        option_env!("SS2_LOCACCESS_HELPER"),
+        "ss2-locaccess",
+    )
+    .ok_or_else(|| {
+        Error::Unsupported("ss2-locaccess helper missing for Location Access Report SET")
+    })?;
+    let output = if days <= 0 {
+        Command::new(&helper).args(["off"]).output()
+    } else {
+        Command::new(&helper)
+            .args(["set", &days.to_string()])
+            .output()
+    }
+    .map_err(|e| Error::Database(format!("ss2-locaccess spawn: {e}")))?;
+    if !output.status.success() {
+        let code = output.status.code().unwrap_or(-1);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(Error::Database(format!(
+            "Location Access Report SET via CLLocationAccessRecorder failed (ss2-locaccess exit {code}): {stderr}"
+        )));
+    }
+    match location_access_days() {
+        Some(v) if (days <= 0 && v == 0) || (days > 0 && v == days) => Ok(()),
+        Some(_) => Err(Error::Unsupported(
+            "Location Access Report SET did not stick in locationaccessstored",
+        )),
+        None if days <= 0 => Ok(()),
+        None => Ok(()), // helper printed success; prefs lag
+    }
 }
 
 pub fn services() -> Vec<(&'static str, &'static str)> {
@@ -2260,10 +2311,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         "analytics-share-icloud" => set_share_icloud_analytics(parse_on_off(next)?),
         "location-access-report" => {
-            // A read-only category until the recorder write path is proven.
-            let days = next
-                .parse::<i64>()
-                .map_err(|_| Error::Unsupported("location access report expects days"))?;
+            let days = parse_location_access_days(next)?;
             set_location_access_days(days)
         }
         "firewall" => {

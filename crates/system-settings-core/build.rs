@@ -163,6 +163,7 @@ fn main() {
         compile_signed_helper(&manifest, &out, "stmgmt", None);
         compile_signed_helper(&manifest, &out, "aamgmt", None);
         compile_signed_helper(&manifest, &out, "idms", None);
+        compile_signed_helper(&manifest, &out, "locaccess", None);
         compile_signed_helper(&manifest, &out, "tidmgmt", Some(&abi));
         compile_signed_helper(&manifest, &out, "usermgmt", Some(&abi));
         compile_signed_helper(&manifest, &out, "locread", None);

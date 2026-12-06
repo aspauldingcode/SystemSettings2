@@ -471,7 +471,7 @@ locations, not yet two-way Settings proofs.
 | Analytics & Improvements | `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist`; `com.apple.assistant.support`; `com.apple.Accessibility`; `CrashReporterSupport.framework` read API | `AutoSubmit` (Share Mac Analytics), `ThirdPartyDataSubmit` (Share with App Developers); `Siri Data Sharing Opt-In Status` (`1` on, `2` off); `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`); `CRIsAutoSubmitEnabled`, `CRIsThirdPartyApplicationDataSubmissionEnabled`, `CRAutoSubmitPreferenceIsLocked` | `privacy::share_mac_analytics` / `set_share_mac_analytics`, `share_with_app_developers` / `set_share_with_app_developers`, `share_siri_analytics` / `set_share_siri_analytics`, `improve_assistive_voice` / `set_improve_assistive_voice`; `privacy::DiagnosticsStatus` (`ss2-crread`) |
 | Apple Advertising | `com.apple.AdLib` | `allowApplePersonalizedAdvertising` boolean (also `allowIdentifierForAdvertising`, `personalizedAdsMigrated`); `ADTrackingTransparency` adds `shouldShowPersonalizedAdsToggle` and the switch/reason flags | `privacy::personalized_ads` / `set_personalized_ads`; `privacy::AdvertisingStatus` (`ss2-adread`) |
 | Location Services | `/var/db/locationd/clients.plist` + ByHost `com.apple.locationd.<UUID>.plist` | per-client `Authorized` tri-state, `LocationServicesEnabled` master | `location::*`; verified two-way in Settings |
-| Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` (read); write goes through `CLLocationAccessRecorder` |
+| Location Access Report | `com.apple.locationaccessstored` | `LocationAccessRecordsAge` integer, `LastRecordingTime` string | `privacy::location_access_days` / `set_location_access_days` via `ss2-locaccess` (`off`/`7-days`) |
 
 **2026-12-06 live root:** Privacy & Security row list includes Analytics /
 Advertising / Apple Intelligence Report / FileVault / … but **no**
@@ -481,6 +481,14 @@ via `defaults` alone does **not** surface the row (needs
 (`LOCATION_ACCESS_REPORT_CHANGE_*` +
 `LocationAccessReportModel._presentChangeDurationReportAlert`) applies once
 the report is on.
+
+**2026-12-06 SET path:** entitled Rust helper `ss2-locaccess` calls
+`CLLocationAccessRecorder.setLocationAccessRecordAsActiveForDays:completionHandler:`
+(`com.apple.private.locationaccessstore.administer` + mach
+`com.apple.locationaccessstored.registration`). Public tokens `off` / `7-days`.
+Crate / ss2 / Slint cycle wired. Live: GET Age=`0`→`off`. Helper with
+administer ent → SIGKILL **137**; empty ad-hoc `status`=`interval=0` but SET
+times out. Do not claim SET until AMFI allows.
 | Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |
 | Advanced pane password | `authorizationdb` (`/var/db/auth.db`) | `system.preferences` + 7 pane rights: `class`, `authenticate-user`, `shared`, `group` | `privacy::preferences_lock` (read); write is admin-gated |
 | Auto-logout | `com.apple.autologout` | `AutoLogOutDelay` seconds; `0` never, `< 150` ignored by `loginwindow` | `privacy::auto_logout` (read) |

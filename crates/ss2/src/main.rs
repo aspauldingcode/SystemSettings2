@@ -108,6 +108,7 @@ Usage:
   ss2 set privacy advertising-personalized on|off
   ss2 set privacy advertising-acknowledge-consent run
   ss2 set privacy apple-intelligence-report off|15-minutes|7-days
+  ss2 set privacy location-access-report off|7-days
   ss2 set profiles install <mobileconfig-path>
   ss2 set <section> <key> <value>   (see ss2 catalog; SET rows only)
   ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight|sound|siri|menu-bar|general|screen-time|touch-id|users-groups|printers|apple-account|icloud|lock-screen|displays|airdrop-handoff|passwords|date-time|language-region <key> <value>
@@ -1540,10 +1541,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one(
                 "location-access-report",
                 key,
-                status
-                    .location_access_days
-                    .map(|days| days.to_string())
-                    .unwrap_or_else(|| "unknown".into()),
+                match status.location_access_days {
+                    Some(0) | None => "off",
+                    Some(7) => "7-days",
+                    Some(_) => "on",
+                },
             );
             print_one(
                 "location-enabled",
