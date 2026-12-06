@@ -884,3 +884,19 @@ Wall: GUI parity cannot be observed on a Mac with no external display because
 Settings does not render the row at all; the gate is
 `SLSAllowPrivacyIndicatorSuppression`, not user state. Re-test the switch on a
 Mac with an external display.
+
+
+### Share iCloud Analytics lead (2026-12-06)
+
+Analytics pane AX id `iCloud_Analytics_Toggle` (Settings English **Share iCloud
+Analytics**). Flipped 0→1 then restored 0. No local plist mtime trap in user
+Preferences/Containers; `fs_usage` quiet on prefs. Appex strings name:
+
+- `updateICloudAnalytics()`
+- `iCloudAnalyticsEnabled` / `_iCloudAnalyticsEnabled`
+- onboarding id `com.apple.onboarding.analyticsicloud`
+
+Store is account/cloud-scoped (not DiagnosticMessagesHistory). Next: Ghidra /
+Frida on `SecurityPrivacyExtension` for `updateICloudAnalytics` → AA/CloudKit
+setter. Crate still withholds a public write for this fifth Analytics row.
+

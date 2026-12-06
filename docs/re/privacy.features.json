@@ -115,7 +115,7 @@
       ],
       "store": "AutoSubmit (Share Mac Analytics), ThirdPartyDataSubmit (Share with App Developers); com.apple.assistant.support Siri Data Sharing Opt-In Status (1 on/2 off); com.apple.Accessibility AXSAudioDonationSiriImprovementEnabled (1/0)",
       "state": "partial",
-      "notes": "Four of five rows are read/write with crate ↔ Settings two-way proof. The CrashReporterSupport read API now provides the authoritative AutoSubmit/ThirdParty values plus the profile lock; a crate plist write is observed by CRIsAutoSubmitEnabled. CRSetIsAutoSubmitEnabled is not exported on this OS. Share iCloud Analytics stays account-scoped."
+      "notes": "Four of five rows read/write with crate\u2194Settings proof. Fifth row Share iCloud Analytics (`iCloud_Analytics_Toggle`) AX-trapped 2026-12-06; appex `updateICloudAnalytics` / `iCloudAnalyticsEnabled` / onboarding `com.apple.onboarding.analyticsicloud` \u2014 no local plist trap yet (account-scoped)."
     },
     {
       "id": "analytics-managed",
@@ -140,7 +140,7 @@
       ],
       "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
       "state": "verified",
-      "notes": "Store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Live Settings 2026-12-05: Apple Advertising pane shows Personalized Ads checkbox after ack. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About/View Ad Targeting Information sheets still open."
+      "notes": "Store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Live Settings 2026-12-05: Apple Advertising pane shows Personalized Ads checkbox after ack. Crate on/off \u2194 ss2-adread proven; baseline personalized=off. About/View Ad Targeting Information sheets still open."
     },
     {
       "id": "advertising-toggle-visibility",
@@ -152,7 +152,7 @@
       ],
       "store": "ADTrackingTransparency shouldShowPersonalizedAdsToggle / consent ack vs latest / shouldPresentPersonalizedAdsOnboarding",
       "state": "verified",
-      "notes": "visible tracks consent: ack<latest → onboarding on, toggle off; acknowledge → visible on. ss2 exposes consent-ack/latest/onboarding + acknowledge-consent run."
+      "notes": "visible tracks consent: ack<latest \u2192 onboarding on, toggle off; acknowledge \u2192 visible on. ss2 exposes consent-ack/latest/onboarding + acknowledge-consent run."
     },
     {
       "id": "apple-intelligence-report",
@@ -201,7 +201,7 @@
       ],
       "store": "Software Update system domain SplatEnabled boolean",
       "state": "verified",
-      "notes": "2026-12-06: ss2 set privacy security-improvements off→SplatEnabled=0, Settings AutoUpdateSection AX=0 after enter; set on→1. Crate uses sudo -n (works when passwordless/cached). Settings disable sheet is Authorization UI; store commit is still SplatEnabled. DDM RapidSecurityResponse mapping + install lifecycle remain open essay notes."
+      "notes": "2026-12-06: ss2 set privacy security-improvements off\u2192SplatEnabled=0, Settings AutoUpdateSection AX=0 after enter; set on\u21921. Crate uses sudo -n (works when passwordless/cached). Settings disable sheet is Authorization UI; store commit is still SplatEnabled. DDM RapidSecurityResponse mapping + install lifecycle remain open essay notes."
     },
     {
       "id": "privacy-indicators",
@@ -214,7 +214,7 @@
       ],
       "store": "SkyLight suppression flag; UI switch is its inverse",
       "state": "partial",
-      "notes": "Crate, ss2 and Slint surfaces are present. Crate ↔ SkyLight two-way proven on this host. Settings hides the row when SLSAllowPrivacyIndicatorSuppression is false (no external display), so switch parity needs a Mac with an external display. See docs/re/privacy.md."
+      "notes": "Crate, ss2 and Slint surfaces are present. Crate \u2194 SkyLight two-way proven on this host. Settings hides the row when SLSAllowPrivacyIndicatorSuppression is false (no external display), so switch parity needs a Mac with an external display. See docs/re/privacy.md."
     },
     {
       "id": "system-extensions",
@@ -238,7 +238,7 @@
       ],
       "store": "fdesetup status -verbose / supportsauthrestart",
       "state": "read",
-      "notes": "Parses transitional fdesetup states. Live host On. 2026-12-06 AX: FileVault_Toggle=1 + Recovery Key Show (never press Off). Enable path FileVaultManager.enable when Off — unprobed (FV-off forbidden). Crate GET-only."
+      "notes": "Parses transitional fdesetup states. Live host On. 2026-12-06 AX: FileVault_Toggle=1 + Recovery Key Show (never press Off). Enable path FileVaultManager.enable when Off \u2014 unprobed (FV-off forbidden). Crate GET-only."
     },
     {
       "id": "advanced-auto-logout",

@@ -4599,7 +4599,7 @@
           "label": "Analytics & Improvements",
           "kind": "toggle",
           "state": "partial",
-          "notes": "Four of five rows are read/write with crate ↔ Settings two-way proof. The CrashReporterSupport read API now provides the authoritative AutoSubmit/ThirdParty values plus the profile lock; a crate plist write is observed by CRIsAutoSubmitEnabled. CRSetIsAutoSubmitEnabled is not exported on this OS. Share iCloud Analytics stays account-scoped.",
+          "notes": "Four of five rows read/write with crate↔Settings proof. Fifth row Share iCloud Analytics (`iCloud_Analytics_Toggle`) AX-trapped 2026-12-06; appex `updateICloudAnalytics` / `iCloudAnalyticsEnabled` / onboarding `com.apple.onboarding.analyticsicloud` — no local plist trap yet (account-scoped).",
           "store": "AutoSubmit (Share Mac Analytics), ThirdPartyDataSubmit (Share with App Developers); com.apple.assistant.support Siri Data Sharing Opt-In Status (1 on/2 off); com.apple.Accessibility AXSAudioDonationSiriImprovementEnabled (1/0)",
           "sources": [
             "store:/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist",
