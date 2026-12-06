@@ -130,6 +130,14 @@ copy. The exact show/hide condition and current live visibility remain open.
 This is read-only timing context; it does not justify a new store write or
 changing host power settings.
 
+**Host predicate probe (2026-12-06, no power write):** `pmset -g custom`
+`displaysleep` = **60** minutes on AC and Battery → **3600** seconds.
+ByHost `com.apple.screensaver` `idleTime` = **1200**. Warning copy says display
+may sleep *before* the screen saver — so show when
+`0 < displaySleepSeconds < idleTime` (and idleTime ≠ Never/`0`). On this host
+3600 ≮ 1200 → warning expected **hidden**. Live sheet AX confirmation still
+owed (load-hold); do not flip `pmset` to force the banner.
+
 The generic REA Ghidra provider could not open this target because it validates
 the installed GhidraVibe fork as an upstream Ghidra tree and expects
 `support/analyzeHeadless`. The fork's own `ghidra-vibe-mcp-headless` service

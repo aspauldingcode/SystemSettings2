@@ -219,7 +219,7 @@
       "sources": ["Localizable.loctable:%@_DISPLAY_SLEEP_TIMING", "Wallpaper.appex:ScreenSaverWarningView", "GhidraVibe: FUN_1000269a8"],
       "store": "IOPMCopyPMPreferences AC Power / Display Sleep Timer (read-only timing input)",
       "state": "identified",
-      "notes": "Static evidence identifies the warning text and a display-sleep timing read. Exact show/hide predicate and current live visibility remain unverified."
+      "notes": "Static + host math: IOPM Display Sleep Timer (minutes→seconds) vs ByHost idleTime. Hypothesized show when 0 < displaySleepSeconds < idleTime. This host displaysleep=60min (3600s) and idleTime=1200 → expect hidden. Live sheet AX still owed; never flip pmset to force banner."
     },
     {
       "id": "lock-screen-settings-link",

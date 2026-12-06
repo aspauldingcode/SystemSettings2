@@ -657,3 +657,11 @@ Split Share iCloud Analytics SET into `ss2-idms` (AuthKit ents only; altDSID
 from Accounts4.sqlite via crate). Avoids ACAccountStore entitlement mix that
 killed `ss2-aamgmt icloud-analytics`. Ad-hoc `ss2-idms` still exits 137 on
 `setConfigurationInfo:…` (bare 139). Architecture correct; AMFI blocks claim.
+
+## Screen Saver sleep-timing warning predicate (2026-12-06)
+
+Wallpaper.appex `ScreenSaverWarningView` reads IOPM Display Sleep Timer
+(minutes→seconds) vs ByHost `idleTime`. Host math without `pmset` writes:
+`displaysleep=60` → 3600s, `idleTime=1200` → warning should stay hidden
+(`displaySleepSeconds < idleTime` is false). Confirm via Screen Saver sheet AX
+when load allows; never flip power prefs just to force the banner.
