@@ -49,10 +49,14 @@ Master ↔ `IOBluetoothPreferenceGetServicesEnabled` (after `IOBluetoothPreferen
 
 Master ↔ `cupsctl` `_share_printers=1|0` (same global CUPS share as Printers & Scanners). Nested printers/users lists not crate-wired.
 
+## Remote Management (ARD)
+
+Master On ↔ `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd` text `enabled` (file removed when Off). `ADMARDConfig.isARDOn` agrees. When On, Screen Sharing UI disabled (controlled by ARD). Nested: menu bar status, request permission, VNC password, Allow access for, Options…, Computer Info fields.
+
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`, `printer-sharing`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
+`sharing_pane::get` → public `on`/`off` for `remote-login`, `screen-sharing`, `file-sharing`, `content-caching`, `media-sharing`, `remote-application-scripting`, `bluetooth-sharing`, `printer-sharing`, `remote-management`; strings for `computer-name`, `local-hostname`. `apply_field` still Unsupported (admin auth).
 
 ## Still open
 
-Nested detail sheets (VNC password, SMB users/folders, ARD privileges, Content Caching Options, Media Options, BT receive/browse), Internet Sharing / Remote Management toggles, SET path (entitled helper or AuthorizationExecute).
+Nested detail sheets (VNC password, SMB users/folders, ARD Options, Content Caching Options, Media Options, BT receive/browse), Internet Sharing toggle, SET path (entitled helper or AuthorizationExecute).

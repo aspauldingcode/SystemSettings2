@@ -3824,6 +3824,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "sharing",
         "status",
+        "remote-management",
+        "Remote Management",
+        Access::Get,
+        false,
+    ),
+    item(
+        "sharing",
+        "status",
         "computer-name",
         "Computer Name",
         Access::Get,

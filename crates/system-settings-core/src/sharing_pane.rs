@@ -36,6 +36,8 @@ pub struct SharingPaneStatus {
     pub bluetooth_sharing: bool,
     /// Printer Sharing (`cupsctl _share_printers`).
     pub printer_sharing: bool,
+    /// Remote Management / ARD (`RemoteManagement.launchd`).
+    pub remote_management: bool,
     /// `scutil --get ComputerName`.
     pub computer_name: String,
     /// `scutil --get LocalHostName` (UI shows `name.local`).
@@ -52,6 +54,7 @@ pub fn get() -> Result<SharingPaneStatus> {
         remote_application_scripting: launchd_enabled(AESERVER),
         bluetooth_sharing: bluetooth_sharing_on(),
         printer_sharing: printer_sharing_on(),
+        remote_management: remote_management_on(),
         computer_name: scutil_get("ComputerName"),
         local_hostname: scutil_get("LocalHostName"),
     })
@@ -131,6 +134,19 @@ fn printer_sharing_on() -> bool {
     let text = output("/usr/sbin/cupsctl", &[]).unwrap_or_default();
     text.lines()
         .any(|line| line.trim() == "_share_printers=1")
+}
+
+/// Live trap 2026-12-06: Remote Management On ↔ world-readable file
+/// `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd`
+/// containing `enabled`. Absent (or not enabled) ⇒ off. When On, Settings
+/// disables the Screen Sharing row (“controlled by Remote Management”).
+fn remote_management_on() -> bool {
+    const PATH: &str =
+        "/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd";
+    let Ok(text) = std::fs::read_to_string(PATH) else {
+        return false;
+    };
+    text.trim() == "enabled" || text.contains("enabled")
 }
 
 /// Live trap 2026-12-06: Bluetooth Sharing: On/Off ↔

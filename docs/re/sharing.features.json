@@ -187,11 +187,15 @@
         "loctable:ARD_TITLE",
         "Services/RemoteManagement.swift",
         "binary:ARDSharing",
-        "Services_ARDService"
+        "Services_ARDService",
+        "ax:Remote Management",
+        "file:RemoteManagement.launchd",
+        "objc:ADMARDConfig.isARDOn",
+        "crate:sharing_pane::get"
       ],
-      "store": "ARD Agent / kickstart; can own Screen Sharing",
-      "state": "unimplemented",
-      "notes": "Apple Remote Desktop. Nested access privileges + VNC password + menu bar status. When on, may control Screen Sharing."
+      "store": "/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd (`enabled` when on; absent when off)",
+      "state": "read",
+      "notes": "Live trap 2026-12-06: On writes `enabled` file; Off removes file. When On, Screen Sharing row disabled (“controlled by Remote Management”). Cross-check ADMARDConfig.isARDOn. Nested VNC/menu bar/Options/Computer Info still unimplemented. SET admin-gated. Probe restored Off + re-enabled screensharing launchd."
     },
     {
       "id": "remote-management-vnc-password",
