@@ -179,7 +179,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md. GG 27.2: get-smoke — ss2 get wifi OK on 27.2.1 2026-12-06",
+      "notes": "101/101 features verified. IPv6 manual store matches networksetup both ways (Settings text fields may stay blank until in-app edit). Proxy passwords are write-only secrets Settings already rendered as glyphs. 802.1X username/Mode are association arguments on the trapped AskToJoin/CoreWLAN path. 6E and Lockdown are host-absent (crate+Settings hide). See docs/re/wifi.md. GG 27.2.1: store-proven — power on↔off↔on 2026-12-06",
       "github": {
         "issue": 5,
         "milestone": 3
@@ -188,7 +188,7 @@
         "issue": 58,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -202,7 +202,7 @@
       "parent": null,
       "status": "done",
       "pct": 100,
-      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md. GG 27.2: get-smoke — ss2 get bluetooth OK on 27.2.1 2026-12-06",
+      "notes": "13/13 features verified. OpenRun connect/disconnect match Settings both ways (Connected 60% ↔ Not Connected). Forget UnpairAlertModifier trapped and cancelled; crate remove refuses C0:86:B3:6F:97:7A. See docs/re/bluetooth.md. GG 27.2.1: store-proven — discoverable off↔on↔off 2026-12-06",
       "github": {
         "issue": 6,
         "milestone": 3
@@ -211,7 +211,7 @@
         "issue": 59,
         "milestone": "GG-02",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {
@@ -468,12 +468,12 @@
         "issue": 15,
         "milestone": 5
       },
-      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md. GG 27.2: get-smoke — ss2 get displays OK on 27.2.1 2026-12-06",
+      "notes": "Brightness / Night Shift / True Tone / auto-brightness / resolution WxH writes. Restore 1680x1050. See docs/re/displays.md. GG 27.2.1: store-proven — brightness nudge+restore 2026-12-06",
       "golden_gate_tracking": {
         "issue": 70,
         "milestone": "GG-04",
         "state": "open",
-        "acceptance": "get-smoke"
+        "acceptance": "store-proven"
       }
     },
     {
