@@ -702,7 +702,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `screen-saver-button` | Screen Saver… | identified | — | — |
 | `clock-appearance-button` | Clock Appearance… | identified | — | — |
 | `sleep-timing-warning` | Display sleep timing warning | identified | — | — |
-| `lock-screen-settings-link` | Lock Screen Settings… | identified | — | — |
+| `lock-screen-settings-link` | Lock Screen Settings… | partial | — | — |
 
 </details>
 

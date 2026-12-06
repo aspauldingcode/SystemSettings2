@@ -1135,7 +1135,25 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "shuffle-interval" => gallery::set_shuffle_interval(next),
         "shuffle-randomly" => gallery::set_shuffle_randomly(next),
         "gradient" => gallery::set_gradient(next),
+        "lock-screen-settings" => {
+            if next != "run" {
+                return Err(Error::Unsupported("lock-screen-settings expects run"));
+            }
+            open_lock_screen_settings()
+        }
         _ => Err(Error::Unsupported("wallpaper field")),
+    }
+}
+
+/// Screen Saver warning CTA → Lock Screen pane (same URL Settings opens).
+fn open_lock_screen_settings() -> Result<()> {
+    let status = std::process::Command::new("/usr/bin/open")
+        .arg("x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension")
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(Error::Unsupported("could not open Lock Screen Settings"))
     }
 }
 

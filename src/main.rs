@@ -280,6 +280,7 @@ fn wallpaper_fields() -> Vec<LiveField> {
             &format_saver_delay(w.as_ref().map(|s| s.screen_saver_idle_seconds).unwrap_or(0)),
             Kind::Cycle(&["1m", "2m", "5m", "10m", "20m", "30m", "1h", "2h", "never"]),
         ),
+        live("lock-screen-settings", "run", Kind::Action),
         live(
             "saver-mode",
             w.as_ref()

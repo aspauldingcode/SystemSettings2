@@ -82,9 +82,9 @@
     "features": 490,
     "states": {
       "verified": 389,
-      "partial": 13,
+      "partial": 14,
       "catalogued": 10,
-      "unimplemented": 12,
+      "unimplemented": 11,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
@@ -3551,10 +3551,10 @@
       "feature_count": 21,
       "counts": {
         "verified": 20,
-        "unimplemented": 1
+        "partial": 1
       },
-      "reversed_count": 20,
-      "reversed_share": 0.952,
+      "reversed_count": 21,
+      "reversed_share": 1.0,
       "features": [
         {
           "id": "all-spaces",
@@ -3814,13 +3814,15 @@
           "id": "lock-screen-settings-link",
           "label": "Lock Screen Settings…",
           "kind": "nav",
-          "state": "unimplemented",
-          "notes": "Embedded in ScreenSaverWarningView StaticText ('…manage the timing in Lock Screen Settings.'), not a separate AXButton. Appears only when sleep-timing-warning shows. Attributed-link click → Lock Screen pane not proven. No crate nav/apply. Red until deep-link handoff proven.",
-          "store": null,
+          "state": "partial",
+          "notes": "Inline attributed link in sleep-timing warning (no AXButton). Skylight click on link text did not navigate this pass. Same LockScreen.appex URL opens Lock Screen pane (AX window Lock Screen proven 2026-12-06). Crate Action `lock-screen-settings run` → /usr/bin/open that URL. Attributed-link hit-test still open.",
+          "store": "preference URL com.apple.Lock-Screen-Settings.extension",
           "sources": [
             "Localizable.loctable:LOCK_SCREEN_SETTINGS",
             "Localizable.loctable:%@_DISPLAY_SLEEP_TIMING",
             "Wallpaper.appex:ScreenSaverWarningView",
+            "url:x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension",
+            "crate:wallpaper::apply_field lock-screen-settings run",
             "live AX: warning StaticText 2026-12-06"
           ]
         }

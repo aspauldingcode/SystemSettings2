@@ -141,7 +141,10 @@ changing host power settings.
 
 Do not flip `pmset` to force the banner — only change ByHost `idleTime` via the
 sheet popup (and restore). "Lock Screen Settings" is inline StaticText CTA, not
-a separate AX control; deep-link click still open.
+a separate AXButton. Preference URL
+`x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension` opens Lock
+Screen pane (proven). Crate `lock-screen-settings run` shells that URL.
+Attributed-link click hit-test still open.
 
 The generic REA Ghidra provider could not open this target because it validates
 the installed GhidraVibe fork as an upstream Ghidra tree and expects

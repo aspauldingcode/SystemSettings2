@@ -277,6 +277,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "wallpaper",
         "screen-saver",
+        "lock-screen-settings",
+        "Lock Screen Settings",
+        Access::Set,
+        false,
+    ),
+    item(
+        "wallpaper",
+        "screen-saver",
         "saver-mode",
         "Screen Saver mode",
         Access::Set,

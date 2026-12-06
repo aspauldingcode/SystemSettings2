@@ -153,6 +153,7 @@ Appearance keys: theme liquid-glass liquid-glass-tint-amount accent highlight
                  icon-tint icon-style icon-theme sidebar wallpaper-tint
                  scroll-bars scroll-click
 Wallpaper keys:  all-spaces on|off; placement saver-delay saver-mode
+                 lock-screen-settings run
                  desktop idle import-photo (native file path / PNG)
                  selection color custom-color dynamic-style
                  shuffle-interval shuffle-randomly gradient
@@ -2642,6 +2643,7 @@ fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
             "idle",
             "saver-delay",
             "saver-mode",
+            "lock-screen-settings",
             "clock-font",
             "clock-weight",
             "clock-large",
