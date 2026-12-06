@@ -123,6 +123,21 @@ getters `classForNudityDetectionSettings` / `classForNudityDetectionAppDetection
 crash an ad-hoc caller, so the helper does not call them; writes remain the
 AMFI-restricted Screen Time path.
 
+
+### FileVault pane chrome when On (2026-12-06)
+
+Entered **FileVault, On** from Privacy & Security. Live AX:
+
+| Control | AX | Notes |
+| --- | --- | --- |
+| Master | `AXCheckBox` id `FileVault_Toggle` value `1` | **Never press Off** on this host |
+| Recovery Key | static “A recovery key has been set.” + **Show** button | View-only; do not exfiltrate key |
+| Copy | “FileVault secures your data…” | Settings English |
+
+Enable path remains `FileVault.FileVaultManager.enable(using:)` / `fdesetup enable`
+when Off — not probed here (host already On; FV-off forbidden). Crate stays
+GET-only for `filevault*` keys.
+
 ### FileVault state detail (2026-12-05)
 
 `fdesetup status` is not a boolean. Its strings distinguish five states, and

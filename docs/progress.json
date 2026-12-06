@@ -4723,7 +4723,7 @@
           "label": "FileVault state detail",
           "kind": "read",
           "state": "read",
-          "notes": "Parses the transitional states the old substring check hid: on, off, off-pending-enable, on-pending-restart, off-pending-revert, plus deferred enablement, encryption/decryption progress and authenticated-restart support. Live host: on, authenticated restart on, no deferred user, no conversion running. Enable/disable, recovery-key/user management and authenticated restart stay open.",
+          "notes": "Parses transitional fdesetup states. Live host On. 2026-12-06 AX: FileVault_Toggle=1 + Recovery Key Show (never press Off). Enable path FileVaultManager.enable when Off — unprobed (FV-off forbidden). Crate GET-only.",
           "store": "fdesetup status -verbose / supportsauthrestart",
           "sources": [
             "store:fdesetup",
