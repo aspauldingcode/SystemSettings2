@@ -9,9 +9,9 @@ use std::sync::OnceLock;
 use crate::{
     accessibility, account_panes, airdrop, appearance, apple_account, battery, bluetooth,
     date_time, desktop_dock, displays, focus, general, keyboard, language_region, lock_screen,
-    login_items, menu_bar, mouse, network, notifications, printers, privacy, profiles, screen_time,
-    sharing_pane, siri, software_update, sound, spotlight, startup_disk, storage, time_machine,
-    touch_id, trackpad, users_groups, vpn, wallpaper, wifi, Result,
+    login_items, menu_bar, mouse, network, notifications, passwords, printers, privacy, profiles,
+    screen_time, sharing_pane, siri, software_update, sound, spotlight, startup_disk, storage,
+    time_machine, touch_id, trackpad, users_groups, vpn, wallpaper, wifi, Result,
 };
 
 /// A committed store write vs a read-only report.
@@ -86,6 +86,14 @@ const ITEMS: &[CatalogItem] = &[
         "theme",
         "liquid-glass",
         "Liquid Glass",
+        Access::Set,
+        false,
+    ),
+    item(
+        "appearance",
+        "theme",
+        "liquid-glass-tint-amount",
+        "Liquid Glass Tint Amount",
         Access::Set,
         false,
     ),
@@ -231,7 +239,7 @@ const ITEMS: &[CatalogItem] = &[
         "desktop",
         "all-spaces",
         "Show on all Spaces",
-        Access::Get,
+        Access::Set,
         false,
     ),
     item(
@@ -1693,6 +1701,38 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "Apple Advertising",
+        "advertising-consent-ack",
+        "Personalized Ads consent acknowledged version",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Apple Advertising",
+        "advertising-consent-latest",
+        "Personalized Ads consent latest version",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Apple Advertising",
+        "advertising-onboarding",
+        "Personalized Ads onboarding pending",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Apple Advertising",
+        "advertising-acknowledge-consent",
+        "Acknowledge Personalized Ads consent",
+        Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
         "Apple Intelligence Report",
         "apple-intelligence-report",
         "Report Duration",
@@ -1745,6 +1785,30 @@ const ITEMS: &[CatalogItem] = &[
         "gatekeeper-source",
         "Allow applications from (set)",
         Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
+        "Security",
+        "gatekeeper-assessments",
+        "App assessments enabled",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Security",
+        "gatekeeper-developer-id",
+        "Developer ID applications allowed",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Security",
+        "gatekeeper-notarized",
+        "Notarized applications allowed",
+        Access::Get,
         false,
     ),
     item(
@@ -2982,6 +3046,38 @@ const ITEMS: &[CatalogItem] = &[
         false,
     ),
     item(
+        "passwords",
+        "autofill",
+        "autofill-passwords-passkeys",
+        "AutoFill Passwords and Passkeys",
+        Access::Set,
+        false,
+    ),
+    item(
+        "passwords",
+        "autofill",
+        "autofill-from-passwords",
+        "AutoFill from",
+        Access::Set,
+        false,
+    ),
+    item(
+        "passwords",
+        "codes",
+        "delete-after-use",
+        "Delete After Use",
+        Access::Set,
+        false,
+    ),
+    item(
+        "passwords",
+        "codes",
+        "set-up-codes-in",
+        "Set Up Codes In",
+        Access::Get,
+        false,
+    ),
+    item(
         "airdrop-handoff",
         "airdrop",
         "discoverable",
@@ -3814,6 +3910,7 @@ pub fn get_pairs(section: &str) -> Result<Vec<(String, String)>> {
             Ok(vec![
                 pair("theme", status.theme.as_str()),
                 pair("liquid-glass", status.glass.as_str()),
+                pair("liquid-glass-tint-amount", status.glass_tint_amount),
                 pair("accent", status.accent.as_str()),
                 pair(
                     "highlight",
@@ -3862,6 +3959,7 @@ pub fn get_pairs(section: &str) -> Result<Vec<(String, String)>> {
                 pair("true-tone", on_off(status.true_tone)),
             ])
         }
+        "passwords" => crate::passwords::pairs(),
         "airdrop-handoff" => {
             let status = crate::airdrop::get()?;
             Ok(vec![
@@ -4054,6 +4152,7 @@ pub fn apply(section: &str, key: &str, value: &str) -> Result<()> {
         "time-machine" => time_machine::apply_field(key, value),
         "storage" => storage::apply_field(key, value),
         "airdrop-handoff" => airdrop::apply_field(key, value),
+        "passwords" => passwords::apply_field(key, value),
         "login-items" => login_items::apply_field(key, value),
         "apple-account" | "icloud" | "family" => apple_account::apply_field(key, value),
         "profiles" => profiles::apply_field(key, value),
@@ -4302,6 +4401,7 @@ mod tests {
             "schedule",
             "connect",
             "revoke",
+            "advertising-acknowledge-consent",
         ];
         let mut missing_proto = Vec::new();
         let mut missing_cli = Vec::new();

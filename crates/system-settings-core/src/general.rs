@@ -15,9 +15,9 @@ pub struct HostedPane {
     pub bundle: &'static str,
 }
 
-/// Order was observed in Tahoe 26.5.1 (25F80). Golden Gate 27.2.1 (26B131)
-/// now lists all 14 entries in Info.plist `hosted_bundles`, including Passwords.
-/// Current Golden Gate live AX order remains unverified. Titles come from the hub.
+/// Order: Tahoe 26.5.1 AX, then Golden Gate 27.2.1 (26B131) live AX 2026-12-05
+/// (14 rows; AutoFill & Passwords at index 6). Info.plist `hosted_bundles` on
+/// Golden Gate also lists Passwords (absent on Tahoe 26.5.1). Titles = hub.
 pub const HOSTED: &[HostedPane] = &[
     HostedPane {
         id: "about",

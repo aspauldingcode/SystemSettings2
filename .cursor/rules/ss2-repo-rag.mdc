@@ -1,0 +1,20 @@
+---
+description: Query the SystemSettings2 repo RAG MCP before guessing RE facts
+alwaysApply: true
+---
+
+# SystemSettings2 repo RAG
+
+Before inventing a store key, section status, or “already done” claim:
+
+1. Call **ss2-rag** MCP (`search` / `search_docs` / `find_feature`) when available.
+2. Else run `python3 tools/ss2-rag/search.py "<query>"` over the local FTS index.
+3. Else `rg` under `docs/re/`, `docs/AGENT-PROGRESS.md`, `.agents/skills/`.
+
+Corpus: `docs/`, `AGENTS.md`, `CLAUDE.md`, `.agents/skills/**/SKILL.md`,
+`.cursor/rules/*.mdc`, `docs/re/*.features.json`. Secrets (`passwd.file`, `.env`)
+are never indexed.
+
+Reindex after large doc/skill writes: `python3 tools/ss2-rag/index.py`.
+Ghidra analysis RAG stays on **ghidra-vibe-rag** (binaries); this RAG is the
+repo evidence ledger.

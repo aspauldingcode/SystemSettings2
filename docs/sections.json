@@ -839,7 +839,7 @@
         "issue": 26,
         "milestone": 7
       },
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only.",
       "golden_gate_tracking": {
         "issue": 86,
         "milestone": "GG-09",

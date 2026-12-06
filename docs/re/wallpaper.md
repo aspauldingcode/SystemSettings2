@@ -23,6 +23,26 @@ then WallpaperAgent (`com.apple.wallpaper.agent`) is notified / kickstarted.
 
 ON was trapped live: Index.plist collapsed ~36 KB → ~1 KB when the switch flipped.
 
+**OFF trapped 2026-12-05 (Golden Gate 27.2.1):** Settings AXCheckBox → `all-spaces=off`.
+Index shape (artifact `artifacts/re/wallpaper/Index-all-spaces-off.plist`):
+
+| Key | ON (all-displays) | OFF (per-Space) |
+| --- | --- | --- |
+| `AllSpacesAndDisplays` | `Type=individual` + Desktop + Idle | `Type=idle` + Idle only |
+| `Spaces` | empty `{}` | Space UUID → `Default` + `Displays` (Desktop+Idle) |
+| `Displays` | empty `{}` | display UUID → Desktop+Idle `Type=individual` |
+
+Restored ON via Settings. Live Space + display UUIDs from `com.apple.spaces`
+(`space_uuids` / `active_display_uuids`) — never hardcode host ids.
+
+Crate path (2026-12-05): `set_show_on_all_spaces(false)` rebuilds that Index shape
+via `enable_per_space_displays` using live `space_uuids` + `ManagedDisplayID`
+(`active_display_uuids`); `true` collapses with `enable_all_displays`.
+Catalog `all-spaces` is `Access::Set`; ss2 + Slint Toggle.
+
+**Prove:** `ss2 set wallpaper all-spaces off` → Index Type=idle, 1 Space + 1
+Display (same UUIDs as Settings trap); `on` → individual + empty Spaces/Displays.
+
 XPC (Settings, not our product path):
 
 ```
@@ -33,7 +53,8 @@ WallpaperSettingsManager.updateDesktopWallpaperUserSettings(_:)
 
 Rust should write the **persistence half** (Index.plist shape) + `CFNotification` `com.apple.wallpaper` + `launchctl kickstart gui/$UID/com.apple.wallpaper.agent`.
 
-Turning the toggle **off** needs `snapshotAllSpaces` (rebuild ~90 space UUIDs). Not required for wave-1 apply.
+Turning the toggle **off** previously assumed full `snapshotAllSpaces` (~90 UUIDs).
+Live OFF on this host only filled **current** Space + display — that is the write target.
 
 ### WallpaperAgent current-build static pass (2026-12-04)
 
@@ -155,10 +176,20 @@ an `AXSwitch` with value 1 while the current store already reports
 `all-spaces=on`. This differs from the Tahoe snapshot above, where the control
 was absent from AX in the same all-displays state. The current gallery also
 includes a **Golden Gate** tile in Dynamic Wallpapers. The existing setting
-was left ON; OFF behavior remains untested on this build and the crate still
-returns `Unsupported` for the `snapshotAllSpaces` reconstruction path. Other
-conditional gallery content and nested-sheet behavior are not certified by
-this top-level snapshot.
+was left ON. **OFF trapped 2026-12-05 (later same day):** Settings AXCheckBox
+press → `all-spaces=off`. Index changes:
+
+| Key | ON (all-displays) | OFF (per-Space) |
+| --- | --- | --- |
+| `AllSpacesAndDisplays` | `Type=individual` + Desktop + Idle | `Type=idle` + Idle only |
+| `Spaces` | empty `{}` | one Space UUID → `Default` / `Displays` |
+| `Displays` | empty `{}` | one display UUID (this host) |
+
+Artifact: `artifacts/re/wallpaper/Index-all-spaces-off.plist`. Restored ON via
+Settings. Crate `set_show_on_all_spaces(false)` now rebuilds Spaces/Displays
+from the live `com.apple.spaces` Space UUIDs and `ManagedDisplayID` (never a
+hardcoded host UUID), and `true` collapses back to `AllSpacesAndDisplays` with
+empty Spaces/Displays.
 
 ## Choose File / proto picker (live 2026-09-03)
 

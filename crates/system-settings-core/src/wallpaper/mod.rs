@@ -274,7 +274,8 @@ pub fn status() -> Result<WallpaperStatus> {
     let has_content = all
         .map(|a| a.contains_key("Desktop") || a.contains_key("Linked"))
         .unwrap_or(false);
-    let node = all.and_then(content_node);
+    let fallback_node = per_space_desktop_node(&root);
+    let node = all.and_then(content_node).or(fallback_node.as_ref());
     let desktop = node.and_then(image_url_from_desktop);
     let selection = gallery::selection_from_index(&root);
     let preview = gallery::preview_for_status(&selection, desktop.as_deref());
@@ -734,9 +735,100 @@ fn enable_linked(root: &mut Dictionary, linked: Dictionary) {
     root.insert("Displays".into(), Value::Dictionary(Dictionary::new()));
 }
 
+/// Desktop node when Show on all Spaces is OFF (lives under Spaces/Displays).
+fn per_space_desktop_node(root: &Dictionary) -> Option<Dictionary> {
+    if let Some(spaces) = root.get("Spaces").and_then(Value::as_dictionary) {
+        for space in spaces.values() {
+            let Some(space) = space.as_dictionary() else { continue };
+            if let Some(desk) = space
+                .get("Default")
+                .and_then(Value::as_dictionary)
+                .and_then(|d| d.get("Desktop"))
+                .and_then(Value::as_dictionary)
+            {
+                return Some(desk.clone());
+            }
+            if let Some(disps) = space.get("Displays").and_then(Value::as_dictionary) {
+                for disp in disps.values() {
+                    if let Some(desk) = disp
+                        .as_dictionary()
+                        .and_then(|d| d.get("Desktop"))
+                        .and_then(Value::as_dictionary)
+                    {
+                        return Some(desk.clone());
+                    }
+                }
+            }
+        }
+    }
+    if let Some(disps) = root.get("Displays").and_then(Value::as_dictionary) {
+        for disp in disps.values() {
+            if let Some(desk) = disp
+                .as_dictionary()
+                .and_then(|d| d.get("Desktop"))
+                .and_then(Value::as_dictionary)
+            {
+                return Some(desk.clone());
+            }
+        }
+    }
+    root.get("SystemDefault")
+        .and_then(Value::as_dictionary)
+        .and_then(|s| s.get("Desktop"))
+        .and_then(Value::as_dictionary)
+        .cloned()
+}
+
 fn clone_content_node(root: &Dictionary) -> Option<Dictionary> {
-    let all = all_spaces(root)?;
-    content_node(all).cloned()
+    all_spaces(root)
+        .and_then(content_node)
+        .cloned()
+        .or_else(|| per_space_desktop_node(root))
+}
+
+/// Settings → Show on all Spaces OFF: Index `perDisplaySpace` shape trapped
+/// 2026-12-05 (`artifacts/re/wallpaper/Index-all-spaces-off.plist`).
+fn enable_per_space_displays(
+    root: &mut Dictionary,
+    desktop: Dictionary,
+    idle: Dictionary,
+    spaces: &[String],
+    displays: &[String],
+) {
+    let mut unit = Dictionary::new();
+    unit.insert("Type".into(), Value::String("individual".into()));
+    unit.insert("Desktop".into(), Value::Dictionary(desktop.clone()));
+    unit.insert("Idle".into(), Value::Dictionary(idle.clone()));
+
+    let mut spaces_dict = Dictionary::new();
+    for space_uuid in spaces {
+        let mut displays_dict = Dictionary::new();
+        for display_uuid in displays {
+            displays_dict.insert(display_uuid.clone(), Value::Dictionary(unit.clone()));
+        }
+        let mut space = Dictionary::new();
+        space.insert("Default".into(), Value::Dictionary(unit.clone()));
+        space.insert("Displays".into(), Value::Dictionary(displays_dict));
+        spaces_dict.insert(space_uuid.clone(), Value::Dictionary(space));
+    }
+
+    let mut top_displays = Dictionary::new();
+    for display_uuid in displays {
+        top_displays.insert(display_uuid.clone(), Value::Dictionary(unit.clone()));
+    }
+
+    let mut all = Dictionary::new();
+    all.insert("Type".into(), Value::String("idle".into()));
+    all.insert("Idle".into(), Value::Dictionary(idle.clone()));
+    root.insert("AllSpacesAndDisplays".into(), Value::Dictionary(all));
+
+    let mut system = Dictionary::new();
+    system.insert("Type".into(), Value::String("individual".into()));
+    system.insert("Desktop".into(), Value::Dictionary(desktop));
+    system.insert("Idle".into(), Value::Dictionary(idle));
+    root.insert("SystemDefault".into(), Value::Dictionary(system));
+    root.insert("Spaces".into(), Value::Dictionary(spaces_dict));
+    root.insert("Displays".into(), Value::Dictionary(top_displays));
 }
 
 pub(crate) fn clone_idle_node(root: &Dictionary) -> Option<Dictionary> {
@@ -793,19 +885,35 @@ pub fn apply_all_spaces(path: &Path, scale: &str, also_idle: bool) -> Result<()>
 }
 
 pub fn set_show_on_all_spaces(on: bool) -> Result<()> {
-    if !on {
-        return Err(Error::Unsupported(
-            "Show on all Spaces OFF needs WallpaperAgent.snapshotAllSpaces — use Settings",
+    if on {
+        let mut root = load_index()?;
+        let desktop = clone_content_node(&root)
+            .ok_or_else(|| Error::Wallpaper("no current desktop image".into()))?;
+        let idle = clone_idle_node(&root).unwrap_or_else(|| desktop.clone());
+        enable_all_displays(&mut root, desktop, Some(idle));
+        save_index(&root)?;
+        return notify_agent();
+    }
+
+    let spaces = gallery::space_uuids();
+    let displays = gallery::active_display_uuids();
+    if spaces.is_empty() {
+        return Err(Error::Wallpaper(
+            "no live Mission Control space UUID (com.apple.spaces)".into(),
         ));
     }
-    let st = status()?;
-    let path = st
-        .desktop
-        .as_deref()
-        .and_then(|u| u.strip_prefix("file://"))
-        .map(PathBuf::from)
+    if displays.is_empty() {
+        return Err(Error::Wallpaper(
+            "no live display UUID (com.apple.spaces / windowserver)".into(),
+        ));
+    }
+    let mut root = load_index()?;
+    let desktop = clone_content_node(&root)
         .ok_or_else(|| Error::Wallpaper("no current desktop image".into()))?;
-    apply_all_spaces(&path, st.placement.as_str(), false)
+    let idle = clone_idle_node(&root).unwrap_or_else(|| desktop.clone());
+    enable_per_space_displays(&mut root, desktop, idle, &spaces, &displays);
+    save_index(&root)?;
+    notify_agent()
 }
 
 pub fn set_placement(placement: Placement) -> Result<()> {

@@ -1,20 +1,29 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Analytics read API parity (PS-27). The plist is the store, but
-Settings and the daemon read `CrashReporterSupport` exports. A read-only
-`ss2-crread` helper calls `CRIsAutoSubmitEnabled`,
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Gatekeeper
+"Allow applications from" read parity (PS-30). Settings' popup reads
+`SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`);
+the read-only `ss2-gkread` helper now reports the same three booleans and
+`privacy::GatekeeperStatus` maps them to App Store / App Store & Known
+Developers / Anywhere (plus the appex's App Store and notarized applications
+state). Live host: App Store & Known Developers. Every write is
+authorization-gated on Golden Gate (`errKCAuthFailed`, `SPErrorDomain 4`, or
+"confirmed in System Settings"), so the crate returns `unsupported` and no
+write is claimed. Prior slice: Analytics read API parity (PS-27), where the
+plist is the store but Settings and the daemon read `CrashReporterSupport`.
+A read-only `ss2-crread` helper calls `CRIsAutoSubmitEnabled`,
 `CRIsThirdPartyApplicationDataSubmissionEnabled` and
 `CRAutoSubmitPreferenceIsLocked`; `privacy::DiagnosticsStatus` prefers those
 values and `ss2 get privacy analytics-managed` exposes the profile lock, with a
-Slint hint when the switch is managed. Live host: on/on/unlocked. A crate plist
-write is immediately observed by `CRIsAutoSubmitEnabled` (proven off then
-restored on), so `CRSetIsAutoSubmitEnabled` is not needed and is not exported
-on this OS. Share iCloud Analytics stays account-scoped. Prior slices: Lockdown
-Mode live state (PS-32); Sensitive Content Warning row (PS-29); FileVault state
-detail (PS-31); Apple Advertising visibility (PS-28); Firewall global + Options
-round-trips (PS-36); Advanced auto-logout and pane-password reads (PS-35); TCC
-schema guard (PS-38) and `auth_value` classification (PS-37).
+Slint hint when the switch is managed. A crate plist write is immediately
+observed by `CRIsAutoSubmitEnabled` (proven off then restored on), so
+`CRSetIsAutoSubmitEnabled` is not needed and is not exported on this OS. Share
+iCloud Analytics stays account-scoped. Earlier slices: Lockdown Mode live state
+(PS-32); Sensitive Content Warning row (PS-29); FileVault state detail (PS-31);
+Apple Advertising visibility (PS-28); Firewall global + Options round-trips
+(PS-36); Advanced auto-logout and pane-password reads (PS-35); TCC schema guard
+(PS-38) and `auth_value` classification (PS-37).
 
 Analytics & Improvements
 owns Siri (`com.apple.assistant.support`) and Assistive Voice

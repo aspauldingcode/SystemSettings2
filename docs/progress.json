@@ -79,16 +79,16 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 457,
+    "features": 461,
     "states": {
-      "verified": 390,
-      "partial": 9,
+      "verified": 396,
+      "partial": 8,
       "catalogued": 3,
       "observed": 1,
       "identified": 13,
       "crate": 6,
       "implemented": 4,
-      "read": 15,
+      "read": 14,
       "slint": 16
     },
     "ps_items": 42,
@@ -2544,7 +2544,7 @@
           "label": "AutoFill & Passwords",
           "kind": "nav",
           "state": "verified",
-          "notes": "27.2.1 live AX confirms AutoFill & Passwords at row 6 of the 14-row General hub; Golden Gate Info.plist also lists its hosted bundle, absent from Tahoe 26.5.1. Conditional visibility, child 100%, and deep-link behavior remain open. Passwords is also a wave 6 sidebar pane.",
+          "notes": "27.2.1 live AX: AutoFill & Passwords row 6/14; Info.plist hosted_bundles includes Passwords. Deep-link `x-apple.systempreferences:com.apple.Passwords-Settings.extension` opens Passwords pane (2026-12-05). Child section `passwords` already pct 100. Conditional visibility across account/MDM states still open (GG-65).",
           "store": "com.apple.Passwords-Settings.extension",
           "sources": [
             "ax",
@@ -2765,11 +2765,11 @@
       },
       "feature_count": 13,
       "counts": {
-        "verified": 11,
-        "identified": 2
+        "verified": 12,
+        "identified": 1
       },
-      "reversed_count": 11,
-      "reversed_share": 0.846,
+      "reversed_count": 12,
+      "reversed_share": 0.923,
       "features": [
         {
           "id": "theme",
@@ -2923,12 +2923,14 @@
           "id": "liquid-glass-tint-amount",
           "label": "Liquid Glass Tint Amount",
           "kind": "slider",
-          "state": "identified",
-          "notes": "Golden Gate live AX exposes this slider in the Liquid Glass preview group at value 0. Headless GhidraVibe on AppearancePreferencesFramework identifies GlassStyleModel.setTintAmount and previewTintAmount clamping the Float to 0...1, plus separate previewTintAmount and commitTintAmount paths. The committed store and system effect remain unproven.",
-          "store": null,
+          "state": "verified",
+          "notes": "Settings AXSlider increment commits NSGlassTintAmount 0.0→0.1→0.2 (buddy unchanged; AX set_value no-op). ss2 set 50 → defaults 0.5 → ss2 get 50; after Settings relaunch AXSlider value=0.5. Restored 0. Crate/ss2/Slint Kind::Slider share liquid-glass-tint-amount percent tokens.",
+          "store": "NSGlobalDomain NSGlassTintAmount float 0...1; public percent 0...100",
           "sources": [
             "Appearance.appex:Localizable.loctable",
-            "live AX: macOS 27.2.1 (26B131)"
+            "live AX: macOS 27.2.1 (26B131)",
+            "defaults: NSGlassTintAmount float",
+            "Computer Use AXSlider increment"
           ]
         }
       ]
@@ -3543,7 +3545,7 @@
           "label": "Show on all Spaces",
           "kind": "toggle",
           "state": "verified",
-          "notes": "Golden Gate 27.2.1 live AX exposes the switch while already ON; crate reads all-spaces=on. Tahoe AX hid it in that state. OFF remains untested on Golden Gate; snapshotAllSpaces reconstruction is still Unsupported.",
+          "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle.",
           "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
           "sources": [
             "loctable:SHOW_ON_ALL_SPACES"
@@ -4488,9 +4490,9 @@
       },
       "feature_count": 24,
       "counts": {
-        "verified": 9,
-        "partial": 7,
-        "read": 8
+        "verified": 11,
+        "partial": 6,
+        "read": 7
       },
       "reversed_count": 24,
       "reversed_share": 1.0,
@@ -4572,9 +4574,10 @@
           "label": "App assessment",
           "kind": "read",
           "state": "verified",
-          "notes": "",
-          "store": "syspolicyd assessments enabled",
+          "notes": "Read through ss2-gkread (same SPI Settings uses); spctl remains the fallback.",
+          "store": "Security.framework Gatekeeper assessment state",
           "sources": [
+            "spi:SecAssessmentControl ui-status",
             "spctl:--status"
           ]
         },
@@ -4620,8 +4623,8 @@
           "id": "apple-advertising",
           "label": "Apple Advertising",
           "kind": "toggle",
-          "state": "partial",
-          "notes": "Store read/write exists and a direct write is observed by ADTrackingTransparency. The private model hides the Settings switch on this host (shouldShowPersonalizedAdsToggle=off; consent ack 0 < latest 1). The ad-targeting info sheet and live Settings proof stay open.",
+          "state": "verified",
+          "notes": "Store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Live Settings 2026-12-05: Apple Advertising pane shows Personalized Ads checkbox after ack. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About/View Ad Targeting Information sheets still open.",
           "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
           "sources": [
             "store:com.apple.AdLib",
@@ -4633,9 +4636,9 @@
           "id": "advertising-toggle-visibility",
           "label": "Personalized Ads toggle visibility",
           "kind": "read",
-          "state": "read",
-          "notes": "Read-only native helper asks the private model Settings asks. On this host: visible=off, available=on, switch-enabled=on, disabled-reason=0, consent ack 0 < latest 1. Slint shows the Personalized Ads row only when visible is on; ss2 exposes all five values.",
-          "store": "ADTrackingTransparency shouldShowPersonalizedAdsToggle / personalizedAdsAvailable / personalizedAdsSwitchEnabled / personalizedAdsSwitchDisabledReason",
+          "state": "verified",
+          "notes": "visible tracks consent: ack<latest → onboarding on, toggle off; acknowledge → visible on. ss2 exposes consent-ack/latest/onboarding + acknowledge-consent run.",
+          "store": "ADTrackingTransparency shouldShowPersonalizedAdsToggle / consent ack vs latest / shouldPresentPersonalizedAdsOnboarding",
           "sources": [
             "helper:ss2-adread",
             "LimitAdTracking:ADTrackingTransparency"
@@ -4669,9 +4672,11 @@
           "label": "Allow applications from",
           "kind": "cycle",
           "state": "partial",
-          "notes": "Read distinguishes App Store, App Store & Known Developers and Anywhere. Writes cover Anywhere and App Store & Known Developers; App Store-only uses SecAssessmentControl and is not proven.",
-          "store": "spctl assessments + Developer ID state",
+          "notes": "Read matches the live popup (App Store / App Store & Known Developers / Anywhere) through ss2-gkread; the appex also maps a fourth state, App Store and notarized applications, which this picker does not offer. Writes are authorization-gated on Golden Gate: SecAssessmentControl returns -25293, SPExecutionPolicy setGatekeeperPolicy:error: returns SPErrorDomain 4, and spctl --global-disable requires confirmation in System Settings. Crate returns unsupported; no write round-trip claimed.",
+          "store": "Security.framework Gatekeeper policy (assessment + Developer ID + notarized)",
           "sources": [
+            "spi:SecAssessmentControl ui-status / ui-get-devid / ui-get-notarized",
+            "ax:Allow applications from",
             "spctl:--status --verbose"
           ]
         },
@@ -5306,7 +5311,7 @@
       "kind": "hosted",
       "status": "done",
       "pct": 100,
-      "notes": "1/1 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+      "notes": "4/5 features verified (Set Up Codes In GET). Safari container AutoFill* + DeleteVerificationCodes; defaults write path only.",
       "github": {
         "issue": 26,
         "milestone": 7
@@ -5317,22 +5322,73 @@
         "state": "open",
         "acceptance": "pending"
       },
-      "feature_count": 1,
+      "feature_count": 5,
       "counts": {
-        "verified": 1
+        "verified": 4,
+        "identified": 1
       },
-      "reversed_count": 1,
-      "reversed_share": 1.0,
+      "reversed_count": 4,
+      "reversed_share": 0.8,
       "features": [
         {
           "id": "identify",
-          "label": "Passwords",
+          "label": "AutoFill & Passwords",
           "kind": "nav",
           "state": "verified",
-          "notes": "Catalog-only. Cryptex appex has no loctable on disk. Also listed on General hub as AutoFill & Passwords. Wave crate waits. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
+          "notes": "Deep-link + live pane inventory on Golden Gate 27.2.1.",
           "store": null,
           "sources": [
-            "sections.json"
+            "sections.json",
+            "ax"
+          ]
+        },
+        {
+          "id": "autofill-passwords-passkeys",
+          "label": "AutoFill Passwords and Passkeys",
+          "kind": "toggle",
+          "state": "verified",
+          "notes": "2026-12-06 frontmost AX trap + crate both-way. Master OFF clears both Safari container bools via defaults write path; Settings relaunch AX=0; restore ON. Sibling Safari keys preserved.",
+          "store": "com.apple.Safari AutoFillPasswords (+ AutoFillFromiCloudKeychain on master flip)",
+          "sources": [
+            "ax",
+            "Safari container plist",
+            "fs_usage"
+          ]
+        },
+        {
+          "id": "autofill-from-passwords",
+          "label": "AutoFill from",
+          "kind": "toggle",
+          "state": "verified",
+          "notes": "Provider row AutoFillFromPasswordsToggle. Independent of master while master stays ON. Hidden when master off.",
+          "store": "com.apple.Safari AutoFillFromiCloudKeychain",
+          "sources": [
+            "ax",
+            "Safari container plist",
+            "fs_usage"
+          ]
+        },
+        {
+          "id": "delete-after-use",
+          "label": "Delete After Use",
+          "kind": "toggle",
+          "state": "verified",
+          "notes": "Prefs update async after AX press; crate write both domains; Settings relaunch AX tracks off/on.",
+          "store": "com.apple.onetimepasscodes + com.apple.MobileSMS DeleteVerificationCodes",
+          "sources": [
+            "ax",
+            "defaults"
+          ]
+        },
+        {
+          "id": "set-up-codes-in",
+          "label": "Set Up Codes In",
+          "kind": "enum",
+          "state": "identified",
+          "notes": "Popup shows Passwords only on this host. GET token passwords. Write deferred.",
+          "store": null,
+          "sources": [
+            "ax"
           ]
         }
       ]
@@ -7370,7 +7426,7 @@
         "—"
       ],
       "ready": 2,
-      "detail": "Gatekeeper assessment/unblock code exists; `spctl --status --verbose` now reads App Store / Known Developers / Anywhere. App Store-only write, auth and Settings two-way proof remain open."
+      "detail": "`ss2-gkread` reads the same `SecAssessmentControl` SPI as the Settings popup (`ui-status`, `ui-get-devid`, `ui-get-notarized` → App Store / App Store & Known Developers / Anywhere), and `ss2 get privacy` exposes the detail. All non-interactive writes are authorization-gated (`errKCAuthFailed`, `SPErrorDomain 4`, or “confirmed in System Settings”); write parity remains open."
     },
     {
       "id": "PS-31",

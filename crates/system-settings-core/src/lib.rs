@@ -29,6 +29,7 @@ pub mod network;
 pub mod notifications;
 mod appkit_color;
 mod notify;
+pub mod passwords;
 mod prefs;
 mod privileged;
 pub mod printers;
@@ -357,10 +358,10 @@ mod tests {
         let imported = import_photo(desktop).expect("import");
         assert!(imported.is_file());
 
-        assert!(matches!(
-            set_show_on_all_spaces(false),
-            Err(Error::Unsupported(_))
-        ));
+        set_show_on_all_spaces(false).expect("all-spaces off");
+        assert!(!status().unwrap().show_on_all_spaces);
+        set_show_on_all_spaces(true).expect("all-spaces on restore");
+        assert!(status().unwrap().show_on_all_spaces);
         let clock = wallpaper::clock_appearance();
         assert_eq!(clock.font, "soft");
         assert_eq!(clock.weight, 361);

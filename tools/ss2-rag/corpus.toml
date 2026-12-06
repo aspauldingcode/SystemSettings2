@@ -1,0 +1,48 @@
+# SystemSettings2 local evidence corpus for ss2-rag (FTS).
+# Paths are relative to the repository root.
+
+name = "system-settings-2"
+description = "RE notes, feature ledgers, skills, rules, and agent guides"
+
+[[include]]
+glob = "docs/**/*.md"
+
+[[include]]
+glob = "docs/**/*.json"
+
+[[include]]
+glob = "AGENTS.md"
+
+[[include]]
+glob = "CLAUDE.md"
+
+[[include]]
+glob = "README.md"
+
+[[include]]
+glob = ".agents/skills/**/SKILL.md"
+
+[[include]]
+glob = ".cursor/rules/*.mdc"
+
+[[include]]
+glob = ".cursor/skills/**/SKILL.md"
+
+[[exclude]]
+glob = "passwd.file"
+
+[[exclude]]
+glob = ".env"
+
+[[exclude]]
+glob = ".env.*"
+
+[[exclude]]
+glob = "**/target/**"
+
+[[exclude]]
+glob = "artifacts/**"
+
+[[exclude]]
+glob = "docs/progress.json"
+# progress.json is huge generated treemap payload; features.json + AGENT-PROGRESS cover it

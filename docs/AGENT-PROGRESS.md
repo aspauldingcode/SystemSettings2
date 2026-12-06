@@ -1,0 +1,97 @@
+# Agent progress ledger
+
+Living map. Update every checkpoint. Historical `sections.json` pct=100 is
+**sidebar inventory**, not replacement-ready.
+
+**Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
+Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
+
+## Session 2026-12-05
+
+### Infra shipped this session
+
+| Item | Path | Notes |
+| --- | --- | --- |
+| Local password stub | `passwd.file` (gitignored, mode 600) | User pastes password; agents pipe only — never echo |
+| Secrets rule | `.cursor/rules/secrets-local.mdc` | Always on |
+| Document-everything rule | `.cursor/rules/document-everything.mdc` | Always on |
+| Repo RAG rule | `.cursor/rules/ss2-repo-rag.mdc` | Query before guess |
+| Auth skill | `.agents/skills/local-host-auth/SKILL.md` | Consume `passwd.file` |
+| Progress skill | `.agents/skills/ss2-progress-map/SKILL.md` | Map next slice |
+| RAG skill | `.agents/skills/ss2-repo-rag/SKILL.md` | Index/search workflow |
+| FTS MCP | `tools/ss2-rag/` + `.cursor/mcp.json` | `ss2-rag` stdio server |
+| RAG docs | `docs/rag/README.md` | How to use |
+
+### RE finding — Liquid Glass Tint Amount
+
+| Field | Value |
+| --- | --- |
+| AX | `AXSlider` **Liquid Glass Tint Amount** |
+| Store | **`NSGlassTintAmount`** float 0…1 (`NSGlassBuddyTintAmount` = buddy only) |
+| Trap | `increment` 0.0→0.1→0.2; `set_value` no-op; `defaults -float` OK; restored 0 |
+| Public | `liquid-glass-tint-amount` percent `0`…`100` |
+| Crate / ss2 / Slint | Built + proven (`Kind::Slider`) |
+| Status | **verified** — Settings↔crate both ways; baseline restored `0` |
+
+### RE finding — Gatekeeper "Allow applications from" (PS-30)
+
+| Field | Value |
+| --- | --- |
+| Live AX | One `AXPopUpButton` **Allow applications from**; menu = App Store / App Store & Known Developers / Anywhere |
+| Model | Appex `+[SecurityHelper currentlyAllowedAppSource]` → `SecAssessmentControl(ui-status, ui-get-devid, ui-get-notarized)` → `AllowedAppSources.text` |
+| Host | on / on / on → `app-store-and-known-developers` (matches popup) |
+| Helper | `native/gkread.rs` → `ss2-gkread`; tokens `gatekeeper-*` on `ss2 get privacy` |
+| Writes | Gated: `SecAssessmentControl` = -25293, `SPExecutionPolicy` = SPErrorDomain 4, `spctl --global-disable` = “confirmed in System Settings” |
+| Status | **read verified**; write blocker recorded, crate returns `unsupported` |
+
+### Host ops notes
+
+- Multiple headless Ghidra @ 48G + orphan Frida helpers caused RAM thrash; kept analysis on `:8089` only.
+- `swift scripts/ss2-ax-dump.swift` broken on 27.2 (`-target-arch-variant`); use Computer Use AX / `/usr/bin/swift` carefully.
+- `AppearancePreferencesFramework` is DSC-resident; extracted binary at `/tmp/ss2-Appearance-arm64e`.
+
+## Replacement readiness snapshot
+
+| Layer | State |
+| --- | --- |
+| Waves 0–9 sidebar inventory | Done (`sections.json`) |
+| Golden Gate acceptance | Open — see README / `progress.json` |
+| Queue tip | `docs/re/QUEUE.md` (Gatekeeper read parity landed; many PS partials remain) |
+| Gated leftovers | `docs/re/REMAINING.md` |
+| Build gate | `docs/re/golden-gate-build.md` (Screen Time write AMFI-blocked) |
+
+### High-priority open (27.2)
+
+1. ~~Prove `NSGlassTintAmount`~~ done (tint-amount).
+2. ~~Wallpaper all-spaces OFF/ON~~ done (crate + Index + Settings OFF visual).
+3. ~~**AutoFill & Passwords** pane writes~~ — trapped + crate + ss2/Slint (Safari container AutoFill* + DeleteVerificationCodes). Set Up Codes In GET-only.
+4. Privacy: ~~advertising visibility/consent~~ (ack→visible); FileVault enable; background security auth path.
+5. Re-run prove scripts after 27.2 for Appearance / Wallpaper / Privacy.
+
+## Next agent checklist
+
+- [x] User filled `passwd.file` (2026-12-05; agents may pipe — never echo)
+- [x] Trap tint slider → `NSGlassTintAmount` (increment commits; restore 0)
+- [x] Implement crate + catalog + ss2 + Slint
+- [x] `cargo build -p system-settings-core -p ss2 -j4` + `ss2 get/set` prove
+- [x] Crate write → Settings AXSlider `0.5` after relaunch
+- [x] `appearance.features.json` → `verified`
+- [x] `cargo check -p system-settings -j4` (Slint + tint slider field) OK
+- [x] Wallpaper all-spaces OFF Settings→Index trap (+ artifact); restore ON
+- [x] Implement crate `set_show_on_all_spaces(false)` + catalog Access::Set + ss2/Slint
+- [x] Prove: build + `ss2 set wallpaper all-spaces off|on` (Index 1 space / 1 ManagedDisplayID; Settings AX OFF after crate off; restore on)
+- [x] AutoFill deep-link + pane inventory + features.json identified rows
+- [x] Store leads → proven: Safari container `AutoFillPasswords` / `AutoFillFromiCloudKeychain`; `DeleteVerificationCodes` both OTP+MobileSMS
+- [x] Frontmost Swift AX trap AutoFill master + from + Delete After Use (restore probes)
+- [x] Implement `passwords` module + catalog + ss2 + Slint; `defaults write` container path only
+- [x] Advertising consent: `ss2-adread acknowledge` + `advertising-acknowledge-consent run` → toggle visible; GET consent-ack/latest/onboarding
+- [x] Live Settings: Apple Advertising pane shows **Personalized Ads** after ack (AX); crate on/off ↔ model; unit test + Slint check OK
+- [x] Prove passwords crate↔AX after relaunch (master/delete off→0; restore on; Safari keys intact)
+- [ ] Next: FileVault enable / background security auth; Set Up Codes In write when second option appears
+
+**Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
+Disk bless, or other host-breaking sheets — even with `passwd.file`.
+
+**Load:** when overload, auto **wait + wake** via
+`scripts/load-hold-until-ready.sh` + `notify_on_output` (`AGENT_LOAD_READY_*`).
+Never ask the user to continue after cooldown. Rule: `load-wait.mdc`.

@@ -1,0 +1,27 @@
+---
+description: When host load is high, wait and retry — do not abandon the task
+alwaysApply: true
+---
+
+# Load wait (fully automated — never wait on the user)
+
+If `uptime` 1-minute load ≫ `hw.ncpu` (~2×), **do not start** cargo / sims /
+nested agents. **Do not stop the slice. Do not ask the user to come back.**
+
+1. Free only leftovers **this agent started**. Never kill unrelated
+   Wawona/`exact` builds without asking.
+2. Arm **`scripts/load-hold-until-ready.sh`** in a background Shell with
+   `notify_on_output` on `^AGENT_LOAD_READY_` (and optionally `^AGENT_LOAD_HOLD_`
+   every ~2m so the session stays alive).
+3. On READY: resume the **same** next step (`-j$((ncpu/2))`, one heavy lane).
+4. On HOLD: light docs only; keep the watcher running (or re-arm if it exited).
+5. If still hot after ~45m of HOLD ticks: keep waiting unless the user cancels.
+
+```bash
+# auto-wake when load cools (agent notified on stdout)
+HOLD_SLEEP=120 scripts/load-hold-until-ready.sh
+# one-shot gate
+scripts/wait-for-load.sh --once
+```
+
+Skill: `system-resources`. Global rule: `~/.cursor/rules/system-resources.mdc`.

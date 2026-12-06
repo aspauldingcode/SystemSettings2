@@ -68,8 +68,14 @@ Continuity, AutoFill & Passwords, Date & Time, Language & Region, Login Items
 & Extensions, Sharing, Startup Disk, Time Machine, Device Management, and
 Transfer or Reset. This matches the crate's current `HOSTED` catalog and
 confirms Passwords is visible in the live hub. Conditional visibility across
-account/device/management states, each child route, and deep-link behavior
-remain open under GG-65; this single-host snapshot does not certify the pane.
+account/device/management states remain open under GG-65.
+
+**Deep-link (2026-12-05):** `x-apple.systempreferences:com.apple.Passwords-Settings.extension`
+opens the **AutoFill & Passwords** pane (cryptex
+`PasswordsSettingsExtension.appex`, PasswordManagerUI). Live chrome:
+AutoFill Passwords and Passkeys toggle, AutoFill from (Passwords), Delete
+After Use, Set Up Codes In. Child `passwords` section still catalog-only
+(`identify`); store traps for those toggles are the next write.
 
 ## About (read)
 

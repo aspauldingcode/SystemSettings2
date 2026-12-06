@@ -619,3 +619,15 @@ Two probe traps worth keeping:
 
 Writes remain user-gated by the administrator sheet. Do not ship a crate write
 that edits `Authorized` and calls it System Services parity.
+
+## AutoFill Safari container prefs (2026-12-06)
+
+Settings AutoFill toggles commit `AutoFillPasswords` / `AutoFillFromiCloudKeychain`
+in the **Safari container** plist, not `~/Library/Preferences/com.apple.Safari.plist`.
+`defaults write com.apple.Safari` from an unsigned process hits the wrong file.
+
+Mutate with `/usr/bin/defaults write <container-path> <key> -bool …` only.
+Rewriting the whole container plist via the Rust `plist` crate (XML) produced
+non-Apple date fractions and wiped sibling keys; Safari relaunch reseeded ~85 keys.
+Delete After Use = `DeleteVerificationCodes` on `com.apple.onetimepasscodes` and
+`com.apple.MobileSMS` (async prefs).

@@ -91,3 +91,29 @@ separate framework paths. The commit path remains indirect in this analysis;
 no committed preference key, notification, or change to system appearance was
 established. Treat the 0...1 model clamp as static evidence, not proof of the
 slider's effective UI range or persistent behavior.
+
+### Liquid Glass Tint Amount — trapped (2026-12-05, 27.2.1)
+
+| Key | Type | Role |
+| --- | --- | --- |
+| `NSGlassTintAmount` | float 0…1 | **Committed store** for Liquid Glass Tint Amount |
+| `NSGlassBuddyTintAmount` | float | Setup Buddy sibling — do not write from crate |
+| `NSGlassDiffusionSetting` | bool/int | Clear / Tinted (already verified) |
+
+**Settings → store (proven):** Computer Use `AXSlider` description
+`Liquid Glass Tint Amount`. `AXValue` / `computer_set_value` does **not**
+commit. `increment` / `decrement` do: `0.0 → 0.1 → 0.2` (and back). Buddy key
+stayed `0`. Restored to `0.0` via `defaults write -g NSGlassTintAmount -float 0`.
+
+**Direct write:** `defaults write -g NSGlassTintAmount -float 0.5` reads back
+`0.5` immediately.
+
+**Public API:** key `liquid-glass-tint-amount`, percent tokens `0`…`100`
+(same pattern as Displays brightness). Store float stays inside
+`appearance.rs`. Crate + `ss2` + Slint (`Kind::Slider`) wired.
+
+**Verified 2026-12-05:** `ss2 set appearance liquid-glass-tint-amount 50` →
+`defaults` `0.5` → `ss2 get` `50`. Quit/reopen Appearance → Swift AX
+`AXSlider` **Liquid Glass Tint Amount** `value=0.5`. Restored to `0`.
+Notify uses `AppleInterfaceThemeChangedNotification` (open pane may need
+re-entry; prove used relaunch).

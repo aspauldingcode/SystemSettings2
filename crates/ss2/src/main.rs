@@ -34,6 +34,7 @@ use system_settings_core::menu_bar;
 use system_settings_core::mouse;
 use system_settings_core::network;
 use system_settings_core::notifications;
+use system_settings_core::passwords;
 use system_settings_core::printers;
 use system_settings_core::privacy;
 use system_settings_core::profiles;
@@ -93,6 +94,7 @@ Usage:
   ss2 set wallpaper shuffle-interval <every-30-minutes|on-login|…>
   ss2 set wallpaper shuffle-randomly on|off
   ss2 set wallpaper gradient on|off
+  ss2 set wallpaper all-spaces on|off
   ss2 get wallpaper gallery
   ss2 set wifi <key> <value>
   ss2 set bluetooth power|discoverable|device:<address> on|off
@@ -103,10 +105,12 @@ Usage:
   ss2 set vpn add-pppoe:<device>:<name> <account>,<password>
   ss2 set privacy <key> <value>
   ss2 set privacy analytics-share-siri|analytics-assistive-voice on|off
+  ss2 set privacy advertising-personalized on|off
+  ss2 set privacy advertising-acknowledge-consent run
   ss2 set privacy apple-intelligence-report off|15-minutes|7-days
   ss2 set profiles install <mobileconfig-path>
   ss2 set <section> <key> <value>   (see ss2 catalog; SET rows only)
-  ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight|sound|siri|menu-bar|general|screen-time|touch-id|users-groups|printers|apple-account|icloud|lock-screen|displays|airdrop-handoff|date-time|language-region <key> <value>
+  ss2 set desktop-dock|keyboard|mouse|trackpad|accessibility|spotlight|sound|siri|menu-bar|general|screen-time|touch-id|users-groups|printers|apple-account|icloud|lock-screen|displays|airdrop-handoff|passwords|date-time|language-region <key> <value>
 
 Desktop & Dock: size small|medium|large
                  magnification off|small|large
@@ -144,13 +148,14 @@ Keyboard keys:   key-repeat-rate|delay-until-repeat|press-globe-key-to|…
                  restore-defaults run
                  modifier-caps-lock|control|option|command|globe GET
 Displays keys:   resolution 1680x1050|…; brightness 0-100 (dim|medium|bright)
-Appearance keys: theme liquid-glass accent highlight icon-tint icon-style
-                 icon-theme sidebar wallpaper-tint scroll-bars scroll-click
-Wallpaper keys:  placement saver-delay saver-mode
+Appearance keys: theme liquid-glass liquid-glass-tint-amount accent highlight
+                 icon-tint icon-style icon-theme sidebar wallpaper-tint
+                 scroll-bars scroll-click
+Wallpaper keys:  all-spaces on|off; placement saver-delay saver-mode
                  desktop idle import-photo (native file path / PNG)
                  selection color custom-color dynamic-style
                  shuffle-interval shuffle-randomly gradient
-                 (all-spaces / clock-* are read-only here)
+                 clock-font clock-weight clock-large
 Wifi keys:       power, low-data-mode:<SSID>, auto-join:<SSID>,
                  limit-ip-tracking:<SSID>, private-address:<SSID>,
                  join-network:<SSID>, join-enterprise:<SSID>=user,password,
@@ -184,6 +189,8 @@ Focus:           mode inventory and active assertion are read-only
 AirDrop:         discoverable GET (off|contacts-only|everyone)
                  handoff on|off
                  iphone-widgets / airplay-receiver are GET
+Passwords:       autofill-passwords-passkeys / autofill-from-passwords /
+                 delete-after-use on|off; set-up-codes-in GET
 Login Items:     open-at-login / background / items / background:<id> are GET
 Sound:           alert-sound (14 Settings names; previews on set), play-alert;
                  ui-effects|volume-feedback on|off; alert-volume 0-100;
@@ -1377,13 +1384,38 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one(
                 "gatekeeper",
                 key,
-                if status.gatekeeper_assessments {
-                    "App Store & Known Developers"
-                } else {
-                    "Anywhere"
-                },
+                status
+                    .gatekeeper_detail
+                    .as_ref()
+                    .map(|value| value.label())
+                    .unwrap_or(if status.gatekeeper_assessments {
+                        "App Store & Known Developers"
+                    } else {
+                        "Anywhere"
+                    }),
             );
             print_one("gatekeeper-source", key, &status.gatekeeper_source);
+            print_one(
+                "gatekeeper-assessments",
+                key,
+                if status.gatekeeper_assessments {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            for (token, value) in [
+                ("gatekeeper-developer-id", status.gatekeeper_detail.as_ref().map(|d| d.developer_id)),
+                ("gatekeeper-notarized", status.gatekeeper_detail.as_ref().map(|d| d.notarized)),
+            ] {
+                print_one(
+                    token,
+                    key,
+                    value
+                        .map(|on| if on { "on" } else { "off" })
+                        .unwrap_or("unknown"),
+                );
+            }
             print_one(
                 "analytics-managed",
                 key,
@@ -1469,6 +1501,33 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .as_ref()
                     .map(|ads| ads.disabled_reason.to_string())
                     .unwrap_or_else(|| "unknown".into()),
+            );
+            print_one(
+                "advertising-consent-ack",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| ads.consent_ack.to_string())
+                    .unwrap_or_else(|| "—".into()),
+            );
+            print_one(
+                "advertising-consent-latest",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| ads.consent_latest.to_string())
+                    .unwrap_or_else(|| "—".into()),
+            );
+            print_one(
+                "advertising-onboarding",
+                key,
+                status
+                    .advertising
+                    .as_ref()
+                    .map(|ads| if ads.onboarding { "on" } else { "off" })
+                    .unwrap_or("—"),
             );
             print_one(
                 "location-access-report",
@@ -2077,6 +2136,33 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 if status.airplay_receiver { "on" } else { "off" },
             );
         }
+        "passwords" => {
+            let status = passwords::get().map_err(|e| e.to_string())?;
+            print_one(
+                "autofill-passwords-passkeys",
+                key,
+                if status.autofill_passwords_passkeys {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            print_one(
+                "autofill-from-passwords",
+                key,
+                if status.autofill_from_passwords {
+                    "on"
+                } else {
+                    "off"
+                },
+            );
+            print_one(
+                "delete-after-use",
+                key,
+                if status.delete_after_use { "on" } else { "off" },
+            );
+            print_one("set-up-codes-in", key, &status.set_up_codes_in);
+        }
         "login-items" => {
             let status = login_items::get().map_err(|e| e.to_string())?;
             print_one("open-at-login", key, &status.open_at_login);
@@ -2232,7 +2318,6 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let status = sharing_pane::get().map_err(|e| e.to_string())?;
             print_one("ssh", key, if status.ssh_loaded { "on" } else { "off" });
         }
-        "passwords" => print_presence(account_panes::passwords().map_err(|e| e.to_string())?, key),
         "internet-accounts" => print_presence(
             account_panes::internet_accounts().map_err(|e| e.to_string())?,
             key,
@@ -2341,6 +2426,7 @@ fn print_one(key: &str, want: Option<&str>, value: impl std::fmt::Display) {
 fn print_appearance(a: &Appearance, key: Option<&str>) {
     print_one("theme", key, a.theme.as_str());
     print_one("liquid-glass", key, a.glass.as_str());
+    print_one("liquid-glass-tint-amount", key, &a.glass_tint_amount);
     print_one("accent", key, a.accent.as_str());
     print_one("highlight", key, appearance::highlight_label(&a.highlight));
     print_one("icon-tint", key, &a.icon_tint);
@@ -2358,6 +2444,7 @@ fn print_appearance(a: &Appearance, key: Option<&str>) {
         && ![
             "theme",
             "liquid-glass",
+            "liquid-glass-tint-amount",
             "accent",
             "highlight",
             "icon-tint",

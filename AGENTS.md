@@ -6,9 +6,13 @@ How Cursor agents and MCP servers work on System Settings 2.
 
 You are building a **Rust library** (`system-settings-core`) that replaces macOS System Settings backends, then wiring a **Slint proto UI** (`system-settings`) to slices that already exist. `nix run` / `nix run .#slint` launches Slint. You are not restyling Apple Settings.
 
-Read `.cursor/rules/` and `docs/` before writing code. Section list: `docs/sections.json`. Waves: `docs/ROADMAP.md`.
+Read `.cursor/rules/` and `docs/` before writing code. Section list: `docs/sections.json`. Waves: `docs/ROADMAP.md`. Live ledger: [`docs/AGENT-PROGRESS.md`](docs/AGENT-PROGRESS.md).
 
-**RE skill (mandatory).** Before reverse-engineering a pane, control, sheet, store, inject, Frida attach, trap, or crate `get` / `apply_field`, read and follow [`.agents/skills/macos-settings-re/SKILL.md`](.agents/skills/macos-settings-re/SKILL.md) (Cursor copy: `.cursor/skills/macos-settings-re/SKILL.md`). Essay: [`docs/re/LEARNINGS.md`](docs/re/LEARNINGS.md). Open → snapshot → guess is not 100%.
+**Repo RAG (mandatory before guessing).** Query the **ss2-rag** MCP (`search` / `find_feature`) or `python3 tools/ss2-rag/search.py "<q>"` over docs, skills, and feature JSON. Reindex with `python3 tools/ss2-rag/index.py`. See [`docs/rag/README.md`](docs/rag/README.md). Ghidra binary RAG stays on `ghidra-vibe-rag`.
+
+**Local admin password.** Repo-root `passwd.file` (gitignored) holds the host password for Settings/`sudo` automation. Pipe only — never echo, commit, or ask the user again. Skill: [`.agents/skills/local-host-auth/SKILL.md`](.agents/skills/local-host-auth/SKILL.md). Rule: `.cursor/rules/secrets-local.mdc`.
+
+**RE skill (mandatory).** Before reverse-engineering a pane, control, sheet, store, inject, Frida attach, trap, or crate `get` / `apply_field`, read and follow [`.agents/skills/macos-settings-re/SKILL.md`](.agents/skills/macos-settings-re/SKILL.md) (Cursor copy: `.cursor/skills/macos-settings-re/SKILL.md`). Essay: [`docs/re/LEARNINGS.md`](docs/re/LEARNINGS.md). Open → snapshot → guess is not 100%. Progress map: [`.agents/skills/ss2-progress-map/SKILL.md`](.agents/skills/ss2-progress-map/SKILL.md).
 
 **RE skill is living.** If this session learns a new method, a faster path, or hits a wall and then finds a route around or through it, append or tighten that skill (and LEARNINGS if the story needs more than one table row) **before the slice is done**. Do not wait to be asked. Do not leave the workaround only in chat. Next agent must not hit the same wall. Canonical file: `.agents/skills/macos-settings-re/SKILL.md`.
 
@@ -24,11 +28,12 @@ Current wave is **1**: General hub, Appearance, Wallpaper. Catalog later waves; 
 
 | Tool | Use for |
 | --- | --- |
+| **ss2-rag** (required before guess) | Repo evidence FTS: docs/re, features, skills, rules. Project `.cursor/mcp.json`. |
 | **RE `.dylib` inject** (required) | arm64e hook into live System Settings: recursive SwiftUI/NSView dump, preference-write listen, nested option trees. `crates/system-settings-hook/native/`. SIP off. Discovery only. |
 | **Frida / dynamic hooks** (required when dumps miss stores) | Attach to Settings and/or `.appex`; hook setters, `CFPreferences*`, XPC, notify. Trace what the UI actually calls. |
-| **agent-device** (`user-agent-device`) | Drive/verify UI: `open` → `snapshot -i` → act → re-snapshot. **Not** sufficient alone for 100%. Serial mutating commands. |
+| **Computer Use / agent-device** | Drive/verify UI when AX scripts fail. Serial mutate. **Not** sufficient alone for 100%. |
 | **GhidraVibe** (`user-ghidra-vibe`) | Decompile appexes + private frameworks; name XPC/stores. Start with `vibe_health`. Partner to inject — not a substitute. |
-| **Ghidra** (`user-ghidra`) | Connect a running Ghidra if Vibe analysis HTTP is down. |
+| **ghidra-vibe-rag** | Binary/playbook RAG — not the repo ledger. |
 | **XcodeBuildMCP** | Only if a native helper must be built. Prefer `nix develop --command cargo` or rustup. |
 | **user-wwn-mcp** | Sibling / Wawona search if cited. Wallpaper RSE: `/Users/8amps/src/macos-wallpaper-daemon-rse`. |
 

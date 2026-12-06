@@ -140,7 +140,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `displays` — [Displays](docs/re/displays.features.json) | 4 / [#15](https://github.com/aspauldingcode/SystemSettings2/issues/15) · [GG #70](https://github.com/aspauldingcode/SystemSettings2/issues/70) | 4 verified | Arrangement, mirroring, scaling/refresh, HDR, color profiles, rotation, Night Shift schedules, external/wireless displays and hardware conditions. | pane |
 | `menu-bar` — [Menu Bar](docs/re/menu-bar.features.json) | 4 / [#16](https://github.com/aspauldingcode/SystemSettings2/issues/16) · [GG #71](https://github.com/aspauldingcode/SystemSettings2/issues/71) | 5 verified | Every module and third-party item, clock details, auto-hide conditions and Golden Gate additions. | pane |
 | `spotlight` — [Spotlight](docs/re/spotlight.features.json) | 4 / [#17](https://github.com/aspauldingcode/SystemSettings2/issues/17) · [GG #72](https://github.com/aspauldingcode/SystemSettings2/issues/72) | 2 verified | All result categories, privacy exclusions, indexing actions, shortcuts and newly exposed search controls. | pane |
-| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified, 4 statically identified | 27.2 AX exposes Show on all Spaces while ON (Tahoe hid it) and adds a Golden Gate gallery tile; OFF remains untested and `snapshotAllSpaces` is Unsupported. Nested-sheet/routes remain open. | pane |
+| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified, 4 statically identified | 27.2 AX exposes Show on all Spaces while ON (Tahoe hid it) and adds a Golden Gate gallery tile; OFF is now trapped and the crate rebuilds the per-Space Index shape from live Space/display UUIDs. Nested-sheet/routes remain open. | pane |
 | `notifications` — [Notifications](docs/re/notifications.features.json) | 3 / [#10](https://github.com/aspauldingcode/SystemSettings2/issues/10) · [GG #74](https://github.com/aspauldingcode/SystemSettings2/issues/74) | 8 verified | Per-app delivery, previews, grouping, sounds, summaries, exceptions and usernoted authorization; all nested app options. | pane |
 | `sound` — [Sound](docs/re/sound.features.json) | 3 / [#11](https://github.com/aspauldingcode/SystemSettings2/issues/11) · [GG #75](https://github.com/aspauldingcode/SystemSettings2/issues/75) | 4 implemented, 10 verified | Revalidate device switching, balance, alert routing, input processing and device-dependent controls. | pane |
 | `focus` — [Focus](docs/re/focus.features.json) | 3 / [#12](https://github.com/aspauldingcode/SystemSettings2/issues/12) · [GG #76](https://github.com/aspauldingcode/SystemSettings2/issues/76) | 6 verified | Activation, create/delete modes, people/apps exceptions, schedules/triggers, filters and cross-device behavior. | pane |
@@ -153,7 +153,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `game-center` — [Game Center](docs/re/game-center.features.json) | 6 / [#28](https://github.com/aspauldingcode/SystemSettings2/issues/28) · [GG #83](https://github.com/aspauldingcode/SystemSettings2/issues/83) | 1 verified | Sign-in/out, profile, friends, discovery, privacy and invitations. | pane |
 | `icloud` — [iCloud](docs/re/icloud.features.json) | 6 / [#24](https://github.com/aspauldingcode/SystemSettings2/issues/24) · [GG #84](https://github.com/aspauldingcode/SystemSettings2/issues/84) | 4 verified | All app dataclasses, storage plans/management, Drive, Photos, passwords/keychain, Private Relay, Hide My Email, recovery and protection controls. | not captured |
 | `wallet` — [Wallet & Apple Pay](docs/re/wallet.features.json) | 6 / [#29](https://github.com/aspauldingcode/SystemSettings2/issues/29) · [GG #85](https://github.com/aspauldingcode/SystemSettings2/issues/85) | 1 verified | Card add/remove, default card, billing/shipping, transaction details and payment authorization. | pane |
-| `passwords` — [AutoFill & Passwords](docs/re/passwords.features.json) | 8 / [#26](https://github.com/aspauldingcode/SystemSettings2/issues/26) · [GG #86](https://github.com/aspauldingcode/SystemSettings2/issues/86) | 1 verified | AutoFill providers, passwords/passkeys, verification-code behavior and explicit Passwords-app handoff scope. | pane |
+| `passwords` — [AutoFill & Passwords](docs/re/passwords.features.json) | 8 / [#26](https://github.com/aspauldingcode/SystemSettings2/issues/26) · [GG #86](https://github.com/aspauldingcode/SystemSettings2/issues/86) | 4 verified, 1 identified | AutoFill master/from + Delete After Use trapped to Safari container + OTP prefs; Set Up Codes In GET-only. | pane |
 | `headphones` — [Headphones](docs/re/headphones.features.json) | 7 / [#30](https://github.com/aspauldingcode/SystemSettings2/issues/30) · [GG #87](https://github.com/aspauldingcode/SystemSettings2/issues/87) | 1 verified | Model-specific listening modes, controls, spatial audio, microphone, accessibility, battery and device management. | → General |
 | `keyboard` — [Keyboard](docs/re/keyboard.features.json) | 7 / [#31](https://github.com/aspauldingcode/SystemSettings2/issues/31) · [GG #88](https://github.com/aspauldingcode/SystemSettings2/issues/88) | 22 verified | Input Sources CRUD/order, replacements, Dictation options, all shortcuts/remaps, persistent modifier keys and device-specific function keys. | pane |
 | `mouse` — [Mouse](docs/re/mouse.features.json) | 7 / [#32](https://github.com/aspauldingcode/SystemSettings2/issues/32) · [GG #89](https://github.com/aspauldingcode/SystemSettings2/issues/89) | 3 verified | All hardware-specific buttons, gestures, scrolling, speed and advanced settings beyond the three recorded controls. | not captured |
@@ -219,7 +219,7 @@ Each category below needs independent Rust / Slint / Golden Gate acceptance. `P/
 | [PS-27](https://github.com/aspauldingcode/SystemSettings2/issues/134) | Analytics & Improvements | P/P/— | Four of five rows are read/write in `privacy.rs`: `AutoSubmit` + `ThirdPartyDataSubmit` (`DiagnosticMessagesHistory.plist`), `Siri Data Sharing Opt-In Status` (`1` on/`2` off) and `AXSAudioDonationSiriImprovementEnabled` (`1`/`0`). A new read-only `ss2-crread` helper calls the authoritative `CrashReporterSupport` API: `CRIsAutoSubmitEnabled`, `CRIsThirdPartyApplicationDataSubmissionEnabled` and `CRAutoSubmitPreferenceIsLocked`; `privacy::DiagnosticsStatus` prefers those values and `analytics-managed` exposes the profile lock, with the Slint hint saying the switch is managed. A crate plist write is immediately observed by `CRIsAutoSubmitEnabled` (proven on/off, baseline restored), so `CRSetIsAutoSubmitEnabled` is not needed — and is not exported on this OS. Share iCloud Analytics remains account-scoped. |
 | [PS-28](https://github.com/aspauldingcode/SystemSettings2/issues/135) | Apple Advertising | P/P/— | `com.apple.AdLib allowApplePersonalizedAdvertising` read/write, and a direct write is observed by the private `ADTrackingTransparency` model Settings asks. A new read-only `ss2-adread` helper exposes `shouldShowPersonalizedAdsToggle`, `personalizedAdsAvailable`, `personalizedAdsSwitchEnabled` and the disabled reason; on this host the toggle is hidden (`visible=off`) because consent is unacknowledged (`ack 0 < latest 1`), so Slint now shows the row only when it is visible. `setPersonalizedAds:` from an ad-hoc process did not commit, so the service write path, info sheet and live Settings proof remain open. |
 | [PS-29](https://github.com/aspauldingcode/SystemSettings2/issues/136) | Sensitive Content Warning | P/—/— | It is Screen Time **Communication Safety**, not TCC. A new read-only `ss2-cssread` helper asks `NudityDetectionPreferencesHelper` in the private `CommunicationSafetySettingsUI` framework for the row label, feature/row visibility, on/off label and per-bundle availability; `privacy::SensitiveContentStatus`, `ss2 get privacy sensitive-content-*` and a Slint row gated on visibility use it. Live host: row visible, label “Sensitive Content Warning”, state off, only Messages available, matching `communication-safety=off` from Screen Time. Writes still share the AMFI-restricted Screen Time entitlement; reporting and live Settings capture remain open. |
-| [PS-30](https://github.com/aspauldingcode/SystemSettings2/issues/137) | Security: application execution | P/P/— | Gatekeeper assessment/unblock code exists; `spctl --status --verbose` now reads App Store / Known Developers / Anywhere. App Store-only write, auth and Settings two-way proof remain open. |
+| [PS-30](https://github.com/aspauldingcode/SystemSettings2/issues/137) | Security: application execution | P/P/— | `ss2-gkread` reads the same `SecAssessmentControl` SPI as the Settings popup (`ui-status`, `ui-get-devid`, `ui-get-notarized` → App Store / App Store & Known Developers / Anywhere), and `ss2 get privacy` exposes the detail. All non-interactive writes are authorization-gated (`errKCAuthFailed`, `SPErrorDomain 4`, or “confirmed in System Settings”); write parity remains open. |
 | [PS-31](https://github.com/aspauldingcode/SystemSettings2/issues/138) | FileVault | P/—/— | `fdesetup status -verbose` is parsed into `FileVaultStatus`: five states (including the `off-pending-enable`, `on-pending-restart` and `off-pending-revert` transitions the old substring check collapsed), deferred-enablement user, encryption/decryption progress, and `supportsauthrestart`. `ss2 get privacy filevault-*` prints the detail and Slint hints it. Enable/disable (privileged disk op), recovery-key/user management (`fdesetup list` is root-only) and authenticated restart execution remain open. |
 | [PS-32](https://github.com/aspauldingcode/SystemSettings2/issues/139) | Lockdown Mode | P/—/— | A new read-only `ss2-ldread` helper asks `LockdownModeManager.shared` for `enabled`, `enabledInAccount`, `threatNotificationDate` and the exempt-contact query; `ss2 get privacy` now prefers the manager and prints `lockdown-enabled-in-account`, `lockdown-threat-notification-date`, `lockdown-exemptions` and `lockdown-exemptions-error`, with the Slint row hinting the same. Live host: off/off, no threat date, exemptions refused with `lockdownModeDisabled`. Full activation/deactivation (restart), exempt-contact mutation (entitlement-gated) and effective system behavior remain open. |
 | [PS-33](https://github.com/aspauldingcode/SystemSettings2/issues/140) | Accessories / external devices | Open | `InputAccessoriesSettings.shared` / `status` / `content` / `available`; no on-disk store found yet. Connection authorization choices and hardware/lock-state conditions remain open. |
@@ -585,7 +585,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `scroll-bars` | Show scroll bars | verified | — | — |
 | `scroll-click` | Click in the scroll bar to | verified | — | — |
 | `accessibility-settings-link` | More in Accessibility Settings… | identified | — | — |
-| `liquid-glass-tint-amount` | Liquid Glass Tint Amount | identified | — | — |
+| `liquid-glass-tint-amount` | Liquid Glass Tint Amount | verified | — | — |
 
 </details>
 
@@ -910,13 +910,17 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>AutoFill & Passwords — 1 historical feature records</summary>
+<summary>AutoFill & Passwords — 5 historical feature records</summary>
 
 [Source ledger](docs/re/passwords.features.json)
 
 | Feature ID | Control | Historical state | R | S | G |
 | --- | --- | --- | --- | --- | --- |
-| `identify` | Passwords | verified | — | — |
+| `identify` | AutoFill & Passwords | verified | — | — | — |
+| `autofill-passwords-passkeys` | AutoFill Passwords and Passkeys | verified | — | — | — |
+| `autofill-from-passwords` | AutoFill from | verified | — | — | — |
+| `delete-after-use` | Delete After Use | verified | — | — | — |
+| `set-up-codes-in` | Set Up Codes In | identified | — | — | — |
 
 </details>
 
@@ -1304,6 +1308,54 @@ no conversion running. `fdesetup list` (recovery users) requires root, so
 product code does not call it; `sudo -n` proves the list exists (three users)
 without making privilege escalation part of the crate. Enable/disable, recovery
 key/user management and authenticated-restart execution stay open.
+
+Appearance and Wallpaper wave-1 close-out: two remaining wave-1 controls are now
+proven end to end. **Liquid Glass Tint Amount** is `NSGlobalDomain
+NSGlassTintAmount` (float 0…1); the Settings `AXSlider` commits only through
+increment/decrement, and direct `defaults write` is read back immediately. The
+crate exposes it as percent tokens `0`…`100` under `liquid-glass-tint-amount`
+with a Slint slider; `ss2 set appearance liquid-glass-tint-amount 50` wrote
+`0.5`, a Settings relaunch showed `value=0.5`, and the host was restored to `0`.
+**Show on all Spaces** OFF was trapped for the first time on Golden Gate:
+`AllSpacesAndDisplays` becomes `Type=idle`, and the current Space/display are
+materialized under `Spaces`/`Displays` (artifact
+`artifacts/re/wallpaper/Index-all-spaces-off.plist`). `set_show_on_all_spaces`
+now rebuilds that shape from live `com.apple.spaces` Space UUIDs and
+`ManagedDisplayID` — no host UUIDs are hardcoded — and `on` collapses back to
+`AllSpacesAndDisplays`.
+
+General hub deep link: `x-apple.systempreferences:com.apple.Passwords-Settings.extension`
+opens **AutoFill & Passwords** on Golden Gate (the row is 6th of 14). The pane
+chrome is captured (AutoFill Passwords and Passkeys, AutoFill from, Delete After
+Use, Set Up Codes In), but the child toggles are still identified-only: the
+AX/Computer Use toggle trap returned empty windows, so the next step there is a
+Frida/CFPreferences trap rather than a guess.
+
+Gatekeeper "Allow applications from": PS-30's read side is now the same SPI
+Settings uses. The appex's `+[SecurityHelper currentlyAllowedAppSource]` asks
+`SecAssessmentControl` for `ui-status`, `ui-get-devid` and `ui-get-notarized`
+and maps them to App Store (`0`), App Store and notarized applications (`1`,
+legacy/internal), App Store & Known Developers (`2`) and Anywhere (`3`);
+`AllowedAppSources.text` supplies the labels. The read-only `ss2-gkread` helper
+parses those three booleans, `privacy::GatekeeperStatus` prefers it over
+`spctl --status --verbose`, and `ss2 get privacy` now prints
+`gatekeeper-source`, `gatekeeper-assessments`, `gatekeeper-developer-id` and
+`gatekeeper-notarized` (plus the human `gatekeeper` label). Live Settings shows
+one popup with the three visible items and the value App Store & Known
+Developers; the helper reports on/on/on and the same source. Writes remain
+blocked and are now recorded precisely: `SecAssessmentControl` setters return
+`-25293` (errKCAuthFailed) even as root, `SPExecutionPolicy
+setGatekeeperPolicy:error:` returns `SPErrorDomain 4` for every value, and
+`spctl --global-disable` answers “Globally disabling the assessment system needs
+to be confirmed in System Settings.” (refusal on stdout, status on stderr). The
+crate returns `unsupported`; no write round-trip is claimed.
+
+Agent tooling: the repo now ships an FTS evidence index
+(`tools/ss2-rag/`, `docs/rag/README.md`) over `docs/re`, skills and rules, plus
+the `local-host-auth`, `ss2-progress-map` and `ss2-repo-rag` skills and
+`.cursor` mirrors. Load-hold scripts keep long RE/build sessions from launching
+work while the host is already saturated. These are agent aids only; they do
+not change the product surface.
 
 Apple Advertising visibility: PS-28's store read/write is proven, and the private
 model now explains the row. `ADTrackingTransparency` in `LimitAdTracking.framework`

@@ -1,0 +1,20 @@
+---
+description: Every RE slice must leave durable docs, skills, and progress maps
+alwaysApply: true
+---
+
+# Document everything
+
+A control or slice is incomplete until evidence is written where the next agent
+finds it without this chat.
+
+| After | Write |
+| --- | --- |
+| Store trap / new key | `docs/re/<section>.md` + `docs/re/<section>.features.json` |
+| Method / wall / workaround | `.agents/skills/macos-settings-re/SKILL.md` (+ `LEARNINGS.md` if essay) |
+| Progress checkpoint | `docs/AGENT-PROGRESS.md` + README / treemap ledgers when status changes |
+| Host-only secret path | `passwd.file` (gitignored) — never in docs |
+| 27.2 / Golden Gate delta | Note build (`26B131`) and Tahoe vs Golden Gate difference |
+
+Do not leave the only copy of a finding in chat. Prefer append/tighten over
+rewrite. Public tokens stay `on`/`off` + kebab; store ints stay next to the RE note.

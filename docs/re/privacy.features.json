@@ -84,10 +84,12 @@
       "label": "App assessment",
       "kind": "read",
       "sources": [
+        "spi:SecAssessmentControl ui-status",
         "spctl:--status"
       ],
-      "store": "syspolicyd assessments enabled",
-      "state": "verified"
+      "store": "Security.framework Gatekeeper assessment state",
+      "state": "verified",
+      "notes": "Read through ss2-gkread (same SPI Settings uses); spctl remains the fallback."
     },
     {
       "id": "gatekeeper-unblock",
@@ -137,8 +139,8 @@
         "LimitAdTracking:ADTrackingTransparency"
       ],
       "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
-      "state": "partial",
-      "notes": "Store read/write exists and a direct write is observed by ADTrackingTransparency. The private model hides the Settings switch on this host (shouldShowPersonalizedAdsToggle=off; consent ack 0 < latest 1). The ad-targeting info sheet and live Settings proof stay open."
+      "state": "verified",
+      "notes": "Store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Live Settings 2026-12-05: Apple Advertising pane shows Personalized Ads checkbox after ack. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About/View Ad Targeting Information sheets still open."
     },
     {
       "id": "advertising-toggle-visibility",
@@ -148,9 +150,9 @@
         "helper:ss2-adread",
         "LimitAdTracking:ADTrackingTransparency"
       ],
-      "store": "ADTrackingTransparency shouldShowPersonalizedAdsToggle / personalizedAdsAvailable / personalizedAdsSwitchEnabled / personalizedAdsSwitchDisabledReason",
-      "state": "read",
-      "notes": "Read-only native helper asks the private model Settings asks. On this host: visible=off, available=on, switch-enabled=on, disabled-reason=0, consent ack 0 < latest 1. Slint shows the Personalized Ads row only when visible is on; ss2 exposes all five values."
+      "store": "ADTrackingTransparency shouldShowPersonalizedAdsToggle / consent ack vs latest / shouldPresentPersonalizedAdsOnboarding",
+      "state": "verified",
+      "notes": "visible tracks consent: ack<latest → onboarding on, toggle off; acknowledge → visible on. ss2 exposes consent-ack/latest/onboarding + acknowledge-consent run."
     },
     {
       "id": "apple-intelligence-report",
@@ -180,11 +182,13 @@
       "label": "Allow applications from",
       "kind": "cycle",
       "sources": [
+        "spi:SecAssessmentControl ui-status / ui-get-devid / ui-get-notarized",
+        "ax:Allow applications from",
         "spctl:--status --verbose"
       ],
-      "store": "spctl assessments + Developer ID state",
+      "store": "Security.framework Gatekeeper policy (assessment + Developer ID + notarized)",
       "state": "partial",
-      "notes": "Read distinguishes App Store, App Store & Known Developers and Anywhere. Writes cover Anywhere and App Store & Known Developers; App Store-only uses SecAssessmentControl and is not proven."
+      "notes": "Read matches the live popup (App Store / App Store & Known Developers / Anywhere) through ss2-gkread; the appex also maps a fourth state, App Store and notarized applications, which this picker does not offer. Writes are authorization-gated on Golden Gate: SecAssessmentControl returns -25293, SPExecutionPolicy setGatekeeperPolicy:error: returns SPErrorDomain 4, and spctl --global-disable requires confirmation in System Settings. Crate returns unsupported; no write round-trip claimed."
     },
     {
       "id": "background-security-improvements",

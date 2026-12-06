@@ -22,7 +22,7 @@
       "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
       "state": "verified",
       "home": "on",
-      "notes": "Golden Gate 27.2.1 live AX exposes the switch while already ON; crate reads all-spaces=on. Tahoe AX hid it in that state. OFF remains untested on Golden Gate; snapshotAllSpaces reconstruction is still Unsupported."
+      "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle."
     },
     {
       "id": "placement",

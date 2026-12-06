@@ -441,6 +441,8 @@ pub struct PrivacyStatus {
     pub system_grants: Vec<TccGrant>,
     pub gatekeeper_assessments: bool,
     pub gatekeeper_source: String,
+    /// Live `SecAssessmentControl` detail; `None` when the helper is absent.
+    pub gatekeeper_detail: Option<GatekeeperStatus>,
     pub firewall: bool,
     pub filevault: bool,
     /// Parsed `fdesetup status -verbose` detail; `None` when fdesetup is
@@ -751,6 +753,76 @@ fn parse_flag(value: &str) -> Option<bool> {
 ///
 /// `personalized` mirrors `com.apple.AdLib allowApplePersonalizedAdvertising`;
 /// the other fields decide whether Settings renders the toggle at all.
+/// Gatekeeper "Allow applications from" state, read through the same
+/// `SecAssessmentControl` SPI Settings uses.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GatekeeperStatus {
+    pub assessments: bool,
+    pub developer_id: bool,
+    pub notarized: bool,
+    /// `app-store`, `app-store-and-notarized`,
+    /// `app-store-and-known-developers` or `anywhere`.
+    pub source: String,
+}
+
+impl GatekeeperStatus {
+    pub fn read() -> Option<Self> {
+        let helper = crate::user_store::sidecar_helper(
+            "SS2_GKREAD_HELPER",
+            option_env!("SS2_GKREAD_HELPER"),
+            "ss2-gkread",
+        )?;
+        let text = output(helper.to_str()?, &[])?;
+        Self::from_text(&text)
+    }
+
+    fn from_text(text: &str) -> Option<Self> {
+        let mut assessments = None;
+        let mut developer_id = None;
+        let mut notarized = None;
+        let mut source = None;
+        for line in text.lines() {
+            let Some((key, value)) = line.split_once('=') else {
+                continue;
+            };
+            match key.trim() {
+                "assessments" => assessments = parse_on_off(value.trim()).ok(),
+                "developer-id" => developer_id = parse_on_off(value.trim()).ok(),
+                "notarized" => notarized = parse_on_off(value.trim()).ok(),
+                "source" => {
+                    let value = value.trim();
+                    if matches!(
+                        value,
+                        "app-store"
+                            | "app-store-and-notarized"
+                            | "app-store-and-known-developers"
+                            | "anywhere"
+                    ) {
+                        source = Some(value.to_string());
+                    }
+                }
+                _ => {}
+            }
+        }
+        Some(Self {
+            assessments: assessments?,
+            developer_id: developer_id?,
+            notarized: notarized?,
+            source: source?,
+        })
+    }
+
+    /// Settings English label for the picker value.
+    pub fn label(&self) -> &'static str {
+        match self.source.as_str() {
+            "app-store" => "App Store",
+            "app-store-and-notarized" => "App Store and notarized applications",
+            "app-store-and-known-developers" => "App Store & Known Developers",
+            _ => "Anywhere",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdvertisingStatus {
     pub personalized: bool,
@@ -761,6 +833,12 @@ pub struct AdvertisingStatus {
     pub switch_enabled: bool,
     /// `personalizedAdsSwitchDisabledReason`; `0` when not disabled.
     pub disabled_reason: i64,
+    /// `acknowledgedVersionForPersonalizedAds`.
+    pub consent_ack: i64,
+    /// `latestVersionForPersonalizedAdsConsent`.
+    pub consent_latest: i64,
+    /// `shouldPresentPersonalizedAdsOnboarding`.
+    pub onboarding: bool,
 }
 
 impl AdvertisingStatus {
@@ -785,6 +863,9 @@ impl AdvertisingStatus {
         let mut available = None;
         let mut switch_enabled = None;
         let mut disabled_reason = 0;
+        let mut consent_ack = 0;
+        let mut consent_latest = 0;
+        let mut onboarding = None;
         for line in text.lines() {
             let Some((key, value)) = line.trim().split_once('=') else {
                 continue;
@@ -799,7 +880,10 @@ impl AdvertisingStatus {
                 "visible" => visible = flag,
                 "available" => available = flag,
                 "switch-enabled" => switch_enabled = flag,
-                "disabled-reason" => disabled_reason = value.parse().ok()?,
+                "disabled-reason" => disabled_reason = value.parse().unwrap_or(0),
+                "consent-ack" => consent_ack = value.parse().unwrap_or(0),
+                "consent-latest" => consent_latest = value.parse().unwrap_or(0),
+                "onboarding" => onboarding = flag,
                 _ => {}
             }
         }
@@ -809,8 +893,31 @@ impl AdvertisingStatus {
             available: available?,
             switch_enabled: switch_enabled?,
             disabled_reason,
+            consent_ack,
+            consent_latest,
+            // Older helpers omit onboarding=; treat missing as off when parse ok.
+            onboarding: onboarding.unwrap_or(false),
         })
     }
+}
+
+/// Settings onboarding sheet dismiss → `setAcknowledgedVersionForPersonalizedAds:`.
+pub fn acknowledge_personalized_ads_consent() -> Result<()> {
+    let helper = crate::user_store::sidecar_helper(
+        "SS2_ADREAD_HELPER",
+        option_env!("SS2_ADREAD_HELPER"),
+        "ss2-adread",
+    )
+    .ok_or_else(|| Error::Unsupported("ss2-adread helper missing"))?;
+    let status = std::process::Command::new(helper)
+        .arg("acknowledge")
+        .status()?;
+    if !status.success() {
+        return Err(Error::Unsupported(
+            "ss2-adread acknowledge failed (LimitAdTracking)",
+        ));
+    }
+    Ok(())
 }
 
 /// One parsed authorizationdb rule.
@@ -930,9 +1037,13 @@ fn set_diag_history_flag(flag: &str, on: bool) -> Result<()> {
     )
 }
 
-/// `spctl --status --verbose` is the only current-build read for the
-/// "Allow applications from" radio: assessments + Developer ID are separate.
+/// `SecAssessmentControl` is the authoritative read (the same SPI Settings
+/// uses); `spctl --status --verbose` cannot distinguish App Store from
+/// "App Store and notarized applications", so it is only a fallback.
 pub fn gatekeeper_source() -> String {
+    if let Some(status) = GatekeeperStatus::read() {
+        return status.source;
+    }
     let output = Command::new("/usr/sbin/spctl")
         .args(["--status", "--verbose"])
         .output();
@@ -950,26 +1061,81 @@ pub fn gatekeeper_source() -> String {
     let developer_id = text.contains("developer id enabled");
     match (assessments, developer_id) {
         (false, _) => "anywhere",
-        (true, true) => "app-store-and-developers",
+        (true, true) => "app-store-and-known-developers",
         (true, false) => "app-store",
     }
     .to_string()
 }
 
 pub fn set_gatekeeper_source(source: &str) -> Result<()> {
+    // A no-op is honest when the live SPI already reports the request; a
+    // real change still needs the Settings confirmation path.
+    if let Some(status) = GatekeeperStatus::read() {
+        if status.source == source {
+            return Ok(());
+        }
+    }
     match source {
-        // Settings' "Anywhere" is a global assessment switch.
-        "anywhere" => privileged::run("/usr/sbin/spctl", &["--global-disable"]),
-        "app-store-and-developers" => privileged::run("/usr/sbin/spctl", &["--global-enable"]),
-        // Not exposed by `spctl`: Golden Gate stores the Developer ID half in
-        // SecAssessment, so there is no proven CLI write yet.
-        "app-store" => Err(Error::Unsupported(
-            "App Store-only Gatekeeper needs SecAssessmentControl; not proven",
+        // Settings' "Anywhere" is a global assessment switch. Golden Gate
+        // refuses the CLI and asks for confirmation in System Settings.
+        "anywhere" => spctl_gatekeeper("--global-disable"),
+        "app-store-and-known-developers" => {
+            spctl_gatekeeper("--global-enable")?;
+            // `--global-enable` only covers the assessment half; the picker
+            // also needs Developer ID, which `SecAssessmentControl` gates.
+            match GatekeeperStatus::read() {
+                Some(status) if status.source == "app-store-and-known-developers" => Ok(()),
+                Some(status) => Err(Error::Unsupported(if status.source == "anywhere" {
+                    "Gatekeeper changes must be confirmed in System Settings"
+                } else {
+                    "Developer ID/notarized Gatekeeper policy is authorization-gated"
+                })),
+                None => Err(Error::Unsupported(
+                    "cannot verify Gatekeeper state: ss2-gkread is unavailable",
+                )),
+            }
+        }
+        // `SPExecutionPolicy setGatekeeperPolicy:error:` answers
+        // SPErrorDomain 4 and `SecAssessmentControl` answers errKCAuthFailed;
+        // both are authorization-gated on Golden Gate.
+        "app-store" | "app-store-and-notarized" => Err(Error::Unsupported(
+            "changing the Gatekeeper policy needs confirmation in System Settings; no non-interactive write is available",
         )),
         _ => Err(Error::Unsupported(
-            "gatekeeper source must be app-store, app-store-and-developers or anywhere",
+            "gatekeeper source must be app-store, app-store-and-known-developers or anywhere",
         )),
     }
+}
+
+fn spctl_gatekeeper(flag: &str) -> Result<()> {
+    let output = Command::new("/usr/sbin/spctl").arg(flag).output()?;
+    if output.status.success() {
+        return Ok(());
+    }
+    // `spctl` writes the confirmation refusal to stdout on Golden Gate and
+    // the current status to stderr, so inspect both streams.
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    if text.contains("confirmed in System Settings") {
+        return Err(Error::Unsupported(
+            "Gatekeeper changes must be confirmed in System Settings",
+        ));
+    }
+    if text.contains("Operation not permitted")
+        || text.to_ascii_lowercase().contains("must be run as root")
+    {
+        return Err(Error::Unsupported(
+            "Gatekeeper changes require administrator authorization",
+        ));
+    }
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(Error::Unsupported("spctl declined the Gatekeeper change"));
+    }
+    Err(Error::Database(text.to_string()))
 }
 
 pub fn personalized_ads() -> Option<bool> {
@@ -1467,11 +1633,19 @@ pub fn get() -> Result<PrivacyStatus> {
     let filevault_detail = FileVaultStatus::read();
     let lockdown_detail = LockdownStatus::read();
     let diagnostics = DiagnosticsStatus::read();
+    let gatekeeper_detail = GatekeeperStatus::read();
     Ok(PrivacyStatus {
         user_grants,
         system_grants,
-        gatekeeper_assessments: gatekeeper_assessments(),
-        gatekeeper_source: gatekeeper_source(),
+        gatekeeper_assessments: gatekeeper_detail
+            .as_ref()
+            .map(|value| value.assessments)
+            .unwrap_or_else(gatekeeper_assessments),
+        gatekeeper_source: gatekeeper_detail
+            .as_ref()
+            .map(|value| value.source.clone())
+            .unwrap_or_else(gatekeeper_source),
+        gatekeeper_detail,
         firewall: firewall_on(),
         filevault: filevault_detail.as_ref().is_some_and(|value| value.on),
         filevault_detail,
@@ -1545,6 +1719,9 @@ pub fn limited(status: &PrivacyStatus) -> Vec<TccGrant> {
 }
 
 pub fn gatekeeper_assessments() -> bool {
+    if let Some(status) = GatekeeperStatus::read() {
+        return status.assessments;
+    }
     output("/usr/sbin/spctl", &["--status"])
         .unwrap_or_default()
         .to_ascii_lowercase()
@@ -1957,6 +2134,12 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "advertising-personalized" => {
             set_personalized_ads(matches!(next, "on" | "allow" | "1" | "true"))
         }
+        "advertising-acknowledge-consent" => {
+            if next != "run" {
+                return Err(Error::Unsupported("expected run"));
+            }
+            acknowledge_personalized_ads_consent()
+        }
         "analytics-share-mac" => {
             set_share_mac_analytics(matches!(next, "on" | "allow" | "1" | "true"))
         }
@@ -2010,8 +2193,8 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 mod tests {
     use super::{
         parse_request_url, resolve_client, resolve_service, AdvertisingStatus,
-        DiagnosticsStatus, FileVaultStatus, LockdownStatus, ReportDuration,
-        SensitiveContentStatus,
+        DiagnosticsStatus, FileVaultStatus, GatekeeperStatus, LockdownStatus,
+        ReportDuration, SensitiveContentStatus,
     };
 
     #[test]
@@ -2206,7 +2389,8 @@ mod tests {
     #[test]
     fn advertising_model_text_is_parsed() {
         let status = AdvertisingStatus::from_text(
-            "personalized=off\nvisible=off\navailable=on\nswitch-enabled=on\ndisabled-reason=0\n",
+            "personalized=off\nvisible=off\navailable=on\nswitch-enabled=on\ndisabled-reason=0\n\
+             consent-ack=0\nconsent-latest=1\nonboarding=on\n",
         )
         .expect("status");
         assert!(!status.personalized);
@@ -2214,7 +2398,29 @@ mod tests {
         assert!(status.available);
         assert!(status.switch_enabled);
         assert_eq!(status.disabled_reason, 0);
+        assert_eq!(status.consent_ack, 0);
+        assert_eq!(status.consent_latest, 1);
+        assert!(status.onboarding);
         assert!(AdvertisingStatus::from_text("personalized=on\n").is_none());
+    }
+
+    #[test]
+    fn gatekeeper_model_text_maps_picker_values() {
+        let status = GatekeeperStatus::from_text(
+            "assessments=on\ndeveloper-id=on\nnotarized=on\nsource=app-store-and-known-developers\n",
+        )
+        .expect("status");
+        assert!(status.assessments && status.developer_id && status.notarized);
+        assert_eq!(status.source, "app-store-and-known-developers");
+        assert_eq!(status.label(), "App Store & Known Developers");
+
+        let anywhere = GatekeeperStatus::from_text(
+            "assessments=off\ndeveloper-id=off\nnotarized=off\nsource=anywhere\n",
+        )
+        .expect("anywhere");
+        assert_eq!(anywhere.label(), "Anywhere");
+        assert!(GatekeeperStatus::from_text("assessments=on\n").is_none());
+        assert!(GatekeeperStatus::from_text("source=bogus\n").is_none());
     }
 
     #[test]
@@ -2267,6 +2473,7 @@ mod tests {
             system_grants: vec![grant(2), grant(3), grant(1)],
             gatekeeper_assessments: false,
             gatekeeper_source: String::new(),
+            gatekeeper_detail: None,
             firewall: false,
             filevault: false,
             filevault_detail: None,

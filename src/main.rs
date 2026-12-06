@@ -262,7 +262,7 @@ fn wallpaper_fields() -> Vec<LiveField> {
             } else {
                 "off"
             },
-            Kind::Fixed,
+            Kind::Toggle,
         ),
         live(
             "desktop",
@@ -629,6 +629,7 @@ fn appearance_fields() -> Vec<LiveField> {
     let a = appearance::get().unwrap_or(Appearance {
         theme: appearance::Theme::Light,
         glass: appearance::GlassStyle::Clear,
+        glass_tint_amount: "0".into(),
         accent: appearance::AccentColor::Blue,
         highlight: String::new(),
         icon_style: appearance::IconStyle::Tinted,
@@ -649,6 +650,11 @@ fn appearance_fields() -> Vec<LiveField> {
             "liquid-glass",
             a.glass.as_str(),
             Kind::Cycle(&["clear", "tinted"]),
+        ),
+        live(
+            "liquid-glass-tint-amount",
+            &a.glass_tint_amount,
+            Kind::Slider,
         ),
         live(
             "accent",
@@ -1691,7 +1697,11 @@ fn privacy_fields() -> Vec<LiveField> {
             .as_ref()
             .map(|value| value.gatekeeper_source.as_str())
             .unwrap_or("unavailable"),
-        Kind::Cycle(&["app-store", "app-store-and-developers", "anywhere"]),
+        Kind::Cycle(&[
+            "app-store",
+            "app-store-and-known-developers",
+            "anywhere",
+        ]),
         "",
     ));
     fields.push(row(
@@ -3265,6 +3275,39 @@ fn storage_fields() -> Vec<LiveField> {
                 .as_ref()
                 .map(|s| s.boot_capacity.as_str())
                 .unwrap_or("—"),
+            Kind::Fixed,
+        ),
+    ]
+}
+
+fn passwords_fields() -> Vec<LiveField> {
+    let status = system_settings_core::passwords::get().ok();
+    vec![
+        live(
+            "autofill-passwords-passkeys",
+            on_off(
+                status
+                    .as_ref()
+                    .map(|value| value.autofill_passwords_passkeys),
+            ),
+            Kind::Toggle,
+        ),
+        live(
+            "autofill-from-passwords",
+            on_off(status.as_ref().map(|value| value.autofill_from_passwords)),
+            Kind::Toggle,
+        ),
+        live(
+            "delete-after-use",
+            on_off(status.as_ref().map(|value| value.delete_after_use)),
+            Kind::Toggle,
+        ),
+        live(
+            "set-up-codes-in",
+            status
+                .as_ref()
+                .map(|s| s.set_up_codes_in.as_str())
+                .unwrap_or("passwords"),
             Kind::Fixed,
         ),
     ]
@@ -5728,7 +5771,6 @@ fn presence_status(id: &str) -> Option<system_settings_core::Result<account_pane
         "internet-accounts" => account_panes::internet_accounts(),
         "game-center" => account_panes::game_center(),
         "wallet" => account_panes::wallet(),
-        "passwords" => account_panes::passwords(),
         "headphones" => account_panes::headphones(),
         "game-controllers" => account_panes::game_controllers(),
         "cds-dvds" => account_panes::cds_dvds(),
@@ -5821,6 +5863,7 @@ fn page_fields(id: &str, print: &str, user: &str, device: &str, member: &str) ->
         "mouse" => mouse_fields(),
         "software-update" => software_update_fields(),
         "storage" => storage_fields(),
+        "passwords" => passwords_fields(),
         "airdrop-handoff" => airdrop_fields(),
         "date-time" => date_time_fields(),
         "language-region" => language_fields(),

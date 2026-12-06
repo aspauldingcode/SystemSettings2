@@ -356,9 +356,18 @@ Personalized Ads switch is rendered:
 The crate builds a read-only `ss2-adread` helper (`native/adread.rs`) that asks
 the model for those five values; `privacy::AdvertisingStatus` parses it, and
 `ss2 get privacy` prints `advertising-personalized`, `advertising-toggle-visible`,
-`advertising-available`, `advertising-switch-enabled` and
-`advertising-disabled-reason`. Slint shows the **Personalized Ads** row only when
+`advertising-available`, `advertising-switch-enabled`,
+`advertising-disabled-reason`, plus consent model fields
+`advertising-consent-ack`, `advertising-consent-latest`, `advertising-onboarding`.
+Slint shows the **Personalized Ads** row only when
 `advertising-toggle-visible` is on (unknown ⇒ shown), matching Settings.
+
+**Consent / visibility (2026-12-05):** when
+`acknowledgedVersionForPersonalizedAds` < `latestVersionForPersonalizedAdsConsent`,
+`shouldPresentPersonalizedAdsOnboarding=1` and `shouldShowPersonalizedAdsToggle=0`.
+Settings sheet dismiss calls `setAcknowledgedVersionForPersonalizedAds:`. Crate
+action `advertising-acknowledge-consent run` → `ss2-adread acknowledge` does the
+same. After ack on this host: visible=on, onboarding=off, ack=1=latest.
 Crate store write → framework read is proven: `advertising-personalized on`
 makes `personalizedAds` on, and the baseline was restored to off. Calling
 `setPersonalizedAds:` from an ad-hoc process did **not** commit the value, so the
@@ -371,6 +380,71 @@ with `sidecar_helper` (runtime env → `build.rs` copy → sibling binary), so a
 crate2nix build that skips `build.rs` still compiles. `ss2 catalog privacy`
 marks the four visibility values GET; only `advertising-personalized` is
 settable.
+
+### Gatekeeper "Allow applications from" (PS-30, Golden Gate 27.2.1)
+
+Live AX on the Privacy & Security pane shows one `AXPopUpButton` labelled
+**Allow applications from** with three menu items:
+
+| Picker value | Settings English | SPI state (`SecAssessmentControl`) |
+| --- | --- | --- |
+| `0` | App Store | `ui-status` on, `ui-get-devid` off, `ui-get-notarized` off |
+| `1` | App Store and notarized applications (not offered by this picker) | status on, devid off, notarized on |
+| `2` | App Store & Known Developers | status on, devid on |
+| `3` | Anywhere | `ui-status` off |
+
+`+[SecurityHelper currentlyAllowedAppSource]` (appex `0x100012470`) reads
+`ui-status`, `ui-get-devid` and `ui-get-notarized` with
+`SecAssessmentControl(CFStringRef key, CFTypeRef *value, CFErrorRef *error)` and
+returns the enum above; `AllowedAppSources.text` (`0x100079a14`) supplies the
+localized labels. On this host all three reads are true, so the source is
+`app-store-and-known-developers`, matching the live popup.
+
+The read side is implemented without entitlements:
+
+```
+$ target/debug/build/system-settings-core-*/out/ss2-gkread
+assessments=on
+developer-id=on
+notarized=on
+source=app-store-and-known-developers
+
+$ ss2 get privacy | grep gatekeeper
+gatekeeper=App Store & Known Developers
+gatekeeper-source=app-store-and-known-developers
+gatekeeper-assessments=on
+gatekeeper-developer-id=on
+gatekeeper-notarized=on
+```
+
+`privacy::gatekeeper_source` prefers the helper and falls back to
+`spctl --status --verbose` (which cannot distinguish `0` from `1`). The Slint
+cycle offers only the three picker values above.
+
+**Write blocker (recorded, not a bug).** Every setter is authorization-gated on
+Golden Gate:
+
+- `SecAssessmentControl("ui-disable-devid"/"ui-enable-devid", …)` returns
+  `NSOSStatusErrorDomain -25293` (`errKCAuthFailed`) even when run as root.
+- `-[SPExecutionPolicy setGatekeeperPolicy:error:]` (SystemPolicy.framework)
+  returns `SPErrorDomain Code=4` for every policy value and leaves the current
+  policy unchanged.
+- `spctl --global-disable` prints “Globally disabling the assessment system
+  needs to be confirmed in System Settings.” (message on **stdout**, status on
+  **stderr**) and exits 1, with or without `sudo`.
+- Unprivileged `spctl --global-enable` answers `Operation not permitted`; even
+  as root it only covers the assessment half, not Developer ID/notarized.
+- The appex path is `+[SecurityHelper setCurrentlyAllowedAppSource:inWindow:completionHandler:]`
+  plus `com.apple.Gatekeeper.anywhereChoiceSheet` and an `SFAuthorization` /
+  `LAUIAuthenticationSheetController` prompt, so a non-interactive product
+  write would have to reproduce the Settings confirmation UI.
+
+The crate therefore keeps reads live and returns
+`unsupported: Gatekeeper changes must be confirmed in System Settings` for
+writes. A request that already matches the live `ss2-gkread` source is a
+verified no-op; otherwise `app-store-and-known-developers` runs
+`--global-enable` and re-reads the SPI before reporting success. Do not claim a
+write round-trip.
 
 ### Confirmed on-disk stores (Golden Gate 27.2.1)
 
@@ -386,7 +460,7 @@ locations, not yet two-way Settings proofs.
 | Apple Intelligence Report | `com.apple.AppleIntelligenceReport` | `reportDuration` integer seconds: `0` off, `900` 15 minutes, `604800` 7 days; `lastChanged` timestamp string | `privacy::apple_intelligence_report` / `set_apple_intelligence_report` (`off` / `15-minutes` / `7-days`) |
 | Advanced pane password | `authorizationdb` (`/var/db/auth.db`) | `system.preferences` + 7 pane rights: `class`, `authenticate-user`, `shared`, `group` | `privacy::preferences_lock` (read); write is admin-gated |
 | Auto-logout | `com.apple.autologout` | `AutoLogOutDelay` seconds; `0` never, `< 150` ignored by `loginwindow` | `privacy::auto_logout` (read) |
-| Gatekeeper source | `/usr/sbin/spctl --status --verbose` | `assessments enabled` + `developer id enabled`; Anywhere = assessments off | `privacy::gatekeeper_source`; `set_gatekeeper_source` only proves `anywhere` / `app-store-and-developers` |
+| Gatekeeper source | `Security.framework` `SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`) | Settings' `+[SecurityHelper currentlyAllowedAppSource]` maps those three booleans to the picker; `spctl --status --verbose` is only a fallback | `privacy::GatekeeperStatus` (`ss2-gkread`), `gatekeeper-source`; writes are authorization-gated (see below) |
 | iCloud Analytics | account-scoped (`_iCloudAnalyticsEnabled`, `currentUserAltDSID`, `akaController`) | no local plist found; needs AuthKit/CoreAnalytics runtime trace | — |
 | Sensitive Content Warning | `com.apple.messages.commsafety` (user) | domain exists on this host; key set not yet proven | — |
 | Background Security Improvements | `/Library/Preferences/com.apple.SoftwareUpdate.plist` | `SplatEnabled` boolean (absent = Apple default, enabled); system domain, root-owned | `security_improvements::enabled` / `set_enabled`; verified two-way in Settings |

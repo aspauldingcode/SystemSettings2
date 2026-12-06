@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ss2-rag": {
+      "command": "python3",
+      "args": ["tools/ss2-rag/server.py"],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

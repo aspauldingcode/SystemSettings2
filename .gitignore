@@ -11,3 +11,11 @@ replay_pid*
 *.app/
 *TCC*.db
 *.bmp
+
+# Local secrets — never commit
+passwd.file
+.env
+.env.*
+*.pem
+*.p12
+*.key

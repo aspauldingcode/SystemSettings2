@@ -220,6 +220,8 @@ impl ScrollBarClick {
 pub struct Appearance {
     pub theme: Theme,
     pub glass: GlassStyle,
+    /// Liquid Glass Tint Amount — public percent `0`…`100`, store `NSGlassTintAmount` 0…1.
+    pub glass_tint_amount: String,
     pub accent: AccentColor,
     pub highlight: String,
     pub icon_style: IconStyle,
@@ -253,6 +255,12 @@ pub fn get() -> Result<Appearance> {
     } else {
         GlassStyle::Clear
     };
+
+    // Trapped 2026-12-05 on 27.2.1: AXSlider "Liquid Glass Tint Amount" increment
+    // writes NSGlassTintAmount float (0.0 → 0.1 → 0.2…). Buddy key is separate.
+    let glass_tint_amount = glass_tint_amount_token(
+        prefs::get_f32("NSGlassTintAmount")?.unwrap_or(0.0),
+    );
 
     let aqua = prefs::get_i32("AppleAquaColorVariant")?.unwrap_or(1);
     let accent_n = prefs::get_i32("AppleAccentColor")?;
@@ -327,6 +335,7 @@ pub fn get() -> Result<Appearance> {
     Ok(Appearance {
         theme,
         glass,
+        glass_tint_amount,
         accent,
         highlight,
         icon_style,
@@ -337,6 +346,29 @@ pub fn get() -> Result<Appearance> {
         scroll_bars,
         scroll_click,
     })
+}
+
+fn glass_tint_amount_token(value: f32) -> String {
+    format!("{}", (value.clamp(0.0, 1.0) * 100.0).round() as i32)
+}
+
+fn parse_glass_tint_amount(raw: &str) -> Result<f32> {
+    let number: f32 = raw
+        .parse()
+        .map_err(|_| Error::Unsupported("liquid-glass-tint-amount 0-100"))?;
+    if number > 1.0 {
+        Ok((number / 100.0).clamp(0.0, 1.0))
+    } else {
+        // Accept 0…1 float tokens from traps / Frida as well as percent.
+        Ok(number.clamp(0.0, 1.0))
+    }
+}
+
+pub fn set_glass_tint_amount(raw: &str) -> Result<()> {
+    let value = parse_glass_tint_amount(raw)?;
+    prefs::set_f32("NSGlassTintAmount", value)?;
+    // Same notify path as Clear/Tinted; live visual may need pane re-entry.
+    notify::post(notify::APPLE_INTERFACE_THEME)
 }
 
 pub fn set_theme(theme: Theme) -> Result<()> {
@@ -563,6 +595,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             "tinted" => GlassStyle::Tinted,
             _ => GlassStyle::Clear,
         }),
+        "liquid-glass-tint-amount" => set_glass_tint_amount(next),
         "accent" => {
             let c = AccentColor::ALL
                 .iter()

@@ -679,25 +679,36 @@ fn apply_random_per_space() -> Result<()> {
     if spaces.is_empty() {
         return apply_color_shuffle(&load_shuffle_cache());
     }
-    let displays = display_uuids();
-    let display = displays
-        .first()
-        .cloned()
-        .unwrap_or_else(|| "37D8832A-2D66-02CA-B9F7-8F30A301B230".into());
+    let displays = active_display_uuids();
+    let Some(display) = displays.first().cloned() else {
+        return Err(Error::Wallpaper(
+            "no live display UUID (spaces.plist / windowserver)".into(),
+        ));
+    };
     let mut root = load_index()?;
     let idle = clone_idle_node(&root);
     let mut spaces_dict = Dictionary::new();
+    let mut top_displays = Dictionary::new();
     for (i, uuid) in spaces.iter().enumerate() {
         let (_, _, r, g, b) = COLOR_PRESETS[i % COLOR_PRESETS.len()];
         let desktop = solid_color_node(r, g, b)?;
-        let mut displays_dict = Dictionary::new();
         let mut one = Dictionary::new();
+        one.insert("Type".into(), Value::String("individual".into()));
         one.insert("Desktop".into(), Value::Dictionary(desktop.clone()));
-        displays_dict.insert(display.clone(), Value::Dictionary(one));
+        if let Some(ref idle) = idle {
+            one.insert("Idle".into(), Value::Dictionary(idle.clone()));
+        }
+        let mut displays_dict = Dictionary::new();
+        displays_dict.insert(display.clone(), Value::Dictionary(one.clone()));
+        top_displays.insert(display.clone(), Value::Dictionary(one));
         let mut space = Dictionary::new();
         space.insert("Displays".into(), Value::Dictionary(displays_dict));
         let mut default = Dictionary::new();
+        default.insert("Type".into(), Value::String("individual".into()));
         default.insert("Desktop".into(), Value::Dictionary(desktop));
+        if let Some(ref idle) = idle {
+            default.insert("Idle".into(), Value::Dictionary(idle.clone()));
+        }
         space.insert("Default".into(), Value::Dictionary(default));
         spaces_dict.insert(uuid.clone(), Value::Dictionary(space));
     }
@@ -708,9 +719,7 @@ fn apply_random_per_space() -> Result<()> {
     }
     root.insert("AllSpacesAndDisplays".into(), Value::Dictionary(all));
     root.insert("Spaces".into(), Value::Dictionary(spaces_dict));
-    if root.get("Displays").is_none() {
-        root.insert("Displays".into(), Value::Dictionary(Dictionary::new()));
-    }
+    root.insert("Displays".into(), Value::Dictionary(top_displays));
     save_index(&root)?;
     notify_agent()
 }
@@ -1833,7 +1842,10 @@ fn stored_dynamic_style() -> String {
         .unwrap_or_else(|| "automatic".into())
 }
 
-fn space_uuids() -> Vec<String> {
+/// Mission Control desktop Space UUIDs (`type == 0`) from the live user
+/// `com.apple.spaces` store. Empty → caller must error or fall back — never
+/// invent host UUIDs.
+pub(crate) fn space_uuids() -> Vec<String> {
     let path = dirs_home().join("Library/Preferences/com.apple.spaces.plist");
     let Ok(Value::Dictionary(root)) = Value::from_file(path) else {
         return Vec::new();
@@ -1873,10 +1885,83 @@ fn space_uuids() -> Vec<String> {
     out
 }
 
-fn display_uuids() -> Vec<String> {
+fn looks_like_uuid(s: &str) -> bool {
+    s.len() == 36 && s.as_bytes().iter().filter(|&&b| b == b'-').count() == 4
+}
+
+/// Active display UUIDs from live `com.apple.spaces` assignments (same ids
+/// Settings wrote into Index `Displays` on all-spaces OFF). Falls back to
+/// windowserver configs; never hardcodes a host display id.
+pub(crate) fn active_display_uuids() -> Vec<String> {
+    let path = dirs_home().join("Library/Preferences/com.apple.spaces.plist");
+    let mut out = Vec::new();
+    if let Ok(Value::Dictionary(root)) = Value::from_file(&path) {
+        let md = root
+            .get("SpacesDisplayConfiguration")
+            .and_then(Value::as_dictionary)
+            .and_then(|d| d.get("Management Data"))
+            .and_then(Value::as_dictionary);
+        if let Some(md) = md {
+            // Prefer ManagedDisplayID — Settings OFF trap used these only,
+            // not every collapsed Monitor "Display Identifier" UUID.
+            if let Some(assigns) = md
+                .get("SpaceAssignments")
+                .and_then(Value::as_dictionary)
+                .and_then(|d| d.get("ManagedSpaceAssignments"))
+                .and_then(Value::as_array)
+            {
+                for a in assigns {
+                    let Some(d) = a.as_dictionary() else { continue };
+                    if let Some(ids) = d.get("ManagedDisplayID").and_then(Value::as_array) {
+                        for id in ids {
+                            if let Some(u) = id.as_string() {
+                                if looks_like_uuid(u) && !out.iter().any(|x| x == u) {
+                                    out.push(u.to_string());
+                                }
+                            }
+                        }
+                    }
+                    if let Some(u) = d.get("ManagedDisplayID").and_then(Value::as_string) {
+                        if looks_like_uuid(u) && !out.iter().any(|x| x == u) {
+                            out.push(u.to_string());
+                        }
+                    }
+                }
+            }
+            if out.is_empty() {
+                if let Some(mons) = md.get("Monitors").and_then(Value::as_array) {
+                    for mon in mons {
+                        let Some(d) = mon.as_dictionary() else { continue };
+                        // Skip collapsed / no desktop Spaces entries.
+                        let has_spaces = d
+                            .get("Spaces")
+                            .and_then(Value::as_array)
+                            .map(|a| !a.is_empty())
+                            .unwrap_or(false);
+                        if !has_spaces {
+                            continue;
+                        }
+                        if let Some(u) = d.get("Display Identifier").and_then(Value::as_string) {
+                            if looks_like_uuid(u) && !out.iter().any(|x| x == u) {
+                                out.push(u.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if !out.is_empty() {
+        return out;
+    }
+    // Last resort: first windowserver UUID only (avoid historical multi-config spam).
+    windowserver_display_uuids().into_iter().take(1).collect()
+}
+
+fn windowserver_display_uuids() -> Vec<String> {
     let path = PathBuf::from("/Library/Preferences/com.apple.windowserver.displays.plist");
     let Ok(Value::Dictionary(root)) = Value::from_file(path) else {
-        return vec!["37D8832A-2D66-02CA-B9F7-8F30A301B230".into()];
+        return Vec::new();
     };
     let mut out = Vec::new();
     if let Some(sets) = root
@@ -1905,9 +1990,6 @@ fn display_uuids() -> Vec<String> {
                 }
             }
         }
-    }
-    if out.is_empty() {
-        out.push("37D8832A-2D66-02CA-B9F7-8F30A301B230".into());
     }
     out
 }
