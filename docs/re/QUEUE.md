@@ -21,7 +21,16 @@ snapshots, requires a matching `user_version`, snapshots the live database
 first, runs `.restore` under `sudo -n`, then `quick_check` and a `tccd` reload;
 a live 86-row pre-grant snapshot took a 87-row probe grant back to 86 with
 Xcode's grants intact. An explicit WAL checkpoint and batch csreq verification
-remain open. Prior slice: Gatekeeper
+remain open. Current slice now also covers PS-39: `privacy::ManagedStatus`
+reads `CFPreferencesAppValueIsForced` (`com.apple.applicationaccess`),
+`CP_CaspianProfilesAreInstalled`, `CP_ManagedAccessibilityBundleIDs`,
+`profiles status -type enrollment`, SIP and admin membership; `ss2 get privacy`
+exposes `managed-*`, `mdm-enrolled`, `dep-enrolled`, `caspian-profiles`,
+`managed-accessibility`, `privacy-user` and `user-admin`, and writes for a
+profile-owned control or a managed Accessibility bundle return `Unsupported`.
+Live host has no profile (all `none`) and an unmanaged TCC probe still
+granted/removed. A live forced-value proof is blocked because Golden Gate's
+`profiles install` only directs to System Settings. Prior slice: Gatekeeper
 "Allow applications from" read parity (PS-30). Settings' popup reads
 `SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`);
 the read-only `ss2-gkread` helper now reports the same three booleans and

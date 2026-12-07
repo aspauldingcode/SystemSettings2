@@ -620,6 +620,9 @@ pub struct PrivacyStatus {
     /// Apple Advertising model state: the store value plus the private
     /// `ADTrackingTransparency` visibility/availability flags Settings uses.
     pub advertising: Option<AdvertisingStatus>,
+    /// Profile/enrollment/SIP/admin environment; a locked control must never
+    /// be reported as writable.
+    pub managed: ManagedStatus,
 }
 
 /// One row of `/Library/SystemExtensions/db.plist`.
@@ -1043,6 +1046,266 @@ pub fn acknowledge_personalized_ads_consent() -> Result<()> {
     if !status.success() {
         return Err(Error::Unsupported(
             "ss2-adread acknowledge failed (LimitAdTracking)",
+        ));
+    }
+    Ok(())
+}
+
+/// Managed / restricted environment for the Privacy & Security pane.
+///
+/// Settings locks controls for three independent reasons and this type keeps
+/// them apart: a configuration profile forces a value (`com.apple.applicationaccess`),
+/// the machine is enrolled (MDM/DEP, `CP_CaspianProfilesAreInstalled`), or the
+/// app itself is in the profile-managed Accessibility list
+/// (`CP_ManagedAccessibilityBundleIDs`). SIP and the current user's admin
+/// membership decide whether a write can succeed at all.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ManagedStatus {
+    /// `csr_get_active_config` reports no relaxed bit.
+    pub sip_enabled: bool,
+    /// Raw `csr_get_active_config` mask.
+    pub sip_config: u32,
+    /// `profiles status -type enrollment` → `MDM enrollment: Yes`.
+    pub mdm_enrolled: bool,
+    /// `profiles status -type enrollment` → `Enrolled via DEP: Yes`.
+    pub dep_enrolled: bool,
+    /// `CP_CaspianProfilesAreInstalled()` from ConfigurationProfiles.
+    pub caspian_profiles: bool,
+    /// `CP_ManagedAccessibilityBundleIDs()`; these apps are granted and locked
+    /// by a profile, so Settings does not offer an editable switch.
+    pub managed_accessibility: Vec<String>,
+    /// Effective (`getpwuid(getuid())`) user name; empty if it cannot resolve.
+    pub user: String,
+    pub user_admin: bool,
+    /// Forced `com.apple.applicationaccess` values. `None` means the control is
+    /// not managed. `Some` means a profile owns it; neither on nor off may be
+    /// written by the user.
+    pub apple_intelligence_report: Option<bool>,
+    pub diagnostic_submission: Option<bool>,
+    pub siri_server_logging: Option<bool>,
+}
+
+/// `com.apple.applicationaccess` restrictions the Privacy pane reads.
+pub const MANAGED_RESTRICTIONS: &[(&str, &str)] = &[
+    (
+        "managed-apple-intelligence-report",
+        "allowAppleIntelligenceReport",
+    ),
+    ("managed-diagnostic-submission", "allowDiagnosticSubmission"),
+    ("managed-siri-server-logging", "allowSiriServerLogging"),
+];
+
+const APPLICATION_ACCESS: &str = "com.apple.applicationaccess";
+const CONFIGURATION_PROFILES: &str =
+    "/System/Library/PrivateFrameworks/ConfigurationProfiles.framework/ConfigurationProfiles";
+const CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
+
+#[link(name = "CoreFoundation", kind = "framework")]
+extern "C" {
+    fn CFArrayGetCount(array: *const std::ffi::c_void) -> isize;
+    fn CFArrayGetValueAtIndex(array: *const std::ffi::c_void, index: isize)
+        -> *const std::ffi::c_void;
+    fn CFStringGetCString(
+        string: *const std::ffi::c_void,
+        buffer: *mut std::os::raw::c_char,
+        size: isize,
+        encoding: u32,
+    ) -> u8;
+}
+
+impl Default for ManagedStatus {
+    fn default() -> Self {
+        Self {
+            sip_enabled: true,
+            sip_config: 0,
+            mdm_enrolled: false,
+            dep_enrolled: false,
+            caspian_profiles: false,
+            managed_accessibility: Vec::new(),
+            user: String::new(),
+            user_admin: false,
+            apple_intelligence_report: None,
+            diagnostic_submission: None,
+            siri_server_logging: None,
+        }
+    }
+}
+
+impl ManagedStatus {
+    pub fn read() -> Self {
+        let sip = crate::sip::sip_status();
+        let enrollment = output("/usr/bin/profiles", &["status", "-type", "enrollment"])
+            .unwrap_or_default();
+        let (mdm_enrolled, dep_enrolled) = parse_enrollment(&enrollment);
+        let (caspian_profiles, managed_accessibility) = managed_profile_state();
+        let user = current_user_name();
+        let user_admin = user_is_admin(&user);
+        Self {
+            sip_enabled: !sip.disabled,
+            sip_config: sip.config,
+            mdm_enrolled,
+            dep_enrolled,
+            caspian_profiles,
+            managed_accessibility,
+            user,
+            user_admin,
+            apple_intelligence_report: forced_restriction("allowAppleIntelligenceReport"),
+            diagnostic_submission: forced_restriction("allowDiagnosticSubmission"),
+            siri_server_logging: forced_restriction("allowSiriServerLogging"),
+        }
+    }
+
+    /// `true` when a profile owns this Accessibility client.
+    pub fn accessibility_managed(&self, client: &str) -> bool {
+        self.managed_accessibility
+            .iter()
+            .any(|bundle| bundle == client)
+    }
+}
+
+/// Forced value of one `com.apple.applicationaccess` restriction.
+///
+/// `Some` only when `CFPreferencesAppValueIsForced` says a profile owns the
+/// key; a value that merely exists is not managed.
+pub fn forced_restriction(key: &str) -> Option<bool> {
+    if !prefs::app_value_is_forced(APPLICATION_ACCESS, key).ok()? {
+        return None;
+    }
+    prefs::get_bool_app(APPLICATION_ACCESS, key).ok().flatten()
+}
+
+/// `Some` when the profile forces this control, `None` when it is unmanaged.
+pub fn managed_restriction(token: &str) -> Option<bool> {
+    let (_, key) = MANAGED_RESTRICTIONS
+        .iter()
+        .find(|(name, _)| *name == token)?;
+    forced_restriction(key)
+}
+
+/// `true` when a profile manages Accessibility access for this client.
+pub fn accessibility_client_managed(client: &str) -> bool {
+    managed_accessibility_bundle_ids()
+        .iter()
+        .any(|bundle| bundle == client)
+}
+
+fn parse_enrollment(text: &str) -> (bool, bool) {
+    let mut mdm = false;
+    let mut dep = false;
+    for line in text.lines().map(str::trim) {
+        if let Some(value) = line.strip_prefix("MDM enrollment:") {
+            mdm = value.trim().eq_ignore_ascii_case("yes");
+        } else if let Some(value) = line.strip_prefix("Enrolled via DEP:") {
+            dep = value.trim().eq_ignore_ascii_case("yes");
+        }
+    }
+    (mdm, dep)
+}
+
+fn current_user_name() -> String {
+    unsafe {
+        let pw = libc::getpwuid(libc::getuid());
+        if pw.is_null() {
+            return String::new();
+        }
+        std::ffi::CStr::from_ptr((*pw).pw_name)
+            .to_string_lossy()
+            .into_owned()
+    }
+}
+
+fn user_is_admin(user: &str) -> bool {
+    if user.is_empty() {
+        return false;
+    }
+    output(
+        "/usr/sbin/dseditgroup",
+        &["-o", "checkmember", "-m", user, "admin"],
+    )
+    .is_some_and(|text| text.contains("yes"))
+}
+
+fn managed_profile_state() -> (bool, Vec<String>) {
+    unsafe {
+        let handle = libc::dlopen(
+            CONFIGURATION_PROFILES.as_ptr() as *const std::os::raw::c_char,
+            libc::RTLD_LAZY,
+        );
+        if handle.is_null() {
+            return (false, Vec::new());
+        }
+        let caspian = {
+            let symbol = libc::dlsym(handle, c"CP_CaspianProfilesAreInstalled".as_ptr());
+            if symbol.is_null() {
+                false
+            } else {
+                let call: unsafe extern "C" fn() -> bool = std::mem::transmute(symbol);
+                call()
+            }
+        };
+        let bundles = {
+            let symbol = libc::dlsym(handle, c"CP_ManagedAccessibilityBundleIDs".as_ptr());
+            if symbol.is_null() {
+                Vec::new()
+            } else {
+                let call: unsafe extern "C" fn() -> *const std::ffi::c_void =
+                    std::mem::transmute(symbol);
+                cf_array_strings(call())
+            }
+        };
+        (caspian, bundles)
+    }
+}
+
+fn managed_accessibility_bundle_ids() -> Vec<String> {
+    managed_profile_state().1
+}
+
+unsafe fn cf_array_strings(array: *const std::ffi::c_void) -> Vec<String> {
+    if array.is_null() {
+        return Vec::new();
+    }
+    let count = CFArrayGetCount(array);
+    let mut values = Vec::new();
+    for index in 0..count {
+        let item = CFArrayGetValueAtIndex(array, index);
+        if item.is_null() {
+            continue;
+        }
+        let mut buffer = [0i8; 1024];
+        if CFStringGetCString(
+            item,
+            buffer.as_mut_ptr(),
+            buffer.len() as isize,
+            CF_STRING_ENCODING_UTF8,
+        ) != 0
+        {
+            let text = std::ffi::CStr::from_ptr(buffer.as_ptr())
+                .to_string_lossy()
+                .into_owned();
+            if !text.is_empty() {
+                values.push(text);
+            }
+        }
+    }
+    // `CP_ManagedAccessibilityBundleIDs` follows the CF "Get" convention and
+    // returns a non-owned array; releasing it would over-release the cache.
+    values
+}
+
+fn ensure_control_unmanaged(token: &str) -> Result<()> {
+    match managed_restriction(token) {
+        Some(_) => Err(Error::Unsupported(
+            "this setting has been configured by a profile and cannot be changed here",
+        )),
+        None => Ok(()),
+    }
+}
+
+fn ensure_grant_unmanaged(service: &str, client: &str) -> Result<()> {
+    if service == "kTCCServiceAccessibility" && accessibility_client_managed(client) {
+        return Err(Error::Unsupported(
+            "Accessibility access for this app is managed by a profile",
         ));
     }
     Ok(())
@@ -1957,6 +2220,7 @@ pub fn get() -> Result<PrivacyStatus> {
         system_extensions: system_extensions().unwrap_or_default(),
         sensitive_content: SensitiveContentStatus::read(),
         advertising: AdvertisingStatus::read(),
+        managed: ManagedStatus::read(),
     })
 }
 
@@ -2544,6 +2808,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         let (service, client) = rest
             .split_once(':')
             .ok_or(Error::Unsupported("grant key is service:client"))?;
+        ensure_grant_unmanaged(service, client)?;
         return match next {
             "ask" | "reset" => reset_client(service, client),
             "remove" => remove_client(service, client),
@@ -2556,18 +2821,21 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         return crate::location::set_access(bundle, access);
     }
     if let Some(service) = key.strip_prefix("add:") {
+        ensure_grant_unmanaged(service, next)?;
         return set_grant(service, next, true);
     }
     if let Some(rest) = key.strip_prefix("reset:") {
         let (service, client) = rest
             .split_once(':')
             .ok_or(Error::Unsupported("reset key is service:client"))?;
+        ensure_grant_unmanaged(service, client)?;
         return reset_client(service, client);
     }
     if let Some(rest) = key.strip_prefix("remove:") {
         let (service, client) = rest
             .split_once(':')
             .ok_or(Error::Unsupported("remove key is service:client"))?;
+        ensure_grant_unmanaged(service, client)?;
         return remove_client(service, client);
     }
     match key {
@@ -2575,12 +2843,14 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             let (service, client) = next.split_once(',').ok_or(Error::Unsupported(
                 "add-client expects service,path-or-bundle",
             ))?;
+            ensure_grant_unmanaged(service, client)?;
             set_grant(service, client, true)
         }
         "revoke" => {
             let (service, client) = next
                 .split_once(',')
                 .ok_or(Error::Unsupported("revoke expects service,path-or-bundle"))?;
+            ensure_grant_unmanaged(service, client)?;
             set_grant(service, client, false)
         }
         "unblock" => unblock(next),
@@ -2598,6 +2868,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             "on" | "allow" | "1" | "true"
         )),
         "apple-intelligence-report" => {
+            ensure_control_unmanaged("managed-apple-intelligence-report")?;
             let duration = ReportDuration::from_token(next)
                 .ok_or(Error::Unsupported("expected off, 15-minutes or 7-days"))?;
             set_apple_intelligence_report(duration)
@@ -2613,6 +2884,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             acknowledge_personalized_ads_consent()
         }
         "analytics-share-mac" => {
+            ensure_control_unmanaged("managed-diagnostic-submission")?;
             set_share_mac_analytics(matches!(next, "on" | "allow" | "1" | "true"))
         }
         "system-extensions" => Err(Error::Unsupported(
@@ -2624,9 +2896,13 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "preferences-lock" => Err(Error::Unsupported(
             "preferences-lock is read-only; set it in Privacy & Security > Advanced",
         )),
-        "analytics-share-siri" => set_share_siri_analytics(parse_on_off(next)?),
+        "analytics-share-siri" => {
+            ensure_control_unmanaged("managed-siri-server-logging")?;
+            set_share_siri_analytics(parse_on_off(next)?)
+        }
         "analytics-assistive-voice" => set_improve_assistive_voice(parse_on_off(next)?),
         "analytics-share-developers" => {
+            ensure_control_unmanaged("managed-diagnostic-submission")?;
             set_share_with_app_developers(matches!(next, "on" | "allow" | "1" | "true"))
         }
         "analytics-share-icloud" => set_share_icloud_analytics(parse_on_off(next)?),
@@ -2650,6 +2926,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         "handle-url" => {
             let (service, client) = handle_url(next)?;
             if let Some(client) = client {
+                ensure_grant_unmanaged(&service, &client)?;
                 set_grant(&service, &client, true)
             } else {
                 Ok(())
@@ -2669,6 +2946,23 @@ mod tests {
     use std::fs;
     use std::process::Command;
     use std::time::{SystemTime, UNIX_EPOCH};
+
+    // Test-only constructors so the production build links no unused symbols.
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFRelease(value: *const std::ffi::c_void);
+        fn CFArrayCreateMutable(
+            allocator: *const std::ffi::c_void,
+            capacity: isize,
+            callbacks: *const std::ffi::c_void,
+        ) -> *mut std::ffi::c_void;
+        fn CFArrayAppendValue(array: *mut std::ffi::c_void, value: *const std::ffi::c_void);
+        fn CFStringCreateWithCString(
+            allocator: *const std::ffi::c_void,
+            string: *const std::os::raw::c_char,
+            encoding: u32,
+        ) -> *mut std::ffi::c_void;
+    }
 
     #[test]
     fn report_duration_tokens_round_trip() {
@@ -2959,6 +3253,68 @@ mod tests {
     }
 
     #[test]
+    fn enrollment_text_and_managed_model_stay_separate() {
+        assert_eq!(
+            super::parse_enrollment("Enrolled via DEP: No\nMDM enrollment: No\n"),
+            (false, false)
+        );
+        assert_eq!(
+            super::parse_enrollment("Enrolled via DEP: Yes\nMDM enrollment: yes\n"),
+            (true, true)
+        );
+
+        let mut managed = super::ManagedStatus::default();
+        assert!(!managed.accessibility_managed("com.example.app"));
+        managed.managed_accessibility = vec!["com.example.app".into()];
+        assert!(managed.accessibility_managed("com.example.app"));
+        assert!(!managed.accessibility_managed("com.example.other"));
+
+        let mut tokens = super::MANAGED_RESTRICTIONS
+            .iter()
+            .map(|(token, key)| (*token, *key))
+            .collect::<Vec<_>>();
+        tokens.sort();
+        tokens.dedup();
+        assert_eq!(tokens.len(), super::MANAGED_RESTRICTIONS.len());
+        assert!(tokens
+            .iter()
+            .any(|(_, key)| *key == "allowDiagnosticSubmission"));
+        assert_eq!(
+            super::managed_restriction("not-a-token"),
+            None,
+            "unknown tokens must not fall through to a live preference"
+        );
+    }
+
+    #[test]
+    fn managed_accessibility_array_decodes_cfstrings() {
+        unsafe {
+            let array = CFArrayCreateMutable(
+                std::ptr::null(),
+                0,
+                std::ptr::null(),
+            );
+            assert!(!array.is_null());
+            for bundle in ["com.example.one", "com.example.two"] {
+                let text = std::ffi::CString::new(bundle).unwrap();
+                let value = CFStringCreateWithCString(
+                    std::ptr::null(),
+                    text.as_ptr(),
+                    super::CF_STRING_ENCODING_UTF8,
+                );
+                assert!(!value.is_null());
+                CFArrayAppendValue(array, value);
+            }
+            let values = super::cf_array_strings(array);
+            CFRelease(array);
+            assert_eq!(
+                values,
+                vec!["com.example.one".to_string(), "com.example.two".to_string()]
+            );
+        }
+    }
+
+    #[test]
     fn auth_values_classify_decisions_not_pending() {
         assert!(grant(0).denied() && !grant(0).allowed() && !grant(0).undetermined());
         assert!(grant(1).undetermined());
@@ -2994,6 +3350,7 @@ mod tests {
             system_extensions: Vec::new(),
             sensitive_content: None,
             advertising: None,
+            managed: super::ManagedStatus::default(),
         };
         assert_eq!(super::pending(&status).len(), 2);
         assert_eq!(super::denied(&status).len(), 1);

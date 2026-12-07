@@ -121,6 +121,54 @@ removed, restoring the 86-row baseline.
 verification of every row, the Settings↔`tccd` prompt after a re-sign, and a
 policy for unpinned rows remain open.
 
+### Managed / restricted environment (2026-12-06)
+
+PS-39. Settings locks a privacy control for independent reasons, so the crate
+keeps them apart instead of guessing from one flag:
+
+| Signal | Source Settings uses | Crate |
+| --- | --- | --- |
+| Profile forces a value | `CFPreferencesAppValueIsForced` + `CFPreferencesCopyAppValue` on `com.apple.applicationaccess` (`allowDiagnosticSubmission`, `allowSiriServerLogging`, `allowAppleIntelligenceReport`) | `privacy::forced_restriction(key)` / `managed_restriction(token)` |
+| Machine managed | `CP_CaspianProfilesAreInstalled()` (the appex's `areCaspianProfilesInstalled`) | `ManagedStatus::caspian_profiles` |
+| Accessibility app locked | `CP_ManagedAccessibilityBundleIDs()` (the appex passes it to `isAppPathManaged(appPath:managedBundleIDs:)`) | `ManagedStatus::managed_accessibility`, `privacy::accessibility_client_managed` |
+| Enrolled | `profiles status -type enrollment` (`MDM enrollment:`, `Enrolled via DEP:`) | `ManagedStatus::{mdm_enrolled,dep_enrolled}` |
+| SIP | `csr_get_active_config` | `ManagedStatus::{sip_enabled,sip_config}` |
+| Admin user | `getpwuid(getuid())` + `dseditgroup -o checkmember … admin` | `ManagedStatus::{user,user_admin}` |
+
+The appex strings confirm the UI contract: "This setting has been configured by
+a profile.", "This setting cannot be changed because of an installed profile.",
+and "Tooltip message when the setting is disabled by a profile". The imports
+`_CFPreferencesAppValueIsForced`, `_CP_CaspianProfilesAreInstalled` and
+`_CP_ManagedAccessibilityBundleIDs` are the same three signals.
+
+`ss2 get privacy` exposes `managed-sip`, `managed-sip-config`, `mdm-enrolled`,
+`dep-enrolled`, `caspian-profiles`, `managed-accessibility`,
+`managed-accessibility:<bundle>`, `privacy-user`, `user-admin`,
+`managed-apple-intelligence-report`, `managed-diagnostic-submission` and
+`managed-siri-server-logging`. Managed tokens print `on`/`off`, or `none` when
+no profile owns the key.
+
+Writes are refused before they touch a store when a profile owns the control:
+`analytics-share-mac` / `analytics-share-developers`
+(`managed-diagnostic-submission`), `analytics-share-siri`
+(`managed-siri-server-logging`), `apple-intelligence-report`
+(`managed-apple-intelligence-report`), and every Accessibility grant/revoke for
+a bundle in `CP_ManagedAccessibilityBundleIDs`. That is the PS-39 "never report
+a blocked write as success" rule at the crate boundary.
+
+Live host (Golden Gate 27.2.1): SIP off with mask `4207`, no MDM, no DEP, no
+Caspian profiles, no managed Accessibility bundles, current user is an admin,
+and all three restrictions `none`. A `system-grants` probe still granted and
+removed `/tmp/SS2ManagedProbe` (87 → 86), so the guard does not block an
+unmanaged host. The `CFArray` decoder is unit-tested with a synthetic Core
+Foundation array, and enrollment parsing is unit-tested both ways.
+
+Wall: `profiles install -path` now prints "profiles tool no longer supports
+installs. Use System Settings Profiles to add configuration profiles.", so a
+managed value cannot be created headlessly. The managed branch is implemented
+and unit-tested, but a live profile proof (forced value + disabled Settings
+toggle) is still owed; `docs/re/QUEUE.md` records that.
+
 ## Crate
 
 `privacy.rs` backups TCC before write, `INSERT OR REPLACE`s the access

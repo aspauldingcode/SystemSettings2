@@ -1693,6 +1693,55 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .map(|lock| lock.checked)
                     .unwrap_or(0),
             );
+            let managed = &status.managed;
+            print_one(
+                "managed-sip",
+                key,
+                if managed.sip_enabled { "on" } else { "off" },
+            );
+            print_one("managed-sip-config", key, managed.sip_config);
+            print_one(
+                "mdm-enrolled",
+                key,
+                if managed.mdm_enrolled { "on" } else { "off" },
+            );
+            print_one(
+                "dep-enrolled",
+                key,
+                if managed.dep_enrolled { "on" } else { "off" },
+            );
+            print_one(
+                "caspian-profiles",
+                key,
+                if managed.caspian_profiles { "on" } else { "off" },
+            );
+            print_one(
+                "managed-accessibility",
+                key,
+                managed.managed_accessibility.len(),
+            );
+            if key.is_none_or(|want| want.starts_with("managed-accessibility:")) {
+                for bundle in &managed.managed_accessibility {
+                    print_one(
+                        &format!("managed-accessibility:{bundle}"),
+                        key,
+                        "on",
+                    );
+                }
+            }
+            print_one("privacy-user", key, &managed.user);
+            print_one(
+                "user-admin",
+                key,
+                if managed.user_admin { "on" } else { "off" },
+            );
+            for (token, _) in privacy::MANAGED_RESTRICTIONS {
+                print_one(
+                    token,
+                    key,
+                    managed_restriction_token(privacy::managed_restriction(token)),
+                );
+            }
             print_one(
                 "system-extensions",
                 key,
@@ -2579,6 +2628,14 @@ fn cmd_set(page: &str, key: &str, value: &str) -> Result<(), String> {
 fn print_presence(status: account_panes::Presence, want: Option<&str>) {
     print_one("present", want, if status.present { "on" } else { "off" });
     print_one("detail", want, status.detail);
+}
+
+fn managed_restriction_token(value: Option<bool>) -> &'static str {
+    match value {
+        Some(true) => "on",
+        Some(false) => "off",
+        None => "none",
+    }
 }
 
 fn print_one(key: &str, want: Option<&str>, value: impl std::fmt::Display) {

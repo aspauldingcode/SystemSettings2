@@ -79,10 +79,10 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 493,
+    "features": 494,
     "states": {
       "verified": 391,
-      "partial": 15,
+      "partial": 16,
       "catalogued": 10,
       "unimplemented": 11,
       "unsupported": 2,
@@ -95,7 +95,7 @@
     },
     "ps_items": 42,
     "ps_ready": 5,
-    "ps_partial": 30
+    "ps_partial": 31
   },
   "sections": [
     {
@@ -4513,15 +4513,15 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 30,
+      "feature_count": 31,
       "counts": {
         "verified": 14,
-        "partial": 7,
+        "partial": 8,
         "read": 6,
         "unimplemented": 3
       },
-      "reversed_count": 27,
-      "reversed_share": 0.9,
+      "reversed_count": 28,
+      "reversed_share": 0.903,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4893,6 +4893,21 @@
             "crate:csreq_blob",
             "store:TCC.db access.csreq",
             "cli:ss2 get privacy tcc-csreq"
+          ]
+        },
+        {
+          "id": "managed-restrictions",
+          "label": "Managed / restricted environment",
+          "kind": "read",
+          "state": "partial",
+          "notes": "Read side and write guards are implemented: profile-owned analytics/Apple Intelligence controls and Accessibility grants for managed bundles return Unsupported before writing. Live host: SIP off (mask 4207), no MDM/DEP, no Caspian profiles, no managed Accessibility bundles, admin user, all restrictions none; an unmanaged TCC probe still granted and removed. Owed: a live profile install forces a value and disables the Settings toggle. Golden Gate refuses headless `profiles install` (\"profiles tool no longer supports installs\"), so that proof needs System Settings or an MDM.",
+          "store": "CFPreferencesAppValueIsForced + value on com.apple.applicationaccess; CP_CaspianProfilesAreInstalled; CP_ManagedAccessibilityBundleIDs; profiles status -type enrollment; csr_get_active_config; getpwuid + dseditgroup admin",
+          "sources": [
+            "crate:privacy::ManagedStatus",
+            "crate:privacy::forced_restriction",
+            "framework:ConfigurationProfiles",
+            "cli:ss2 get privacy managed-*",
+            "store:com.apple.applicationaccess"
           ]
         }
       ]
@@ -7994,12 +8009,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/146",
       "title": "Managed / restricted permissions",
       "readiness": [
-        "Open",
+        "P",
         "—",
         "—"
       ],
-      "ready": 0,
-      "detail": "MDM decisions, unavailable controls, authorization denial, standard/admin users and supported SIP configurations; never report a blocked write as success."
+      "ready": 1,
+      "detail": "`privacy::ManagedStatus` reads the appex's own signals: `CFPreferencesAppValueIsForced` on `com.apple.applicationaccess` (`allowDiagnosticSubmission`, `allowSiriServerLogging`, `allowAppleIntelligenceReport`), `CP_CaspianProfilesAreInstalled`, `CP_ManagedAccessibilityBundleIDs`, `profiles status -type enrollment`, `csr_get_active_config`, and `getpwuid`/`dseditgroup` admin state. `ss2 get privacy` exposes `managed-sip[-config]`, `mdm-enrolled`, `dep-enrolled`, `caspian-profiles`, `managed-accessibility[:<bundle>]`, `privacy-user`, `user-admin` and the three `managed-*` restrictions, and Slint shows them read-only. Writes for a profile-owned analytics/Apple Intelligence control, and Accessibility grants for managed bundles, return `Unsupported` before touching a store. Live host: SIP off (mask 4207), no MDM/DEP/profiles, admin, restrictions `none`; an unmanaged TCC probe still granted/removed. Live profile proof is blocked because Golden Gate's `profiles install` only directs to System Settings; standard-user and SIP-state write parity remain open."
     },
     {
       "id": "PS-40",

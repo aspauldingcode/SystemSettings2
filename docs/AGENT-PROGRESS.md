@@ -88,6 +88,20 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Trap | Every snapshot is the **pre-write** state, so the newest snapshot undoes the last write and can resurrect a row a later write removed. Restore the snapshot created by the grant, not an older/newer one |
 | Status | verified; explicit WAL checkpoint + batch csreq verification open |
 
+### RE finding — managed / restricted environment (PS-39)
+
+| Field | Value |
+| --- | --- |
+| Appex imports | `_CFPreferencesAppValueIsForced`, `_CP_CaspianProfilesAreInstalled`, `_CP_ManagedAccessibilityBundleIDs`, `_aa_isManagedAppleID` |
+| Strings | "This setting has been configured by a profile.", "This setting cannot be changed because of an installed profile.", "Tooltip message when the setting is disabled by a profile" |
+| Restriction keys | `com.apple.applicationaccess` `allowDiagnosticSubmission`, `allowSiriServerLogging`, `allowAppleIntelligenceReport` |
+| Model | `privacy::ManagedStatus` + `forced_restriction` / `managed_restriction`; `CFPreferencesAppValueIsForced` decides ownership, not value presence |
+| Live host | SIP off (mask 4207), MDM off, DEP off, Caspian off, 0 managed Accessibility bundles, admin user, three restrictions `none`; unmanaged TCC probe granted/removed 87→86 |
+| Public | `ss2 get privacy managed-sip[-config]`, `mdm-enrolled`, `dep-enrolled`, `caspian-profiles`, `managed-accessibility[:<bundle>]`, `privacy-user`, `user-admin`, `managed-apple-intelligence-report`, `managed-diagnostic-submission`, `managed-siri-server-logging` |
+| Guard | profile-owned analytics/Siri/Apple Intelligence writes and managed Accessibility grants return `Unsupported` before a store is touched |
+| Wall | `profiles install -path` → "profiles tool no longer supports installs. Use System Settings Profiles to add configuration profiles."; live forced-value proof owed |
+| Unit proof | synthetic `CFArray` of `CFString`s decodes; enrollment text parses both ways; unknown restriction tokens do not read a live key |
+
 ## Replacement readiness snapshot
 
 | Layer | State |

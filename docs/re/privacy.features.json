@@ -378,6 +378,21 @@
       "store": "access.csreq blob decoded with csreq -r <blob> -t, compared to codesign -d -r- (whitespace-normalized); ad-hoc # designated => accepted",
       "state": "partial",
       "notes": "Host: 83/86 system grants pinned; Xcode and the Microsoft helper match; a re-signed probe reported stale; re-granting stored a fresh blob and matched. Batch verification, the Settings/tccd prompt after a re-sign, and a policy for unpinned rows remain open."
+    },
+    {
+      "id": "managed-restrictions",
+      "label": "Managed / restricted environment",
+      "kind": "read",
+      "sources": [
+        "crate:privacy::ManagedStatus",
+        "crate:privacy::forced_restriction",
+        "framework:ConfigurationProfiles",
+        "cli:ss2 get privacy managed-*",
+        "store:com.apple.applicationaccess"
+      ],
+      "store": "CFPreferencesAppValueIsForced + value on com.apple.applicationaccess; CP_CaspianProfilesAreInstalled; CP_ManagedAccessibilityBundleIDs; profiles status -type enrollment; csr_get_active_config; getpwuid + dseditgroup admin",
+      "state": "partial",
+      "notes": "Read side and write guards are implemented: profile-owned analytics/Apple Intelligence controls and Accessibility grants for managed bundles return Unsupported before writing. Live host: SIP off (mask 4207), no MDM/DEP, no Caspian profiles, no managed Accessibility bundles, admin user, all restrictions none; an unmanaged TCC probe still granted and removed. Owed: a live profile install forces a value and disables the Settings toggle. Golden Gate refuses headless `profiles install` (\"profiles tool no longer supports installs\"), so that proof needs System Settings or an MDM."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

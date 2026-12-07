@@ -1857,6 +1857,68 @@ fn privacy_fields() -> Vec<LiveField> {
         "Privacy & Security > Advanced. loginwindow reads AutoLogOutDelay in seconds; 0 is never.",
     ));
     if let Some(status) = &status {
+        let managed = &status.managed;
+        fields.push(row(
+            "Managed",
+            "System Integrity Protection",
+            "managed-sip",
+            if managed.sip_enabled { "on" } else { "off" },
+            Kind::Fixed,
+            "csr_get_active_config. Disabling SIP relaxes the mask; some TCC writes need it off.",
+        ));
+        fields.push(row(
+            "Managed",
+            "MDM enrollment",
+            "mdm-enrolled",
+            if managed.mdm_enrolled { "on" } else { "off" },
+            Kind::Fixed,
+            "profiles status -type enrollment. A profile can lock a Privacy control.",
+        ));
+        fields.push(row(
+            "Managed",
+            "Device Enrollment (DEP)",
+            "dep-enrolled",
+            if managed.dep_enrolled { "on" } else { "off" },
+            Kind::Fixed,
+            "Enrolled via DEP in profiles status.",
+        ));
+        fields.push(row(
+            "Managed",
+            "Current user is an administrator",
+            "user-admin",
+            if managed.user_admin { "on" } else { "off" },
+            Kind::Fixed,
+            &format!(
+                "{} via dseditgroup; an administrator is required for password-gated writes.",
+                if managed.user.is_empty() {
+                    "unknown user"
+                } else {
+                    managed.user.as_str()
+                }
+            ),
+        ));
+        for bundle in &managed.managed_accessibility {
+            fields.push(row(
+                "Managed",
+                &privacy::client_display_name(bundle),
+                &format!("managed-accessibility:{bundle}"),
+                "on",
+                Kind::Fixed,
+                "Accessibility access is granted and locked by a profile.",
+            ));
+        }
+        for &(token, _) in privacy::MANAGED_RESTRICTIONS {
+            if let Some(value) = privacy::managed_restriction(token) {
+                fields.push(row(
+                    "Managed",
+                    token,
+                    token,
+                    if value { "on" } else { "off" },
+                    Kind::Fixed,
+                    "A profile configures this setting; the switch is unavailable.",
+                ));
+            }
+        }
         for extension in &status.system_extensions {
             fields.push(row(
                 "System Software",

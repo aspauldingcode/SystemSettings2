@@ -70,6 +70,10 @@ extern "C" {
         user_name: CFStringRef,
         host_name: CFStringRef,
     ) -> Boolean;
+    fn CFPreferencesAppValueIsForced(
+        key: CFStringRef,
+        application_id: CFStringRef,
+    ) -> Boolean;
     fn CFDictionaryGetTypeID() -> usize;
     fn CFDictionaryGetValue(the_dict: CFTypeRef, key: CFTypeRef) -> CFTypeRef;
     fn CFDictionaryCreate(
@@ -628,6 +632,17 @@ fn value_as_bool(v: CFTypeRef) -> Option<bool> {
 }
 
 /// App-domain read. Settings stores many flags as 0/1 integers.
+/// `true` when a configuration profile forces this app-domain key.
+///
+/// This is the same `CFPreferencesAppValueIsForced` call the Settings appex
+/// uses to show "This setting has been configured by a profile"; mere presence
+/// of a value is not proof that the user is locked out.
+pub fn app_value_is_forced(app: &str, key: &str) -> Result<bool> {
+    let app = CfString::new(app)?;
+    let key = CfString::new(key)?;
+    unsafe { Ok(CFPreferencesAppValueIsForced(key.0, app.0) != 0) }
+}
+
 pub fn get_bool_app(app: &str, key: &str) -> Result<Option<bool>> {
     let app = CfString::new(app)?;
     let key = CfString::new(key)?;
