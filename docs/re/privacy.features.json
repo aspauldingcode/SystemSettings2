@@ -369,12 +369,14 @@
       "label": "TCC code-requirement identity",
       "kind": "write",
       "sources": [
+        "crate:code_requirement_state",
         "crate:csreq_blob",
-        "store:TCC.db access.csreq"
+        "store:TCC.db access.csreq",
+        "cli:ss2 get privacy tcc-csreq"
       ],
-      "store": "codesign -d -r- \u2192 csreq blob stored with auth_reason 4",
+      "store": "access.csreq blob decoded with csreq -r <blob> -t, compared to codesign -d -r- (whitespace-normalized); ad-hoc # designated => accepted",
       "state": "partial",
-      "notes": "New grants store a csreq blob when codesign can resolve the client, but existing rows are not re-validated against the current designated requirement and a NULL csreq is not surfaced as a weaker grant."
+      "notes": "Host: 83/86 system grants pinned; Xcode and the Microsoft helper match; a re-signed probe reported stale; re-granting stored a fresh blob and matched. Batch verification, the Settings/tccd prompt after a re-sign, and a policy for unpinned rows remain open."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

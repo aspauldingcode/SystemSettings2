@@ -1653,6 +1653,22 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "tcc",
+        "tcc-csreq",
+        "TCC grants pinned to a code requirement",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "tcc",
+        "tcc-csreq-missing",
+        "TCC grants without a code requirement",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Analytics & Improvements",
         "analytics-share-mac",
         "Share Mac Analytics",

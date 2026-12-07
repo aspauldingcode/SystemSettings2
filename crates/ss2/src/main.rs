@@ -1390,6 +1390,29 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one("pending", key, pending.len());
             print_one("denied", key, denied.len());
             print_one("limited", key, limited.len());
+            let all_grants = status
+                .user_grants
+                .iter()
+                .chain(status.system_grants.iter())
+                .collect::<Vec<_>>();
+            print_one(
+                "tcc-csreq",
+                key,
+                all_grants.iter().filter(|grant| grant.pinned()).count(),
+            );
+            print_one(
+                "tcc-csreq-missing",
+                key,
+                all_grants.iter().filter(|grant| !grant.pinned()).count(),
+            );
+            if let Some(rest) = key.and_then(|value| value.strip_prefix("tcc-csreq:")) {
+                let (service, client) = rest.split_once(':').unwrap_or((rest, ""));
+                print_one(
+                    &format!("tcc-csreq:{rest}"),
+                    key,
+                    privacy::code_requirement_state(service, client).token(),
+                );
+            }
             let backup = privacy::TccBackupStatus::read();
             print_one(
                 "tcc-backup",

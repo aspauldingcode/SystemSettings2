@@ -54,8 +54,45 @@ touching the database (row count unchanged), proving the fail-closed path.
 
 `ss2 get privacy` exposes the newest snapshot: `tcc-backup`,
 `tcc-backup-integrity`, `tcc-backup-journal-mode`
-(`privacy::TccBackupStatus`). Restore-from-snapshot, a WAL checkpoint hook and
-code-requirement validation remain open.
+(`privacy::TccBackupStatus`). Restore-from-snapshot and a WAL checkpoint hook
+remain open.
+
+### Code-requirement identity (2026-12-06)
+
+`access.csreq` is how `tccd` pins a grant to the code it approved. `load_db`
+now reads `hex(csreq)` and `TccGrant` carries `code_requirement:
+Option<Vec<u8>>`; `TccGrant::pinned()` is true only for a non-empty blob. A row
+with no `csreq` matches any binary or bundle with that identifier, which is why
+Settings records one for every real grant.
+
+`privacy::code_requirement_state(service, client)` compares the stored blob
+with the client's current signature:
+
+1. Decode the stored blob with `csreq -r <blob> -t` (requirement text).
+2. Resolve the client (bundle id via LaunchServices, or the stored path) and
+   read `codesign -d -r-` (`designated => …`).
+3. Normalize whitespace and compare → `match` / `stale` / `unpinned` /
+   `unknown`.
+
+`codesign` prints an implicit/ad-hoc requirement as `# designated => …`; the
+old parser required the bare prefix, so `csreq_blob` silently returned `None`
+for those clients and stored a NULL requirement. Both prefixes are accepted
+now, and an ad-hoc probe stores a 104-byte blob instead of NULL.
+
+Host: 83 of 86 system grants are pinned; the three unpinned rows are
+`kTCCServiceDeveloperTool|com.apple.Terminal`,
+`kTCCServiceSystemPolicyAllFiles|/usr/local/bin/hider` and
+`kTCCServiceScreenCapture|…/capture_window`. Live checks: Xcode and the
+Microsoft AutoUpdate helper decode to the same requirement as their signatures
+(`match`). A probe path was granted, re-signed ad-hoc, and reported `stale`
+(its `cdhash` requirement changed); removing and re-granting the re-signed
+binary stored a fresh blob and reported `match`. Probe row and file were
+removed, restoring the 86-row baseline.
+
+`ss2 get privacy` prints `tcc-csreq` (pinned count), `tcc-csreq-missing`
+(unpinned count) and `tcc-csreq:<service>:<client>` for one row. Batch
+verification of every row, the Settings↔`tccd` prompt after a re-sign, and a
+policy for unpinned rows remain open.
 
 ## Crate
 

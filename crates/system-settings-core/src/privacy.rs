@@ -398,6 +398,10 @@ pub struct TccGrant {
     pub auth_value: i64,
     pub last_modified: i64,
     pub scope: String,
+    /// Stored `access.csreq`: the code requirement `tccd` pins to this grant.
+    /// `None` means the row is unpinned and matches any binary with the same
+    /// identifier. `Some` is the raw requirement blob Settings wrote.
+    pub code_requirement: Option<Vec<u8>>,
 }
 
 /// TCC `access.auth_value`.
@@ -433,6 +437,128 @@ impl TccGrant {
     pub fn key(&self) -> String {
         format!("grant:{}:{}", self.service, self.client)
     }
+
+    /// `true` when the row carries a stored code requirement.
+    pub fn pinned(&self) -> bool {
+        self.code_requirement
+            .as_ref()
+            .is_some_and(|blob| !blob.is_empty())
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CodeRequirementState {
+    /// Stored blob decodes to the client's current designated requirement.
+    Match,
+    /// The executable was re-signed after the grant; `tccd` no longer accepts it.
+    Stale,
+    /// Row exists but has no `csreq`, so any binary with that identifier matches.
+    Unpinned,
+    /// Row/client/requirement could not be resolved.
+    Unknown,
+}
+
+impl CodeRequirementState {
+    pub fn token(self) -> &'static str {
+        match self {
+            Self::Match => "match",
+            Self::Stale => "stale",
+            Self::Unpinned => "unpinned",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+/// Collapse whitespace so `codesign`'s printed requirement and the stored
+/// blob's `csreq -t` rendering compare equal.
+fn normalize_requirement(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn requirement_text_from_blob(bytes: &[u8]) -> Option<String> {
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!(
+        "ss2-csreq-read-{}-{}.bin",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|value| value.subsec_nanos())
+            .unwrap_or(0)
+    ));
+    fs::write(&path, bytes).ok()?;
+    let output = Command::new("/usr/bin/csreq")
+        .args(["-r", path.to_str()?, "-t"])
+        .output()
+        .ok();
+    let _ = fs::remove_file(&path);
+    let output = output?;
+    output
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+/// Compare the stored `csreq` for one grant with the client's current
+/// designated requirement.
+pub fn code_requirement_state(service: &str, client: &str) -> CodeRequirementState {
+    let (client, client_type) = resolve_client(client);
+    let path = db_for_service(service);
+    let Ok(service_sql) = sql_literal(service) else {
+        return CodeRequirementState::Unknown;
+    };
+    let Ok(client_sql) = sql_literal(&client) else {
+        return CodeRequirementState::Unknown;
+    };
+    let sql = format!(
+        "SELECT hex(csreq) FROM access WHERE service='{service_sql}' AND client='{client_sql}' \
+         AND client_type={client_type};"
+    );
+    let text = if path.starts_with("/Library/") {
+        sqlite_privileged(&path, &sql)
+    } else {
+        sqlite(&path, &sql)
+    };
+    let Ok(text) = text else {
+        return CodeRequirementState::Unknown;
+    };
+    let Some(hex) = text.lines().next() else {
+        return CodeRequirementState::Unknown;
+    };
+    if hex.is_empty() {
+        return CodeRequirementState::Unpinned;
+    }
+    let Some(stored) = decode_hex(hex) else {
+        return CodeRequirementState::Unknown;
+    };
+    let Some(current) = codesign_requirement(
+        &if client.starts_with('/') {
+            PathBuf::from(&client)
+        } else {
+            match bundle_path(&client) {
+                Some(path) => path,
+                None => return CodeRequirementState::Unknown,
+            }
+        },
+    ) else {
+        return CodeRequirementState::Unknown;
+    };
+    match requirement_text_from_blob(&stored) {
+        Some(stored) if normalize_requirement(&stored) == normalize_requirement(&current) => {
+            CodeRequirementState::Match
+        }
+        Some(_) => CodeRequirementState::Stale,
+        None => CodeRequirementState::Unknown,
+    }
+}
+
+fn decode_hex(hex: &str) -> Option<Vec<u8>> {
+    if hex.len() % 2 != 0 {
+        return None;
+    }
+    (0..hex.len())
+        .step_by(2)
+        .map(|index| u8::from_str_radix(&hex[index..index + 2], 16).ok())
+        .collect()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1648,13 +1774,14 @@ fn writable(path: &Path) -> bool {
 fn parse_grants(text: &str, scope: &str) -> Vec<TccGrant> {
     let mut grants = Vec::new();
     for line in text.lines() {
-        let mut parts = line.splitn(5, '|');
-        let (Some(service), Some(client), Some(kind), Some(auth), Some(modified)) = (
+        let mut parts = line.splitn(6, '|');
+        let (Some(service), Some(client), Some(kind), Some(auth), Some(modified), csreq) = (
             parts.next(),
             parts.next(),
             parts.next(),
             parts.next(),
             parts.next(),
+            parts.next().unwrap_or(""),
         ) else {
             continue;
         };
@@ -1665,6 +1792,7 @@ fn parse_grants(text: &str, scope: &str) -> Vec<TccGrant> {
             auth_value: auth.parse().unwrap_or(0),
             last_modified: modified.parse().unwrap_or(0),
             scope: scope.to_owned(),
+            code_requirement: decode_hex(csreq).filter(|blob| !blob.is_empty()),
         });
     }
     grants
@@ -1673,7 +1801,7 @@ fn parse_grants(text: &str, scope: &str) -> Vec<TccGrant> {
 fn load_db(path: &Path, scope: &str) -> Vec<TccGrant> {
     sqlite(
         path,
-        "SELECT service, client, client_type, auth_value, last_modified FROM access;",
+        "SELECT service, client, client_type, auth_value, last_modified, hex(csreq) FROM access;",
     )
     .ok()
     .map(|text| parse_grants(&text, scope))
@@ -2176,9 +2304,11 @@ fn codesign_requirement(path: &Path) -> Option<String> {
         String::from_utf8_lossy(&output.stderr),
         String::from_utf8_lossy(&output.stdout)
     );
-    text.lines()
-        .find_map(|line| line.strip_prefix("designated => "))
-        .map(str::to_owned)
+    text.lines().find_map(|line| {
+        // Ad-hoc / implicit requirements print as `# designated => …`.
+        let line = line.strip_prefix("# ").unwrap_or(line);
+        line.strip_prefix("designated => ").map(str::to_owned)
+    })
 }
 
 fn csreq_blob(client: &str) -> Option<Vec<u8>> {
@@ -2738,7 +2868,31 @@ mod tests {
             auth_value,
             last_modified: 0,
             scope: "user".into(),
+            code_requirement: None,
         }
+    }
+
+    #[test]
+    fn grants_parse_stored_code_requirements() {
+        let grants = super::parse_grants(
+            "kTCCServiceAccessibility|com.example.app|0|2|1700000000|FADE0C00\n\
+             kTCCServiceCamera|com.example.other|0|0|1700000001|\n",
+            "system",
+        );
+        assert_eq!(grants.len(), 2);
+        assert!(grants[0].pinned());
+        assert_eq!(
+            grants[0].code_requirement.as_deref(),
+            Some(&[0xFA, 0xDE, 0x0C, 0x00][..])
+        );
+        assert!(!grants[1].pinned());
+
+        assert_eq!(
+            super::normalize_requirement("identifier \"a\"   and\n anchor apple"),
+            "identifier \"a\" and anchor apple"
+        );
+        assert_eq!(super::decode_hex("FADE"), Some(vec![0xFA, 0xDE]));
+        assert_eq!(super::decode_hex("FAE"), None);
     }
 
     #[test]

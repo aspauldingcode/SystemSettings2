@@ -66,6 +66,18 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Status | snapshot verified; restore-from-snapshot, explicit WAL checkpoint and code-requirement identity remain open |
 | Regression fixed | catalog test sliced `src/main.rs` on a raw byte offset and panicked inside `—`; clamped to a UTF-8 boundary, which exposed `library-name` as a `Kind::Fixed` row for a `Set` key — now `Kind::Text` |
 
+### RE finding — TCC code-requirement identity (PS-38)
+
+| Field | Value |
+| --- | --- |
+| Store | `access.csreq` (read with `hex(csreq)`) |
+| Model | `TccGrant.code_requirement` + `pinned()`; `code_requirement_state(service, client)` → `match`/`stale`/`unpinned`/`unknown` |
+| Compare | Decode blob with `csreq -r <blob> -t`, resolve client, read `codesign -d -r-`, normalize whitespace |
+| Bug fixed | `codesign` prints implicit/ad-hoc requirements as `# designated => …`; the bare-prefix parser returned `None`, so `csreq_blob` stored NULL. Both prefixes are accepted |
+| Host | 83/86 system grants pinned; Xcode + Microsoft AutoUpdate helper `match`; re-signed probe `stale`; fresh grant of the re-signed binary stores 104 bytes and `match`es |
+| Public | `ss2 get privacy tcc-csreq`, `tcc-csreq-missing`, `tcc-csreq:<service>:<client>` |
+| Status | identity read + single-row comparison verified; batch verification, Settings↔tccd prompt after re-sign, unpinned-row policy open |
+
 ## Replacement readiness snapshot
 
 | Layer | State |
