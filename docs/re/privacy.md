@@ -117,9 +117,20 @@ binary stored a fresh blob and reported `match`. Probe row and file were
 removed, restoring the 86-row baseline.
 
 `ss2 get privacy` prints `tcc-csreq` (pinned count), `tcc-csreq-missing`
-(unpinned count) and `tcc-csreq:<service>:<client>` for one row. Batch
-verification of every row, the Settings↔`tccd` prompt after a re-sign, and a
-policy for unpinned rows remain open.
+(unpinned count) and `tcc-csreq:<service>:<client>` for one row.
+`privacy::code_requirement_report()` verifies every user and system grant in
+one pass and returns `CodeRequirementReport { matched, stale, unpinned,
+unknown, rows }`; `ss2 get privacy tcc-csreq-report` prints the four counts
+plus one `tcc-csreq-stale:<service>:<client>` or
+`tcc-csreq-unknown:<service>:<client>` line per exceptional row. The report is
+opt-in — `ss2 get privacy` does not run it — because it executes `csreq` and
+`codesign` for every grant. Live host: 86 grants → 40 match, 2 stale
+(`org.prismlauncher.PrismLauncher` Full Disk Access and
+`dev.shoji.ShojiCaptureWindow` Screen Recording were re-signed after approval),
+3 unpinned and 41 unknown. Most unknowns are clients that no longer exist
+(uninstalled apps, removed `/nix/store` binaries); `unknown` is the honest
+answer when the client path cannot be resolved. The Settings↔`tccd` prompt
+after a re-sign, and a policy for unpinned rows, remain open.
 
 ### Managed / restricted environment (2026-12-06)
 

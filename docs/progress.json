@@ -4886,13 +4886,15 @@
           "label": "TCC code-requirement identity",
           "kind": "write",
           "state": "partial",
-          "notes": "Host: 83/86 system grants pinned; Xcode and the Microsoft helper match; a re-signed probe reported stale; re-granting stored a fresh blob and matched. Batch verification, the Settings/tccd prompt after a re-sign, and a policy for unpinned rows remain open.",
+          "notes": "Host: 86 grants; 40 match, 2 stale (org.prismlauncher.PrismLauncher Full Disk Access, dev.shoji.ShojiCaptureWindow Screen Recording), 3 unpinned, 41 unknown (mostly uninstalled clients or removed /nix/store paths). code_requirement_report() verifies both databases in one pass and prints each exceptional row; the report is opt-in because it runs csreq and codesign per grant. The Settings/tccd prompt after a re-sign and a policy for unpinned rows remain open.",
           "store": "access.csreq blob decoded with csreq -r <blob> -t, compared to codesign -d -r- (whitespace-normalized); ad-hoc # designated => accepted",
           "sources": [
             "crate:code_requirement_state",
             "crate:csreq_blob",
             "store:TCC.db access.csreq",
-            "cli:ss2 get privacy tcc-csreq"
+            "cli:ss2 get privacy tcc-csreq",
+            "crate:code_requirement_report",
+            "cli:ss2 get privacy tcc-csreq-report"
           ]
         },
         {
@@ -8029,7 +8031,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "Every write runs `PRAGMA user_version` and `PRAGMA table_info(access)` first and is refused if `service`, `client`, `client_type` or `auth_value` is missing. Snapshots now go through SQLite's online backup API (`.timeout` + `.backup`) instead of `fs::copy`, must pass `PRAGMA integrity_check`, and a failed snapshot aborts the write. The WAL unit test holds a live writer open; a live grant/remove round-trip produced pre-write and pre-removal snapshots with `integrity_check = ok`, and `HOME=/dev/null` refused the write. `ss2 get privacy tcc-backup[-integrity|-journal-mode]` reports the newest snapshot (host: `journal_mode = delete`). Code-requirement identity is now read: `TccGrant.code_requirement` carries `access.csreq`, and `code_requirement_state` decodes it with `csreq -t` and compares it to `codesign -d -r-` (`match`/`stale`/`unpinned`/`unknown`); ad-hoc `# designated =>` requirements are parsed, so those clients are no longer stored with a NULL blob. Host: 83/86 grants pinned, Xcode/helper `match`, a re-signed probe `stale`, and a fresh grant of it stored a blob and `match`ed. `tcc-csreq`, `tcc-csreq-missing` and `tcc-csreq:<service>:<client>` expose it. `restore_backup` / `ss2 set privacy tcc-restore <path>` restores only ss2 snapshots (canonical path check), requires a matching `user_version`, snapshots the live database first, runs `.restore` under `sudo -n`, then `quick_check` and a `tccd` reload; a live 86-row pre-grant snapshot restored a 87-row grant back to 86 with Xcode's grants intact. An explicit WAL checkpoint, batch csreq verification/prompt parity, a policy for unpinned rows, limited-state parity and cache invalidation remain open."
+      "detail": "Every write runs `PRAGMA user_version` and `PRAGMA table_info(access)` first and is refused if `service`, `client`, `client_type` or `auth_value` is missing. Snapshots now go through SQLite's online backup API (`.timeout` + `.backup`) instead of `fs::copy`, must pass `PRAGMA integrity_check`, and a failed snapshot aborts the write. The WAL unit test holds a live writer open; a live grant/remove round-trip produced pre-write and pre-removal snapshots with `integrity_check = ok`, and `HOME=/dev/null` refused the write. `ss2 get privacy tcc-backup[-integrity|-journal-mode]` reports the newest snapshot (host: `journal_mode = delete`). Code-requirement identity is now read: `TccGrant.code_requirement` carries `access.csreq`, and `code_requirement_state` decodes it with `csreq -t` and compares it to `codesign -d -r-` (`match`/`stale`/`unpinned`/`unknown`); ad-hoc `# designated =>` requirements are parsed, so those clients are no longer stored with a NULL blob. Host: 83/86 grants pinned, Xcode/helper `match`, a re-signed probe `stale`, and a fresh grant of it stored a blob and `match`ed. `tcc-csreq`, `tcc-csreq-missing` and `tcc-csreq:<service>:<client>` expose it. Batch verification is now explicit: `code_requirement_report()` / `ss2 get privacy tcc-csreq-report` checks every user and system grant in one pass and prints `tcc-csreq-match`, `tcc-csreq-stale`, `tcc-csreq-unpinned`, `tcc-csreq-unknown` plus each stale/unknown row. Live: 86 grants → 40 match, 2 stale (`org.prismlauncher.PrismLauncher` Full Disk Access, `dev.shoji.ShojiCaptureWindow` Screen Recording), 3 unpinned and 41 unknown (mostly uninstalled clients and vanished `/nix/store` paths). `restore_backup` / `ss2 set privacy tcc-restore <path>` restores only ss2 snapshots (canonical path check), requires a matching `user_version`, snapshots the live database first, runs `.restore` under `sudo -n`, then `quick_check` and a `tccd` reload; a live 86-row pre-grant snapshot restored a 87-row grant back to 86 with Xcode's grants intact. An explicit WAL checkpoint, prompt parity, a policy for unpinned rows, limited-state parity and cache invalidation remain open."
     },
     {
       "id": "PS-39",

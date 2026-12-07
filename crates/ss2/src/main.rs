@@ -1406,6 +1406,50 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 key,
                 all_grants.iter().filter(|grant| !grant.pinned()).count(),
             );
+            let wants_csreq_report = key.is_some_and(|want| {
+                matches!(
+                    want,
+                    "tcc-csreq-report"
+                        | "tcc-csreq-match"
+                        | "tcc-csreq-stale"
+                        | "tcc-csreq-unpinned"
+                        | "tcc-csreq-unknown"
+                )
+            });
+            if wants_csreq_report {
+                let report = privacy::code_requirement_report();
+                let detail = key == Some("tcc-csreq-report");
+                if detail {
+                    print_one("tcc-csreq-report", None, report.total());
+                    print_one("tcc-csreq-match", None, report.matched);
+                    print_one("tcc-csreq-stale", None, report.stale);
+                    print_one("tcc-csreq-unpinned", None, report.unpinned);
+                    print_one("tcc-csreq-unknown", None, report.unknown);
+                } else {
+                    print_one("tcc-csreq-report", key, report.total());
+                    print_one("tcc-csreq-match", key, report.matched);
+                    print_one("tcc-csreq-stale", key, report.stale);
+                    print_one("tcc-csreq-unpinned", key, report.unpinned);
+                    print_one("tcc-csreq-unknown", key, report.unknown);
+                }
+                if detail {
+                    for row in report.rows.iter().filter(|row| {
+                        matches!(
+                            row.state,
+                            privacy::CodeRequirementState::Stale
+                                | privacy::CodeRequirementState::Unknown
+                        )
+                    }) {
+                        println!(
+                            "tcc-csreq-{}:{}:{}={}",
+                            row.state.token(),
+                            row.service,
+                            row.client,
+                            row.state.token()
+                        );
+                    }
+                }
+            }
             if let Some(rest) = key.and_then(|value| value.strip_prefix("tcc-csreq:")) {
                 let (service, client) = rest.split_once(':').unwrap_or((rest, ""));
                 print_one(

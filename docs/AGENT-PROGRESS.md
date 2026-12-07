@@ -75,8 +75,11 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Compare | Decode blob with `csreq -r <blob> -t`, resolve client, read `codesign -d -r-`, normalize whitespace |
 | Bug fixed | `codesign` prints implicit/ad-hoc requirements as `# designated => …`; the bare-prefix parser returned `None`, so `csreq_blob` stored NULL. Both prefixes are accepted |
 | Host | 83/86 system grants pinned; Xcode + Microsoft AutoUpdate helper `match`; re-signed probe `stale`; fresh grant of the re-signed binary stores 104 bytes and `match`es |
-| Public | `ss2 get privacy tcc-csreq`, `tcc-csreq-missing`, `tcc-csreq:<service>:<client>` |
-| Status | identity read + single-row comparison verified; batch verification, Settings↔tccd prompt after re-sign, unpinned-row policy open |
+| Public | `ss2 get privacy tcc-csreq`, `tcc-csreq-missing`, `tcc-csreq:<service>:<client>`, `tcc-csreq-report` / `-match` / `-stale` / `-unpinned` / `-unknown` |
+| Batch | `privacy::code_requirement_report()` walks both DBs once; report carries per-grant rows and prints each stale/unknown row. Live 86: 40 match, 2 stale, 3 unpinned, 41 unknown |
+| Stale live | `org.prismlauncher.PrismLauncher` (Full Disk Access), `dev.shoji.ShojiCaptureWindow` (Screen Recording) — both re-signed after approval |
+| Unknown live | Mostly uninstalled apps and removed `/nix/store` clients; path/bundle resolution fails, so `unknown` is reported rather than guessed |
+| Status | identity read, single-row and batch verification verified; Settings↔tccd prompt after re-sign and unpinned-row policy open |
 
 ### RE finding — TCC snapshot restore (PS-38)
 
@@ -86,7 +89,7 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Guards | Canonical path must be inside the ss2 backup dir; snapshot `integrity_check=ok`; snapshot `user_version` == live; safety snapshot first; `.restore` under `sudo -n`; `quick_check` after; `killall tccd` |
 | Live proof | clean 86-row snapshot → grant `/tmp/SS2RestoreProbe` (87) → restore pre-grant snapshot → 86, zero `/tmp/SS2*` rows, `quick_check=ok`, Xcode grants intact |
 | Trap | Every snapshot is the **pre-write** state, so the newest snapshot undoes the last write and can resurrect a row a later write removed. Restore the snapshot created by the grant, not an older/newer one |
-| Status | verified; explicit WAL checkpoint + batch csreq verification open |
+| Status | verified; explicit WAL checkpoint open |
 
 ### RE finding — managed / restricted environment (PS-39)
 

@@ -469,6 +469,74 @@ impl CodeRequirementState {
     }
 }
 
+/// Aggregate result of verifying every stored TCC code requirement.
+///
+/// This is deliberately an explicit diagnostic (`ss2 get privacy tcc-csreq-report`)
+/// rather than part of `PrivacyStatus`: it runs `csreq` and `codesign` once per
+/// grant, so a normal read must not pay for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CodeRequirementRow {
+    pub service: String,
+    pub client: String,
+    pub state: CodeRequirementState,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CodeRequirementReport {
+    pub matched: usize,
+    pub stale: usize,
+    pub unpinned: usize,
+    pub unknown: usize,
+    /// Per-grant detail so a caller can name the stale clients.
+    pub rows: Vec<CodeRequirementRow>,
+}
+
+impl CodeRequirementReport {
+    pub fn total(&self) -> usize {
+        self.matched + self.stale + self.unpinned + self.unknown
+    }
+
+    fn record(&mut self, service: &str, client: &str, state: CodeRequirementState) {
+        match state {
+            CodeRequirementState::Match => self.matched += 1,
+            CodeRequirementState::Stale => self.stale += 1,
+            CodeRequirementState::Unpinned => self.unpinned += 1,
+            CodeRequirementState::Unknown => self.unknown += 1,
+        }
+        self.rows.push(CodeRequirementRow {
+            service: service.to_owned(),
+            client: client.to_owned(),
+            state,
+        });
+    }
+}
+
+/// Verify every grant in the user and system TCC databases.
+///
+/// The databases are read with the same `load_db` path `get()` uses, so a
+/// missing user database contributes no rows instead of failing the report.
+pub fn code_requirement_report() -> CodeRequirementReport {
+    let mut report = CodeRequirementReport::default();
+    let user_path = std::env::var_os("HOME")
+        .map(|home| PathBuf::from(home).join(USER_TCC))
+        .unwrap_or_default();
+    for grant in load_db(&user_path, "user")
+        .into_iter()
+        .chain(load_db(Path::new(SYSTEM_TCC), "system"))
+    {
+        let state = code_requirement_state_for_grant(&grant);
+        report.record(&grant.service, &grant.client, state);
+    }
+    report
+}
+
+fn code_requirement_state_for_grant(grant: &TccGrant) -> CodeRequirementState {
+    match grant.code_requirement.as_deref() {
+        None | Some([]) => CodeRequirementState::Unpinned,
+        Some(stored) => requirement_state(&grant.client, stored),
+    }
+}
+
 /// Collapse whitespace so `codesign`'s printed requirement and the stored
 /// blob's `csreq -t` rendering compare equal.
 fn normalize_requirement(text: &str) -> String {
@@ -530,19 +598,28 @@ pub fn code_requirement_state(service: &str, client: &str) -> CodeRequirementSta
     let Some(stored) = decode_hex(hex) else {
         return CodeRequirementState::Unknown;
     };
-    let Some(current) = codesign_requirement(
-        &if client.starts_with('/') {
-            PathBuf::from(&client)
-        } else {
-            match bundle_path(&client) {
-                Some(path) => path,
-                None => return CodeRequirementState::Unknown,
-            }
-        },
-    ) else {
+    requirement_state(&client, &stored)
+}
+
+/// Compare one stored requirement blob with the current signature of
+/// `client` (a bundle id or an absolute path).
+fn requirement_state(client: &str, stored: &[u8]) -> CodeRequirementState {
+    if stored.is_empty() {
+        return CodeRequirementState::Unpinned;
+    }
+    let (client, _) = resolve_client(client);
+    let path = if client.starts_with('/') {
+        PathBuf::from(&client)
+    } else {
+        match bundle_path(&client) {
+            Some(path) => path,
+            None => return CodeRequirementState::Unknown,
+        }
+    };
+    let Some(current) = codesign_requirement(&path) else {
         return CodeRequirementState::Unknown;
     };
-    match requirement_text_from_blob(&stored) {
+    match requirement_text_from_blob(stored) {
         Some(stored) if normalize_requirement(&stored) == normalize_requirement(&current) => {
             CodeRequirementState::Match
         }
@@ -3409,6 +3486,28 @@ mod tests {
         );
         assert_eq!(super::decode_hex("FADE"), Some(vec![0xFA, 0xDE]));
         assert_eq!(super::decode_hex("FAE"), None);
+    }
+
+    #[test]
+    fn code_requirement_report_counts_every_state() {
+        let mut report = super::CodeRequirementReport::default();
+        for (index, state) in [
+            super::CodeRequirementState::Match,
+            super::CodeRequirementState::Match,
+            super::CodeRequirementState::Stale,
+            super::CodeRequirementState::Unpinned,
+            super::CodeRequirementState::Unknown,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            report.record("kTCCServiceCamera", &format!("com.example.{index}"), state);
+        }
+        assert_eq!(report.total(), 5);
+        assert_eq!(report.matched, 2);
+        assert_eq!(report.stale, 1);
+        assert_eq!(report.unpinned, 1);
+        assert_eq!(report.unknown, 1);
     }
 
     #[test]

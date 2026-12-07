@@ -20,8 +20,13 @@ re-signed probe `stale`, regrant `match`. Restore is implemented too:
 snapshots, requires a matching `user_version`, snapshots the live database
 first, runs `.restore` under `sudo -n`, then `quick_check` and a `tccd` reload;
 a live 86-row pre-grant snapshot took a 87-row probe grant back to 86 with
-Xcode's grants intact. An explicit WAL checkpoint and batch csreq verification
-remain open. Current slice now also covers PS-39: `privacy::ManagedStatus`
+Xcode's grants intact. Batch verification is explicit:
+`privacy::code_requirement_report()` / `ss2 get privacy tcc-csreq-report`
+walks every user and system grant once and reports match/stale/unpinned/
+unknown plus each exceptional row. Live 86: 40 match, 2 stale
+(`org.prismlauncher.PrismLauncher`, `dev.shoji.ShojiCaptureWindow`), 3
+unpinned, 41 unknown (mostly uninstalled clients). An explicit WAL checkpoint
+remains open. Current slice now also covers PS-39: `privacy::ManagedStatus`
 reads `CFPreferencesAppValueIsForced` (`com.apple.applicationaccess`),
 `CP_CaspianProfilesAreInstalled`, `CP_ManagedAccessibilityBundleIDs`,
 `profiles status -type enrollment`, SIP and admin membership; `ss2 get privacy`

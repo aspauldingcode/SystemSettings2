@@ -373,11 +373,13 @@
         "crate:code_requirement_state",
         "crate:csreq_blob",
         "store:TCC.db access.csreq",
-        "cli:ss2 get privacy tcc-csreq"
+        "cli:ss2 get privacy tcc-csreq",
+        "crate:code_requirement_report",
+        "cli:ss2 get privacy tcc-csreq-report"
       ],
       "store": "access.csreq blob decoded with csreq -r <blob> -t, compared to codesign -d -r- (whitespace-normalized); ad-hoc # designated => accepted",
       "state": "partial",
-      "notes": "Host: 83/86 system grants pinned; Xcode and the Microsoft helper match; a re-signed probe reported stale; re-granting stored a fresh blob and matched. Batch verification, the Settings/tccd prompt after a re-sign, and a policy for unpinned rows remain open."
+      "notes": "Host: 86 grants; 40 match, 2 stale (org.prismlauncher.PrismLauncher Full Disk Access, dev.shoji.ShojiCaptureWindow Screen Recording), 3 unpinned, 41 unknown (mostly uninstalled clients or removed /nix/store paths). code_requirement_report() verifies both databases in one pass and prints each exceptional row; the report is opt-in because it runs csreq and codesign per grant. The Settings/tccd prompt after a re-sign and a policy for unpinned rows remain open."
     },
     {
       "id": "managed-restrictions",

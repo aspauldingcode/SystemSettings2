@@ -1670,6 +1670,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "privacy",
         "tcc",
+        "tcc-csreq-report",
+        "Verify every stored TCC code requirement (explicit diagnostic)",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "tcc",
         "tcc-restore",
         "Restore a TCC snapshot (absolute path)",
         Access::Set,
