@@ -278,7 +278,7 @@ dump.
 | Label | Token | Store |
 | --- | --- | --- |
 | Firewall | `firewall` `on`/`off` | `/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate` (sudo) |
-| FileVault | `filevault`, `filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`, `filevault-deferred-user`, `filevault-encryption-progress` | `fdesetup status -verbose` + `supportsauthrestart` **GET** (enable is a privileged disk op) |
+| FileVault | `filevault`, `filevault-state`, `filevault-authenticated-restart`, `filevault-deferred`, `filevault-deferred-user`, `filevault-encryption-progress`, `filevault-users`, `filevault-user:<name>` | `fdesetup status -verbose` + `supportsauthrestart` + root `fdesetup list` **GET** (enable is a privileged disk op) |
 | Lockdown Mode | `lockdown-mode` `on`/`off`, `lockdown-enabled-in-account`, `lockdown-threat-notification-date`, `lockdown-exemptions`, `lockdown-exemptions-error` | `com.apple.LockdownMode` `Enabled` plus `LockdownModeManager.shared` (read) |
 | Sensitive Content Warning | `sensitive-content` `on`/`off` (read) | Screen Time Communication Safety; row model from `CommunicationSafetySettingsUI` |
 
@@ -376,6 +376,19 @@ filevault-encryption-progress=none`. `fdesetup list` (recovery users) requires
 root and is **not** invoked by product code; with `sudo -n` it listed three
 enabled users, which confirms the data exists but keeps the crate free of
 privilege escalation for reads.
+
+### FileVault users (2026-12-07)
+
+`fdesetup list` is root-only and prints `name,uuid` for every FileVault-enabled
+user. `privacy::filevault_users()` calls it through `privileged::output`
+(`sudo -n`), so no shell or AppleScript is involved, and
+`parse_filevault_users` ignores blank/malformed lines instead of inventing a
+row. `ss2 get privacy` prints `filevault-users=<n>` and one
+`filevault-user:<name>=<uuid>` per user; Slint shows the count with every
+name and GUID. A declined passwordless sudo yields `None` (`unknown` in `ss2`),
+not an empty list. Live host: three users (`alex`, `admin`, `8amps`).
+Recovery-key/recovery-user mutation remains a separate privileged operation.
+
 
 ## Still open
 

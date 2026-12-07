@@ -651,6 +651,9 @@ pub struct PrivacyStatus {
     /// Parsed `fdesetup status -verbose` detail; `None` when fdesetup is
     /// unavailable.
     pub filevault_detail: Option<FileVaultStatus>,
+    /// FileVault-enabled users from root-only `fdesetup list`; `None` when
+    /// passwordless sudo is unavailable.
+    pub filevault_users: Option<Vec<FileVaultUser>>,
     pub lockdown_mode: bool,
     /// Live `LockdownModeManager` state (account, threat date, exemptions).
     pub lockdown_detail: Option<LockdownStatus>,
@@ -2391,6 +2394,51 @@ impl FileVaultStatus {
     }
 }
 
+/// One FileVault-enabled user from `fdesetup list`.
+///
+/// The command is root-only and prints `name,uuid` per line. Settings shows
+/// the same users in the FileVault detail sheet; the crate keeps the name and
+/// GUID so the client can render both without parsing shell text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileVaultUser {
+    pub name: String,
+    pub uuid: String,
+}
+
+impl FileVaultUser {
+    pub fn key(&self) -> String {
+        format!("filevault-user:{}", self.name)
+    }
+}
+
+/// FileVault-enabled users (`sudo -n fdesetup list`).
+///
+/// `None` when passwordless sudo is unavailable, so the client can say the
+/// list is unreadable instead of claiming FileVault has no users.
+pub fn filevault_users() -> Option<Vec<FileVaultUser>> {
+    let text = crate::privileged::output("/usr/bin/fdesetup", &["list"]).ok()?;
+    Some(parse_filevault_users(&text))
+}
+
+fn parse_filevault_users(text: &str) -> Vec<FileVaultUser> {
+    text.lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .filter_map(|line| {
+            let (name, uuid) = line.split_once(',')?;
+            let name = name.trim();
+            let uuid = uuid.trim();
+            if name.is_empty() || uuid.is_empty() {
+                return None;
+            }
+            Some(FileVaultUser {
+                name: name.to_owned(),
+                uuid: uuid.to_owned(),
+            })
+        })
+        .collect()
+}
+
 fn lockdown_on() -> bool {
     prefs::get_bool_app("com.apple.LockdownMode", "Enabled")
         .ok()
@@ -2407,6 +2455,7 @@ pub fn get() -> Result<PrivacyStatus> {
     let user_grants = load_db(&user_tcc_path()?, "user");
     let system_grants = load_db(Path::new(SYSTEM_TCC), "system");
     let filevault_detail = FileVaultStatus::read();
+    let filevault_users = filevault_users();
     let lockdown_detail = LockdownStatus::read();
     let diagnostics = DiagnosticsStatus::read();
     let gatekeeper_detail = GatekeeperStatus::read();
@@ -2425,6 +2474,7 @@ pub fn get() -> Result<PrivacyStatus> {
         firewall: firewall_on(),
         filevault: filevault_detail.as_ref().is_some_and(|value| value.on),
         filevault_detail,
+        filevault_users,
         lockdown_mode: lockdown_detail
             .as_ref()
             .map(|value| value.enabled)
@@ -3344,6 +3394,22 @@ mod tests {
     }
 
     #[test]
+    fn filevault_users_parse_name_and_guid() {
+        let users = super::parse_filevault_users(
+            "alex,A1AF2655-781B-452E-9C6E-28B2A064DA4D\n\
+             admin,6758F0D9-53FE-4E8F-85E7-746B89926479\n\
+             \n\
+             malformed-line\n\
+             ,missing-name\n",
+        );
+        assert_eq!(users.len(), 2);
+        assert_eq!(users[0].name, "alex");
+        assert_eq!(users[0].uuid, "A1AF2655-781B-452E-9C6E-28B2A064DA4D");
+        assert_eq!(users[1].key(), "filevault-user:admin");
+        assert!(super::parse_filevault_users("no profiles\n").is_empty());
+    }
+
+    #[test]
     fn diagnostics_model_text_is_parsed() {
         let status = DiagnosticsStatus::from_text(
             "auto-submit=on\nthird-party=off\nlocked=off\n",
@@ -3659,6 +3725,7 @@ mod tests {
             firewall: false,
             filevault: false,
             filevault_detail: None,
+            filevault_users: None,
             lockdown_mode: false,
             lockdown_detail: None,
             personalized_ads: None,

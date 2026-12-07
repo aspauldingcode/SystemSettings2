@@ -2062,6 +2062,14 @@ const ITEMS: &[CatalogItem] = &[
     item(
         "privacy",
         "Security",
+        "filevault-users",
+        "FileVault-enabled users",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Security",
         "lockdown-mode",
         "Lockdown Mode",
         Access::Set,

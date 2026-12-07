@@ -130,6 +130,17 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Live host | `secure-token=on` for the effective user; `root` is DISABLED (not the pane's subject) |
 | Write wall | Secure Token enable/disable is ADM/bootstrap-token gated (`kADMSecureToken*Keys`, `setSecureTokenAuthorizationEnabled:`); an entitled ADM helper is required |
 
+### RE finding — FileVault-enabled users (PS-31)
+
+| Field | Value |
+| --- | --- |
+| Store | `sudo -n /usr/bin/fdesetup list` → `name,uuid` per line (root-only) |
+| Crate | `privacy::filevault_users()` through `privileged::output`; `parse_filevault_users` drops blank/malformed lines |
+| Public | `filevault-users=<n>`, `filevault-user:<name>=<uuid>`; Slint FileVault users row shows count + names/GUIDs |
+| Live host | 3 users (`alex`, `admin`, `8amps`) with stable GUIDs |
+| Trap | `None` (printed `unknown`) means sudo was declined, not that FileVault has no users; never report zero on a read failure |
+| Wall | Recovery-key/recovery-user mutation and enable/disable remain privileged disk operations |
+
 ## Replacement readiness snapshot
 
 | Layer | State |

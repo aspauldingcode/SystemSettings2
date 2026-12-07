@@ -62,7 +62,7 @@ Slint hint when the switch is managed. A crate plist write is immediately
 observed by `CRIsAutoSubmitEnabled` (proven off then restored on), so
 `CRSetIsAutoSubmitEnabled` is not needed and is not exported on this OS. Share
 iCloud Analytics stays account-scoped. Earlier slices: Lockdown Mode live state
-(PS-32); Sensitive Content Warning row (PS-29); FileVault state detail (PS-31);
+(PS-32); Sensitive Content Warning row (PS-29); FileVault state + root `fdesetup list` users (PS-31);
 Apple Advertising visibility (PS-28); Firewall global + Options round-trips
 (PS-36); Advanced auto-logout, pane-password and Secure Token reads (PS-35);
 TCC schema guard

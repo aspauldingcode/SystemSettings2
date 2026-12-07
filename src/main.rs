@@ -1781,6 +1781,33 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Fixed,
         &filevault_hint,
     ));
+    let filevault_users_hint = match status
+        .as_ref()
+        .and_then(|value| value.filevault_users.as_ref())
+    {
+        Some(users) if users.is_empty() => "No FileVault-enabled users reported".to_string(),
+        Some(users) => users
+            .iter()
+            .map(|user| format!("{} ({})", user.name, user.uuid))
+            .collect::<Vec<_>>()
+            .join(" · "),
+        None => "User list requires passwordless administrator access".to_string(),
+    };
+    let filevault_users_value = match status
+        .as_ref()
+        .and_then(|value| value.filevault_users.as_ref())
+    {
+        Some(users) => users.len().to_string(),
+        None => "—".to_string(),
+    };
+    fields.push(row(
+        "Security",
+        "FileVault users",
+        "filevault-users",
+        &filevault_users_value,
+        Kind::Fixed,
+        &filevault_users_hint,
+    ));
     let lockdown_hint = status
         .as_ref()
         .and_then(|value| value.lockdown_detail.as_ref())

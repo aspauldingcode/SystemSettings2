@@ -271,11 +271,13 @@
       "kind": "read",
       "sources": [
         "store:fdesetup",
-        "store:diskutil"
+        "store:diskutil",
+        "crate:filevault_users",
+        "tool:/usr/bin/fdesetup list"
       ],
       "store": "fdesetup status -verbose / supportsauthrestart",
       "state": "read",
-      "notes": "Parses transitional fdesetup states. Live host On. 2026-12-06 AX: FileVault_Toggle=1 + Recovery Key Show (never press Off). Enable path FileVaultManager.enable when Off \u2014 unprobed (FV-off forbidden). Crate GET-only."
+      "notes": "Parses transitional fdesetup states. Live host On. 2026-12-06 AX: FileVault_Toggle=1 + Recovery Key Show (never press Off). Enable path FileVaultManager.enable when Off \u2014 unprobed (FV-off forbidden). Crate GET-only. FileVault-enabled users are read from root-only fdesetup list through privileged::output (sudo -n): filevault-users=<n> plus filevault-user:<name>=<uuid>, with a Slint row. Live host: three users; a declined passwordless sudo reports unknown, not an empty list."
     },
     {
       "id": "advanced-auto-logout",

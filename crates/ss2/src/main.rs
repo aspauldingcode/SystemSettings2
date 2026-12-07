@@ -1856,6 +1856,15 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     filevault.progress.as_deref().unwrap_or("none"),
                 );
             }
+            match &status.filevault_users {
+                Some(users) => {
+                    print_one("filevault-users", key, users.len());
+                    for user in users {
+                        print_one(&user.key(), key, &user.uuid);
+                    }
+                }
+                None => print_one("filevault-users", key, "unknown"),
+            }
             print_one(
                 "lockdown-mode",
                 key,
