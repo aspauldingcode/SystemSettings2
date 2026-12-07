@@ -163,11 +163,12 @@
       "sources": [
         "ax:Library Name",
         "plist:shared-library-name",
-        "crate:sharing_pane::get/apply_field"
+        "frida:SharingPrefsExtension/AMPSSharingPrefs setSharedLibraryName:withReply:",
+        "crate:sharing_pane::get"
       ],
       "store": "com.apple.amp.mediasharingd shared-library-name",
-      "state": "partial",
-      "notes": "GET matches sheet TextField. SET via CFPreferences shipped; Settings refresh unproven."
+      "state": "read",
+      "notes": "On 26B131, native Done invoked setSharedLibraryName:withReply: and ss2 read the name. The former CLI SET changed the preference but not the field, even after a fresh Settings launch. Native restore recovered baseline with sharing Off. Crate and ss2 reject SET and Slint shows a read-only row."
     },
     {
       "id": "printer-sharing",

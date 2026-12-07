@@ -202,7 +202,9 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Sharing agent admission on 26B131: arm64e listener checks signed `com.apple.amp.library.sharing` before exporting the service. This does not establish a callable writer for `ss2`.
 - [x] Guest sharing: removed the plist-only SET. Crate points callers to native Settings, `ss2` rejects writes as report-only, and Slint shows a fixed row. GET remains supported.
 - [ ] Guest sharing write parity: no authorized route verified. Require proof both ways before restoring SET.
-- [ ] Next Sharing candidate: prove Library Name beyond plist readback, or inspect the Bluetooth receive/browse options when hardware is available.
+- [x] Library Name on 26B131: Done called `AMPSSharingPrefs setSharedLibraryName:withReply:` and updated crate GET. CLI plist SET did not change the live field even after a clean Settings relaunch. Original name and Off state restored; removed false-success SET across clients.
+- [ ] Library Name write parity: needs a supported service path that agrees with native Settings.
+- [ ] Next Sharing candidate: verify the photo sharing write path independently, or inspect Bluetooth receive/browse options when hardware is available.
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

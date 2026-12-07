@@ -4002,7 +4002,7 @@ const ITEMS: &[CatalogItem] = &[
         "status",
         "library-name",
         "Library Name",
-        Access::Set,
+        Access::Get,
         false,
     ),
     item(

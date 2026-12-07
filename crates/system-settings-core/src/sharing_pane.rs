@@ -99,15 +99,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             "change Share media with guests in System Settings > General > Sharing > Media Sharing",
         )),
         "media-sharing-photos" => set_media_flag(MEDIA_PHOTOS, parse_on_off(next)?),
-        "library-name" => {
-            let name = next.trim();
-            if name.is_empty() || name == "—" {
-                return Err(Error::Unsupported(
-                    "library-name must be a non-empty string",
-                ));
-            }
-            prefs::set_string_app(MEDIA_APP, MEDIA_LIBRARY_NAME, name)
-        }
+        "library-name" => Err(Error::Unsupported(
+            "change Library Name in System Settings > General > Sharing > Media Sharing",
+        )),
         "media-sharing-home" => Err(Error::Unsupported(
             "Home Sharing needs Apple Account authorization",
         )),
@@ -307,10 +301,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn guest_sharing_rejects_writes_without_touching_the_mirror() {
-        for value in ["on", "off"] {
+    fn media_sharing_mirrors_reject_writes() {
+        for (key, value) in [
+            ("media-sharing-guests", "on"),
+            ("media-sharing-guests", "off"),
+            ("library-name", "Probe Library"),
+        ] {
             assert!(matches!(
-                apply_field("media-sharing-guests", value),
+                apply_field(key, value),
                 Err(Error::Unsupported(_))
             ));
         }

@@ -39,7 +39,7 @@ Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactiva
 
 ## Media Sharing
 
-Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name = `shared-library-name`. Crate SET for photos and Library Name still writes CFPreferences; live parity is unproven for each. The guest setter was removed after the failed live check below.
+Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name reads `shared-library-name`. Photo sharing still has an unverified CFPreferences write. Guest and Library Name setters were removed after the failed live checks below.
 
 AMPSharing (Frida 2026-12-06, `SharingPrefsExtension.appex`): `AMPSPublicSharingPrefs` exposes `-setEnabled:withReply:` / `-enabled`. `AMPSSharingPrefs` exposes `-publicPrefs`, `-loadPublicSharingPrefs:`, and `-setSharedLibraryName:withReply:`. A synthetic facade `init` entered `setup`, which passed an `AMPLSharingClient` to `AMPSPublicSharingPrefs -initWithClient:` and returned `1`. This is evidence of object construction, not a Settings-driven setter trace.
 
@@ -62,9 +62,15 @@ Static handoff lead: the extension plist names `MediaSharingServiceExtension` as
 
 `launchctl print` for the current GUI session lists `com.apple.amp.library.sharing` under `com.apple.AMPLibraryAgent`. In the shipped arm64e agent, `-[AMPLibrarySharingServicesDelegate listener:shouldAcceptNewConnection:]` (`0x100297750`) calls an admission helper before configuring the exported interface and object. The helper (`0x100296c64`) sends `valueForEntitlement:` with the CFString `com.apple.amp.library.sharing` and requires an `NSNumber` with true `boolValue`; failure returns false before the interface is installed. The shipped Media Sharing extension carries this entitlement, and the library agent carries `com.apple.amp.mediasharingd.client`. This is a static admission finding, not a connection or write test for `ss2`. No alternative authorized writer or reply ABI has been verified; the plist write is not a substitute for the service.
 
-Guest sharing is read-only in the crate, `ss2`, and Slint. Direct crate writes return an error directing the caller to native Media Sharing settings; the CLI rejects the key as report-only. Photo sharing and Library Name still have their separate, unverified plist write paths.
+Guest sharing is read-only in the crate, `ss2`, and Slint. Direct crate writes return an error directing the caller to native Media Sharing settings; the CLI rejects the key as report-only.
 
 Regression check on 26B131: rebuilt `ss2` listed the row as `GET`, printed `media-sharing-guests=off`, and rejected both `on` and `off`. The live guest flag was unchanged before and after the rejected writes. Crate test and Slint build check passed.
+
+### Library Name commit (26B131, 2026-12-06)
+
+- With Media Sharing Off, setting the Library Name text by accessibility and invoking the field's `confirm` left the old preference intact. Clicking **Done** entered `-[AMPSSharingPrefs setSharedLibraryName:withReply:]` in the [observe-only trace](../../scripts/ss2-sharing-library-name-observe.js), updated `shared-library-name`, and returned the new name through `ss2 get sharing library-name`.
+- The former CLI SET wrote a second probe name to the preference. The reopened sheet still displayed the native probe name. A full System Settings quit and relaunch with a fresh extension also displayed the native probe name. This disproves UI parity for the plist-only write; it does not identify the authoritative service store. Native Done restored the original name and the three sharing flags remained Off.
+- Crate and `ss2` now reject writes; Slint shows the read-only name. A supported service write and the behavior while sharing is active remain unverified.
 
 ## Bluetooth Sharing
 
@@ -84,7 +90,7 @@ Master On ↔ `/Library/Preferences/SystemConfiguration/com.apple.nat.plist` →
 
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for service masters + `media-sharing-home` / `media-sharing-guests` / `media-sharing-photos`; strings for `library-name`, `internet-sharing-from`, `internet-sharing-to`, `computer-name`, `local-hostname`. `apply_field`: photos/library-name; guest and Home Sharing + admin service flips Unsupported.
+`sharing_pane::get` → public `on`/`off` for service masters + `media-sharing-home` / `media-sharing-guests` / `media-sharing-photos`; strings for `library-name`, `internet-sharing-from`, `internet-sharing-to`, `computer-name`, `local-hostname`. `apply_field`: photos only; guests, Library Name, Home Sharing and admin service flips return Unsupported.
 
 ## Still open
 
