@@ -623,6 +623,8 @@ pub struct PrivacyStatus {
     /// Profile/enrollment/SIP/admin environment; a locked control must never
     /// be reported as writable.
     pub managed: ManagedStatus,
+    /// Connected HID accessories and their `HIDRMDeviceState`.
+    pub accessories: Vec<Accessory>,
 }
 
 /// One row of `/Library/SystemExtensions/db.plist`.
@@ -1309,6 +1311,122 @@ fn ensure_grant_unmanaged(service: &str, client: &str) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+/// One HID accessory as the IORegistry reports it.
+///
+/// The Accessories pane's rows are backed by the `HIDRMDeviceState` property
+/// on each `IOHIDDevice` node; `Allowed` is the same decision the pane labels
+/// "Approved". The control plane is the entitlement-gated
+/// `com.apple.private.accessory-access` XPC service (`accessoryaccessd`), so
+/// this crate reads the kernel state and does not pretend to write it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Accessory {
+    pub product: String,
+    pub vendor_id: Option<i64>,
+    pub product_id: Option<i64>,
+    pub transport: String,
+    pub location_id: Option<i64>,
+    pub built_in: bool,
+    /// Raw `HIDRMDeviceState`, e.g. `Allowed`.
+    pub state: String,
+    /// `state == "Allowed"`.
+    pub approved: bool,
+}
+
+impl Accessory {
+    pub fn key(&self) -> String {
+        let mut slug = String::new();
+        for ch in self.product.chars() {
+            if ch.is_ascii_alphanumeric() {
+                slug.push(ch.to_ascii_lowercase());
+            } else if !slug.is_empty() && !slug.ends_with('-') {
+                slug.push('-');
+            }
+        }
+        let slug = slug.trim_matches('-');
+        if slug.is_empty() {
+            format!(
+                "accessory:{:04x}:{:04x}",
+                self.vendor_id.unwrap_or(0),
+                self.product_id.unwrap_or(0)
+            )
+        } else {
+            format!("accessory:{slug}")
+        }
+    }
+}
+
+/// Connected HID accessories from `ioreg -a -r -l -w 0 -c IOHIDDevice`.
+pub fn accessories() -> Vec<Accessory> {
+    let Some(text) = output(
+        "/usr/sbin/ioreg",
+        &["-a", "-r", "-l", "-w", "0", "-c", "IOHIDDevice"],
+    ) else {
+        return Vec::new();
+    };
+    accessories_from_text(&text)
+}
+
+fn accessories_from_text(text: &str) -> Vec<Accessory> {
+    let Ok(value) = plist::Value::from_reader(std::io::Cursor::new(text.as_bytes())) else {
+        return Vec::new();
+    };
+    let Some(array) = value.as_array() else {
+        return Vec::new();
+    };
+    let mut rows = Vec::new();
+    for entry in array {
+        let Some(dict) = entry.as_dictionary() else {
+            continue;
+        };
+        let Some(state) = dict.get("HIDRMDeviceState").and_then(|value| value.as_string()) else {
+            continue;
+        };
+        let product = dict
+            .get("Product")
+            .and_then(|value| value.as_string())
+            .unwrap_or("Accessory")
+            .to_owned();
+        let transport = dict
+            .get("Transport")
+            .and_then(|value| value.as_string())
+            .unwrap_or("")
+            .to_owned();
+        let row = Accessory {
+            product,
+            vendor_id: dict_int(dict.get("VendorID")),
+            product_id: dict_int(dict.get("ProductID")),
+            transport,
+            location_id: dict_int(dict.get("LocationID")),
+            built_in: dict
+                .get("Built-In")
+                .and_then(|value| value.as_boolean())
+                .unwrap_or(false),
+            state: state.to_owned(),
+            approved: state == "Allowed",
+        };
+        // One physical device exposes several usage interfaces; collapse them
+        // to the row Settings shows.
+        if rows.iter().any(|seen: &Accessory| {
+            seen.product == row.product
+                && seen.vendor_id == row.vendor_id
+                && seen.product_id == row.product_id
+                && seen.location_id == row.location_id
+        }) {
+            continue;
+        }
+        rows.push(row);
+    }
+    rows.sort_by(|a, b| a.product.cmp(&b.product));
+    rows
+}
+
+fn dict_int(value: Option<&plist::Value>) -> Option<i64> {
+    let value = value?;
+    value
+        .as_signed_integer()
+        .or_else(|| value.as_unsigned_integer().and_then(|n| i64::try_from(n).ok()))
 }
 
 /// One parsed authorizationdb rule.
@@ -2221,6 +2339,7 @@ pub fn get() -> Result<PrivacyStatus> {
         sensitive_content: SensitiveContentStatus::read(),
         advertising: AdvertisingStatus::read(),
         managed: ManagedStatus::read(),
+        accessories: accessories(),
     })
 }
 
@@ -3253,6 +3372,50 @@ mod tests {
     }
 
     #[test]
+    fn accessories_collapse_usage_interfaces_and_keep_state() {
+        let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><array>
+ <dict>
+  <key>Product</key><string>Apple Internal Keyboard / Trackpad</string>
+  <key>VendorID</key><integer>1452</integer>
+  <key>ProductID</key><integer>641</integer>
+  <key>Transport</key><string>SPI</string>
+  <key>LocationID</key><integer>41</integer>
+  <key>Built-In</key><true/>
+  <key>HIDRMDeviceState</key><string>Allowed</string>
+ </dict>
+ <dict>
+  <key>Product</key><string>Apple Internal Keyboard / Trackpad</string>
+  <key>VendorID</key><integer>1452</integer>
+  <key>ProductID</key><integer>641</integer>
+  <key>Transport</key><string>SPI</string>
+  <key>LocationID</key><integer>41</integer>
+  <key>Built-In</key><true/>
+  <key>HIDRMDeviceState</key><string>Allowed</string>
+ </dict>
+ <dict>
+  <key>Product</key><string>USB Keyboard</string>
+  <key>VendorID</key><integer>1</integer>
+  <key>ProductID</key><integer>2</integer>
+  <key>Transport</key><string>USB</string>
+  <key>LocationID</key><integer>7</integer>
+  <key>HIDRMDeviceState</key><string>NotApproved</string>
+ </dict>
+ <dict>
+  <key>Product</key><string>Ignored (no policy)</string>
+ </dict>
+</array></plist>"#;
+        let rows = super::accessories_from_text(xml);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].key(), "accessory:apple-internal-keyboard-trackpad");
+        assert!(rows[0].approved && rows[0].built_in);
+        assert_eq!(rows[0].state, "Allowed");
+        assert_eq!(rows[1].key(), "accessory:usb-keyboard");
+        assert_eq!(rows[1].state, "NotApproved");
+        assert!(!rows[1].approved && !rows[1].built_in);
+    }
+
+    #[test]
     fn enrollment_text_and_managed_model_stay_separate() {
         assert_eq!(
             super::parse_enrollment("Enrolled via DEP: No\nMDM enrollment: No\n"),
@@ -3351,6 +3514,7 @@ mod tests {
             sensitive_content: None,
             advertising: None,
             managed: super::ManagedStatus::default(),
+            accessories: Vec::new(),
         };
         assert_eq!(super::pending(&status).len(), 2);
         assert_eq!(super::denied(&status).len(), 1);

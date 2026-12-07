@@ -102,6 +102,18 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Wall | `profiles install -path` → "profiles tool no longer supports installs. Use System Settings Profiles to add configuration profiles."; live forced-value proof owed |
 | Unit proof | synthetic `CFArray` of `CFString`s decodes; enrollment text parses both ways; unknown restriction tokens do not read a live key |
 
+### RE finding — Accessories state (PS-33)
+
+| Field | Value |
+| --- | --- |
+| UI strings | `InputAccessoriesSettings` loctable: "ALLOW ACCESSORIES TO CONNECT", "Ask for new input accessories", "Always allow", "Automatically allow when unlocked", "CONNECTED ACCESSORIES", "Approved"/"Not Approved", plus SEP/hardware/password/external-volume/Setup Assistant/boot-arg/global-switch/profile disabled reasons |
+| Store | `HIDRMDeviceState` on each `IOHIDDevice` in the IORegistry (`Allowed` = Approved) |
+| Crate | `privacy::Accessory` / `accessories()` reads `ioreg -a -r -l -w 0 -c IOHIDDevice`, collapses interfaces by product/vendor/product/location, `approved = state == "Allowed"` |
+| Live host | 4 rows: Apple Internal Keyboard / Trackpad (SPI, built-in), Headset (Audio), `als`, `wakehint` — all `Allowed` |
+| Public | `ss2 get privacy accessories`, `accessory:<slug>`; Slint read-only Accessories group |
+| Write wall | `com.apple.private.accessory-access` XPC service (`accessoryaccessd`); `InputAccessoriesSettings` is Swift-only (no ObjC selectors); `hidutil property --get HIDRM_PolicyEnabled` → `(null)` |
+| Needed | external hardware for a non-built-in row; entitled helper or XPC protocol for approval |
+
 ## Replacement readiness snapshot
 
 | Layer | State |
@@ -171,7 +183,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] Lock Screen Settings CTA: preference URL opens Lock Screen pane; crate `lock-screen-settings run`; attributed-link click still open (partial)
 - [x] AMPSharing SPI named: `AMPSPublicSharingPrefs setEnabled:withReply:` in SharingPrefsExtension (Frida); live instance SET still next
 - [x] AMPSharing on 26B131: synthetic facade setup constructed guest prefs with `AMPLSharingClient`, then both synthetic probes failed with `PAC_EXCEPTION` on Frida's JS thread. Guest flag stayed `0`. A fresh open without Frida reproduced the blank sheet; host logs show extension request completion and connection teardown, not the cause.
-- [ ] Sharing next: trace the host-to-view-controller handoff, then capture the Settings-driven guest setter and verify both directions before changing clients or marking the control complete.
+- [x] Media Sharing detail later rendered on 26B131. Native guest on/off entered `AMPSPublicSharingPrefs setEnabled:withReply:` and the library agent logged `setPublicSharingState`; the daemon accepted the library agent as its peer. CLI off changed the flag but not the live sheet. Native off restored baseline.
+- [ ] Sharing next: establish the library-agent client contract and caller requirements; implement the matching service write only once verified, then prove Settings ↔ crate and client parity.
 - [ ] Next: AMPS setEnabled both-way + BT OBEX Frida map; Gatekeeper write wall; AMFI walls
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup

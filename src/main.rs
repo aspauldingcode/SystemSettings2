@@ -1919,6 +1919,21 @@ fn privacy_fields() -> Vec<LiveField> {
                 ));
             }
         }
+        for accessory in &status.accessories {
+            fields.push(row(
+                "Accessories",
+                &accessory.product,
+                accessory.key(),
+                if accessory.approved { "on" } else { "off" },
+                Kind::Fixed,
+                &format!(
+                    "{} · {} · {} — HIDRMDeviceState from the IORegistry; writes go through accessoryaccessd",
+                    accessory.transport,
+                    accessory.state,
+                    if accessory.built_in { "built-in" } else { "external" }
+                ),
+            ));
+        }
         for extension in &status.system_extensions {
             fields.push(row(
                 "System Software",

@@ -1742,6 +1742,16 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     managed_restriction_token(privacy::managed_restriction(token)),
                 );
             }
+            print_one("accessories", key, status.accessories.len());
+            if key.is_none_or(|want| want.starts_with("accessory:")) {
+                for accessory in &status.accessories {
+                    print_one(
+                        &accessory.key(),
+                        key,
+                        if accessory.approved { "on" } else { "off" },
+                    );
+                }
+            }
             print_one(
                 "system-extensions",
                 key,

@@ -393,6 +393,19 @@
       "store": "CFPreferencesAppValueIsForced + value on com.apple.applicationaccess; CP_CaspianProfilesAreInstalled; CP_ManagedAccessibilityBundleIDs; profiles status -type enrollment; csr_get_active_config; getpwuid + dseditgroup admin",
       "state": "partial",
       "notes": "Read side and write guards are implemented: profile-owned analytics/Apple Intelligence controls and Accessibility grants for managed bundles return Unsupported before writing. Live host: SIP off (mask 4207), no MDM/DEP, no Caspian profiles, no managed Accessibility bundles, admin user, all restrictions none; an unmanaged TCC probe still granted and removed. Owed: a live profile install forces a value and disables the Settings toggle. Golden Gate refuses headless `profiles install` (\"profiles tool no longer supports installs\"), so that proof needs System Settings or an MDM."
+    },
+    {
+      "id": "accessory-policy-read",
+      "label": "Accessories policy read",
+      "kind": "read",
+      "sources": [
+        "crate:privacy::accessories",
+        "store:IORegistry HIDRMDeviceState",
+        "cli:ss2 get privacy accessories"
+      ],
+      "store": "HIDRMDeviceState on each IOHIDDevice from ioreg -a; approved = state == 'Allowed'; interfaces collapsed by product/vendor/product/location",
+      "state": "read",
+      "notes": "Live host: four Allowed rows (built-in keyboard/trackpad, Headset, als, wakehint). Pane strings and disabled reasons extracted from InputAccessoriesSettings/AccessoryAccess. Approval writes are gated by the com.apple.private.accessory-access XPC service in accessoryaccessd."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

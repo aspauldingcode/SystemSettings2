@@ -1765,6 +1765,14 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "Accessories",
+        "accessories",
+        "Connected HID accessories",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Analytics & Improvements",
         "analytics-share-mac",
         "Share Mac Analytics",

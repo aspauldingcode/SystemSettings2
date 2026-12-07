@@ -30,7 +30,13 @@ exposes `managed-*`, `mdm-enrolled`, `dep-enrolled`, `caspian-profiles`,
 profile-owned control or a managed Accessibility bundle return `Unsupported`.
 Live host has no profile (all `none`) and an unmanaged TCC probe still
 granted/removed. A live forced-value proof is blocked because Golden Gate's
-`profiles install` only directs to System Settings. Prior slice: Gatekeeper
+`profiles install` only directs to System Settings. Accessories read is also in:
+`privacy::accessories()` reads `HIDRMDeviceState` from
+`ioreg -a -r -l -w 0 -c IOHIDDevice`, collapses usage interfaces and exposes
+`accessory:<slug>` on/off (`Allowed` = Approved). Live host: four built-in
+`Allowed` rows; approval/denial stays blocked behind the
+`com.apple.private.accessory-access` XPC service in `accessoryaccessd`.
+Prior slice: Gatekeeper
 "Allow applications from" read parity (PS-30). Settings' popup reads
 `SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`);
 the read-only `ss2-gkread` helper now reports the same three booleans and

@@ -169,6 +169,51 @@ managed value cannot be created headlessly. The managed branch is implemented
 and unit-tested, but a live profile proof (forced value + disabled Settings
 toggle) is still owed; `docs/re/QUEUE.md` records that.
 
+### Accessories (2026-12-06)
+
+PS-33. The pane ships in `InputAccessoriesSettings.framework`; its English
+strings name the actual controls and the blocked states:
+
+- "ALLOW ACCESSORIES TO CONNECT", "Ask for new accessories", "Always allow",
+  "Automatically allow when unlocked", "Ask for new input accessories".
+- "CONNECTED ACCESSORIES", "Approved", "Not Approved", "Wired Accessories".
+- "This setting is disabled because SEP is not available.", "… hardware is not
+  supported.", "… no password is set.", "… booted from an external volume.",
+  "… Base System.", "… Darwin OS.", "… Developer Mode.", "… Diagnostics Mode.",
+  "… OS environment.", "… Setup Assistant.", "… SmartCard.", "… a boot-arg.",
+  "… device tree.", "… global switch.", "… mobile asset."
+- "This setting is managed by a configuration profile and cannot be changed."
+  and "This setting is managed by your organization and cannot be changed."
+
+The authorization state is not in a plist. It is the `HIDRMDeviceState`
+property on each `IOHIDDevice` node in the IORegistry (`Allowed` is the pane's
+"Approved"). `privacy::accessories()` reads
+`ioreg -a -r -l -w 0 -c IOHIDDevice`, keeps entries with `HIDRMDeviceState`,
+and collapses the multiple usage interfaces of one physical device
+(`Product` + `VendorID` + `ProductID` + `LocationID`) into one row.
+`privacy::Accessory` carries product, vendor/product/location ids, transport,
+`built_in`, the raw state and `approved = state == "Allowed"`; `key()` is a
+stable `accessory:<slug>`.
+
+`ss2 get privacy` prints `accessories=<n>` and `accessory:<slug>=on|off`; Slint
+shows a read-only Accessories group with the transport, raw state and built-in
+flag in the hint.
+
+Live host: four rows, all `Allowed` — Apple Internal Keyboard / Trackpad (SPI,
+built-in), Headset (Audio), `als` and `wakehint` (SPU sensors). A non-built-in
+accessory row needs external hardware attached.
+
+Write path is blocked: the pane talks to `com.apple.private.accessory-access`
+(`accessoryaccessd` at
+`/System/Library/Frameworks/AccessoryAccess.framework/Versions/A/Resources/accessoryaccessd`,
+LaunchDaemon `com.apple.accessoryaccessd`), whose XPC service is guarded by
+`com.apple.private.accessory-access`. The Swift class
+`InputAccessoriesSettings` is not Objective-C-exposed, and
+`hidutil property --get HIDRM_PolicyEnabled` returns per-registry entries with
+`(null)` values rather than the pane's master policy. Reading the kernel state
+is implemented; approving or denying an accessory stays open until an entitled
+helper or the XPC protocol is reversed.
+
 ## Crate
 
 `privacy.rs` backups TCC before write, `INSERT OR REPLACE`s the access
