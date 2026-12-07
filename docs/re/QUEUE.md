@@ -1,7 +1,17 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Gatekeeper
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: TCC snapshot
+correctness (PS-38). Backups now go through SQLite's online backup API
+(`.timeout` + `.backup`) instead of `fs::copy`, the snapshot must pass
+`PRAGMA integrity_check`, and a failed snapshot aborts the write instead of
+being ignored. A unit test holds a live WAL writer open; a live grant/remove
+round-trip produced pre-write and pre-removal snapshots with
+`integrity_check = ok` on this host's rollback-journal (`delete`) database, and
+`HOME=/dev/null` refused the write. `ss2 get privacy` reports
+`tcc-backup`, `tcc-backup-integrity` and `tcc-backup-journal-mode`; restore
+from a snapshot, an explicit WAL checkpoint and code-requirement identity
+remain open. Prior slice: Gatekeeper
 "Allow applications from" read parity (PS-30). Settings' popup reads
 `SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`);
 the read-only `ss2-gkread` helper now reports the same three booleans and

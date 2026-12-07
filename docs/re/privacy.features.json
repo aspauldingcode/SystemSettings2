@@ -16,7 +16,7 @@
       ],
       "store": "TCC.db access",
       "state": "verified",
-      "notes": "User-domain inventory includes imagent and other live clients."
+      "notes": "User-domain inventory includes imagent and other live clients. On hosts without a user TCC.db the system database is the only inventory."
     },
     {
       "id": "tcc-grant",
@@ -140,22 +140,26 @@
       ],
       "store": "com.apple.AdLib allowApplePersonalizedAdvertising",
       "state": "partial",
-      "notes": "Personalized Ads toggle: store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Crate on/off ↔ ss2-adread proven; baseline personalized=off. About Apple Advertising / View Ad Targeting Information sheets are unimplemented (see sibling features) — pane is not fully green."
+      "notes": "Personalized Ads toggle: store read/write + ADTrackingTransparency observe. Consent ack via setAcknowledgedVersionForPersonalizedAds: (ss2 set privacy advertising-acknowledge-consent run) reveals toggle. Crate on/off \u2194 ss2-adread proven; baseline personalized=off. About Apple Advertising / View Ad Targeting Information sheets are unimplemented (see sibling features) \u2014 pane is not fully green."
     },
     {
       "id": "apple-advertising-about",
-      "label": "Apple Advertising · About…",
+      "label": "Apple Advertising \u00b7 About\u2026",
       "kind": "action",
-      "sources": ["ax:About Apple Advertising"],
+      "sources": [
+        "ax:About Apple Advertising"
+      ],
       "store": "informational sheet (no crate apply)",
       "state": "unimplemented",
       "notes": "Settings sheet only. Not in crate/ss2/Slint."
     },
     {
       "id": "apple-advertising-ad-targeting",
-      "label": "Apple Advertising · View Ad Targeting Information…",
+      "label": "Apple Advertising \u00b7 View Ad Targeting Information\u2026",
       "kind": "action",
-      "sources": ["ax:View Ad Targeting Information"],
+      "sources": [
+        "ax:View Ad Targeting Information"
+      ],
       "store": "informational sheet (no crate apply)",
       "state": "unimplemented",
       "notes": "Settings sheet only. Not in crate/ss2/Slint."
@@ -174,7 +178,7 @@
     },
     {
       "id": "apple-intelligence-report",
-      "label": "Apple Intelligence Report · Report Duration",
+      "label": "Apple Intelligence Report \u00b7 Report Duration",
       "kind": "select",
       "sources": [
         "store:com.apple.AppleIntelligenceReport",
@@ -182,11 +186,11 @@
       ],
       "store": "reportDuration seconds (0 off, 900 15 minutes, 604800 7 days)",
       "state": "verified",
-      "notes": "Duration popup only. Crate/ss2/Slint tokens off|15-minutes|7-days. Crate→Settings off/7-days; Settings→crate Off sheet + 15m + upward 15m→7d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Sibling card apple-intelligence-report-export covers Export Activity — this card is not the whole Apple Intelligence Report pane."
+      "notes": "Duration popup only. Crate/ss2/Slint tokens off|15-minutes|7-days. Crate\u2192Settings off/7-days; Settings\u2192crate Off sheet + 15m + upward 15m\u21927d commits on Go Back (604800). ReportDurationUIState userPresentedValue vs committedValue. Sibling card apple-intelligence-report-export covers Export Activity \u2014 this card is not the whole Apple Intelligence Report pane."
     },
     {
       "id": "apple-intelligence-report-export",
-      "label": "Apple Intelligence Report · Export Activity",
+      "label": "Apple Intelligence Report \u00b7 Export Activity",
       "kind": "action",
       "sources": [
         "ax:Export Activity",
@@ -208,7 +212,7 @@
       ],
       "store": "LocationAccessRecordsAge (0 off, 7 = 7-days), LastRecordingTime; SET via CLLocationAccessRecorder",
       "state": "partial",
-      "notes": "Public tokens off/7-days. GET Age mirror works. SET path: ss2-locaccess → CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays: (ent com.apple.private.locationaccessstore.administer on SecurityPrivacyExtension). Ad-hoc helper with ent → SIGKILL 137; without ent SET times out. Architecture matches Settings; AMFI blocks claim (same class as ss2-idms). Restored Age=0."
+      "notes": "Public tokens off/7-days. GET Age mirror works. SET path: ss2-locaccess \u2192 CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays: (ent com.apple.private.locationaccessstore.administer on SecurityPrivacyExtension). Ad-hoc helper with ent \u2192 SIGKILL 137; without ent SET times out. Architecture matches Settings; AMFI blocks claim (same class as ss2-idms). Restored Age=0."
     },
     {
       "id": "gatekeeper-source",
@@ -331,9 +335,46 @@
         "crate:ensure_schema",
         "store:/Library/Application Support/com.apple.TCC/TCC.db"
       ],
-      "store": "PRAGMA user_version + PRAGMA table_info(access); requires service, client, client_type, auth_value",
+      "store": "PRAGMA user_version + PRAGMA table_info(access); requires service, client, client_type, auth_value; .backup snapshot + integrity_check before mutation",
       "state": "verified",
-      "notes": "Every grant/deny/reset/remove validates the access schema before backup and write, and the backup filename records the schema version. WAL-safe backup/restore is still a plain file copy."
+      "notes": "Every grant/deny/reset/remove validates the access schema (PRAGMA user_version + table_info) before writing, and the backup filename records the schema version."
+    },
+    {
+      "id": "tcc-backup-snapshot",
+      "label": "TCC snapshot (online backup)",
+      "kind": "read",
+      "sources": [
+        "crate:backup_db",
+        "crate:TccBackupStatus",
+        "cli:ss2 get privacy tcc-backup"
+      ],
+      "store": "~/Library/Application Support/ss2/tcc-backups/*.db created by sqlite3 .backup; verified with PRAGMA integrity_check",
+      "state": "verified",
+      "notes": "Snapshots use SQLite's online backup API, must pass PRAGMA integrity_check, and a failed snapshot aborts the write. Newest path, journal mode and integrity are exposed as tcc-backup[-integrity|-journal-mode]. Proven under a live WAL writer, on this host's rollback-journal database, and with HOME=/dev/null fail-closed."
+    },
+    {
+      "id": "tcc-backup-restore",
+      "label": "Restore from TCC snapshot",
+      "kind": "write",
+      "sources": [
+        "crate:backup_db",
+        "store:~/Library/Application Support/ss2/tcc-backups"
+      ],
+      "store": "Copy a verified snapshot back over TCC.db (system db needs root) then reload tccd",
+      "state": "unimplemented",
+      "notes": "No restore/settings-attestation path yet. A restore must re-check integrity_check, refuse while the live schema version differs from the snapshot, and reload tccd."
+    },
+    {
+      "id": "tcc-code-requirement",
+      "label": "TCC code-requirement identity",
+      "kind": "write",
+      "sources": [
+        "crate:csreq_blob",
+        "store:TCC.db access.csreq"
+      ],
+      "store": "codesign -d -r- \u2192 csreq blob stored with auth_reason 4",
+      "state": "partial",
+      "notes": "New grants store a csreq blob when codesign can resolve the client, but existing rows are not re-validated against the current designated requirement and a NULL csreq is not surfaced as a weaker grant."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

@@ -79,12 +79,12 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 490,
+    "features": 493,
     "states": {
-      "verified": 389,
-      "partial": 14,
+      "verified": 390,
+      "partial": 15,
       "catalogued": 10,
-      "unimplemented": 11,
+      "unimplemented": 12,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
@@ -4513,22 +4513,22 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 27,
+      "feature_count": 30,
       "counts": {
-        "verified": 12,
-        "partial": 6,
+        "verified": 13,
+        "partial": 7,
         "read": 6,
-        "unimplemented": 3
+        "unimplemented": 4
       },
-      "reversed_count": 24,
-      "reversed_share": 0.889,
+      "reversed_count": 26,
+      "reversed_share": 0.867,
       "features": [
         {
           "id": "tcc-user-inventory",
           "label": "User TCC grants",
           "kind": "read",
           "state": "verified",
-          "notes": "User-domain inventory includes imagent and other live clients.",
+          "notes": "User-domain inventory includes imagent and other live clients. On hosts without a user TCC.db the system database is the only inventory.",
           "store": "TCC.db access",
           "sources": [
             "store:~/Library/Application Support/com.apple.TCC/TCC.db"
@@ -4848,11 +4848,48 @@
           "label": "TCC schema guard",
           "kind": "write",
           "state": "verified",
-          "notes": "Every grant/deny/reset/remove validates the access schema before backup and write, and the backup filename records the schema version. WAL-safe backup/restore is still a plain file copy.",
-          "store": "PRAGMA user_version + PRAGMA table_info(access); requires service, client, client_type, auth_value",
+          "notes": "Every grant/deny/reset/remove validates the access schema (PRAGMA user_version + table_info) before writing, and the backup filename records the schema version.",
+          "store": "PRAGMA user_version + PRAGMA table_info(access); requires service, client, client_type, auth_value; .backup snapshot + integrity_check before mutation",
           "sources": [
             "crate:ensure_schema",
             "store:/Library/Application Support/com.apple.TCC/TCC.db"
+          ]
+        },
+        {
+          "id": "tcc-backup-snapshot",
+          "label": "TCC snapshot (online backup)",
+          "kind": "read",
+          "state": "verified",
+          "notes": "Snapshots use SQLite's online backup API, must pass PRAGMA integrity_check, and a failed snapshot aborts the write. Newest path, journal mode and integrity are exposed as tcc-backup[-integrity|-journal-mode]. Proven under a live WAL writer, on this host's rollback-journal database, and with HOME=/dev/null fail-closed.",
+          "store": "~/Library/Application Support/ss2/tcc-backups/*.db created by sqlite3 .backup; verified with PRAGMA integrity_check",
+          "sources": [
+            "crate:backup_db",
+            "crate:TccBackupStatus",
+            "cli:ss2 get privacy tcc-backup"
+          ]
+        },
+        {
+          "id": "tcc-backup-restore",
+          "label": "Restore from TCC snapshot",
+          "kind": "write",
+          "state": "unimplemented",
+          "notes": "No restore/settings-attestation path yet. A restore must re-check integrity_check, refuse while the live schema version differs from the snapshot, and reload tccd.",
+          "store": "Copy a verified snapshot back over TCC.db (system db needs root) then reload tccd",
+          "sources": [
+            "crate:backup_db",
+            "store:~/Library/Application Support/ss2/tcc-backups"
+          ]
+        },
+        {
+          "id": "tcc-code-requirement",
+          "label": "TCC code-requirement identity",
+          "kind": "write",
+          "state": "partial",
+          "notes": "New grants store a csreq blob when codesign can resolve the client, but existing rows are not re-validated against the current designated requirement and a NULL csreq is not surfaced as a weaker grant.",
+          "store": "codesign -d -r- → csreq blob stored with auth_reason 4",
+          "sources": [
+            "crate:csreq_blob",
+            "store:TCC.db access.csreq"
           ]
         }
       ]
@@ -7947,7 +7984,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "Every write now runs `PRAGMA user_version` and `PRAGMA table_info(access)` first; the write is refused if `service`, `client`, `client_type` or `auth_value` is missing, and the backup name records the schema version. Transactions, WAL-safe backup/restore, code-requirement identity, limited-state parity and cache invalidation remain open."
+      "detail": "Every write runs `PRAGMA user_version` and `PRAGMA table_info(access)` first and is refused if `service`, `client`, `client_type` or `auth_value` is missing. Snapshots now go through SQLite's online backup API (`.timeout` + `.backup`) instead of `fs::copy`, must pass `PRAGMA integrity_check`, and a failed snapshot aborts the write. The WAL unit test holds a live writer open; a live grant/remove round-trip produced pre-write and pre-removal snapshots with `integrity_check = ok`, and `HOME=/dev/null` refused the write. `ss2 get privacy tcc-backup[-integrity|-journal-mode]` reports the newest snapshot (host: `journal_mode = delete`). Restore-from-snapshot, an explicit WAL checkpoint, code-requirement identity, limited-state parity and cache invalidation remain open."
     },
     {
       "id": "PS-39",

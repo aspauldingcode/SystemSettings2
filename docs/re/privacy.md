@@ -25,8 +25,37 @@ issuing SQL against a changed table. Golden Gate 27.2.1's system database is
 `user_version = 0` and has all four columns (plus `auth_reason`,
 `auth_version`, `csreq`, `policy_id`, `indirect_object_identifier`,
 `flags`, `last_modified`, `pid`, `boot_uuid`, `last_reminded`,
-`one_time_reprompt_eligible`, `reminder_count`). Backups are still a plain
-`fs::copy`, so WAL-safe backup/restore remains open.
+`one_time_reprompt_eligible`, `reminder_count`).
+
+### Consistent snapshots (2026-12-06)
+
+Backups used `fs::copy`, which can capture a torn page set while `tccd` writes
+and ignores a `-wal`/`-shm` sidecar. `privacy::backup_db` now:
+
+1. Runs `sqlite3 <db> ".timeout 5000" ".backup '<dest>'"` — SQLite's online
+   backup API takes a transaction-consistent snapshot in any journal mode.
+2. Opens the snapshot and requires `PRAGMA integrity_check` to return `ok`;
+   otherwise the snapshot is deleted and the write is refused.
+3. Records the snapshot's `PRAGMA journal_mode` and size in `TccBackup`.
+
+Every grant/deny/reset/remove now propagates a backup failure (`?`) instead of
+ignoring it, so a write cannot outrun its snapshot. Golden Gate's system
+`TCC.db` is `journal_mode = delete` (rollback journal, not WAL); the unit test
+`tcc_backup_uses_online_snapshot_under_wal` holds a live WAL writer open and
+proves the snapshot still contains the committed row.
+
+Live round-trip: granting `kTCCServiceAccessibility` to `/tmp/SS2BackupProbe`
+produced `TCC.db-1796603062-v0.db` (probe row absent: pre-write state),
+removing it produced `TCC.db-1796603087-v0.db` (probe row present:
+pre-removal state). Both snapshots report `integrity_check = ok` and
+`journal_mode = delete`; the system grant count returned to its 86-row
+baseline. With `HOME=/dev/null` the same grant fails with an I/O error before
+touching the database (row count unchanged), proving the fail-closed path.
+
+`ss2 get privacy` exposes the newest snapshot: `tcc-backup`,
+`tcc-backup-integrity`, `tcc-backup-journal-mode`
+(`privacy::TccBackupStatus`). Restore-from-snapshot, a WAL checkpoint hook and
+code-requirement validation remain open.
 
 ## Crate
 

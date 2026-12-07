@@ -1969,22 +1969,149 @@ fn ensure_schema(path: &Path) -> Result<i64> {
     Ok(version)
 }
 
-fn backup_db(path: &Path, schema_version: i64) -> Result<PathBuf> {
+/// Snapshot written before a TCC mutation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TccBackup {
+    pub path: PathBuf,
+    /// Journal mode persisted in the snapshot (`delete`, `wal`, …).
+    pub journal_mode: String,
+    pub bytes: u64,
+}
+
+fn backup_dir() -> Result<PathBuf> {
     let home = std::env::var_os("HOME").ok_or(Error::Prefs("HOME unavailable"))?;
+    Ok(PathBuf::from(home).join("Library/Application Support/ss2/tcc-backups"))
+}
+
+/// Copy a TCC database through SQLite's online backup API.
+///
+/// `fs::copy` of a live database can capture a torn page set while `tccd` is
+/// writing, and it ignores a `-wal`/`-shm` sidecar entirely. `.backup` takes a
+/// transaction-consistent snapshot in every journal mode, then the snapshot is
+/// opened and `PRAGMA integrity_check` must return `ok` before the caller is
+/// allowed to mutate the live store.
+fn backup_db(path: &Path, schema_version: i64) -> Result<TccBackup> {
+    backup_db_to(path, schema_version, &backup_dir()?)
+}
+
+fn backup_db_to(path: &Path, schema_version: i64, dir: &Path) -> Result<TccBackup> {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|value| value.as_secs())
         .unwrap_or(0);
-    let dir = PathBuf::from(home).join("Library/Application Support/ss2/tcc-backups");
-    fs::create_dir_all(&dir)?;
-    let dest = dir.join(format!(
-        "{}-{stamp}-v{schema_version}.db",
+    fs::create_dir_all(dir)?;
+    let stem = format!(
+        "{}-{stamp}",
         path.file_name()
             .and_then(|name| name.to_str())
             .unwrap_or("TCC")
-    ));
-    fs::copy(path, &dest)?;
-    Ok(dest)
+    );
+    let mut dest = dir.join(format!("{stem}-v{schema_version}.db"));
+    if dest.exists() {
+        // Two mutations inside one second must not share a snapshot name.
+        // The schema tag stays last so the name still parses.
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|value| value.subsec_nanos())
+            .unwrap_or(0);
+        dest = dir.join(format!("{stem}-{nanos}-v{schema_version}.db"));
+    }
+    let source = path.to_str().ok_or(Error::Unsupported("TCC path"))?;
+    let dest_sql = dest.to_string_lossy().replace('\'', "''");
+    let output = Command::new("/usr/bin/sqlite3")
+        .args([source, ".timeout 5000", &format!(".backup '{dest_sql}'")])
+        .output()?;
+    if !output.status.success() {
+        let _ = fs::remove_file(&dest);
+        let err = String::from_utf8_lossy(&output.stderr);
+        return Err(Error::Database(format!(
+            "TCC backup failed: {}",
+            err.trim()
+        )));
+    }
+    let mut backup = TccBackup {
+        path: dest,
+        journal_mode: String::new(),
+        bytes: 0,
+    };
+    let query = |sql: &str| -> Result<String> {
+        let out = Command::new("/usr/bin/sqlite3")
+            .arg(&backup.path)
+            .arg(sql)
+            .output()?;
+        if !out.status.success() {
+            return Err(Error::Database(
+                String::from_utf8_lossy(&out.stderr).into_owned(),
+            ));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    };
+    let integrity = query("PRAGMA integrity_check;")?;
+    if integrity != "ok" {
+        let _ = fs::remove_file(&backup.path);
+        return Err(Error::Database(format!(
+            "TCC backup integrity_check: {integrity}"
+        )));
+    }
+    backup.journal_mode = query("PRAGMA journal_mode;")?;
+    backup.bytes = fs::metadata(&backup.path).map(|m| m.len()).unwrap_or(0);
+    Ok(backup)
+}
+
+/// Newest snapshot in `~/Library/Application Support/ss2/tcc-backups`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TccBackupStatus {
+    pub path: String,
+    pub journal_mode: String,
+    pub integrity: String,
+    pub bytes: u64,
+    pub schema_version: i64,
+}
+
+impl TccBackupStatus {
+    pub fn read() -> Option<Self> {
+        Self::read_from(&backup_dir().ok()?)
+    }
+
+    pub fn read_from(dir: &Path) -> Option<Self> {
+        let mut newest: Option<(SystemTime, PathBuf)> = None;
+        for entry in fs::read_dir(dir).ok()?.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("db") {
+                continue;
+            }
+            let Ok(modified) = entry.metadata().and_then(|meta| meta.modified()) else {
+                continue;
+            };
+            if newest.as_ref().is_none_or(|(at, _)| modified > *at) {
+                newest = Some((modified, path));
+            }
+        }
+        let (_, path) = newest?;
+        let query = |sql: &str| -> Option<String> {
+            let out = Command::new("/usr/bin/sqlite3")
+                .arg(&path)
+                .arg(sql)
+                .output()
+                .ok()?;
+            out.status
+                .success()
+                .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+        };
+        let schema_version = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .and_then(|name| name.rsplit_once("-v"))
+            .and_then(|(_, tail)| tail.trim_end_matches(".db").parse().ok())
+            .unwrap_or(0);
+        Some(Self {
+            path: path.to_string_lossy().into_owned(),
+            journal_mode: query("PRAGMA journal_mode;").unwrap_or_else(|| "unknown".into()),
+            integrity: query("PRAGMA integrity_check;").unwrap_or_else(|| "unknown".into()),
+            bytes: fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0),
+            schema_version,
+        })
+    }
 }
 
 fn sql_literal(value: &str) -> Result<String> {
@@ -2119,7 +2246,7 @@ pub fn reset_client(service: &str, client: &str) -> Result<()> {
         return Err(Error::Unsupported("TCC.db missing"));
     }
     let schema_version = ensure_schema(&path)?;
-    let _ = backup_db(&path, schema_version)?;
+    backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
     let sql = format!(
@@ -2150,7 +2277,7 @@ pub fn remove_client(service: &str, client: &str) -> Result<()> {
         return Err(Error::Unsupported("TCC.db missing"));
     }
     let schema_version = ensure_schema(&path)?;
-    let _ = backup_db(&path, schema_version)?;
+    backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
     let sql = format!(
@@ -2185,7 +2312,7 @@ pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
         return Err(Error::Unsupported("TCC.db missing"));
     }
     let schema_version = ensure_schema(&path)?;
-    let _ = backup_db(&path, schema_version)?;
+    backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
     let auth = if allow { TCC_AUTH_ALLOWED } else { TCC_AUTH_DENIED };
@@ -2346,6 +2473,9 @@ mod tests {
         DiagnosticsStatus, FileVaultStatus, GatekeeperStatus, LockdownStatus,
         ReportDuration, SensitiveContentStatus,
     };
+    use std::fs;
+    use std::process::Command;
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
     fn report_duration_tokens_round_trip() {
@@ -2665,6 +2795,76 @@ mod tests {
         let mut sorted = extensions.clone();
         sorted.sort_by(|a, b| a.identifier.cmp(&b.identifier));
         assert_eq!(extensions, sorted);
+    }
+
+    #[test]
+    fn tcc_backup_uses_online_snapshot_under_wal() {
+        use std::io::Write;
+
+        let root = std::env::temp_dir().join(format!(
+            "ss2-tcc-backup-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|value| value.as_nanos())
+                .unwrap_or(0)
+        ));
+        let backups = root.join("backups");
+        fs::create_dir_all(&backups).unwrap();
+        let source = root.join("TCC.db");
+
+        // Hold a connection open with WAL auto-checkpoint disabled so the
+        // snapshot has to read through the live `-wal` sidecar.
+        let mut writer = Command::new("/usr/bin/sqlite3")
+            .arg(&source)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("sqlite3");
+        {
+            let stdin = writer.stdin.as_mut().expect("stdin");
+            stdin
+                .write_all(
+                    b"PRAGMA journal_mode=WAL;\n\
+                      PRAGMA wal_autocheckpoint=0;\n\
+                      CREATE TABLE access (service TEXT, client TEXT, client_type INTEGER, auth_value INTEGER);\n\
+                      INSERT INTO access VALUES ('kTCCServiceCamera','com.example.wal',0,2);\n",
+                )
+                .unwrap();
+            stdin.flush().unwrap();
+        }
+        let wal = root.join("TCC.db-wal");
+        for _ in 0..50 {
+            if wal.exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(wal.exists(), "WAL sidecar should exist while the writer is open");
+
+        let backup = super::backup_db_to(&source, 0, &backups).expect("backup");
+        let _ = writer.kill();
+        let _ = writer.wait();
+
+        let rows = Command::new("/usr/bin/sqlite3")
+            .arg(&backup.path)
+            .arg("SELECT client FROM access;")
+            .output()
+            .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&rows.stdout).trim(),
+            "com.example.wal"
+        );
+        assert_eq!(backup.journal_mode, "wal");
+
+        let status = super::TccBackupStatus::read_from(&backups).expect("status");
+        assert_eq!(status.integrity, "ok");
+        assert_eq!(status.journal_mode, "wal");
+        assert_eq!(status.schema_version, 0);
+        assert!(status.bytes > 0);
+
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

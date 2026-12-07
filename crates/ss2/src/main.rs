@@ -1390,6 +1390,31 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             print_one("pending", key, pending.len());
             print_one("denied", key, denied.len());
             print_one("limited", key, limited.len());
+            let backup = privacy::TccBackupStatus::read();
+            print_one(
+                "tcc-backup",
+                key,
+                backup
+                    .as_ref()
+                    .map(|value| value.path.clone())
+                    .unwrap_or_else(|| "none".into()),
+            );
+            print_one(
+                "tcc-backup-integrity",
+                key,
+                backup
+                    .as_ref()
+                    .map(|value| value.integrity.clone())
+                    .unwrap_or_else(|| "unknown".into()),
+            );
+            print_one(
+                "tcc-backup-journal-mode",
+                key,
+                backup
+                    .as_ref()
+                    .map(|value| value.journal_mode.clone())
+                    .unwrap_or_else(|| "unknown".into()),
+            );
             print_one(
                 "gatekeeper",
                 key,

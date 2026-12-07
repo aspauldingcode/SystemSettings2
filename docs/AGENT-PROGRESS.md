@@ -50,6 +50,22 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - `swift scripts/ss2-ax-dump.swift` broken on 27.2 (`-target-arch-variant`); use Computer Use AX / `/usr/bin/swift` carefully.
 - `AppearancePreferencesFramework` is DSC-resident; extracted binary at `/tmp/ss2-Appearance-arm64e`.
 
+## Session 2026-12-06
+
+### RE finding — TCC snapshot correctness (PS-38)
+
+| Field | Value |
+| --- | --- |
+| Old path | `fs::copy` of the live `TCC.db`; callers used `let _ = backup_db(…)`, so a failed snapshot did not stop the mutation |
+| New path | `sqlite3 <db> ".timeout 5000" ".backup '<dest>'"` (online backup API) → `PRAGMA integrity_check` must be `ok` → `TccBackup { path, journal_mode, bytes }` |
+| Fail-closed | Backup errors propagate; `HOME=/dev/null` refuses the write with the 86-row baseline unchanged |
+| Host | system `TCC.db` is `journal_mode = delete` (not WAL); `user_version = 0` |
+| Unit proof | `tcc_backup_uses_online_snapshot_under_wal` holds a WAL writer (`wal_autocheckpoint=0`) open and reads the committed row from the snapshot |
+| Live proof | grant `kTCCServiceAccessibility:/tmp/SS2BackupProbe` → `TCC.db-1796603062-v0.db` (row absent); remove → `TCC.db-1796603087-v0.db` (row present); both `integrity_check=ok`, baseline restored |
+| Public | `ss2 get privacy tcc-backup`, `tcc-backup-integrity`, `tcc-backup-journal-mode` (`privacy::TccBackupStatus`) |
+| Status | snapshot verified; restore-from-snapshot, explicit WAL checkpoint and code-requirement identity remain open |
+| Regression fixed | catalog test sliced `src/main.rs` on a raw byte offset and panicked inside `—`; clamped to a UTF-8 boundary, which exposed `library-name` as a `Kind::Fixed` row for a `Set` key — now `Kind::Text` |
+
 ## Replacement readiness snapshot
 
 | Layer | State |

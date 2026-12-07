@@ -1629,6 +1629,30 @@ const ITEMS: &[CatalogItem] = &[
     item("privacy", "tcc", "remove", "Remove", Access::Set, false),
     item(
         "privacy",
+        "tcc",
+        "tcc-backup",
+        "Newest TCC snapshot",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "tcc",
+        "tcc-backup-integrity",
+        "TCC snapshot integrity",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "tcc",
+        "tcc-backup-journal-mode",
+        "TCC snapshot journal mode",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Analytics & Improvements",
         "analytics-share-mac",
         "Share Mac Analytics",
@@ -4507,7 +4531,14 @@ mod tests {
                 let mut rest = proto;
                 while let Some(pos) = rest.find(needle.as_str()) {
                     saw_field = true;
-                    let window = &rest[pos..rest.len().min(pos + 480)];
+                    // Clamp to a UTF-8 boundary: the proto contains
+                    // multi-byte labels ("—"), and a raw byte slice panics.
+                    let end = rest.len().min(pos + 480);
+                    let end = (pos..=end)
+                        .rev()
+                        .find(|index| rest.is_char_boundary(*index))
+                        .unwrap_or(pos);
+                    let window = &rest[pos..end];
                     if window.contains("Kind::Toggle")
                         || window.contains("Kind::Cycle")
                         || window.contains("Kind::Text")

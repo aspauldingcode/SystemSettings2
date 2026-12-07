@@ -3841,7 +3841,7 @@ fn sharing_fields() -> Vec<LiveField> {
                 .map(|s| s.library_name.as_str())
                 .filter(|s| !s.is_empty())
                 .unwrap_or("—"),
-            Kind::Fixed,
+            Kind::Text,
         ),
         live(
             "content-caching",
