@@ -406,6 +406,18 @@
       "store": "HIDRMDeviceState on each IOHIDDevice from ioreg -a; approved = state == 'Allowed'; interfaces collapsed by product/vendor/product/location",
       "state": "read",
       "notes": "Live host: four Allowed rows (built-in keyboard/trackpad, Headset, als, wakehint). Pane strings and disabled reasons extracted from InputAccessoriesSettings/AccessoryAccess. Approval writes are gated by the com.apple.private.accessory-access XPC service in accessoryaccessd."
+    },
+    {
+      "id": "advanced-secure-token",
+      "label": "Secure Token for the current user",
+      "kind": "read",
+      "sources": [
+        "crate:privacy::secure_token",
+        "tool:/usr/sbin/sysadminctl"
+      ],
+      "store": "sysadminctl -secureTokenStatus <user>; the answer is logged to stderr as 'Secure token is ENABLED/DISABLED'",
+      "state": "read",
+      "notes": "Privacy & Security > Advanced SecureToken.swift. Read resolves the effective user at runtime and parses the stderr line; ss2 prints secure-token on/off/unknown plus secure-token-user, and Slint shows a read-only row. On this host secure-token=on. Enable/disable is ADM/bootstrap-token gated and needs an entitled helper."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

@@ -1773,6 +1773,22 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "Advanced",
+        "secure-token",
+        "Secure Token for the current user",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
+        "Advanced",
+        "secure-token-user",
+        "Secure Token user",
+        Access::Get,
+        false,
+    ),
+    item(
+        "privacy",
         "Analytics & Improvements",
         "analytics-share-mac",
         "Share Mac Analytics",

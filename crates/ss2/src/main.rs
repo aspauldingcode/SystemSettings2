@@ -1693,6 +1693,16 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     .map(|lock| lock.checked)
                     .unwrap_or(0),
             );
+            print_one(
+                "secure-token",
+                key,
+                match status.secure_token {
+                    Some(true) => "on",
+                    Some(false) => "off",
+                    None => "unknown",
+                },
+            );
+            print_one("secure-token-user", key, &status.managed.user);
             let managed = &status.managed;
             print_one(
                 "managed-sip",

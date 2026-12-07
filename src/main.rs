@@ -1856,6 +1856,14 @@ fn privacy_fields() -> Vec<LiveField> {
         Kind::Fixed,
         "Privacy & Security > Advanced. loginwindow reads AutoLogOutDelay in seconds; 0 is never.",
     ));
+    fields.push(row(
+        "Advanced",
+        "Secure Token",
+        "secure-token",
+        on_off(status.as_ref().and_then(|value| value.secure_token)),
+        Kind::Fixed,
+        "Privacy & Security > Advanced. sysadminctl -secureTokenStatus; FileVault and privileged user changes require it.",
+    ));
     if let Some(status) = &status {
         let managed = &status.managed;
         fields.push(row(

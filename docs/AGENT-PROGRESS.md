@@ -114,6 +114,18 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Write wall | `com.apple.private.accessory-access` XPC service (`accessoryaccessd`); `InputAccessoriesSettings` is Swift-only (no ObjC selectors); `hidutil property --get HIDRM_PolicyEnabled` → `(null)` |
 | Needed | external hardware for a non-built-in row; entitled helper or XPC protocol for approval |
 
+### RE finding — Secure Token state (PS-35)
+
+| Field | Value |
+| --- | --- |
+| Pane | Privacy & Security > Advanced, `Security/Sections/Advanced/SecureToken.swift` |
+| Read | `/usr/sbin/sysadminctl -secureTokenStatus <user>` |
+| Trap | The answer goes to **stderr** (`Secure token is ENABLED for user …`), not stdout; the shared stdout-only `output()` helper drops it |
+| Crate | `privacy::secure_token(user)` / `current_secure_token()`; `parse_secure_token` maps ENABLED/DISABLED and leaves anything else `None` |
+| Public | `ss2 get privacy secure-token` (`on`/`off`/`unknown`) and `secure-token-user`; Slint read-only Advanced row |
+| Live host | `secure-token=on` for the effective user; `root` is DISABLED (not the pane's subject) |
+| Write wall | Secure Token enable/disable is ADM/bootstrap-token gated (`kADMSecureToken*Keys`, `setSecureTokenAuthorizationEnabled:`); an entitled ADM helper is required |
+
 ## Replacement readiness snapshot
 
 | Layer | State |

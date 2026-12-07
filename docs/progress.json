@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 495,
+    "features": 496,
     "states": {
       "verified": 391,
       "partial": 16,
@@ -90,12 +90,12 @@
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 30,
+      "read": 31,
       "slint": 16
     },
     "ps_items": 42,
     "ps_ready": 5,
-    "ps_partial": 31
+    "ps_partial": 32
   },
   "sections": [
     {
@@ -4513,15 +4513,15 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 32,
+      "feature_count": 33,
       "counts": {
         "verified": 14,
         "partial": 8,
-        "read": 7,
+        "read": 8,
         "unimplemented": 3
       },
-      "reversed_count": 29,
-      "reversed_share": 0.906,
+      "reversed_count": 30,
+      "reversed_share": 0.909,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4921,6 +4921,18 @@
             "crate:privacy::accessories",
             "store:IORegistry HIDRMDeviceState",
             "cli:ss2 get privacy accessories"
+          ]
+        },
+        {
+          "id": "advanced-secure-token",
+          "label": "Secure Token for the current user",
+          "kind": "read",
+          "state": "read",
+          "notes": "Privacy & Security > Advanced SecureToken.swift. Read resolves the effective user at runtime and parses the stderr line; ss2 prints secure-token on/off/unknown plus secure-token-user, and Slint shows a read-only row. On this host secure-token=on. Enable/disable is ADM/bootstrap-token gated and needs an entitled helper.",
+          "store": "sysadminctl -secureTokenStatus <user>; the answer is logged to stderr as 'Secure token is ENABLED/DISABLED'",
+          "sources": [
+            "crate:privacy::secure_token",
+            "tool:/usr/sbin/sysadminctl"
           ]
         }
       ]
@@ -7974,12 +7986,12 @@
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/142",
       "title": "Advanced security options",
       "readiness": [
-        "Partial",
+        "P",
         "—",
         "—"
       ],
-      "ready": 0,
-      "detail": "Advanced sheet mapped: `AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay`, read as `privacy::auto_logout` with loginwindow's `>= 150` second rule; `PreferencesLock.swift` → the eight `system.preferences*` authorizationdb rights, read as `privacy::preferences_lock` (no `sudo`); `SecureToken.swift` → ADM bootstrap-token keys. Live sheet capture was blocked by the locked login session; the `class=allow` authorizationdb write and Secure Token changes stay open."
+      "ready": 1,
+      "detail": "Advanced sheet mapped and read: `AutoLogOut.swift` → `com.apple.autologout` `AutoLogOutDelay`, read as `privacy::auto_logout` with loginwindow's `>= 150` second rule; `PreferencesLock.swift` → the eight `system.preferences*` authorizationdb rights, read as `privacy::preferences_lock` (no `sudo`); `SecureToken.swift` → `sysadminctl -secureTokenStatus <user>`, read as `privacy::secure_token` / `current_secure_token` (the answer is on stderr, not stdout), exposed as `secure-token` / `secure-token-user`. Live host: auto-logout off/0, preferences lock on with 8 readable rights, `secure-token=on`. The `class=allow` authorizationdb write and Secure Token enable/disable remain open (administrator password / entitled ADM helper)."
     },
     {
       "id": "PS-36",

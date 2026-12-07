@@ -625,6 +625,9 @@ pub struct PrivacyStatus {
     pub managed: ManagedStatus,
     /// Connected HID accessories and their `HIDRMDeviceState`.
     pub accessories: Vec<Accessory>,
+    /// Secure Token for the effective user (`sysadminctl`); `None` when the
+    /// tool cannot answer.
+    pub secure_token: Option<bool>,
 }
 
 /// One row of `/Library/SystemExtensions/db.plist`.
@@ -1427,6 +1430,42 @@ fn dict_int(value: Option<&plist::Value>) -> Option<i64> {
     value
         .as_signed_integer()
         .or_else(|| value.as_unsigned_integer().and_then(|n| i64::try_from(n).ok()))
+}
+
+/// Secure Token state for a user, read through `sysadminctl`.
+///
+/// The Advanced sheet's `SecureToken.swift` gates FileVault and other
+/// privileged user operations on this. `sysadminctl` logs the answer to
+/// stderr, so the crate cannot use the shared stdout-only helper.
+pub fn secure_token(user: &str) -> Option<bool> {
+    if user.is_empty() {
+        return None;
+    }
+    let output = Command::new("/usr/sbin/sysadminctl")
+        .args(["-secureTokenStatus", user])
+        .output()
+        .ok()?;
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stderr),
+        String::from_utf8_lossy(&output.stdout)
+    );
+    parse_secure_token(&text)
+}
+
+fn parse_secure_token(text: &str) -> Option<bool> {
+    if text.contains("Secure token is ENABLED") {
+        Some(true)
+    } else if text.contains("Secure token is DISABLED") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// Secure Token state for the effective user.
+pub fn current_secure_token() -> Option<bool> {
+    secure_token(&current_user_name())
 }
 
 /// One parsed authorizationdb rule.
@@ -2340,6 +2379,7 @@ pub fn get() -> Result<PrivacyStatus> {
         advertising: AdvertisingStatus::read(),
         managed: ManagedStatus::read(),
         accessories: accessories(),
+        secure_token: current_secure_token(),
     })
 }
 
@@ -3372,6 +3412,21 @@ mod tests {
     }
 
     #[test]
+    fn secure_token_text_maps_both_answers() {
+        assert_eq!(
+            super::parse_secure_token(
+                "2026-12-06 sysadminctl[1:2] Secure token is ENABLED for user alice"
+            ),
+            Some(true)
+        );
+        assert_eq!(
+            super::parse_secure_token("Secure token is DISABLED for user root"),
+            Some(false)
+        );
+        assert_eq!(super::parse_secure_token("no answer"), None);
+    }
+
+    #[test]
     fn accessories_collapse_usage_interfaces_and_keep_state() {
         let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><array>
@@ -3515,6 +3570,7 @@ mod tests {
             advertising: None,
             managed: super::ManagedStatus::default(),
             accessories: Vec::new(),
+            secure_token: None,
         };
         assert_eq!(super::pending(&status).len(), 2);
         assert_eq!(super::denied(&status).len(), 1);

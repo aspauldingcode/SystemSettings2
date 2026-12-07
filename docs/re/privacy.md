@@ -494,7 +494,15 @@ authorization- and Secure Token-gated.
 | --- | --- | --- | --- |
 | Log out automatically after inactivity | `Security/Sections/Advanced/AutoLogOut.swift` | `com.apple.autologout` `AutoLogOutDelay` (seconds; `0` = never) | `privacy::auto_logout_seconds` / `auto_logout` (read); `apply_field("auto-logout")` returns `Unsupported` |
 | Require an administrator password to access system-wide settings | `PreferencesLock.swift` | `authorizationdb` rights `system.preferences` + 7 pane rights; `class=user`, `authenticate-user=true`, `group=admin` | `privacy::preferences_lock` (read); `apply_field("preferences-lock")` returns `Unsupported` |
-| Secure Token / password requirements | `SecureToken.swift` | `kADMSecureToken*Keys`, `setSecureTokenAuthorizationEnabled:`; bootstrap-token/admin gated | none (entitled ADM helper required) |
+| Secure Token / password requirements | `SecureToken.swift` | `sysadminctl -secureTokenStatus <user>` logs `Secure token is ENABLED/DISABLED` (stderr); `kADMSecureToken*Keys` and `setSecureTokenAuthorizationEnabled:` remain the write path | `privacy::secure_token(user)` / `current_secure_token()` (read); `ss2 get privacy secure-token[-user]`; writes need the entitled ADM helper |
+
+`sysadminctl` writes its answer to **stderr**, so `privacy::secure_token` runs
+the tool itself instead of the shared stdout-only `output()` helper and parses
+both streams. `secure_token` takes the user name, so the crate asks
+`current_user_name()` at runtime; nothing about this host is baked in. A
+successful parse yields `Some(true)`/`Some(false)`; any other text is `None`
+and `ss2` prints `unknown`. On this host the effective user is ENABLED, while
+`root` reports DISABLED — the pane is about the current user, not root.
 
 `loginwindow`'s `-[ScreenSaverDaemon _readAutoLogoutPrefs:]` dereferences
 `com.apple.autologout.AutoLogOutDelay`, treats `0` as off and ignores values

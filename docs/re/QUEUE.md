@@ -57,7 +57,8 @@ observed by `CRIsAutoSubmitEnabled` (proven off then restored on), so
 iCloud Analytics stays account-scoped. Earlier slices: Lockdown Mode live state
 (PS-32); Sensitive Content Warning row (PS-29); FileVault state detail (PS-31);
 Apple Advertising visibility (PS-28); Firewall global + Options round-trips
-(PS-36); Advanced auto-logout and pane-password reads (PS-35); TCC schema guard
+(PS-36); Advanced auto-logout, pane-password and Secure Token reads (PS-35);
+TCC schema guard
 (PS-38) and `auth_value` classification (PS-37).
 
 Analytics & Improvements
