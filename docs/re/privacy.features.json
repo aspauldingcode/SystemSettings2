@@ -28,7 +28,7 @@
       ],
       "store": "TCC.db access.auth_value=2 after backup + tccd reload",
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). Every grant/deny/reset/remove appends PRAGMA wal_checkpoint(TRUNCATE) in the same sqlite3 call, proven with a live WAL writer and a 86->87->86 live probe; the host rollback journal makes it a no-op."
     },
     {
       "id": "tcc-revoke",

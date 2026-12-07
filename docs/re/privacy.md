@@ -54,7 +54,19 @@ touching the database (row count unchanged), proving the fail-closed path.
 
 `ss2 get privacy` exposes the newest snapshot: `tcc-backup`,
 `tcc-backup-integrity`, `tcc-backup-journal-mode`
-(`privacy::TccBackupStatus`). An explicit WAL checkpoint hook remains open.
+(`privacy::TccBackupStatus`).
+
+Every grant/deny/reset/remove now appends `PRAGMA wal_checkpoint(TRUNCATE)` to
+the same `sqlite3` invocation that commits the row (`with_wal_checkpoint`).
+On Golden Gate the database is rollback-journal, so the pragma is a harmless
+no-op; on a WAL database it keeps the committed pages out of `-wal` instead of
+waiting for `tccd` to checkpoint them. A checkpoint that cannot run (for
+example a competing reader) must not fail the mutation — SQLite checkpoints
+later and the commit is durable. The unit test
+`mutation_checkpoint_truncates_wal_sidecar` keeps a WAL writer open, applies a
+mutation through `with_wal_checkpoint`, and asserts the sidecar is zero bytes
+while both rows remain. Live probe: grant then remove
+`/tmp/SS2CheckpointProbe` moved the system grant count 86→87→86.
 
 ### Restore (2026-12-06)
 

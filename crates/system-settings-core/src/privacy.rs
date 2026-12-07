@@ -2925,6 +2925,18 @@ fn reload_tccd() {
     let _ = Command::new("/usr/bin/killall").args(["tccd"]).status();
 }
 
+/// Append an explicit checkpoint to a committed TCC mutation.
+///
+/// Golden Gate's database uses the rollback journal, where `TRUNCATE` is a
+/// harmless no-op. A WAL database would otherwise leave the committed pages
+/// in `-wal` until `tccd` or a later writer checkpoints them; doing it in the
+/// same `sqlite3` invocation keeps the write self-contained. Checkpoint failure
+/// (for example a competing reader) must not fail the mutation: SQLite will
+/// checkpoint later, and the commit is already durable.
+fn with_wal_checkpoint(sql: String) -> String {
+    format!("{sql}\nPRAGMA wal_checkpoint(TRUNCATE);")
+}
+
 /// Settings "Ask Next Time": keep the client row but return it to prompt
 /// state (`auth_value=0`, user-set reason). Distinct from deleting the row.
 pub fn reset_client(service: &str, client: &str) -> Result<()> {
@@ -2941,11 +2953,11 @@ pub fn reset_client(service: &str, client: &str) -> Result<()> {
     backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
-    let sql = format!(
+    let sql = with_wal_checkpoint(format!(
         "UPDATE access SET auth_value=0, auth_reason=3, \
          last_modified=CAST(strftime('%s','now') AS INTEGER) \
          WHERE service='{service_sql}' AND client='{client_sql}' AND client_type={client_type};"
-    );
+    ));
     if path.starts_with("/Library/") {
         sqlite_privileged(&path, &sql)?;
     } else {
@@ -2972,10 +2984,10 @@ pub fn remove_client(service: &str, client: &str) -> Result<()> {
     backup_db(&path, schema_version)?;
     let service_sql = sql_literal(&service)?;
     let client_sql = sql_literal(&client)?;
-    let sql = format!(
+    let sql = with_wal_checkpoint(format!(
         "DELETE FROM access WHERE service='{service_sql}' AND client='{client_sql}' \
          AND client_type={client_type};"
-    );
+    ));
     if path.starts_with("/Library/") {
         sqlite_privileged(&path, &sql)?;
     } else {
@@ -3013,7 +3025,7 @@ pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
         .as_deref()
         .map(|bytes| format!("X'{}'", hex_blob(bytes)))
         .unwrap_or_else(|| "NULL".into());
-    let sql = format!(
+    let sql = with_wal_checkpoint(format!(
         "INSERT INTO access (service, client, client_type, auth_value, auth_reason, auth_version, \
          csreq, indirect_object_identifier_type, indirect_object_identifier, flags, last_modified, \
          last_reminded) VALUES \
@@ -3024,7 +3036,7 @@ pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
          csreq=COALESCE(excluded.csreq, access.csreq), \
          indirect_object_identifier_type=0, last_modified=excluded.last_modified, \
          last_reminded=excluded.last_reminded;"
-    );
+    ));
     let privileged = path.starts_with("/Library/");
     if privileged {
         sqlite_privileged(&path, &sql)?;
@@ -3688,6 +3700,69 @@ mod tests {
         let mut sorted = extensions.clone();
         sorted.sort_by(|a, b| a.identifier.cmp(&b.identifier));
         assert_eq!(extensions, sorted);
+    }
+
+    #[test]
+    fn mutation_checkpoint_truncates_wal_sidecar() {
+        use std::io::Write;
+
+        let root = std::env::temp_dir().join(format!(
+            "ss2-tcc-checkpoint-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|value| value.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::create_dir_all(&root).unwrap();
+        let source = root.join("TCC.db");
+
+        // Hold a connection open so the committed row lives in `-wal`
+        // instead of being checkpointed when the writer exits.
+        let mut writer = Command::new("/usr/bin/sqlite3")
+            .arg(&source)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("sqlite3");
+        {
+            let stdin = writer.stdin.as_mut().expect("stdin");
+            stdin
+                .write_all(
+                    b"PRAGMA journal_mode=WAL;\n\
+                      PRAGMA wal_autocheckpoint=0;\n\
+                      CREATE TABLE access (service TEXT, client TEXT, client_type INTEGER, auth_value INTEGER);\n\
+                      INSERT INTO access VALUES ('kTCCServiceCamera','com.example.first',0,2);\n",
+                )
+                .unwrap();
+            stdin.flush().unwrap();
+        }
+        let wal = root.join("TCC.db-wal");
+        for _ in 0..50 {
+            if wal.exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(wal.exists(), "WAL sidecar should exist while the writer is open");
+
+        let sql = super::with_wal_checkpoint(
+            "INSERT INTO access VALUES ('kTCCServiceCamera','com.example.second',0,2);".into(),
+        );
+        super::sqlite(&source, &sql).expect("mutation");
+        let wal_bytes = fs::metadata(&wal).map(|value| value.len()).unwrap_or(0);
+        let _ = writer.kill();
+        let _ = writer.wait();
+
+        let rows = Command::new("/usr/bin/sqlite3")
+            .arg(&source)
+            .arg("SELECT count(*) FROM access;")
+            .output()
+            .unwrap();
+        let _ = fs::remove_dir_all(&root);
+        assert_eq!(wal_bytes, 0, "checkpoint should leave an empty WAL sidecar");
+        assert_eq!(String::from_utf8_lossy(&rows.stdout).trim(), "2");
     }
 
     #[test]

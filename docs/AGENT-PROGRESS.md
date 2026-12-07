@@ -63,7 +63,7 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Unit proof | `tcc_backup_uses_online_snapshot_under_wal` holds a WAL writer (`wal_autocheckpoint=0`) open and reads the committed row from the snapshot |
 | Live proof | grant `kTCCServiceAccessibility:/tmp/SS2BackupProbe` → `TCC.db-1796603062-v0.db` (row absent); remove → `TCC.db-1796603087-v0.db` (row present); both `integrity_check=ok`, baseline restored |
 | Public | `ss2 get privacy tcc-backup`, `tcc-backup-integrity`, `tcc-backup-journal-mode` (`privacy::TccBackupStatus`) |
-| Status | snapshot verified; restore-from-snapshot, explicit WAL checkpoint and code-requirement identity remain open |
+| Status | snapshot verified; restore, code-requirement identity and the WAL checkpoint have since shipped |
 | Regression fixed | catalog test sliced `src/main.rs` on a raw byte offset and panicked inside `—`; clamped to a UTF-8 boundary, which exposed `library-name` as a `Kind::Fixed` row for a `Set` key — now `Kind::Text` |
 
 ### RE finding — TCC code-requirement identity (PS-38)
@@ -89,7 +89,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Guards | Canonical path must be inside the ss2 backup dir; snapshot `integrity_check=ok`; snapshot `user_version` == live; safety snapshot first; `.restore` under `sudo -n`; `quick_check` after; `killall tccd` |
 | Live proof | clean 86-row snapshot → grant `/tmp/SS2RestoreProbe` (87) → restore pre-grant snapshot → 86, zero `/tmp/SS2*` rows, `quick_check=ok`, Xcode grants intact |
 | Trap | Every snapshot is the **pre-write** state, so the newest snapshot undoes the last write and can resurrect a row a later write removed. Restore the snapshot created by the grant, not an older/newer one |
-| Status | verified; explicit WAL checkpoint open |
+| Status | verified; every mutation now appends `PRAGMA wal_checkpoint(TRUNCATE)` |
+| Checkpoint | `with_wal_checkpoint` appends the pragma to the same `sqlite3` mutation. Unit test holds a live WAL writer and asserts a zero-byte `-wal`; live grant/remove probe 86→87→86. On this host the journal is `delete`, so the pragma is a no-op |
 
 ### RE finding — managed / restricted environment (PS-39)
 

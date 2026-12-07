@@ -25,8 +25,10 @@ Xcode's grants intact. Batch verification is explicit:
 walks every user and system grant once and reports match/stale/unpinned/
 unknown plus each exceptional row. Live 86: 40 match, 2 stale
 (`org.prismlauncher.PrismLauncher`, `dev.shoji.ShojiCaptureWindow`), 3
-unpinned, 41 unknown (mostly uninstalled clients). An explicit WAL checkpoint
-remains open. Current slice now also covers PS-39: `privacy::ManagedStatus`
+unpinned, 41 unknown (mostly uninstalled clients). Every mutation also appends
+`PRAGMA wal_checkpoint(TRUNCATE)` in the same `sqlite3` call; the unit test
+holds a live WAL writer and asserts a zero-byte sidecar, and a live grant/remove
+probe went 86→87→86. Current slice now also covers PS-39: `privacy::ManagedStatus`
 reads `CFPreferencesAppValueIsForced` (`com.apple.applicationaccess`),
 `CP_CaspianProfilesAreInstalled`, `CP_ManagedAccessibilityBundleIDs`,
 `profiles status -type enrollment`, SIP and admin membership; `ss2 get privacy`
