@@ -82,7 +82,7 @@
     "features": 496,
     "states": {
       "verified": 391,
-      "partial": 16,
+      "partial": 15,
       "catalogued": 10,
       "unimplemented": 11,
       "unsupported": 2,
@@ -90,7 +90,7 @@
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 31,
+      "read": 32,
       "slint": 16
     },
     "ps_items": 42,
@@ -7004,9 +7004,9 @@
       },
       "feature_count": 27,
       "counts": {
-        "read": 15,
+        "read": 16,
         "unimplemented": 7,
-        "partial": 3,
+        "partial": 2,
         "identified": 2
       },
       "reversed_count": 18,
@@ -7135,13 +7135,13 @@
           "id": "media-sharing-guests",
           "label": "Media Sharing · Share media with guests",
           "kind": "toggle",
-          "state": "partial",
-          "notes": "On 26B131, Settings called setEnabled:withReply: with 1/0 and the library agent logged setPublicSharingState. Settings enable wrote 1 and ss2 read on. CLI off wrote 0 but the live sheet stayed On; native off restored baseline. The library-agent listener checks the signed sharing entitlement before accepting a connection; service-backed crate SET remains unverified.",
+          "state": "read",
+          "notes": "On 26B131, Settings called setEnabled:withReply: with 1/0 and the library agent logged setPublicSharingState. Settings enable wrote 1 and ss2 read on. The former CLI off wrote 0 but the live sheet stayed On; native off restored baseline. Crate and ss2 now reject SET, and Slint shows a read-only row. The library-agent listener checks the signed sharing entitlement; no authorized service-backed crate write has been verified.",
           "store": "com.apple.amp.mediasharingd public-sharing-enabled (0/1)",
           "sources": [
             "ax:Share media with guests",
             "plist:public-sharing-enabled",
-            "crate:sharing_pane::get/apply_field",
+            "crate:sharing_pane::get",
             "frida:SharingPrefsExtension/AMPSPublicSharingPrefs setEnabled:withReply:",
             "log:AMPLibraryAgent setPublicSharingState and mediasharingd peer",
             "binary:AMPLibrarySharingServicesDelegate checks com.apple.amp.library.sharing"

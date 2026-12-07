@@ -241,12 +241,11 @@ Printers:        default <name>, sharing on|off
                  remove:<name> run
                  share:<name> on|off
 Sharing:         remote-login|screen-sharing|file-sharing|content-caching|media-sharing
-                 |media-sharing-home (GET); media-sharing-guests|media-sharing-photos on|off
-                 |library-name <string>
+                 |media-sharing-home|media-sharing-guests
                  |remote-application-scripting|bluetooth-sharing|printer-sharing
                  |remote-management|internet-sharing (GET on|off)
-                 |internet-sharing-from|internet-sharing-to (GET)
-                 |computer-name|local-hostname (GET)
+                 internet-sharing-from|internet-sharing-to|computer-name|local-hostname (GET)
+                 media-sharing-photos on|off; library-name <string>
 Apple Account:   optimize-storage, icloud-drive, photos, mail, …
                  private-relay / hide-my-email / custom-email (GET —)
                  family on|off, member:<id>, member-picture:<id>, device:<id>, picture

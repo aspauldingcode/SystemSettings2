@@ -200,8 +200,9 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] AMPSharing on 26B131: synthetic facade setup constructed guest prefs with `AMPLSharingClient`, then both synthetic probes failed with `PAC_EXCEPTION` on Frida's JS thread. Guest flag stayed `0`. A fresh open without Frida reproduced the blank sheet; host logs show extension request completion and connection teardown, not the cause.
 - [x] Media Sharing detail later rendered on 26B131. Native guest on/off entered `AMPSPublicSharingPrefs setEnabled:withReply:` and the library agent logged `setPublicSharingState`; the daemon accepted the library agent as its peer. CLI off changed the flag but not the live sheet. Native off restored baseline.
 - [x] Sharing agent admission on 26B131: arm64e listener checks signed `com.apple.amp.library.sharing` before exporting the service. This does not establish a callable writer for `ss2`.
-- [ ] Sharing next: find an authorized write route or retain a native Settings handoff and explicit unsupported write status. Do not treat the plist mirror as a working toggle. Verify any product write in both directions before changing acceptance.
-- [ ] Next: AMPS setEnabled both-way + BT OBEX Frida map; Gatekeeper write wall; AMFI walls
+- [x] Guest sharing: removed the plist-only SET. Crate points callers to native Settings, `ss2` rejects writes as report-only, and Slint shows a fixed row. GET remains supported.
+- [ ] Guest sharing write parity: no authorized route verified. Require proof both ways before restoring SET.
+- [ ] Next Sharing candidate: prove Library Name beyond plist readback, or inspect the Bluetooth receive/browse options when hardware is available.
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

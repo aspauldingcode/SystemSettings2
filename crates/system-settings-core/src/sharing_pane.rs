@@ -93,7 +93,11 @@ pub fn get() -> Result<SharingPaneStatus> {
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
-        "media-sharing-guests" => set_media_flag(MEDIA_GUESTS, parse_on_off(next)?),
+        // The plist alone does not update the live service on 26B131.
+        // Until an authorized service write is verified, use native Settings.
+        "media-sharing-guests" => Err(Error::Unsupported(
+            "change Share media with guests in System Settings > General > Sharing > Media Sharing",
+        )),
         "media-sharing-photos" => set_media_flag(MEDIA_PHOTOS, parse_on_off(next)?),
         "library-name" => {
             let name = next.trim();
@@ -301,6 +305,16 @@ fn bluetooth_sharing_on() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn guest_sharing_rejects_writes_without_touching_the_mirror() {
+        for value in ["on", "off"] {
+            assert!(matches!(
+                apply_field("media-sharing-guests", value),
+                Err(Error::Unsupported(_))
+            ));
+        }
+    }
 
     #[test]
     fn launchd_parse_needles() {

@@ -3912,7 +3912,7 @@ fn sharing_fields() -> Vec<LiveField> {
         live(
             "media-sharing-guests",
             on_off(status.as_ref().map(|s| s.media_sharing_guests)),
-            Kind::Toggle,
+            Kind::Fixed,
         ),
         live(
             "media-sharing-photos",

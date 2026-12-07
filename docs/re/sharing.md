@@ -39,7 +39,7 @@ Settings toggle ↔ `AssetCacheManagerUtil` `Activated:` (`activate` / `deactiva
 
 ## Media Sharing
 
-Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name = `shared-library-name`. Crate SET for guests/photos/library-name writes CFPreferences 0/1 / string; Settings sheet did not refresh without AMPSharing path — treat as partial until daemon wake found.
+Master On when any of `home-sharing-enabled` / `public-sharing-enabled` / `photo-sharing-enabled` in `com.apple.amp.mediasharingd`. Root checkbox alone is insufficient — enable Home Sharing (Apple Account sheet) or Share media with guests. Guest trap: `public-sharing-enabled` 0↔1 ↔ “Media Sharing: On/Off”. Library Name = `shared-library-name`. Crate SET for photos and Library Name still writes CFPreferences; live parity is unproven for each. The guest setter was removed after the failed live check below.
 
 AMPSharing (Frida 2026-12-06, `SharingPrefsExtension.appex`): `AMPSPublicSharingPrefs` exposes `-setEnabled:withReply:` / `-enabled`. `AMPSSharingPrefs` exposes `-publicPrefs`, `-loadPublicSharingPrefs:`, and `-setSharedLibraryName:withReply:`. A synthetic facade `init` entered `setup`, which passed an `AMPLSharingClient` to `AMPSPublicSharingPrefs -initWithClient:` and returned `1`. This is evidence of object construction, not a Settings-driven setter trace.
 
@@ -56,11 +56,15 @@ Static handoff lead: the extension plist names `MediaSharingServiceExtension` as
 - A later open rendered the details, initially with the informational “Select a sharing service to continue” alert above them. Dismissing it with OK exposed “Share media with guests.” The host-side observer saw three `beginExtensionRequestWithUserInfo:` entries, but no entries at the watched `requestRemoteView`, `extension:viewBridgeEndpoint:`, or `+[NSRemoteViewController requestViewController:connectionHandler:]` methods. The rendering path and the earlier blank view's cause remain unproven.
 - The [observe-only guest trace](../../scripts/ss2-sharing-guests-observe.js) captured Settings calling `-[AMPSPublicSharingPrefs setEnabled:withReply:]` with `1` at enable and `0` at restore. Enable wrote `public-sharing-enabled=1`; `ss2 get sharing media-sharing-guests` printed `on`.
 - During enable, `AMPLibraryAgent` logged `ampld> setPublicSharingState`, then connected to `com.apple.amp.mediasharingd`; the daemon logged the library agent as its peer. The agent's shipped arm64e binary has `-[AMPLDLibrarySharingConnection setPublicSharingState:withReply:]`; the same setter log appeared on restore. This establishes the observed chain, not the reply ABI or the privileges required of another caller.
-- Existing `ss2 set sharing media-sharing-guests off` changed the preference and `ss2 get` to off, but the live sheet still said “Media Sharing: On.” Only the Settings-driven restore returned the live sheet to “Media Sharing: Off.” After restore, guest, home, photo and password-protection flags matched baseline `0`; the daemon returned to not running. Crate → Settings is still incomplete. Next: establish the library-agent client contract and caller requirements before implementing a service-backed write.
+- The former `ss2 set sharing media-sharing-guests off` changed the preference and `ss2 get` to off, but the live sheet still said “Media Sharing: On.” Only the Settings-driven restore returned the live sheet to “Media Sharing: Off.” After restore, guest, home, photo and password-protection flags matched baseline `0`; the daemon returned to not running. Crate → Settings is still incomplete.
 
 ### Library-agent admission (26B131)
 
 `launchctl print` for the current GUI session lists `com.apple.amp.library.sharing` under `com.apple.AMPLibraryAgent`. In the shipped arm64e agent, `-[AMPLibrarySharingServicesDelegate listener:shouldAcceptNewConnection:]` (`0x100297750`) calls an admission helper before configuring the exported interface and object. The helper (`0x100296c64`) sends `valueForEntitlement:` with the CFString `com.apple.amp.library.sharing` and requires an `NSNumber` with true `boolValue`; failure returns false before the interface is installed. The shipped Media Sharing extension carries this entitlement, and the library agent carries `com.apple.amp.mediasharingd.client`. This is a static admission finding, not a connection or write test for `ss2`. No alternative authorized writer or reply ABI has been verified; the plist write is not a substitute for the service.
+
+Guest sharing is read-only in the crate, `ss2`, and Slint. Direct crate writes return an error directing the caller to native Media Sharing settings; the CLI rejects the key as report-only. Photo sharing and Library Name still have their separate, unverified plist write paths.
+
+Regression check on 26B131: rebuilt `ss2` listed the row as `GET`, printed `media-sharing-guests=off`, and rejected both `on` and `off`. The live guest flag was unchanged before and after the rejected writes. Crate test and Slint build check passed.
 
 ## Bluetooth Sharing
 
@@ -80,7 +84,7 @@ Master On ↔ `/Library/Preferences/SystemConfiguration/com.apple.nat.plist` →
 
 ## Crate
 
-`sharing_pane::get` → public `on`/`off` for service masters + `media-sharing-home` / `media-sharing-guests` / `media-sharing-photos`; strings for `library-name`, `internet-sharing-from`, `internet-sharing-to`, `computer-name`, `local-hostname`. `apply_field`: guests/photos/library-name; Home Sharing + admin service flips Unsupported.
+`sharing_pane::get` → public `on`/`off` for service masters + `media-sharing-home` / `media-sharing-guests` / `media-sharing-photos`; strings for `library-name`, `internet-sharing-from`, `internet-sharing-to`, `computer-name`, `local-hostname`. `apply_field`: photos/library-name; guest and Home Sharing + admin service flips Unsupported.
 
 ## Still open
 

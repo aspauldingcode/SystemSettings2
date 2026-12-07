@@ -3986,7 +3986,7 @@ const ITEMS: &[CatalogItem] = &[
         "status",
         "media-sharing-guests",
         "Share media with guests",
-        Access::Set,
+        Access::Get,
         false,
     ),
     item(
