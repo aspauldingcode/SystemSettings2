@@ -135,11 +135,13 @@
         "ax:Share media with guests",
         "plist:public-sharing-enabled",
         "crate:sharing_pane::get/apply_field",
-        "frida:SharingPrefsExtension/AMPSPublicSharingPrefs initWithClient:"
+        "frida:SharingPrefsExtension/AMPSPublicSharingPrefs setEnabled:withReply:",
+        "log:AMPLibraryAgent setPublicSharingState and mediasharingd peer",
+        "binary:AMPLibrarySharingServicesDelegate checks com.apple.amp.library.sharing"
       ],
       "store": "com.apple.amp.mediasharingd public-sharing-enabled (0/1)",
       "state": "partial",
-      "notes": "Settings flip ↔ plist 0/1 ↔ ss2 GET. Crate SET writes via CFPreferences but did not refresh Settings. On 26B131, synthetic probes ended in a Frida-thread pointer-authentication fault before setter entry or reply; the value stayed 0. The detail sheet was also blank without Frida. Both-way SET remains unverified."
+      "notes": "On 26B131, Settings called setEnabled:withReply: with 1/0 and the library agent logged setPublicSharingState. Settings enable wrote 1 and ss2 read on. CLI off wrote 0 but the live sheet stayed On; native off restored baseline. The library-agent listener checks the signed sharing entitlement before accepting a connection; service-backed crate SET remains unverified."
     },
     {
       "id": "media-sharing-photos",

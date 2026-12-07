@@ -196,7 +196,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [x] AMPSharing SPI named: `AMPSPublicSharingPrefs setEnabled:withReply:` in SharingPrefsExtension (Frida); live instance SET still next
 - [x] AMPSharing on 26B131: synthetic facade setup constructed guest prefs with `AMPLSharingClient`, then both synthetic probes failed with `PAC_EXCEPTION` on Frida's JS thread. Guest flag stayed `0`. A fresh open without Frida reproduced the blank sheet; host logs show extension request completion and connection teardown, not the cause.
 - [x] Media Sharing detail later rendered on 26B131. Native guest on/off entered `AMPSPublicSharingPrefs setEnabled:withReply:` and the library agent logged `setPublicSharingState`; the daemon accepted the library agent as its peer. CLI off changed the flag but not the live sheet. Native off restored baseline.
-- [ ] Sharing next: establish the library-agent client contract and caller requirements; implement the matching service write only once verified, then prove Settings ↔ crate and client parity.
+- [x] Sharing agent admission on 26B131: arm64e listener checks signed `com.apple.amp.library.sharing` before exporting the service. This does not establish a callable writer for `ss2`.
+- [ ] Sharing next: find an authorized write route or retain a native Settings handoff and explicit unsupported write status. Do not treat the plist mirror as a working toggle. Verify any product write in both directions before changing acceptance.
 - [ ] Next: AMPS setEnabled both-way + BT OBEX Frida map; Gatekeeper write wall; AMFI walls
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
