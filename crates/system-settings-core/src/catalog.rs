@@ -1669,6 +1669,14 @@ const ITEMS: &[CatalogItem] = &[
     ),
     item(
         "privacy",
+        "tcc",
+        "tcc-restore",
+        "Restore a TCC snapshot (absolute path)",
+        Access::Set,
+        false,
+    ),
+    item(
+        "privacy",
         "Analytics & Improvements",
         "analytics-share-mac",
         "Share Mac Analytics",
@@ -4601,6 +4609,8 @@ mod tests {
             "connect",
             "revoke",
             "advertising-acknowledge-consent",
+            // CLI-only maintenance action; Settings has no restore control.
+            "tcc-restore",
         ];
         let mut missing_proto = Vec::new();
         let mut missing_cli = Vec::new();

@@ -2242,6 +2242,68 @@ impl TccBackupStatus {
     }
 }
 
+/// Restore a snapshot taken by [`backup_db`] over a live TCC database.
+///
+/// Only snapshots under the crate's backup directory are accepted, so an
+/// arbitrary SQLite file cannot be promoted to the permission store. The live
+/// database is snapshotted first, its schema version must match the snapshot's,
+/// and the restored file must pass `PRAGMA quick_check` before `tccd` reloads.
+pub fn restore_backup(snapshot: &Path) -> Result<TccBackup> {
+    let dir = fs::canonicalize(backup_dir()?).map_err(|_| {
+        Error::Unsupported("no TCC backups exist yet; take one with a write first")
+    })?;
+    let snapshot = fs::canonicalize(snapshot)
+        .map_err(|_| Error::Unsupported("TCC snapshot not found"))?;
+    if !snapshot.starts_with(&dir) {
+        return Err(Error::Unsupported(
+            "TCC restore source must be an ss2 snapshot in the backup directory",
+        ));
+    }
+    let read = |path: &Path, sql: &str| -> Result<String> {
+        let out = Command::new("/usr/bin/sqlite3").arg(path).arg(sql).output()?;
+        if !out.status.success() {
+            return Err(Error::Database(
+                String::from_utf8_lossy(&out.stderr).into_owned(),
+            ));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    };
+    let integrity = read(&snapshot, "PRAGMA integrity_check;")?;
+    if integrity != "ok" {
+        return Err(Error::Database(format!(
+            "TCC snapshot integrity_check: {integrity}"
+        )));
+    }
+
+    let live = PathBuf::from(SYSTEM_TCC);
+    let live_version = ensure_schema(&live)?;
+    let snapshot_version = read(&snapshot, "PRAGMA user_version;")?
+        .parse::<i64>()
+        .unwrap_or(0);
+    if snapshot_version != live_version {
+        return Err(Error::Unsupported(
+            "TCC snapshot schema differs from the live database",
+        ));
+    }
+
+    let safety = backup_db(&live, live_version)?;
+    let source_sql = snapshot.to_string_lossy().replace('\'', "''");
+    let live_sql = live.to_string_lossy();
+    privileged::output(
+        "/usr/bin/sqlite3",
+        &[&live_sql, &format!(".restore '{source_sql}'")],
+    )?;
+    let check = read(&live, "PRAGMA quick_check;")?;
+    if check != "ok" {
+        return Err(Error::Database(format!(
+            "TCC restore quick_check: {check}; undo with {}",
+            safety.path.display()
+        )));
+    }
+    reload_tccd();
+    Ok(safety)
+}
+
 fn sql_literal(value: &str) -> Result<String> {
     if value.is_empty()
         || !value.chars().all(|c| {
@@ -2522,6 +2584,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             set_grant(service, client, false)
         }
         "unblock" => unblock(next),
+        "tcc-restore" => restore_backup(Path::new(next)).map(|_| ()),
         "location-enabled" => {
             crate::location::set_global_enabled(matches!(next, "on" | "allow" | "1" | "true"))
         }

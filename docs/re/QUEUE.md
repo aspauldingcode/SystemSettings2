@@ -15,8 +15,13 @@ slice now reads code-requirement identity: `TccGrant.code_requirement` carries
 the client's current `codesign -d -r-` (`match`/`stale`/`unpinned`/`unknown`).
 `codesign`'s ad-hoc `# designated =>` prefix is parsed now, so those clients no
 longer store a NULL blob. Host: 83/86 grants pinned, Xcode/helper `match`, a
-re-signed probe `stale`, regrant `match`. Restore from a snapshot, an explicit
-WAL checkpoint and batch csreq verification remain open. Prior slice: Gatekeeper
+re-signed probe `stale`, regrant `match`. Restore is implemented too:
+`restore_backup` / `ss2 set privacy tcc-restore <path>` accepts only ss2
+snapshots, requires a matching `user_version`, snapshots the live database
+first, runs `.restore` under `sudo -n`, then `quick_check` and a `tccd` reload;
+a live 86-row pre-grant snapshot took a 87-row probe grant back to 86 with
+Xcode's grants intact. An explicit WAL checkpoint and batch csreq verification
+remain open. Prior slice: Gatekeeper
 "Allow applications from" read parity (PS-30). Settings' popup reads
 `SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`);
 the read-only `ss2-gkread` helper now reports the same three booleans and

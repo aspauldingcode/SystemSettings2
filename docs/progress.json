@@ -81,10 +81,10 @@
     "sections": 54,
     "features": 493,
     "states": {
-      "verified": 390,
+      "verified": 391,
       "partial": 15,
       "catalogued": 10,
-      "unimplemented": 12,
+      "unimplemented": 11,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
@@ -4515,13 +4515,13 @@
       },
       "feature_count": 30,
       "counts": {
-        "verified": 13,
+        "verified": 14,
         "partial": 7,
         "read": 6,
-        "unimplemented": 4
+        "unimplemented": 3
       },
-      "reversed_count": 26,
-      "reversed_share": 0.867,
+      "reversed_count": 27,
+      "reversed_share": 0.9,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4872,11 +4872,12 @@
           "id": "tcc-backup-restore",
           "label": "Restore from TCC snapshot",
           "kind": "write",
-          "state": "unimplemented",
-          "notes": "No restore/settings-attestation path yet. A restore must re-check integrity_check, refuse while the live schema version differs from the snapshot, and reload tccd.",
-          "store": "Copy a verified snapshot back over TCC.db (system db needs root) then reload tccd",
+          "state": "verified",
+          "notes": "Live: 86-row pre-grant snapshot restored after a 87-row grant; zero /tmp/SS2* rows, quick_check ok, Xcode grants intact, safety snapshot retained.",
+          "store": "Only ss2 snapshots (canonical path check), matching user_version, safety snapshot, sqlite3 .restore under sudo -n, PRAGMA quick_check, tccd reload",
           "sources": [
-            "crate:backup_db",
+            "crate:restore_backup",
+            "cli:ss2 set privacy tcc-restore",
             "store:~/Library/Application Support/ss2/tcc-backups"
           ]
         },
@@ -7986,7 +7987,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "Every write runs `PRAGMA user_version` and `PRAGMA table_info(access)` first and is refused if `service`, `client`, `client_type` or `auth_value` is missing. Snapshots now go through SQLite's online backup API (`.timeout` + `.backup`) instead of `fs::copy`, must pass `PRAGMA integrity_check`, and a failed snapshot aborts the write. The WAL unit test holds a live writer open; a live grant/remove round-trip produced pre-write and pre-removal snapshots with `integrity_check = ok`, and `HOME=/dev/null` refused the write. `ss2 get privacy tcc-backup[-integrity|-journal-mode]` reports the newest snapshot (host: `journal_mode = delete`). Code-requirement identity is now read: `TccGrant.code_requirement` carries `access.csreq`, and `code_requirement_state` decodes it with `csreq -t` and compares it to `codesign -d -r-` (`match`/`stale`/`unpinned`/`unknown`); ad-hoc `# designated =>` requirements are parsed, so those clients are no longer stored with a NULL blob. Host: 83/86 grants pinned, Xcode/helper `match`, a re-signed probe `stale`, and a fresh grant of it stored a blob and `match`ed. `tcc-csreq`, `tcc-csreq-missing` and `tcc-csreq:<service>:<client>` expose it. Restore-from-snapshot, an explicit WAL checkpoint, batch csreq verification/prompt parity, a policy for unpinned rows, limited-state parity and cache invalidation remain open."
+      "detail": "Every write runs `PRAGMA user_version` and `PRAGMA table_info(access)` first and is refused if `service`, `client`, `client_type` or `auth_value` is missing. Snapshots now go through SQLite's online backup API (`.timeout` + `.backup`) instead of `fs::copy`, must pass `PRAGMA integrity_check`, and a failed snapshot aborts the write. The WAL unit test holds a live writer open; a live grant/remove round-trip produced pre-write and pre-removal snapshots with `integrity_check = ok`, and `HOME=/dev/null` refused the write. `ss2 get privacy tcc-backup[-integrity|-journal-mode]` reports the newest snapshot (host: `journal_mode = delete`). Code-requirement identity is now read: `TccGrant.code_requirement` carries `access.csreq`, and `code_requirement_state` decodes it with `csreq -t` and compares it to `codesign -d -r-` (`match`/`stale`/`unpinned`/`unknown`); ad-hoc `# designated =>` requirements are parsed, so those clients are no longer stored with a NULL blob. Host: 83/86 grants pinned, Xcode/helper `match`, a re-signed probe `stale`, and a fresh grant of it stored a blob and `match`ed. `tcc-csreq`, `tcc-csreq-missing` and `tcc-csreq:<service>:<client>` expose it. `restore_backup` / `ss2 set privacy tcc-restore <path>` restores only ss2 snapshots (canonical path check), requires a matching `user_version`, snapshots the live database first, runs `.restore` under `sudo -n`, then `quick_check` and a `tccd` reload; a live 86-row pre-grant snapshot restored a 87-row grant back to 86 with Xcode's grants intact. An explicit WAL checkpoint, batch csreq verification/prompt parity, a policy for unpinned rows, limited-state parity and cache invalidation remain open."
     },
     {
       "id": "PS-39",

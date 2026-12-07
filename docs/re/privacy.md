@@ -54,8 +54,35 @@ touching the database (row count unchanged), proving the fail-closed path.
 
 `ss2 get privacy` exposes the newest snapshot: `tcc-backup`,
 `tcc-backup-integrity`, `tcc-backup-journal-mode`
-(`privacy::TccBackupStatus`). Restore-from-snapshot and a WAL checkpoint hook
-remain open.
+(`privacy::TccBackupStatus`). An explicit WAL checkpoint hook remains open.
+
+### Restore (2026-12-06)
+
+`privacy::restore_backup(path)` / `ss2 set privacy tcc-restore <absolute path>`
+restores a snapshot with these guards:
+
+1. The path must canonicalize inside `~/Library/Application Support/ss2/tcc-backups`,
+   so an arbitrary SQLite file cannot become the permission store.
+2. The snapshot must pass `PRAGMA integrity_check` and its `user_version` must
+   equal the live database's.
+3. A safety snapshot of the live database is taken before `.restore`.
+4. The live database must pass `PRAGMA quick_check` afterwards; a failure names
+   the safety snapshot to undo with. `tccd` reloads.
+
+Every snapshot is the **pre-write** state of the operation that created it, so
+restoring the newest snapshot undoes the last write — it can also bring back a
+row that a later write removed. During the live proof, restoring the newest
+snapshot resurrected an earlier `/tmp/SS2CsreqProbe` row; the clean 86-row
+snapshot was the one created by the grant itself.
+
+Live round-trip: a clean 86-row snapshot, grant
+`kTCCServiceAccessibility:/tmp/SS2RestoreProbe` (live 87, new pre-grant
+snapshot 86), then `ss2 set privacy tcc-restore <pre-grant snapshot>` returned
+the live database to 86 rows with zero `/tmp/SS2*` rows, `quick_check = ok`,
+Xcode's grants intact, and a safety snapshot of the 87-row state kept for undo.
+
+`.restore` is a SQLite dot-command under `sudo -n`; a host without passwordless
+sudo reports the root-required error instead of claiming success.
 
 ### Code-requirement identity (2026-12-06)
 

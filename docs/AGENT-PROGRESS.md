@@ -78,6 +78,16 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Public | `ss2 get privacy tcc-csreq`, `tcc-csreq-missing`, `tcc-csreq:<service>:<client>` |
 | Status | identity read + single-row comparison verified; batch verification, Settings↔tccd prompt after re-sign, unpinned-row policy open |
 
+### RE finding — TCC snapshot restore (PS-38)
+
+| Field | Value |
+| --- | --- |
+| Public | `privacy::restore_backup(path)` / `ss2 set privacy tcc-restore <absolute path>` |
+| Guards | Canonical path must be inside the ss2 backup dir; snapshot `integrity_check=ok`; snapshot `user_version` == live; safety snapshot first; `.restore` under `sudo -n`; `quick_check` after; `killall tccd` |
+| Live proof | clean 86-row snapshot → grant `/tmp/SS2RestoreProbe` (87) → restore pre-grant snapshot → 86, zero `/tmp/SS2*` rows, `quick_check=ok`, Xcode grants intact |
+| Trap | Every snapshot is the **pre-write** state, so the newest snapshot undoes the last write and can resurrect a row a later write removed. Restore the snapshot created by the grant, not an older/newer one |
+| Status | verified; explicit WAL checkpoint + batch csreq verification open |
+
 ## Replacement readiness snapshot
 
 | Layer | State |

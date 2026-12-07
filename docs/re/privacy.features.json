@@ -357,12 +357,13 @@
       "label": "Restore from TCC snapshot",
       "kind": "write",
       "sources": [
-        "crate:backup_db",
+        "crate:restore_backup",
+        "cli:ss2 set privacy tcc-restore",
         "store:~/Library/Application Support/ss2/tcc-backups"
       ],
-      "store": "Copy a verified snapshot back over TCC.db (system db needs root) then reload tccd",
-      "state": "unimplemented",
-      "notes": "No restore/settings-attestation path yet. A restore must re-check integrity_check, refuse while the live schema version differs from the snapshot, and reload tccd."
+      "store": "Only ss2 snapshots (canonical path check), matching user_version, safety snapshot, sqlite3 .restore under sudo -n, PRAGMA quick_check, tccd reload",
+      "state": "verified",
+      "notes": "Live: 86-row pre-grant snapshot restored after a 87-row grant; zero /tmp/SS2* rows, quick_check ok, Xcode grants intact, safety snapshot retained."
     },
     {
       "id": "tcc-code-requirement",

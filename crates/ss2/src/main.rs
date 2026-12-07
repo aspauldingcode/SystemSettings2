@@ -256,6 +256,7 @@ Privacy keys:    add:<service> <bundle-or-path>
                  add-client service,path-or-bundle
                  revoke service,path-or-bundle
                  unblock <quarantined-app-or-binary>
+                 tcc-restore <absolute snapshot path>  (re-snapshots first)
                  handle-url <ss2://privacy?...|x-apple.systempreferences:?Privacy_*>
                  services: camera microphone photos full-disk screen-recording
                            accessibility documents downloads bluetooth contacts"
