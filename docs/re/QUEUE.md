@@ -43,6 +43,12 @@ granted/removed. A live forced-value proof is blocked because Golden Gate's
 `accessory:<slug>` on/off (`Allowed` = Approved). Live host: four built-in
 `Allowed` rows; approval/denial stays blocked behind the
 `com.apple.private.accessory-access` XPC service in `accessoryaccessd`.
+System Extensions now expose the pending/restart signals too:
+`SystemExtensionsStatus` reads the db's `developerMode`, `rebootRequired` and
+`extensionPolicies`, and maps `state` with the sysextd vocabulary
+(`activated_waiting_for_user` = pending approval, `*_on_reboot` = restart
+required). Live: one enabled GlobalProtect extension, 0 pending, developer mode
+off, no reboot. Approval mutation still belongs to Login Items & Extensions.
 Prior slice: Gatekeeper
 "Allow applications from" read parity (PS-30). Settings' popup reads
 `SecAssessmentControl` (`ui-status`, `ui-get-devid`, `ui-get-notarized`);

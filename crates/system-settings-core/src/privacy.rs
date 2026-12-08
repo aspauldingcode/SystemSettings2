@@ -690,10 +690,10 @@ pub struct PrivacyStatus {
     /// Settings → Privacy & Security → Advanced: "Require an administrator
     /// password to access system-wide settings" (authorizationdb rights).
     pub preferences_lock: Option<PreferencesLock>,
-    /// Installed system extensions from `/Library/SystemExtensions/db.plist`.
-    /// Read-only here: approval and enablement live in Login Items &
-    /// Extensions and in the extension itself.
-    pub system_extensions: Vec<SystemExtension>,
+    /// Installed system extensions plus the db's developer-mode, reboot and
+    /// policy signals. Read-only here: approval and enablement live in Login
+    /// Items & Extensions and in the extension itself.
+    pub system_extensions: SystemExtensionsStatus,
     /// Sensitive Content Warning row model (`NudityDetectionPreferencesHelper`).
     /// The actual setting is Screen Time Communication Safety.
     pub sensitive_content: Option<SensitiveContentStatus>,
@@ -710,6 +710,41 @@ pub struct PrivacyStatus {
     pub secure_token: Option<bool>,
 }
 
+/// The whole `/Library/SystemExtensions/db.plist` inventory.
+///
+/// `rebootRequired` and `developerMode` are top-level db keys. The live db
+/// omits `rebootRequired` when no reboot is pending, so absence is `false`,
+/// not "unknown"; the same is true for `developerMode`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SystemExtensionsStatus {
+    pub extensions: Vec<SystemExtension>,
+    pub developer_mode: bool,
+    pub reboot_required: bool,
+    /// `extensionPolicies` entries (team identifiers/policy objects); the
+    /// live db has none.
+    pub policies: Vec<String>,
+}
+
+impl SystemExtensionsStatus {
+    /// Extensions whose state is `activated_waiting_for_user` — the rows
+    /// Login Items & Extensions shows with an approval prompt.
+    pub fn pending(&self) -> usize {
+        self.extensions
+            .iter()
+            .filter(|extension| extension.pending_approval())
+            .count()
+    }
+
+    /// Any extension whose state defers work to the next boot.
+    pub fn restart_required(&self) -> bool {
+        self.reboot_required
+            || self
+                .extensions
+                .iter()
+                .any(SystemExtension::restart_required)
+    }
+}
+
 /// One row of `/Library/SystemExtensions/db.plist`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SystemExtension {
@@ -724,6 +759,19 @@ pub struct SystemExtension {
     pub categories: Vec<String>,
     /// `originPath` of the containing app/extension bundle.
     pub path: String,
+}
+
+impl SystemExtension {
+    /// `activated_waiting_for_user`: the user has not approved this extension
+    /// in Login Items & Extensions yet.
+    pub fn pending_approval(&self) -> bool {
+        self.state == "activated_waiting_for_user"
+    }
+
+    /// A state that completes on the next boot (`*_on_reboot`).
+    pub fn restart_required(&self) -> bool {
+        self.state.ends_with("_on_reboot")
+    }
 }
 
 /// The authorizationdb rights that gate system-wide Settings panes.
@@ -1841,11 +1889,30 @@ pub fn set_apple_intelligence_report(duration: ReportDuration) -> Result<()> {
 
 /// Installed system extensions. `db.plist` is world-readable, so this needs no
 /// authorization; it is the same inventory `systemextensionsctl list` prints.
-pub fn system_extensions() -> Result<Vec<SystemExtension>> {
+pub fn system_extensions() -> Result<SystemExtensionsStatus> {
     let db = plist::Value::from_file("/Library/SystemExtensions/db.plist")
         .map_err(|err| Error::Plist(format!("system extensions db: {err}")))?
         .into_dictionary()
         .ok_or_else(|| Error::Plist("system extensions db is not a dictionary".into()))?;
+
+    let developer_mode = db
+        .get("developerMode")
+        .and_then(|value| value.as_boolean())
+        .unwrap_or(false);
+    let reboot_required = db
+        .get("rebootRequired")
+        .and_then(|value| value.as_boolean())
+        .unwrap_or(false);
+    let policies = db
+        .get("extensionPolicies")
+        .and_then(|value| value.as_array())
+        .map(|values| {
+            values
+                .iter()
+                .filter_map(|value| value.as_string().map(str::to_string))
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
 
     let mut extensions = Vec::new();
     let entries = db
@@ -1905,7 +1972,12 @@ pub fn system_extensions() -> Result<Vec<SystemExtension>> {
         });
     }
     extensions.sort_by(|a, b| a.identifier.cmp(&b.identifier));
-    Ok(extensions)
+    Ok(SystemExtensionsStatus {
+        extensions,
+        developer_mode,
+        reboot_required,
+        policies,
+    })
 }
 
 /// Raw `AutoLogOutDelay` in seconds (absent or `0` = never).
@@ -3743,7 +3815,7 @@ mod tests {
             apple_intelligence_report: None,
             auto_logout: false,
             preferences_lock: None,
-            system_extensions: Vec::new(),
+            system_extensions: super::SystemExtensionsStatus::default(),
             sensitive_content: None,
             advertising: None,
             managed: super::ManagedStatus::default(),
@@ -3759,14 +3831,68 @@ mod tests {
     fn system_extension_rows_are_consistent() {
         // The db is world-readable, so this parses on any Mac; an empty list is
         // legitimate when no extension is installed.
-        let extensions = super::system_extensions().unwrap_or_default();
-        for extension in &extensions {
+        let status = super::system_extensions().unwrap_or_default();
+        for extension in &status.extensions {
             assert!(!extension.identifier.is_empty());
             assert_eq!(extension.enabled, extension.state == "activated_enabled");
+            assert_eq!(
+                extension.pending_approval(),
+                extension.state == "activated_waiting_for_user"
+            );
+            assert_eq!(
+                extension.restart_required(),
+                extension.state.ends_with("_on_reboot")
+            );
         }
-        let mut sorted = extensions.clone();
+        let mut sorted = status.extensions.clone();
         sorted.sort_by(|a, b| a.identifier.cmp(&b.identifier));
-        assert_eq!(extensions, sorted);
+        assert_eq!(status.extensions, sorted);
+        assert_eq!(
+            status.pending(),
+            status
+                .extensions
+                .iter()
+                .filter(|extension| extension.pending_approval())
+                .count()
+        );
+    }
+
+    #[test]
+    fn system_extension_state_tokens_match_sysextd() {
+        // Vocabulary read from sysextd: activated_disabled/enabled/enabling,
+        // activated_waiting_for_user, *_on_reboot and
+        // terminated_waiting_to_uninstall_on_reboot.
+        let extension = |state: &str| super::SystemExtension {
+            identifier: "com.example.extension".into(),
+            name: "Example".into(),
+            team_id: "TEAM".into(),
+            version: "1".into(),
+            state: state.into(),
+            enabled: state == "activated_enabled",
+            categories: Vec::new(),
+            path: String::new(),
+        };
+        assert!(extension("activated_enabled").enabled);
+        assert!(extension("activated_waiting_for_user").pending_approval());
+        assert!(extension("activated_waiting_to_upgrade_on_reboot").restart_required());
+        assert!(extension("terminated_waiting_to_uninstall_on_reboot").restart_required());
+        assert!(!extension("activated_disabled").pending_approval());
+        assert!(!extension("activated_enabled").restart_required());
+
+        let status = super::SystemExtensionsStatus {
+            extensions: vec![
+                extension("activated_enabled"),
+                extension("activated_waiting_for_user"),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(status.pending(), 1);
+        assert!(!status.restart_required());
+        let reboot = super::SystemExtensionsStatus {
+            reboot_required: true,
+            ..Default::default()
+        };
+        assert!(reboot.restart_required());
     }
 
     #[test]

@@ -4774,11 +4774,12 @@
           "label": "System Extensions",
           "kind": "read",
           "state": "read",
-          "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write.",
-          "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state",
+          "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. The state vocabulary comes from sysextd (activated_disabled/enabled/enabling, activated_waiting_for_user, activated_waiting_to_upgrade[_on_reboot], terminated_waiting_to_uninstall_on_reboot), so pending_approval and restart_required are derived rather than guessed. developerMode and rebootRequired are read from the db (absence = false). ss2 exposes the pending count, developer mode, restart requirement and policy count; Slint shows the same. Approval lives in General > Login Items & Extensions, so the crate exposes no write.",
+          "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state; top-level developerMode, rebootRequired, extensionPolicies",
           "sources": [
             "store:/Library/SystemExtensions/db.plist",
-            "tool:/usr/bin/systemextensionsctl"
+            "tool:/usr/bin/systemextensionsctl",
+            "binary:/System/Library/Frameworks/SystemExtensions.framework/Versions/A/Helpers/sysextd"
           ]
         },
         {
@@ -7986,7 +7987,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "`/Library/SystemExtensions/db.plist` read: `identifier`, `teamID`, version, `categories`, `originPath`, `state`; crate `privacy::system_extensions()`, `ss2 get privacy system-extensions` / `system-extension:<id>`, and read-only Slint rows match `systemextensionsctl list`. Approval/denial, pending queue and restart requirements live in General → Login Items & Extensions and remain open."
+      "detail": "`/Library/SystemExtensions/db.plist` read: `identifier`, `teamID`, version, `categories`, `originPath`, `state`; crate `privacy::system_extensions()` returns `SystemExtensionsStatus` with the extensions plus top-level `developerMode`, `rebootRequired` and `extensionPolicies`. The `state` vocabulary is taken from `sysextd`: `activated_enabled` is `enabled`, `activated_waiting_for_user` is `pending_approval`, and `*_on_reboot` is `restart_required`. `ss2 get privacy system-extensions`, `system-extensions-pending`, `-developer-mode`, `-reboot-required`, `-policies` and `system-extension:<id>` print the rows (live: one enabled GlobalProtect extension, pending `0`, developer mode off, no reboot). Slint shows the same read-only rows. Approval/denial mutation and recovery requirements live in General → Login Items & Extensions and remain open."
     },
     {
       "id": "PS-35",

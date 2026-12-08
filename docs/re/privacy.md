@@ -757,23 +757,48 @@ These are store leads, not writes. None is claimed accepted.
 `/Library/SystemExtensions/db.plist` is world-readable (`0644 root:wheel`) and is
 the whole read side of PS-34. Each entry carries `identifier`, `teamID`,
 `bundleVersion` (`CFBundleShortVersionString`), `categories`, `originPath`,
-`container`, `references` and a `state` such as `activated_enabled` or
-`terminated_waiting_for_user`. `systemextensionsctl list` prints the same rows.
+`container`, `references` and a `state`. `systemextensionsctl list` prints the
+same rows.
+
+The state vocabulary comes from `SystemExtensions.framework`'s
+`Helpers/sysextd` strings, not guesswork:
+
+| State | Meaning |
+| --- | --- |
+| `activated_enabled` | approved and enabled (the only state `enabled` is true for) |
+| `activated_disabled` | approved but switched off in Login Items & Extensions |
+| `activated_enabling` | approval in progress |
+| `activated_waiting_for_user` | **pending approval** |
+| `activated_waiting_to_upgrade` | update staged, applies without a restart |
+| `activated_waiting_to_upgrade_on_reboot` | update applies after restart |
+| `terminated_waiting_to_uninstall_on_reboot` | removal completes after restart |
 
 Crate surface:
 
-- `privacy::system_extensions() -> Vec<SystemExtension>` where
-  `SystemExtension { identifier, name, team_id, version, state, enabled,
-  categories, path }`.
+- `privacy::system_extensions() -> SystemExtensionsStatus` where
+  `SystemExtensionsStatus { extensions, developer_mode, reboot_required,
+  policies }` and `SystemExtension { identifier, name, team_id, version, state,
+  enabled, categories, path }`.
 - `enabled` is true only for `state == "activated_enabled"`.
+- `pending_approval()` is `state == "activated_waiting_for_user"`;
+  `restart_required()` is a state ending in `_on_reboot`.
+- Top-level `developerMode` and `rebootRequired` are read from the db. Absence
+  is `false`, not "unknown": the live db omits `rebootRequired` when no reboot
+  is pending, and Settings only shows a restart notice when it is true.
+- `SystemExtensionsStatus::pending()` counts pending rows;
+  `restart_required()` ORs the db flag with any per-extension `_on_reboot` state.
 - `name` comes from the staged bundle's `CFBundleDisplayName` (falling back to
   `CFBundleName`, then the identifier tail); it matches the `name` column of
   `systemextensionsctl list`.
 - `PrivacyStatus::system_extensions` is populated by `privacy::get()`.
-- `ss2 get privacy system-extensions` prints the count;
+- `ss2 get privacy system-extensions` prints the count, plus
+  `system-extensions-pending`, `system-extensions-developer-mode`,
+  `system-extensions-reboot-required` and `system-extensions-policies`.
   `ss2 get privacy system-extension:<identifier>` prints
-  `on|off name=… state=… team=…`.
-- Slint adds a read-only **System Software** group with one row per extension.
+  `on|off name=… state=… team=… pending=… restart=…`.
+- Slint adds a read-only **System Software** group with one row per extension
+  (state plus pending/restart hints), a pending-approval count row, and
+  restart/developer-mode rows only when true.
 - `privacy::apply_field("system-extensions", …)` returns `Unsupported`:
   approval is a Login Items & Extensions action, not a crate write.
 
@@ -785,7 +810,14 @@ systemextensionsctl list
   GlobalProtectExtension [activated enabled]
 
 ss2 get privacy system-extension:com.paloaltonetworks.GlobalProtect.client.extension
-…=on name=GlobalProtectExtension state=activated_enabled team=PXPZ95SK77
+…=on name=GlobalProtectExtension state=activated_enabled team=PXPZ95SK77 pending=off restart=off
+
+ss2 get privacy
+system-extensions=1
+system-extensions-pending=0
+system-extensions-developer-mode=off
+system-extensions-reboot-required=off
+system-extensions-policies=0
 ```
 
 Golden Gate's **Privacy & Security** pane has no System Extensions row on this

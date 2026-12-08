@@ -1969,7 +1969,8 @@ fn privacy_fields() -> Vec<LiveField> {
                 ),
             ));
         }
-        for extension in &status.system_extensions {
+        let extensions = &status.system_extensions;
+        for extension in &extensions.extensions {
             fields.push(row(
                 "System Software",
                 &extension.name,
@@ -1977,9 +1978,48 @@ fn privacy_fields() -> Vec<LiveField> {
                 if extension.enabled { "on" } else { "off" },
                 Kind::Fixed,
                 &format!(
-                    "{} · {} — approved in Login Items & Extensions",
-                    extension.identifier, extension.state
+                    "{} · {}{}{} — approved in Login Items & Extensions",
+                    extension.identifier,
+                    extension.state,
+                    if extension.pending_approval() {
+                        " · waiting for approval"
+                    } else {
+                        ""
+                    },
+                    if extension.restart_required() {
+                        " · restart required"
+                    } else {
+                        ""
+                    }
                 ),
+            ));
+        }
+        fields.push(row(
+            "System Software",
+            "Pending extension approvals",
+            "system-extensions-pending",
+            &extensions.pending().to_string(),
+            Kind::Fixed,
+            "Extensions in activated_waiting_for_user; approve them in Login Items & Extensions.",
+        ));
+        if extensions.restart_required() {
+            fields.push(row(
+                "System Software",
+                "Restart required",
+                "system-extensions-reboot-required",
+                "on",
+                Kind::Fixed,
+                "A system extension change completes after the next restart.",
+            ));
+        }
+        if extensions.developer_mode {
+            fields.push(row(
+                "System Software",
+                "Developer Mode",
+                "system-extensions-developer-mode",
+                "on",
+                Kind::Fixed,
+                "The system extensions database records developerMode.",
             ));
         }
     }

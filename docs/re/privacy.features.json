@@ -259,11 +259,12 @@
       "kind": "read",
       "sources": [
         "store:/Library/SystemExtensions/db.plist",
-        "tool:/usr/bin/systemextensionsctl"
+        "tool:/usr/bin/systemextensionsctl",
+        "binary:/System/Library/Frameworks/SystemExtensions.framework/Versions/A/Helpers/sysextd"
       ],
-      "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state",
+      "store": "db.plist extensions[]: identifier, teamID, bundleVersion.CFBundleShortVersionString, categories, originPath, state; top-level developerMode, rebootRequired, extensionPolicies",
       "state": "read",
-      "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. Approval lives in General > Login Items & Extensions, so the crate exposes no write."
+      "notes": "Read-only inventory with the same rows as systemextensionsctl list; enabled is state == activated_enabled. The state vocabulary comes from sysextd (activated_disabled/enabled/enabling, activated_waiting_for_user, activated_waiting_to_upgrade[_on_reboot], terminated_waiting_to_uninstall_on_reboot), so pending_approval and restart_required are derived rather than guessed. developerMode and rebootRequired are read from the db (absence = false). ss2 exposes the pending count, developer mode, restart requirement and policy count; Slint shows the same. Approval lives in General > Login Items & Extensions, so the crate exposes no write."
     },
     {
       "id": "filevault-status",

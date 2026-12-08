@@ -106,6 +106,18 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Wall | `profiles install -path` → "profiles tool no longer supports installs. Use System Settings Profiles to add configuration profiles."; live forced-value proof owed |
 | Unit proof | synthetic `CFArray` of `CFString`s decodes; enrollment text parses both ways; unknown restriction tokens do not read a live key |
 
+### RE finding — System Extension states (PS-34)
+
+| Field | Value |
+| --- | --- |
+| Store | `/Library/SystemExtensions/db.plist` (`extensions[]`, top-level `developerMode`, `rebootRequired`, `extensionPolicies`) |
+| State vocabulary | `sysextd` strings: `activated_disabled`, `activated_enabled`, `activated_enabling`, `activated_waiting_for_user`, `activated_waiting_to_upgrade`, `activated_waiting_to_upgrade_on_reboot`, `terminated_waiting_to_uninstall_on_reboot` |
+| Crate | `privacy::system_extensions() -> SystemExtensionsStatus`; `SystemExtension::pending_approval()` (`activated_waiting_for_user`) and `restart_required()` (`*_on_reboot`); status `pending()` and `restart_required()` |
+| Public | `ss2 get privacy system-extensions`, `system-extensions-pending`, `-developer-mode`, `-reboot-required`, `-policies`, `system-extension:<id>`; Slint System Software rows |
+| Live host | 1 extension `GlobalProtectExtension` `activated_enabled`, pending 0, developer mode off, no reboot, 0 policies |
+| Trap | Absolute absence of `rebootRequired` means no reboot is pending, not "unknown"; Settings only shows a restart notice when it is true |
+| Wall | Approval/denial mutation and uninstall-on-reboot live in Login Items & Extensions; db.plist is read-only inventory |
+
 ### RE finding — Accessories state (PS-33)
 
 | Field | Value |

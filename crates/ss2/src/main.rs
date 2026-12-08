@@ -1805,21 +1805,36 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                     );
                 }
             }
+            let extensions = &status.system_extensions;
+            print_one("system-extensions", key, extensions.extensions.len());
             print_one(
-                "system-extensions",
+                "system-extensions-pending",
                 key,
-                status.system_extensions.len(),
+                extensions.pending(),
             );
+            print_one(
+                "system-extensions-developer-mode",
+                key,
+                if extensions.developer_mode { "on" } else { "off" },
+            );
+            print_one(
+                "system-extensions-reboot-required",
+                key,
+                if extensions.restart_required() { "on" } else { "off" },
+            );
+            print_one("system-extensions-policies", key, extensions.policies.len());
             if key.is_none_or(|want| want.starts_with("system-extension:")) {
-                for extension in &status.system_extensions {
+                for extension in &extensions.extensions {
                     let row = format!("system-extension:{}", extension.identifier);
                     if key.is_none_or(|want| want == row.as_str()) {
                         println!(
-                            "{row}={} name={} state={} team={}",
+                            "{row}={} name={} state={} team={} pending={} restart={}",
                             if extension.enabled { "on" } else { "off" },
                             extension.name,
                             extension.state,
-                            extension.team_id
+                            extension.team_id,
+                            if extension.pending_approval() { "on" } else { "off" },
+                            if extension.restart_required() { "on" } else { "off" }
                         );
                     }
                 }
