@@ -52,6 +52,20 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
 ## Session 2026-12-06
 
+### RE finding — Privacy deep links and decision events (PS-37)
+
+| Field | Value |
+| --- | --- |
+| URL forms | `x-apple.systempreferences:com.apple.preference.security?Privacy_Camera`; `ss2://privacy?service=<alias|kTCCService*>[&client=<bundle|path>]` |
+| Token source | `SecurityPrivacyExtension` `Privacy_*` strings plus `TCCServiceList.plist` `revealElementKeyName`; a token names a Settings group, not always one TCC service |
+| Crate | `privacy::route_url -> PrivacyRoute { page, group, service, client, anchor }`; case-insensitive, `_`/`-` tolerant; unknown token errors; unit test covers every `PERMISSION_GROUPS` title |
+| Public | `ss2 route <url>` prints `page`, `group`, optional `service`/`client`, `anchor`; Slint selects `field-index` for the group or named client at launch (running-instance delivery not implemented) |
+| Settings write path | Appex imports `TCCAccessSetForBundle`, `TCCAccessSetForPath`, `TCCAccessResetForBundle/Path` under `com.apple.private.tcc.manager.access.modify = [kTCCServiceAll]`; it does **not** import `TCCAccessRequest` |
+| Ad-hoc probe | `TCCAccessSetForPath(kTCCServiceCamera, /tmp/SS2TccRouteProbe, true)` from an unentitled binary returned `false`; no TCC row and no prompt |
+| Return-to-app | `tccd` owns the synchronous `TCCAccessRequest` reply; after a decision it calls `-[TCCDServer publishAccessChangedEvent:forService:client:clientType:authValue:authReason:andKillClient:attributionChain:]` and posts `com.apple.tcc.access.changed` |
+| Crate parity | Direct `sudo -n` DB writes bypass that method, so `reload_tccd` posts `com.apple.tcc.access.changed` after `killall tccd`; live grant/deny/remove of Accessibility 86→87→87→86 |
+| Wall | Settings' manager entitlement cannot be reproduced ad-hoc (AMFI class); an in-flight prompt reply is tccd-only |
+
 ### RE finding — TCC snapshot correctness (PS-38)
 
 | Field | Value |

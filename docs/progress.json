@@ -79,9 +79,9 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 496,
+    "features": 497,
     "states": {
-      "verified": 391,
+      "verified": 392,
       "partial": 14,
       "catalogued": 10,
       "unimplemented": 11,
@@ -4513,15 +4513,15 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 33,
+      "feature_count": 34,
       "counts": {
-        "verified": 14,
+        "verified": 15,
         "partial": 8,
         "read": 8,
         "unimplemented": 3
       },
-      "reversed_count": 30,
-      "reversed_share": 0.909,
+      "reversed_count": 31,
+      "reversed_share": 0.912,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4575,7 +4575,7 @@
           "label": "Permission request inbox",
           "kind": "nav",
           "state": "verified",
-          "notes": "Pending means auth_value 1 only; the old !allowed heuristic counted recorded denials as pending (47 on this host, now pending=0 denied=47 limited=0). Grant/deny/reset stay the same store Settings commits.",
+          "notes": "Pending means auth_value 1 only; the old !allowed heuristic counted recorded denials as pending (47 on this host, now pending=0 denied=47 limited=0). Grant/deny/reset stay the same store Settings commits. URL routing and the access-changed event are tracked separately as privacy-url-route.",
           "store": "TCC auth_value: 0 denied, 1 undetermined/pending, 2 allowed, 3 limited; Settings URL tokens",
           "sources": [
             "crate:pending",
@@ -4938,6 +4938,20 @@
           "sources": [
             "crate:privacy::secure_token",
             "tool:/usr/sbin/sysadminctl"
+          ]
+        },
+        {
+          "id": "privacy-url-route",
+          "label": "Privacy URL routing",
+          "kind": "nav",
+          "state": "verified",
+          "notes": "route_url accepts Apple and ss2 forms, is case/separator tolerant, preserves the ss2 client, and covers every PERMISSION_GROUPS title (unit-tested). ss2 route prints the destination and Slint selects the group/client through field-index at launch. Return-to-app remains tccd's TCCAccessRequest reply: Settings uses the entitled TCCAccessSet/Reset manager API, and an ad-hoc TCCAccessSetForPath probe returned false without writing. reload_tccd posts com.apple.tcc.access.changed after a direct database write.",
+          "store": "URL token -> Privacy group/service; appex revealElementKeyName and Privacy_* strings",
+          "sources": [
+            "url:x-apple.systempreferences:?Privacy_*",
+            "url:ss2://privacy",
+            "binary:SecurityPrivacyExtension",
+            "cli:ss2 route"
           ]
         }
       ]
@@ -8023,7 +8037,7 @@
         "—"
       ],
       "ready": 0,
-      "detail": "`TccGrant` now classifies `auth_value` (`0` denied, `1` undetermined, `2` allowed, `3` limited) and `privacy::pending` returns only undecided rows; a host with 47 recorded denials now reports `pending=0 denied=47 limited=0` instead of `pending=47`. Live prompting, URL routing and return-to-app remain open."
+      "detail": "`TccGrant` classifies `auth_value` (`0` denied, `1` undetermined, `2` allowed, `3` limited) and `privacy::pending` returns only undecided rows; a host with 47 recorded denials now reports `pending=0 denied=47 limited=0` instead of `pending=47`. URL routing is implemented: `privacy::route_url` maps Apple `Privacy_*` and `ss2://privacy` links to a `PrivacyRoute { page, group, service, client, anchor }`, accepts case/separator variants, preserves the ss2 client, covers every permission group (unit-tested), and `ss2 route` prints the destination; Slint selects the group or named client row at launch (delivery to an already-running instance remains open). TCC mutations now post `com.apple.tcc.access.changed` after the `tccd` reload, the same notify name `tccd` publishes. Live prompting and a synchronous prompt reply remain tccd's `TCCAccessRequest` path; Settings writes through its entitled `TCCAccessSetForPath` API, and the same call from an ad-hoc probe returned `false` without writing."
     },
     {
       "id": "PS-38",

@@ -1,7 +1,18 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: TCC snapshot
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Privacy URL
+routing and the decision event (PS-37). `privacy::route_url` resolves Apple
+`Privacy_*` links and `ss2://privacy?...` to `PrivacyRoute { page, group,
+service, client, anchor }`, accepting case and `_`/`-` variants and erroring on
+an unknown token; a unit test proves every permission group has a route.
+`ss2 route <url>` prints it and Slint selects the group or named client row.
+Settings itself writes through the entitled
+`TCCAccessSetForPath`/`TCCAccessResetForPath` manager API; the same call from an
+ad-hoc probe returned `false` without writing, and a synchronous prompt reply
+stays inside `tccd`'s `TCCAccessRequest`. A direct database write now posts
+`com.apple.tcc.access.changed` after the `tccd` reload, matching the notify name
+`tccd` publishes. Prior slice: TCC snapshot
 correctness (PS-38). Backups now go through SQLite's online backup API
 (`.timeout` + `.backup`) instead of `fs::copy`, the snapshot must pass
 `PRAGMA integrity_check`, and a failed snapshot aborts the write instead of

@@ -64,6 +64,7 @@ Usage:
   ss2 sip
   ss2 doctor
   ss2 catalog [section]
+  ss2 route <x-apple.systempreferences:…|ss2://privacy?…>
   ss2 get appearance [key]
   ss2 get general [--reveal]
   ss2 get wallpaper [key]
@@ -272,6 +273,7 @@ fn main() -> ExitCode {
         "sip" => cmd_sip(),
         "doctor" => cmd_doctor(),
         "catalog" => cmd_catalog(args.next().as_deref()),
+        "route" => cmd_route(args.next().as_deref()),
         "get" => {
             let Some(page) = args.next() else {
                 usage();
@@ -2694,6 +2696,22 @@ fn cmd_catalog(section: Option<&str>) -> Result<(), String> {
     if n == 0 {
         return Err(format!("unknown section '{}'", section.unwrap_or("")));
     }
+    Ok(())
+}
+
+fn cmd_route(url: Option<&str>) -> Result<(), String> {
+    let url = url.ok_or_else(|| "route expects a Settings or ss2:// URL".to_string())?;
+    let route = privacy::route_url(url).map_err(|error| error.to_string())?;
+    println!("{}", url);
+    println!("page={}", route.page);
+    println!("group={}", route.group);
+    if let Some(service) = &route.service {
+        println!("service={service}");
+    }
+    if let Some(client) = &route.client {
+        println!("client={client}");
+    }
+    println!("anchor={}", route.anchor);
     Ok(())
 }
 

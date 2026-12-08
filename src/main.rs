@@ -109,6 +109,7 @@ struct State {
     nav: usize,
     field: usize,
     child: Option<usize>,
+    route: Option<privacy::PrivacyRoute>,
     touch_id_print: String,
     touch_id_delete: String,
     users_groups_user: String,
@@ -6695,8 +6696,9 @@ fn paint_wallpaper(ui: &AppWindow, page_id: &str) {
     ui.set_wallpaper_tiles(ModelRc::new(VecModel::from(tiles)));
 }
 
-fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>) {
+fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>, Option<privacy::PrivacyRoute>) {
     let mut requested = None;
+    let mut route = None;
     for arg in std::env::args().skip(1) {
         if let Some((_, page)) = arg.split_once("--page=") {
             requested = Some(page.to_owned());
@@ -6706,8 +6708,12 @@ fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>) {
             || arg.starts_with("ss2://")
             || arg.contains("systempreferences")
         {
-            if let Ok((service, client)) = privacy::handle_url(&arg) {
-                eprintln!("privacy request {service} {}", client.unwrap_or_default());
+            match privacy::route_url(&arg) {
+                Ok(found) => {
+                    eprintln!("privacy route {} → {}", arg, found.group);
+                    route = Some(found);
+                }
+                Err(error) => eprintln!("privacy route {arg}: {error}"),
             }
             requested = Some("privacy".into());
         }
@@ -6721,7 +6727,7 @@ fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>) {
         }
     }
     let requested = requested.and_then(|id| pages.iter().position(|page| page.id == id));
-    match requested {
+    let (nav, child) = match requested {
         Some(index) if pages[index].parent.is_some() => {
             let parent = pages[index]
                 .parent
@@ -6731,6 +6737,31 @@ fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>) {
         }
         Some(index) => (index, None),
         None => (0, None),
+    };
+    (nav, child, route)
+}
+
+/// Select the group a deep link asked for once the page has loaded. A client
+/// from `ss2://privacy?…&client=…` wins over the group's first row.
+fn apply_route(state: &mut State) {
+    let Some(route) = state.route.take() else {
+        return;
+    };
+    if current_page(state).id != route.page {
+        return;
+    }
+    let (client_row, group_row) = {
+        let fields = &current_page(state).fields;
+        let client_row = route.client.as_ref().and_then(|client| {
+            fields.iter().position(|field| {
+                field.group == route.group && field.key.ends_with(&format!(":{client}"))
+            })
+        });
+        let group_row = fields.iter().position(|field| field.group == route.group);
+        (client_row, group_row)
+    };
+    if let Some(index) = client_row.or(group_row) {
+        state.field = index;
     }
 }
 
@@ -6741,7 +6772,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     let pages = seed();
     let sidebar = sidebar_indices(&pages);
-    let (nav, child) = open_page_from_args(&pages);
+    let (nav, child, route) = open_page_from_args(&pages);
     let ui = AppWindow::new()?;
     let state = Rc::new(RefCell::new(State {
         pages,
@@ -6749,6 +6780,7 @@ fn main() -> Result<(), slint::PlatformError> {
         nav,
         field: 0,
         child,
+        route,
         touch_id_print: String::new(),
         touch_id_delete: String::new(),
         users_groups_user: String::new(),
@@ -6764,6 +6796,7 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(ui) = first_ui.upgrade() {
             let mut st = first.borrow_mut();
             refresh(&mut st);
+            apply_route(&mut st);
             paint(&ui, &st);
             let wifi = current_page(&st).id == "wifi";
             drop(st);

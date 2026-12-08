@@ -65,7 +65,7 @@
       ],
       "store": "TCC auth_value: 0 denied, 1 undetermined/pending, 2 allowed, 3 limited; Settings URL tokens",
       "state": "verified",
-      "notes": "Pending means auth_value 1 only; the old !allowed heuristic counted recorded denials as pending (47 on this host, now pending=0 denied=47 limited=0). Grant/deny/reset stay the same store Settings commits."
+      "notes": "Pending means auth_value 1 only; the old !allowed heuristic counted recorded denials as pending (47 on this host, now pending=0 denied=47 limited=0). Grant/deny/reset stay the same store Settings commits. URL routing and the access-changed event are tracked separately as privacy-url-route."
     },
     {
       "id": "full-disk",
@@ -423,6 +423,20 @@
       "store": "sysadminctl -secureTokenStatus <user>; the answer is logged to stderr as 'Secure token is ENABLED/DISABLED'",
       "state": "read",
       "notes": "Privacy & Security > Advanced SecureToken.swift. Read resolves the effective user at runtime and parses the stderr line; ss2 prints secure-token on/off/unknown plus secure-token-user, and Slint shows a read-only row. On this host secure-token=on. Enable/disable is ADM/bootstrap-token gated and needs an entitled helper."
+    },
+    {
+      "id": "privacy-url-route",
+      "label": "Privacy URL routing",
+      "kind": "nav",
+      "sources": [
+        "url:x-apple.systempreferences:?Privacy_*",
+        "url:ss2://privacy",
+        "binary:SecurityPrivacyExtension",
+        "cli:ss2 route"
+      ],
+      "store": "URL token -> Privacy group/service; appex revealElementKeyName and Privacy_* strings",
+      "state": "verified",
+      "notes": "route_url accepts Apple and ss2 forms, is case/separator tolerant, preserves the ss2 client, and covers every PERMISSION_GROUPS title (unit-tested). ss2 route prints the destination and Slint selects the group/client through field-index at launch. Return-to-app remains tccd's TCCAccessRequest reply: Settings uses the entitled TCCAccessSet/Reset manager API, and an ad-hoc TCCAccessSetForPath probe returned false without writing. reload_tccd posts com.apple.tcc.access.changed after a direct database write."
     }
   ],
   "catalog_notes": "User inventory and Gatekeeper status are live. Grant/add/unblock are crate-backed with TCC backups; unattended flips of host grants are withheld."

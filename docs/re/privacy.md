@@ -245,7 +245,8 @@ lists Screen Recording / Full Disk Access), then `killall tccd`.
 `ss2 set privacy add:camera /path/or.bundle`
 and Slint `add:*` text fields share that path. Apple
 `x-apple.systempreferences:?Privacy_*` and `ss2://privacy?service=&client=`
-open the proto on the privacy page (`--page privacy` or the URL as argv).
+open the proto on the privacy page at launch and select the matching group
+(see “URL routing and the decision event” below).
 
 TCC `access.auth_value` classifies a decision, not a request:
 
@@ -261,6 +262,45 @@ Only `1` is a pending request. The 2026-12-04 system database had 47 rows with
 `pending = !allowed` heuristic reported `pending=47`; the corrected counts are
 `pending=0 denied=47 limited=0`. Granting a denied row in SS2 replaces bouncing
 to System Settings; that is a decision flip, not an answer to a pending prompt.
+
+#### URL routing and the decision event (PS-37, 2026-12-07)
+
+Settings' `Privacy_*` deep links resolve to a **group**, not directly to a TCC
+service. The appex publishes the tokens as strings and in
+`TCCServiceList.plist` `revealElementKeyName`; several tokens (`Privacy_SystemServices`,
+`Privacy_FilesAndFolders`, `Privacy_Automation`, `Privacy_Analytics`,
+`Privacy_Advertising`, `Privacy_AppleIntelligenceReport`) have no single TCC
+service even though they land on a row in this pane.
+
+`privacy::route_url` resolves both URL forms to `PrivacyRoute { page, group,
+service, client, anchor }`:
+
+| Input | `group` | `service` |
+| --- | --- | --- |
+| `x-apple.systempreferences:…?Privacy_Camera` | Camera | `kTCCServiceCamera` |
+| `…?Privacy_Automation` | Automation | `kTCCServiceAppleEvents` |
+| `…?Privacy_SystemServices` | Location Services | none (sheet still open) |
+| `…?Privacy_Analytics` | Analytics & Improvements | none (preference row) |
+| `ss2://privacy?service=camera&client=com.foo.app` | Camera | `kTCCServiceCamera` + client |
+
+Matching is case-insensitive and accepts `_`, `-` or no separator. Unknown
+tokens return an error instead of silently opening Privacy. `ss2 route <url>`
+prints the route, and Slint selects the group (or the named client's row) through
+the same `field-index` that keyboard navigation uses. A unit test asserts every
+`PERMISSION_GROUPS` title has a URL route. Routing happens on launch; delivery to
+a running instance (AppleEvent/`open -a`) is not implemented.
+
+Return-to-app is **tccd's** path, not Settings': the appex imports
+`TCCAccessSetForBundle` / `TCCAccessSetForPath` / `TCCAccessResetFor*` and holds
+`com.apple.private.tcc.manager.access.modify = kTCCServiceAll`. The same API from
+an ad-hoc caller is refused: a disposable probe calling `TCCAccessSetForPath`
+with `kTCCServiceCamera` returned `false` and wrote no row (2026-12-07), so the
+crate still writes the database through `sudo -n`. `tccd` publishes
+`com.apple.tcc.access.changed` (`-[TCCDServer publishAccessChangedEvent:…]`),
+which Settings and the appex observe; a direct database write skips that method,
+so `reload_tccd` now posts the same notify(3) name after the `killall`. A
+synchronous `TCCAccessRequest` prompt reply remains inside `tccd`; no Settings
+write can answer a prompt that is not in flight.
 
 Slint groups grants under Settings’ `Localizable.loctable` titles (Camera,
 Microphone, Full Disk Access, …) with the same summaries, then lists

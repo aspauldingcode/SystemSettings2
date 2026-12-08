@@ -64,20 +64,33 @@ const SERVICE_ALIASES: &[(&str, &str)] = &[
     ("accessibility", "kTCCServiceAccessibility"),
     ("privacy_accessibility", "kTCCServiceAccessibility"),
     ("input-monitoring", "kTCCServiceListenEvent"),
+    ("privacy_listenevent", "kTCCServiceListenEvent"),
     ("apple-events", "kTCCServiceAppleEvents"),
+    ("privacy_automation", "kTCCServiceAppleEvents"),
     ("developer", "kTCCServiceDeveloperTool"),
+    ("privacy_devtools", "kTCCServiceDeveloperTool"),
     ("notifications", "kTCCServiceNotifications"),
     ("focus", "kTCCServiceFocusStatus"),
+    ("privacy_focus", "kTCCServiceFocusStatus"),
     ("media", "kTCCServiceMediaLibrary"),
+    ("privacy_media", "kTCCServiceMediaLibrary"),
     ("home", "kTCCServiceWillow"),
+    ("privacy_homekit", "kTCCServiceWillow"),
     ("speech", "kTCCServiceSpeechRecognition"),
+    ("privacy_speechrecognition", "kTCCServiceSpeechRecognition"),
+    ("privacy_calendars", "kTCCServiceCalendar"),
+    ("privacy_locationservices", "kTCCServiceLocation"),
     ("motion", "kTCCServiceMotion"),
     ("local-network", "kTCCServiceLocalNetwork"),
     ("automation", "kTCCServiceAppleEvents"),
     ("pasteboard", "kTCCServicePasteboard"),
+    ("privacy_pasteboard", "kTCCServicePasteboard"),
     ("passkeys", "kTCCServiceWebBrowserPublicKeyCredential"),
+    ("privacy_passkeyaccess", "kTCCServiceWebBrowserPublicKeyCredential"),
     ("app-management", "kTCCServiceSystemPolicyAppBundles"),
+    ("privacy_appbundles", "kTCCServiceSystemPolicyAppBundles"),
     ("remote-desktop", "kTCCServiceRemoteDesktop"),
+    ("privacy_remotedesktop", "kTCCServiceRemoteDesktop"),
     ("network-volumes", "kTCCServiceSystemPolicyNetworkVolumes"),
     (
         "removable-volumes",
@@ -2256,39 +2269,175 @@ pub fn resolve_service(name: &str) -> Result<String> {
         .ok_or(Error::Unsupported("unknown TCC service alias"))
 }
 
-/// Maps `ss2://privacy?...` and Apple `x-apple.systempreferences:?Privacy_*`.
-pub fn parse_request_url(url: &str) -> Option<(String, Option<String>)> {
+/// Where a Privacy & Security URL should land in the pane.
+///
+/// The appex publishes the `Privacy_*` reveal keys (`Privacy_Camera`,
+/// `Privacy_Automation`, …); most map to one permission group, while a few
+/// (`Privacy_Analytics`, `Privacy_Advertising`) own a non-TCC Settings row in
+/// the same pane. `group` is the exact Slint group heading, so a client can
+/// select the destination without re-deriving Settings' labels.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PrivacyRoute {
+    pub page: &'static str,
+    pub group: &'static str,
+    pub service: Option<String>,
+    pub client: Option<String>,
+    pub anchor: &'static str,
+}
+
+/// `(compact lowercase token, group title, stable anchor)`.
+///
+/// Tokens come from `SecurityPrivacyExtension`'s `Privacy_*` strings and the
+/// `revealElementKeyName` values in `TCCServiceList.plist`. Compact matching
+/// accepts `Privacy_LocationServices`, `privacy_location_services` and
+/// `Privacy-location-services` alike.
+const URL_ROUTES: &[(&str, &str, &str)] = &[
+    ("location", "Location Services", "location"),
+    ("locationservices", "Location Services", "location"),
+    ("systemservices", "Location Services", "location-system-services"),
+    ("contacts", "Contacts", "contacts"),
+    ("addressbook", "Contacts", "contacts"),
+    ("calendars", "Calendars", "calendars"),
+    ("calendar", "Calendars", "calendars"),
+    ("reminders", "Reminders", "reminders"),
+    ("photos", "Photos", "photos"),
+    ("bluetooth", "Bluetooth", "bluetooth"),
+    ("localnetwork", "Local Network", "local-network"),
+    ("microphone", "Microphone", "microphone"),
+    ("camera", "Camera", "camera"),
+    ("motion", "Motion & Fitness", "motion-fitness"),
+    ("motionfitness", "Motion & Fitness", "motion-fitness"),
+    ("homekit", "Home", "home"),
+    ("home", "Home", "home"),
+    ("speech", "Speech Recognition", "speech-recognition"),
+    ("speechrecognition", "Speech Recognition", "speech-recognition"),
+    ("media", "Media & Apple Music", "media"),
+    ("filesandfolders", "Files & Folders", "files-folders"),
+    ("desktopfolder", "Files & Folders", "files-folders"),
+    ("documentsfolder", "Files & Folders", "files-folders"),
+    ("downloadsfolder", "Files & Folders", "files-folders"),
+    ("networkvolume", "Files & Folders", "files-folders"),
+    ("removablevolume", "Files & Folders", "files-folders"),
+    ("appcontainer", "Full Disk Access", "full-disk-access"),
+    ("allfiles", "Full Disk Access", "full-disk-access"),
+    ("focus", "Focus", "focus"),
+    ("accessibility", "Accessibility", "accessibility"),
+    ("listenevent", "Input Monitoring", "input-monitoring"),
+    ("inputmonitoring", "Input Monitoring", "input-monitoring"),
+    ("remotedesktop", "Remote Desktop", "remote-desktop"),
+    ("screencapture", "Screen & System Audio Recording", "screen-recording"),
+    ("recording", "Screen & System Audio Recording", "screen-recording"),
+    ("passkeyaccess", "Passkeys Access for Web Browsers", "passkeys"),
+    ("passkeys", "Passkeys Access for Web Browsers", "passkeys"),
+    ("automation", "Automation", "automation"),
+    ("appleevents", "Automation", "automation"),
+    ("appbundles", "App Management", "app-management"),
+    ("appmanagement", "App Management", "app-management"),
+    ("devtools", "Developer Tools", "developer-tools"),
+    ("developer", "Developer Tools", "developer-tools"),
+    ("pasteboard", "Paste from Other Apps", "pasteboard"),
+    ("analytics", "Analytics & Improvements", "analytics"),
+    ("advertising", "Apple Advertising", "advertising"),
+    (
+        "appleintelligencereport",
+        "Apple Intelligence Report",
+        "apple-intelligence-report",
+    ),
+    (
+        "locationaccessreport",
+        "Location Access Report",
+        "location-access-report",
+    ),
+    ("nuditydetection", "Security", "sensitive-content"),
+];
+
+fn compact_url_token(token: &str) -> String {
+    token
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|ch| ch.to_ascii_lowercase())
+        .collect()
+}
+
+/// Resolve a Settings deep link to a Privacy pane destination.
+///
+/// Accepts the Apple forms (`x-apple.systempreferences:…?Privacy_Camera`) and
+/// the crate's own `ss2://privacy?service=…&client=…`. A client on the ss2
+/// form is preserved so the caller can select that app's row.
+pub fn route_url(url: &str) -> Result<PrivacyRoute> {
     let url = url.trim();
     if let Some(rest) = url
         .strip_prefix("ss2://privacy?")
         .or_else(|| url.strip_prefix("ss2:privacy?"))
     {
-        let mut service = None;
+        let mut service_token = None;
         let mut client = None;
         for part in rest.split('&') {
-            let (key, value) = part.split_once('=')?;
+            let Some((key, value)) = part.split_once('=') else {
+                continue;
+            };
             match key {
-                "service" => service = Some(urlencoding_decode(value)),
+                "service" => service_token = Some(urlencoding_decode(value)),
                 "client" | "bundle" | "path" => client = Some(urlencoding_decode(value)),
                 _ => {}
             }
         }
-        return service.map(|service| (service, client));
+        let service_token = service_token
+            .ok_or_else(|| Error::Unsupported("ss2://privacy needs a service parameter"))?;
+        let service = resolve_service(&service_token)?;
+        let group = service_title(&service);
+        let anchor = URL_ROUTES
+            .iter()
+            .find(|(_, title, _)| *title == group)
+            .map(|(_, _, anchor)| *anchor)
+            .unwrap_or("privacy");
+        return Ok(PrivacyRoute {
+            page: "privacy",
+            group,
+            service: Some(service),
+            client,
+            anchor,
+        });
     }
-    let lower = url.to_ascii_lowercase();
-    if let Some(idx) = lower.find("privacy_") {
-        let token = url[idx + "privacy_".len()..]
-            .split(|c: char| c == '&' || c == '#' || c == ' ')
-            .next()
-            .unwrap_or_default();
-        if token.is_empty() {
-            return None;
-        }
-        let alias = format!("privacy_{}", token.to_ascii_lowercase());
-        let service = resolve_service(&alias).ok()?;
-        return Some((service, None));
+
+    // Read the token from the query, not the bundle id: Golden Gate's pane URL
+    // is `com.apple.settings.PrivacySecurity.extension?Privacy_Camera`, and
+    // searching the whole string would match `PrivacySecurity`.
+    let query = url.split_once('?').map(|(_, query)| query).unwrap_or(url);
+    let lower = query.to_ascii_lowercase();
+    let Some(idx) = lower.find("privacy") else {
+        return Err(Error::Unsupported("not a Privacy Settings or ss2:// URL"));
+    };
+    let rest = &query[idx + "privacy".len()..];
+    let rest = rest
+        .strip_prefix('_')
+        .or_else(|| rest.strip_prefix('-'))
+        .unwrap_or(rest);
+    let token = rest
+        .split(|ch: char| ch == '&' || ch == '#' || ch == ' ' || ch == '?')
+        .next()
+        .unwrap_or_default();
+    if token.is_empty() {
+        return Err(Error::Unsupported("Privacy URL has no section token"));
     }
-    None
+    let key = compact_url_token(token);
+    let Some((_, group, anchor)) = URL_ROUTES.iter().find(|(known, _, _)| *known == key) else {
+        return Err(Error::Unsupported("unknown Privacy_* URL"));
+    };
+    let service = resolve_service(&format!("privacy_{}", token.to_ascii_lowercase())).ok();
+    Ok(PrivacyRoute {
+        page: "privacy",
+        group,
+        service,
+        client: None,
+        anchor,
+    })
+}
+
+/// Maps `ss2://privacy?...` and Apple `x-apple.systempreferences:?Privacy_*`.
+pub fn parse_request_url(url: &str) -> Option<(String, Option<String>)> {
+    let route = route_url(url).ok()?;
+    Some((route.service?, route.client))
 }
 
 fn urlencoding_decode(value: &str) -> String {
@@ -3045,6 +3194,16 @@ fn db_for_service(service: &str) -> PathBuf {
 
 fn reload_tccd() {
     let _ = Command::new("/usr/bin/killall").args(["tccd"]).status();
+    post_access_changed();
+}
+
+/// `tccd` posts `com.apple.tcc.access.changed` after it commits a decision
+/// (`-[TCCDServer publishAccessChangedEvent:…]`). A direct database write does
+/// not run that path, so post the same notify(3) name for Settings, the
+/// privacy appex and other observers.
+fn post_access_changed() {
+    // A failed post must not fail an otherwise committed mutation.
+    let _ = crate::notify::post("com.apple.tcc.access.changed");
 }
 
 /// Append an explicit checkpoint to a committed TCC mutation.
@@ -3309,9 +3468,9 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        parse_request_url, resolve_client, resolve_service, AdvertisingStatus,
+        parse_request_url, resolve_client, resolve_service, route_url, AdvertisingStatus,
         DiagnosticsStatus, FileVaultStatus, GatekeeperStatus, LockdownStatus,
-        ReportDuration, SensitiveContentStatus,
+        ReportDuration, SensitiveContentStatus, PERMISSION_GROUPS, URL_ROUTES,
     };
     use std::fs;
     use std::process::Command;
@@ -3371,6 +3530,81 @@ mod tests {
                 .unwrap();
         assert_eq!(service, "kTCCServiceMicrophone");
         assert_eq!(client.as_deref(), Some("com.foo.app"));
+    }
+
+    #[test]
+    fn url_routes_reach_every_permission_group() {
+        for group in PERMISSION_GROUPS {
+            assert!(
+                URL_ROUTES.iter().any(|(_, title, _)| *title == group.title),
+                "no Privacy_* route for {}",
+                group.title
+            );
+        }
+    }
+
+    #[test]
+    fn url_routes_cover_appex_reveal_keys() {
+        let cases = [
+            ("Privacy_Camera", "Camera", Some("kTCCServiceCamera")),
+            ("Privacy_Microphone", "Microphone", Some("kTCCServiceMicrophone")),
+            ("Privacy_Location", "Location Services", Some("kTCCServiceLocation")),
+            (
+                "Privacy_LocationServices",
+                "Location Services",
+                Some("kTCCServiceLocation"),
+            ),
+            ("Privacy_SystemServices", "Location Services", None),
+            ("Privacy_Automation", "Automation", Some("kTCCServiceAppleEvents")),
+            ("Privacy_DevTools", "Developer Tools", Some("kTCCServiceDeveloperTool")),
+            ("Privacy_Photos", "Photos", Some("kTCCServicePhotos")),
+            ("Privacy_FilesAndFolders", "Files & Folders", None),
+            ("Privacy_AllFiles", "Full Disk Access", Some("kTCCServiceSystemPolicyAllFiles")),
+            ("Privacy_Analytics", "Analytics & Improvements", None),
+            ("Privacy_Advertising", "Apple Advertising", None),
+            (
+                "Privacy_AppleIntelligenceReport",
+                "Apple Intelligence Report",
+                None,
+            ),
+            ("Privacy_NudityDetection", "Security", None),
+        ];
+        for (token, group, service) in cases {
+            let url = format!("x-apple.systempreferences:com.apple.preference.security?{token}");
+            let route = route_url(&url).unwrap();
+            assert_eq!(route.page, "privacy", "{token}");
+            assert_eq!(route.group, group, "{token}");
+            assert_eq!(route.service.as_deref(), service, "{token}");
+            assert!(!route.anchor.is_empty(), "{token}");
+        }
+    }
+
+    #[test]
+    fn url_route_is_case_and_separator_tolerant() {
+        for url in [
+            "x-apple.systempreferences:com.apple.preference.security?privacy_camera",
+            "x-apple.systempreferences:com.apple.preference.security?Privacy-Camera",
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_camera#top",
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Camera",
+        ] {
+            assert_eq!(route_url(url).unwrap().group, "Camera", "{url}");
+        }
+        assert!(route_url(
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_NotARealSection"
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn ss2_route_preserves_client() {
+        let route =
+            route_url("ss2://privacy?service=camera&client=com.foo.app%20bar").unwrap();
+        assert_eq!(route.group, "Camera");
+        assert_eq!(route.service.as_deref(), Some("kTCCServiceCamera"));
+        assert_eq!(route.client.as_deref(), Some("com.foo.app bar"));
+        assert_eq!(route.anchor, "camera");
+        assert!(route_url("ss2://privacy?client=com.foo.app").is_err());
+        assert!(route_url("ss2://privacy?service=not-a-service").is_err());
     }
 
     #[test]
