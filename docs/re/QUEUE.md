@@ -1,7 +1,19 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Automation
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Location System
+Services read-only detail (PS-26). The sheet is nine toggles plus the Control
+Center location-icon option; the crate now carries all ten with Settings
+English labels and AX identifiers (`location::SYSTEM_SERVICE_ROWS`) and `ss2`
+prints `location-system-services=10` plus one
+`location-system-service:<slug>=settings-only` row each; Slint renders the
+same fixed group. The sheet's state is **not** the per-client `Authorized`
+flag: `locationd` holds the gating map and promotes bundles through the
+entitled `CLInternalService -promoteSystemServiceWithBundlePath:` path, and
+every press raises the administrator password sheet, so writes stay
+`Unsupported`. The 16 `isSystemService` store entries remain a diagnostic
+(`location-system-clients` / `location-system-client:<key>`), never the sheet
+state. Prior slice: Automation
 target grants (PS-22). Automation rows are sender→target pairs in the per-user
 TCC database; Golden Gate keeps that database in
 `ProtectedSystem/<uuid>/Data/Library/Application Support/com.apple.TCC/TCC.db`
@@ -18,7 +30,8 @@ shows `Sender → Target`. Live two-way: a Settings switch wrote 0 and `ss2`
 wrote 2 back into the live switch; inserting `Terminal → Calculator`/`Finder`
 added a tenth group and removing both restored 9 groups / 219 rows.
 `killall tccd` is a no-op on Golden Gate and is not needed for the pane.
-Actual AppleEvent enforcement after an out-of-band write is still open.
+Enforcement is proven: OpenCode → System Events off made `osascript` fail
+`-1743`, and on made the same command succeed.
 Prior slice: Privacy URL routing and the
 decision event (PS-37). `privacy::route_url` resolves Apple
 `Privacy_*` links and `ss2://privacy?...` to `PrivacyRoute { page, group,

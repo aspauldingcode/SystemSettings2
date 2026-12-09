@@ -29,6 +29,7 @@ use system_settings_core::general;
 use system_settings_core::keyboard;
 use system_settings_core::language_region;
 use system_settings_core::lock_screen;
+use system_settings_core::location;
 use system_settings_core::login_items;
 use system_settings_core::menu_bar;
 use system_settings_core::mouse;
@@ -1692,6 +1693,24 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
                 let location_key = client.public_key();
                 if key.is_some_and(|want| want.starts_with("location:")) {
                     print_one(&location_key, key, client.access.token());
+                }
+            }
+            if key.is_none() || key.is_some_and(|want| want.starts_with("location-system-service")) {
+                let rows = location::system_service_rows();
+                print_one("location-system-services", key, rows.len());
+                for row in rows {
+                    print_one(
+                        &format!("location-system-service:{}", row.slug),
+                        key,
+                        "settings-only",
+                    );
+                }
+            }
+            if key.is_none() || key.is_some_and(|want| want.starts_with("location-system-client")) {
+                let system_clients = location::system_clients();
+                print_one("location-system-clients", key, system_clients.len());
+                for client in system_clients {
+                    print_one(&client.system_client_key(), key, client.access.token());
                 }
             }
             print_one(

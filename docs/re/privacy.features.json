@@ -216,6 +216,20 @@
       "notes": "Public tokens off/7-days. GET Age mirror works. SET path: ss2-locaccess \u2192 CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays: (ent com.apple.private.locationaccessstore.administer on SecurityPrivacyExtension). Ad-hoc helper with ent \u2192 SIGKILL 137; without ent SET times out. Architecture matches Settings; AMFI blocks claim (same class as ss2-idms). Restored Age=0."
     },
     {
+      "id": "location-system-services",
+      "label": "Location System Services",
+      "kind": "read",
+      "sources": [
+        "appex:SecurityPrivacyExtension PrivacyLocationSystemService/SystemService",
+        "store:/var/db/locationd/clients.plist isSystemService rows",
+        "cli:ss2 get privacy location-system-services",
+        "cli:ss2 get privacy location-system-clients"
+      ],
+      "store": "Sheet rows are the nine toggles (Alerts & Shortcuts Automations, Suggestions & Search, Setting time zone, System customization, Significant locations & routes, Find My Mac, Home, Networking and wireless, Mac Analytics) plus the Control Center location-icon option; state lives in locationd's gating map. clients.plist isSystemService rows carry only the Authorized tri-state.",
+      "state": "read",
+      "notes": "Read-only catalog in the crate (location::SYSTEM_SERVICE_ROWS) with Settings English labels and AX identifiers; ss2 prints location-system-services and one location-system-service:<slug>=settings-only row each, and Slint renders the same group. The 16 isSystemService store entries are exposed separately as location-system-clients / location-system-client:<key> diagnostics, not as the sheet state. All writes return Unsupported: each press raises the administrator password sheet and locationd promotes services through an entitled XPC path, so clients.plist Authorized is not the switch state. Row labels were re-confirmed in the arm64e thin appex slice."
+    },
+    {
       "id": "gatekeeper-source",
       "label": "Allow applications from",
       "kind": "cycle",

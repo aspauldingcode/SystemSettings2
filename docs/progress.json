@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 498,
+    "features": 499,
     "states": {
       "verified": 393,
       "partial": 14,
@@ -90,7 +90,7 @@
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 33,
+      "read": 34,
       "slint": 16
     },
     "ps_items": 42,
@@ -4513,15 +4513,15 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 35,
+      "feature_count": 36,
       "counts": {
         "verified": 16,
         "partial": 8,
-        "read": 8,
+        "read": 9,
         "unimplemented": 3
       },
-      "reversed_count": 32,
-      "reversed_share": 0.914,
+      "reversed_count": 33,
+      "reversed_share": 0.917,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4729,6 +4729,20 @@
             "spi:CLLocationAccessRecorder setLocationAccessRecordAsActiveForDays:",
             "cli:ss2 set privacy location-access-report",
             "helper:ss2-locaccess"
+          ]
+        },
+        {
+          "id": "location-system-services",
+          "label": "Location System Services",
+          "kind": "read",
+          "state": "read",
+          "notes": "Read-only catalog in the crate (location::SYSTEM_SERVICE_ROWS) with Settings English labels and AX identifiers; ss2 prints location-system-services and one location-system-service:<slug>=settings-only row each, and Slint renders the same group. The 16 isSystemService store entries are exposed separately as location-system-clients / location-system-client:<key> diagnostics, not as the sheet state. All writes return Unsupported: each press raises the administrator password sheet and locationd promotes services through an entitled XPC path, so clients.plist Authorized is not the switch state. Row labels were re-confirmed in the arm64e thin appex slice.",
+          "store": "Sheet rows are the nine toggles (Alerts & Shortcuts Automations, Suggestions & Search, Setting time zone, System customization, Significant locations & routes, Find My Mac, Home, Networking and wireless, Mac Analytics) plus the Control Center location-icon option; state lives in locationd's gating map. clients.plist isSystemService rows carry only the Authorized tri-state.",
+          "sources": [
+            "appex:SecurityPrivacyExtension PrivacyLocationSystemService/SystemService",
+            "store:/var/db/locationd/clients.plist isSystemService rows",
+            "cli:ss2 get privacy location-system-services",
+            "cli:ss2 get privacy location-system-clients"
           ]
         },
         {
@@ -7917,11 +7931,11 @@
       "title": "Location System Services",
       "readiness": [
         "P",
-        "—",
+        "P",
         "—"
       ],
-      "ready": 1,
-      "detail": "The same `locationd` `clients.plist` rows carry `isSystemService`, and the crate reads them. The sheet’s nine toggles are now inventoried with AX identifiers, but every press raises the administrator password sheet (“Privacy & Security is trying to modify your system settings”), so writes are user-gated. No System Services group/detail UI yet; nested options, details and history remain open."
+      "ready": 2,
+      "detail": "The sheet's nine toggles plus the Control Center location-icon option are catalogued in the crate with their Settings English labels and AX identifiers; `ss2 get privacy` exposes `location-system-services` and one `location-system-service:<slug>=settings-only` row each, and Slint renders the same read-only group. The store layer is separate: `location-system-clients` counts the 16 `isSystemService` entries and `location-system-client:<key>` reports their `Authorized` tri-state as a diagnostic only. Every write is `Unsupported` because the switch state lives in `locationd`'s gating map and each press raises the administrator password sheet."
     },
     {
       "id": "PS-27",

@@ -21,6 +21,7 @@ use system_settings_core::general;
 use system_settings_core::keyboard;
 use system_settings_core::language_region;
 use system_settings_core::lock_screen;
+use system_settings_core::location;
 use system_settings_core::login_items;
 use system_settings_core::menu_bar;
 use system_settings_core::mouse;
@@ -1529,6 +1530,20 @@ fn privacy_fields() -> Vec<LiveField> {
                         client.public_key(),
                         client.access.token(),
                         Kind::Cycle(&["allow", "ask", "never"]),
+                        "",
+                    ));
+                }
+                // System Services is a read-only detail list. The sheet's
+                // switch state lives in locationd's gating map, not in
+                // clients.plist, and every press raises the administrator
+                // password sheet, so report the rows as Settings-only.
+                for service in location::system_service_rows() {
+                    fields.push(row(
+                        group.title,
+                        &format!("System Services · {}", service.title),
+                        format!("location-system-service:{}", service.slug),
+                        "settings-only",
+                        Kind::Fixed,
                         "",
                     ));
                 }

@@ -1149,6 +1149,35 @@ per-app grants. Always scope traversal to the `AXSheet` element and copy
 from memory and silently discards an on-disk edit; use `killall -9 locationd`
 when the edit must survive.
 
+**2026-12-08 read-only detail:** the crate now carries the sheet itself as
+`location::SYSTEM_SERVICE_ROWS` — the nine toggles plus the Control Center
+option, in sheet order, with the exact Settings English label and AX
+identifier. `ss2 get privacy` prints `location-system-services=10` and one
+`location-system-service:<slug>=settings-only` line per row; Slint renders the
+same group. Writes are rejected (`Unsupported`) because the sheet's state is
+`locationd`'s in-memory gating map and every press raises the administrator
+sheet, so `settings-only` is the truthful value rather than a fabricated
+on/off.
+
+The 16 `isSystemService` entries in `clients.plist` stay available as a
+**store diagnostic**, not as the sheet state: `ss2 get privacy` prints
+`location-system-clients=16` and `location-system-client:<key>` with the
+`Authorized` tri-state (`allow`/`ask`/`never`). The row display name comes from
+the LocationBundle/framework path embedded in the store key, because these
+entries have no `BundleId`, `BundlePath` or `Executable` field. Do not present
+those tokens as Apple's System Services switches.
+
+The appex labels and identifiers were re-confirmed against the arm64e thin
+slice (`SecurityPrivacyExtension`, `__TEXT,__cstring`): `Alerts & Shortcuts
+Automations`, `Setting time zone`, `System customization`, `Significant
+locations & routes`, `Networking and wireless`, `SYSTEM_SERVICES_HEADER`, and
+`System_Services_CLMenu_Toggle` are literal strings; `Suggestions & Search`,
+`Find My Mac` and `Mac Analytics` are the localized/display names
+(`CoreParsec` `CFBundleDisplayName`, `Localizable.loctable`, and
+`CarbonAnalytics`). The bundle grouping behind each row lives in
+`PrivacyLocationSystemService`'s `SystemService` model and is not reconstructed
+from `clients.plist`.
+
 
 ### Background Security Improvements prove (2026-12-06)
 

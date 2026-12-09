@@ -260,6 +260,18 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Reload | `killall tccd` does not restart Golden Gate's user or system `tccd` (SIGTERM ignored, PIDs unchanged); `launchctl kickstart -k gui/<uid>/com.apple.tccd` does replace the user instance. The Automation pane re-reads committed DB state on load, so no restart is needed there |
 | Enforcement | `OpenCode → System Events` off → `osascript` fails `-1743 Not authorized to send Apple events`; on → the same command succeeds. TCC attributes the event to the responsible GUI app, so toggling the `/bin/zsh` row did not change it |
 
+### RE finding — Location System Services read-only detail (PS-26)
+
+| Field | Value |
+| --- | --- |
+| Sheet | Location Services → System Services: nine toggles plus the Control Center location-icon option |
+| Labels / AX | `Alerts & Shortcuts Automations`, `Suggestions & Search`, `Setting time zone`, `System customization`, `Significant locations & routes`, `Find My Mac`, `Home`, `Networking and wireless`, `Mac Analytics`; AX ids are `<label>_Toggle` and `System_Services_CLMenu_Toggle` |
+| State store | **Not** `clients.plist` `Authorized`: `locationd` holds the gating map and Settings promotes/demotes bundles through the entitled `CLInternalService -promoteSystemServiceWithBundlePath:` path. Every press raises “Privacy & Security is trying to modify your system settings” |
+| Store diagnostic | 16 `isSystemService` entries; no `BundleId`/`BundlePath`/`Executable`, so the name comes from the `p/...` LocationBundle/framework path in the key. `Authorized` true=allow, absent=ask, false=never |
+| Crate | `location::SYSTEM_SERVICE_ROWS` (10 rows, kebab slugs, labels, AX ids); `location::system_clients()` for the store rows; `location::system_client_key()` prefixes `location-system-client:` |
+| Public | `location-system-services` + `location-system-service:<slug>=settings-only`; `location-system-clients` + `location-system-client:<key>=allow|ask|never`; every write `Unsupported`; Slint shows the 10 Settings rows as fixed |
+| Evidence | Appex arm64e thin slice literal pool re-confirms the labels/identifiers; `Suggestions & Search` = CoreParsec display name, `Find My Mac`/`Mac Analytics` = `Localizable.loctable`; host sheet baseline was restored with no `Authorized` diffs |
+
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
 

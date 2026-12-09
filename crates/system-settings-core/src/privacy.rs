@@ -3575,6 +3575,11 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             other => set_grant(service, client, matches!(other, "on" | "allow" | "1" | "true")),
         };
     }
+    if key.starts_with("location-system") {
+        return Err(Error::Unsupported(
+            "System Services writes raise the administrator password sheet; use Settings",
+        ));
+    }
     if let Some(bundle) = key.strip_prefix("location:") {
         let access = crate::location::Access::from_token(next)
             .ok_or(Error::Unsupported("location expects allow, ask or never"))?;

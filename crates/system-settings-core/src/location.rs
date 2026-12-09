@@ -79,6 +79,92 @@ impl Client {
             _ => format!("location:{}", self.key),
         }
     }
+
+    /// Read-only diagnostic token for one `isSystemService` store row.
+    ///
+    /// These rows are not per-app grants, so they cannot share `location:`.
+    /// Apple's System Services sheet does **not** read this `Authorized` flag
+    /// (see [`SYSTEM_SERVICE_ROWS`]); the token is a store diagnostic only.
+    pub fn system_client_key(&self) -> String {
+        format!("location-system-client:{}", self.key)
+    }
+}
+
+/// One row Apple draws in the Location Services → System Services sheet.
+///
+/// The labels and AX identifiers were captured from the live sheet; they are
+/// stable Settings English. The sheet's switch state is **not**
+/// `clients.plist`'s `Authorized` flag: `locationd` holds the gating map in
+/// memory and the appex promotes/demotes bundles through an entitled XPC
+/// call, so a non-interactive crate write cannot reproduce it. These rows are
+/// therefore report-only (`settings-only`) and every write is `Unsupported`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SystemServiceRow {
+    /// Stable kebab-case token suffix.
+    pub slug: &'static str,
+    /// Settings English label.
+    pub title: &'static str,
+    /// AX identifier of the switch.
+    pub ax_id: &'static str,
+}
+
+/// Nine toggles plus the Control Center location-icon option, in sheet order.
+pub const SYSTEM_SERVICE_ROWS: &[SystemServiceRow] = &[
+    SystemServiceRow {
+        slug: "alerts-shortcuts-automations",
+        title: "Alerts & Shortcuts Automations",
+        ax_id: "Alerts & Shortcuts Automations_Toggle",
+    },
+    SystemServiceRow {
+        slug: "suggestions-search",
+        title: "Suggestions & Search",
+        ax_id: "Suggestions & Search_Toggle",
+    },
+    SystemServiceRow {
+        slug: "setting-time-zone",
+        title: "Setting time zone",
+        ax_id: "Setting time zone_Toggle",
+    },
+    SystemServiceRow {
+        slug: "system-customization",
+        title: "System customization",
+        ax_id: "System customization_Toggle",
+    },
+    SystemServiceRow {
+        slug: "significant-locations-routes",
+        title: "Significant locations & routes",
+        ax_id: "Significant locations & routes_Toggle",
+    },
+    SystemServiceRow {
+        slug: "find-my-mac",
+        title: "Find My Mac",
+        ax_id: "Find My Mac_Toggle",
+    },
+    SystemServiceRow {
+        slug: "home",
+        title: "Home",
+        ax_id: "Home_Toggle",
+    },
+    SystemServiceRow {
+        slug: "networking-wireless",
+        title: "Networking and wireless",
+        ax_id: "Networking and wireless_Toggle",
+    },
+    SystemServiceRow {
+        slug: "mac-analytics",
+        title: "Mac Analytics",
+        ax_id: "Mac Analytics_Toggle",
+    },
+    SystemServiceRow {
+        slug: "control-center-location-icon",
+        title: "Show location icon in Control Center",
+        ax_id: "System_Services_CLMenu_Toggle",
+    },
+];
+
+/// Settings' System Services rows, in sheet order.
+pub fn system_service_rows() -> &'static [SystemServiceRow] {
+    SYSTEM_SERVICE_ROWS
 }
 
 fn parse_error(context: &str, error: impl std::fmt::Display) -> Error {
@@ -262,20 +348,24 @@ pub fn set_global_enabled(on: bool) -> Result<()> {
 
 fn bundle_display_name(bundle_path: &str) -> Option<String> {
     let path = Path::new(bundle_path);
-    let info = if path.extension().and_then(|value| value.to_str()) == Some("app") {
-        path.join("Contents/Info.plist")
-    } else {
-        // Executable path: walk up to the enclosing .app.
-        let mut cursor = path.parent();
-        let mut found = None;
-        while let Some(dir) = cursor {
-            if dir.extension().and_then(|value| value.to_str()) == Some("app") {
-                found = Some(dir.join("Contents/Info.plist"));
-                break;
+    let extension = path.extension().and_then(|value| value.to_str());
+    let info = match extension {
+        Some("app" | "bundle") => path.join("Contents/Info.plist"),
+        // A framework keeps its Info.plist under Resources.
+        Some("framework") => path.join("Resources/Info.plist"),
+        _ => {
+            // Executable path: walk up to the enclosing .app.
+            let mut cursor = path.parent();
+            let mut found = None;
+            while let Some(dir) = cursor {
+                if dir.extension().and_then(|value| value.to_str()) == Some("app") {
+                    found = Some(dir.join("Contents/Info.plist"));
+                    break;
+                }
+                cursor = dir.parent();
             }
-            cursor = dir.parent();
+            found?
         }
-        found?
     };
     let value = Value::from_file(info).ok()?.into_dictionary()?;
     value
@@ -283,6 +373,21 @@ fn bundle_display_name(bundle_path: &str) -> Option<String> {
         .or_else(|| value.get("CFBundleName"))
         .and_then(Value::as_string)
         .map(str::to_owned)
+}
+
+/// System-service keys embed their bundle/framework path as `p/System/...`
+/// segments because those rows carry no `BundlePath`/`Executable`.
+fn key_paths(key: &str) -> Vec<String> {
+    key.split(':')
+        .filter_map(|part| part.strip_prefix("p/").map(|path| format!("/{path}")))
+        .collect()
+}
+
+/// First path in a system-service key that resolves a bundle display name.
+fn key_display_name(key: &str) -> Option<String> {
+    key_paths(key)
+        .iter()
+        .find_map(|path| bundle_display_name(path))
 }
 
 /// Build one row from a `clients.plist` entry. `Authorized` is tri-state by
@@ -313,8 +418,18 @@ pub fn client_from_entry(key: &str, entry: &Dictionary) -> Client {
     let name = path
         .as_deref()
         .and_then(bundle_display_name)
+        .or_else(|| key_display_name(key))
         .or_else(|| bundle_id.clone())
         .or_else(|| path.clone())
+        .or_else(|| {
+            key_paths(key).last().map(|path| {
+                Path::new(path)
+                    .file_stem()
+                    .and_then(|value| value.to_str())
+                    .unwrap_or(path)
+                    .to_owned()
+            })
+        })
         .unwrap_or_else(|| key.to_owned());
     Client {
         key: key.to_owned(),
@@ -364,6 +479,22 @@ pub fn visible_clients() -> Vec<Client> {
         .into_iter()
         .filter(|client| !client.system && !client.hidden)
         .collect()
+}
+
+/// Rows in `clients.plist` flagged `isSystemService`.
+///
+/// This is the store view, not Apple's nine-row sheet. Settings hides these
+/// under System Services and reads the switch state from `locationd`'s
+/// in-memory gating map, not from `Authorized`. Keep the rows as read-only
+/// diagnostics; [`SYSTEM_SERVICE_ROWS`] is the user-facing sheet.
+pub fn system_clients() -> Vec<Client> {
+    let mut out: Vec<Client> = clients()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|client| client.system && !client.hidden)
+        .collect();
+    out.dedup_by(|left, right| left.name == right.name);
+    out
 }
 
 fn find_keys(dict: &Dictionary, target: &str) -> Vec<String> {
@@ -495,6 +626,48 @@ mod tests {
         let client = client_from_entry("root:p/System/Library/Example.bundle", &value);
         assert!(client.system);
         assert!(client.hidden);
+    }
+
+    #[test]
+    fn system_service_keys_embed_their_paths() {
+        let paths = key_paths("root:p/System/Library/LocationBundles/TimeZone.bundle:");
+        assert_eq!(
+            paths,
+            vec!["/System/Library/LocationBundles/TimeZone.bundle".to_owned()]
+        );
+        let mut value = entry("com.apple.example", Some(true));
+        value.remove("BundlePath");
+        value.insert("isSystemService".into(), Value::Boolean(true));
+        let client = client_from_entry(
+            "root:p/System/Library/LocationBundles/TimeZone.bundle:",
+            &value,
+        );
+        assert_eq!(client.name, "Time Zone & System Customization");
+        assert_eq!(
+            client.system_client_key(),
+            "location-system-client:root:p/System/Library/LocationBundles/TimeZone.bundle:"
+        );
+    }
+
+    #[test]
+    fn system_service_rows_are_unique_and_kebab() {
+        assert_eq!(system_service_rows().len(), 10);
+        let mut slugs: Vec<&str> = system_service_rows().iter().map(|row| row.slug).collect();
+        let before = slugs.len();
+        slugs.sort_unstable();
+        slugs.dedup();
+        assert_eq!(slugs.len(), before);
+        for row in system_service_rows() {
+            assert!(
+                row.slug
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
+                "{} is not kebab-case",
+                row.slug
+            );
+            assert!(!row.title.is_empty());
+            assert!(row.ax_id.ends_with("_Toggle"));
+        }
     }
 
     #[test]
