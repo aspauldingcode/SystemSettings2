@@ -79,9 +79,9 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 497,
+    "features": 498,
     "states": {
-      "verified": 392,
+      "verified": 393,
       "partial": 14,
       "catalogued": 10,
       "unimplemented": 11,
@@ -4513,25 +4513,26 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 34,
+      "feature_count": 35,
       "counts": {
-        "verified": 15,
+        "verified": 16,
         "partial": 8,
         "read": 8,
         "unimplemented": 3
       },
-      "reversed_count": 31,
-      "reversed_share": 0.912,
+      "reversed_count": 32,
+      "reversed_share": 0.914,
       "features": [
         {
           "id": "tcc-user-inventory",
           "label": "User TCC grants",
           "kind": "read",
           "state": "verified",
-          "notes": "User-domain inventory includes imagent and other live clients. On hosts without a user TCC.db the system database is the only inventory.",
+          "notes": "Golden Gate keeps the per-user database in a ProtectedSystem container; the legacy $HOME path only exists for older accounts, and REG.db may still list it. The crate resolves the container owned by getuid() (most recently modified match) and falls back to $HOME when present. No host uid or container UUID is hardcoded.",
           "store": "TCC.db access",
           "sources": [
-            "store:~/Library/Application Support/com.apple.TCC/TCC.db"
+            "store:$HOME/Library/Application Support/com.apple.TCC/TCC.db",
+            "store:/private/var/containers/Data/ProtectedSystem/<uuid>/Data/Library/Application Support/com.apple.TCC/TCC.db"
           ]
         },
         {
@@ -4952,6 +4953,21 @@
             "url:ss2://privacy",
             "binary:SecurityPrivacyExtension",
             "cli:ss2 route"
+          ]
+        },
+        {
+          "id": "automation-grants",
+          "label": "Automation sender to target grants",
+          "kind": "toggle",
+          "state": "verified",
+          "notes": "Rows are per sender and controlled app. Golden Gate requires indirect_object_code_identity (the target's FADE0C requirement); without it the privacy appex drops the pair even though the access row exists. on writes auth_value=2, off writes 0, ask writes 1, remove deletes. Live proof both ways: a Settings switch wrote 0 and ss2 wrote 2 back into the live switch; a crate insert added a tenth group to the pane and removal restored the nine-group, 219-row baseline. ss2 get privacy prints one automation:<sender>:<target> line per visible pair. The crate reloads the user daemon with launchctl kickstart -k gui/<uid>/com.apple.tccd (runtime uid); killall tccd is a no-op on Golden Gate and is not needed for the pane, which re-reads committed state on load.",
+          "store": "access: service=kTCCServiceAppleEvents, client=sender, indirect_object_identifier=target, indirect_object_code_identity=target requirement",
+          "sources": [
+            "crate:privacy::automation_grant",
+            "crate:privacy::reset_automation_grant",
+            "crate:privacy::remove_automation_grant",
+            "cli:ss2 set privacy automation:<sender>:<target>",
+            "ax:Privacy_Automation"
           ]
         }
       ]
@@ -7857,7 +7873,7 @@
         "—"
       ],
       "ready": 2,
-      "detail": "Sender→target pairs and code identities. Current SQL uses indirect_object_identifier=UNUSED; prove and implement target-specific grants."
+      "detail": "Rows are sender→target pairs in the per-user TCC database. Golden Gate moved that database into a `ProtectedSystem/<uuid>` container (the legacy `$HOME` path is gone and `REG.db` still lists it), so the crate resolves the container owned by `getuid()` and never hardcodes a user. Settings writes `client` = sender (bundle id type 0, absolute path type 1), `indirect_object_identifier` = controlled bundle id type 0, plus the target's requirement in `indirect_object_code_identity`; a row without that identity is silently dropped by the privacy appex. `privacy::automation_grant` / `reset_automation_grant` / `remove_automation_grant` write that pair, `TccGrant::automation_visible` mirrors the pane filter, and `ss2` prints `automation:<sender>:<target>` with `on`/`off`/`ask`/`remove`. Live both ways: a Settings switch wrote `auth_value` 0 and `ss2` wrote 2 back into the live switch; inserting `Terminal → Calculator`/`Finder` added a tenth group to the pane and removing both restored 9 groups / 219 rows. Actual AppleEvent enforcement after an out-of-band write is still unproven."
     },
     {
       "id": "PS-23",

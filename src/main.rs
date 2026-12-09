@@ -1483,6 +1483,8 @@ fn privacy_fields() -> Vec<LiveField> {
                     .filter(|grant| {
                         group.services.contains(&grant.service.as_str())
                             && privacy::settings_visible_client(&grant.client)
+                            && (grant.service != "kTCCServiceAppleEvents"
+                                || grant.automation_visible())
                     })
                     .cloned()
                     .collect::<Vec<_>>()
@@ -1493,9 +1495,12 @@ fn privacy_fields() -> Vec<LiveField> {
                 .to_ascii_lowercase()
                 .cmp(&privacy::client_display_name(&b.client).to_ascii_lowercase())
                 .then_with(|| a.client.cmp(&b.client))
+                .then_with(|| a.indirect_object.cmp(&b.indirect_object))
                 .then_with(|| a.service.cmp(&b.service))
         });
-        grants.dedup_by(|a, b| a.service == b.service && a.client == b.client);
+        grants.dedup_by(|a, b| {
+            a.service == b.service && a.client == b.client && a.indirect_object == b.indirect_object
+        });
 
         let mut first = true;
         if group.title == "Location Services" {
@@ -1534,8 +1539,11 @@ fn privacy_fields() -> Vec<LiveField> {
                 // `locationd` is authoritative; any leftover TCC row is stale.
                 continue;
             }
-            used.insert(format!("{}:{}", grant.service, grant.client));
+            used.insert(grant.key());
             let mut name = privacy::client_display_name(&grant.client);
+            if let Some(target) = &grant.indirect_object {
+                name = format!("{} → {}", name, privacy::client_display_name(target));
+            }
             if let Some(scope) = privacy::service_scope_label(&grant.service) {
                 if group.services.len() > 1 {
                     name = format!("{name}  ·  {scope}");
@@ -1570,7 +1578,7 @@ fn privacy_fields() -> Vec<LiveField> {
             .chain(status.system_grants.iter())
             .filter(|grant| {
                 privacy::settings_visible_client(&grant.client)
-                    && !used.contains(&format!("{}:{}", grant.service, grant.client))
+                    && !used.contains(&grant.key())
                     && privacy::group_for_service(&grant.service).is_none()
             })
             .cloned()

@@ -415,6 +415,16 @@ pub struct TccGrant {
     /// `None` means the row is unpinned and matches any binary with the same
     /// identifier. `Some` is the raw requirement blob Settings wrote.
     pub code_requirement: Option<Vec<u8>>,
+    /// `access.indirect_object_identifier` when it is not the `UNUSED`
+    /// placeholder. Automation rows name the controlled app here.
+    pub indirect_object: Option<String>,
+    /// `access.indirect_object_identifier_type`. `0` is a bundle identifier on
+    /// this OS; automation's target is stored that way.
+    pub indirect_object_type: i64,
+    /// `access.indirect_object_code_identity`: the controlled app's own code
+    /// requirement. Settings needs it to render and enforce the pair; a row
+    /// without it is invisible in the Automation pane.
+    pub indirect_identity: Option<Vec<u8>>,
 }
 
 /// TCC `access.auth_value`.
@@ -448,7 +458,23 @@ impl TccGrant {
     }
 
     pub fn key(&self) -> String {
-        format!("grant:{}:{}", self.service, self.client)
+        match &self.indirect_object {
+            Some(target) if self.service == "kTCCServiceAppleEvents" => {
+                automation_key(&self.client, target)
+            }
+            _ => format!("grant:{}:{}", self.service, self.client),
+        }
+    }
+
+    /// Whether Settings' Automation pane would list this pair.
+    ///
+    /// `tccd`/the privacy appex drops indirect-object records whose
+    /// `indirect_object_code_identity` is missing, so a bare `access` row is
+    /// not enough to represent an Automation grant.
+    pub fn automation_visible(&self) -> bool {
+        self.service == "kTCCServiceAppleEvents"
+            && self.indirect_object.is_some()
+            && self.indirect_identity.is_some()
     }
 
     /// `true` when the row carries a stored code requirement.
@@ -583,7 +609,9 @@ fn requirement_text_from_blob(bytes: &[u8]) -> Option<String> {
 /// designated requirement.
 pub fn code_requirement_state(service: &str, client: &str) -> CodeRequirementState {
     let (client, client_type) = resolve_client(client);
-    let path = db_for_service(service);
+    let Ok(path) = db_for_service(service) else {
+        return CodeRequirementState::Unknown;
+    };
     let Ok(service_sql) = sql_literal(service) else {
         return CodeRequirementState::Unknown;
     };
@@ -2462,9 +2490,51 @@ fn urlencoding_decode(value: &str) -> String {
     out
 }
 
+/// Path of the per-user TCC database the crate reads and writes.
+pub fn user_tcc_db_path() -> Result<PathBuf> {
+    user_tcc_path()
+}
+
+/// Golden Gate moved the per-user TCC database out of `$HOME/Library` into a
+/// per-user ProtectedSystem container. The container UUID is neither stable nor
+/// derivable, and `REG.db` still lists the retired `$HOME` path, so resolve the
+/// live database by owner uid instead of trusting either path.
+const PROTECTED_TCC_ROOT: &str = "/private/var/containers/Data/ProtectedSystem";
+
 fn user_tcc_path() -> Result<PathBuf> {
-    let home = std::env::var_os("HOME").ok_or(Error::Prefs("HOME unavailable"))?;
-    Ok(PathBuf::from(home).join(USER_TCC))
+    if let Some(home) = std::env::var_os("HOME") {
+        let legacy = PathBuf::from(home).join(USER_TCC);
+        if legacy.exists() {
+            return Ok(legacy);
+        }
+    }
+    protected_user_tcc_path().ok_or(Error::Unsupported("user TCC.db not found"))
+}
+
+/// Scan the ProtectedSystem containers for a TCC database owned by this user.
+///
+/// A root `ss2` run cannot claim a user's database, so the caller's real uid is
+/// compared with the file owner. If several containers qualify on one uid, the
+/// most recently modified database wins; that is the one `tccd` is writing.
+fn protected_user_tcc_path() -> Option<PathBuf> {
+    let uid = unsafe { libc::getuid() };
+    let mut found: Option<(SystemTime, PathBuf)> = None;
+    for entry in fs::read_dir(PROTECTED_TCC_ROOT).ok()? {
+        let entry = entry.ok()?;
+        let candidate = entry.path().join("Data").join(USER_TCC);
+        let Ok(meta) = fs::metadata(&candidate) else {
+            continue;
+        };
+        use std::os::unix::fs::MetadataExt;
+        if meta.uid() != uid {
+            continue;
+        }
+        let modified = meta.modified().unwrap_or(UNIX_EPOCH);
+        if found.as_ref().is_none_or(|(seen, _)| modified > *seen) {
+            found = Some((modified, candidate));
+        }
+    }
+    found.map(|(_, path)| path)
 }
 
 fn sqlite(path: &Path, sql: &str) -> Result<String> {
@@ -2495,17 +2565,21 @@ fn writable(path: &Path) -> bool {
 fn parse_grants(text: &str, scope: &str) -> Vec<TccGrant> {
     let mut grants = Vec::new();
     for line in text.lines() {
-        let mut parts = line.splitn(6, '|');
-        let (Some(service), Some(client), Some(kind), Some(auth), Some(modified), csreq) = (
+        let mut parts = line.splitn(9, '|');
+        let (Some(service), Some(client), Some(kind), Some(auth), Some(modified)) = (
             parts.next(),
             parts.next(),
             parts.next(),
             parts.next(),
             parts.next(),
-            parts.next().unwrap_or(""),
         ) else {
             continue;
         };
+        let csreq = parts.next().unwrap_or("");
+        let indirect_type = parts.next().unwrap_or("0");
+        let indirect = parts.next().unwrap_or("");
+        let identity = parts.next().unwrap_or("");
+        let indirect = indirect.trim();
         grants.push(TccGrant {
             service: service.to_owned(),
             client: client.to_owned(),
@@ -2514,6 +2588,10 @@ fn parse_grants(text: &str, scope: &str) -> Vec<TccGrant> {
             last_modified: modified.parse().unwrap_or(0),
             scope: scope.to_owned(),
             code_requirement: decode_hex(csreq).filter(|blob| !blob.is_empty()),
+            indirect_object: (!indirect.is_empty() && indirect != "UNUSED")
+                .then(|| indirect.to_owned()),
+            indirect_object_type: indirect_type.parse().unwrap_or(0),
+            indirect_identity: decode_hex(identity).filter(|blob| !blob.is_empty()),
         });
     }
     grants
@@ -2522,7 +2600,9 @@ fn parse_grants(text: &str, scope: &str) -> Vec<TccGrant> {
 fn load_db(path: &Path, scope: &str) -> Vec<TccGrant> {
     sqlite(
         path,
-        "SELECT service, client, client_type, auth_value, last_modified, hex(csreq) FROM access;",
+        "SELECT service, client, client_type, auth_value, last_modified, hex(csreq), \
+         indirect_object_identifier_type, indirect_object_identifier, \
+         hex(indirect_object_code_identity) FROM access;",
     )
     .ok()
     .map(|text| parse_grants(&text, scope))
@@ -2673,7 +2753,10 @@ fn lockdown_on() -> bool {
 }
 
 pub fn get() -> Result<PrivacyStatus> {
-    let user_grants = load_db(&user_tcc_path()?, "user");
+    let user_grants = user_tcc_path()
+        .ok()
+        .map(|path| load_db(&path, "user"))
+        .unwrap_or_default();
     let system_grants = load_db(Path::new(SYSTEM_TCC), "system");
     let filevault_detail = FileVaultStatus::read();
     let filevault_users = filevault_users();
@@ -3184,16 +3267,31 @@ fn hex_blob(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-fn db_for_service(service: &str) -> PathBuf {
+fn db_for_service(service: &str) -> Result<PathBuf> {
     if SYSTEM_SERVICES.contains(&service) {
-        PathBuf::from(SYSTEM_TCC)
+        Ok(PathBuf::from(SYSTEM_TCC))
     } else {
-        user_tcc_path().unwrap_or_else(|_| PathBuf::from(SYSTEM_TCC))
+        user_tcc_path()
     }
 }
 
 fn reload_tccd() {
-    let _ = Command::new("/usr/bin/killall").args(["tccd"]).status();
+    // Golden Gate's `tccd` ignores SIGTERM, so `killall tccd` leaves both the
+    // user and system instances running with their old state. `kickstart -k`
+    // is the only call that actually replaces the user instance. Resolve the
+    // uid at runtime; never assume this machine's login.
+    let uid = unsafe { libc::getuid() };
+    let label = format!("gui/{uid}/com.apple.tccd");
+    let kicked = Command::new("/bin/launchctl")
+        .args(["kickstart", "-k", &label])
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false);
+    if !kicked {
+        // Older hosts do honor SIGTERM; keep the legacy path as a fallback
+        // rather than failing the mutation that already committed.
+        let _ = Command::new("/usr/bin/killall").args(["tccd"]).status();
+    }
     post_access_changed();
 }
 
@@ -3226,7 +3324,7 @@ pub fn reset_client(service: &str, client: &str) -> Result<()> {
         return crate::location::set_access(client, crate::location::Access::Ask);
     }
     let (client, client_type) = resolve_client(client);
-    let path = db_for_service(&service);
+    let path = db_for_service(&service)?;
     if !path.exists() {
         return Err(Error::Unsupported("TCC.db missing"));
     }
@@ -3257,7 +3355,7 @@ pub fn remove_client(service: &str, client: &str) -> Result<()> {
         return crate::location::set_access(client, crate::location::Access::Ask);
     }
     let (client, client_type) = resolve_client(client);
-    let path = db_for_service(&service);
+    let path = db_for_service(&service)?;
     if !path.exists() {
         return Err(Error::Unsupported("TCC.db missing"));
     }
@@ -3292,7 +3390,7 @@ pub fn set_grant(service: &str, client: &str, allow: bool) -> Result<()> {
     }
     let csreq = csreq_blob(client);
     let (client, client_type) = resolve_client(client);
-    let path = db_for_service(&service);
+    let path = db_for_service(&service)?;
     if !path.exists() {
         return Err(Error::Unsupported("TCC.db missing"));
     }
@@ -3332,7 +3430,140 @@ pub fn handle_url(url: &str) -> Result<(String, Option<String>)> {
     parse_request_url(url).ok_or(Error::Unsupported("not a Privacy Settings or ss2:// URL"))
 }
 
+/// Public token for one Automation row.
+///
+/// Automation is the one permission group whose rows are per sender→target
+/// pair, so the pair is part of the key. The sender may be an absolute path
+/// (shells and CLI tools), therefore split on the last colon.
+pub fn automation_key(sender: &str, target: &str) -> String {
+    format!("automation:{sender}:{target}")
+}
+
+/// Write one Automation decision.
+///
+/// Settings stores the controlled app in `access.indirect_object_identifier`
+/// with `indirect_object_identifier_type = 0` (bundle identifier) and the
+/// requesting app in `client`, which is exactly what
+/// `TCCAccessSetForIndirectObject` commits from the privacy appex.
+pub fn automation_grant(sender: &str, target: &str, allow: bool) -> Result<()> {
+    let target = target.trim();
+    if target.is_empty() {
+        return Err(Error::Unsupported("automation target bundle is required"));
+    }
+    let csreq = csreq_blob(sender);
+    let (client, client_type) = resolve_client(sender);
+    let path = db_for_service("kTCCServiceAppleEvents")?;
+    if !path.exists() {
+        return Err(Error::Unsupported("TCC.db missing"));
+    }
+    let schema_version = ensure_schema(&path)?;
+    backup_db(&path, schema_version)?;
+    let client_sql = sql_literal(&client)?;
+    let target_sql = sql_literal(target)?;
+    let auth = if allow { TCC_AUTH_ALLOWED } else { TCC_AUTH_DENIED };
+    let reason = if csreq.is_some() { 4 } else { 3 };
+    let csreq_sql = csreq
+        .as_deref()
+        .map(|bytes| format!("X'{}'", hex_blob(bytes)))
+        .unwrap_or_else(|| "NULL".into());
+    // The privacy appex builds the row's indirect-object identity from this
+    // blob; without it `tccd` drops the record from the Automation pane even
+    // though the `access` row exists. It is the controlled app's own
+    // requirement, not the sender's.
+    let target_identity_sql = csreq_blob(target)
+        .as_deref()
+        .map(|bytes| format!("X'{}'", hex_blob(bytes)))
+        .unwrap_or_else(|| "NULL".into());
+    let sql = with_wal_checkpoint(format!(
+        "INSERT INTO access (service, client, client_type, auth_value, auth_reason, auth_version, \
+         csreq, indirect_object_identifier_type, indirect_object_identifier, \
+         indirect_object_code_identity, flags, last_modified, last_reminded) VALUES \
+         ('kTCCServiceAppleEvents', '{client_sql}', {client_type}, {auth}, {reason}, 1, \
+         {csreq_sql}, 0, '{target_sql}', {target_identity_sql}, 0, \
+         CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER)) \
+         ON CONFLICT(service, client, client_type, indirect_object_identifier) DO UPDATE SET \
+         auth_value=excluded.auth_value, auth_reason=excluded.auth_reason, \
+         csreq=COALESCE(excluded.csreq, access.csreq), \
+         indirect_object_identifier_type=0, \
+         indirect_object_code_identity=COALESCE(excluded.indirect_object_code_identity, \
+         access.indirect_object_code_identity), \
+         last_modified=excluded.last_modified, last_reminded=excluded.last_reminded;"
+    ));
+    if path.starts_with("/Library/") {
+        sqlite_privileged(&path, &sql)?;
+    } else {
+        sqlite(&path, &sql)?;
+    }
+    reload_tccd();
+    Ok(())
+}
+
+/// Settings "Ask Next Time": keep the sender→target row but make it undecided.
+pub fn reset_automation_grant(sender: &str, target: &str) -> Result<()> {
+    let (client, client_type) = resolve_client(sender);
+    let path = db_for_service("kTCCServiceAppleEvents")?;
+    if !path.exists() {
+        return Err(Error::Unsupported("TCC.db missing"));
+    }
+    let schema_version = ensure_schema(&path)?;
+    backup_db(&path, schema_version)?;
+    let client_sql = sql_literal(&client)?;
+    let target_sql = sql_literal(target)?;
+    let sql = with_wal_checkpoint(format!(
+        "UPDATE access SET auth_value={TCC_AUTH_UNKNOWN}, auth_reason=3, \
+         last_modified=CAST(strftime('%s','now') AS INTEGER) \
+         WHERE service='kTCCServiceAppleEvents' AND client='{client_sql}' \
+         AND client_type={client_type} AND indirect_object_identifier='{target_sql}';"
+    ));
+    if path.starts_with("/Library/") {
+        sqlite_privileged(&path, &sql)?;
+    } else {
+        sqlite(&path, &sql)?;
+    }
+    reload_tccd();
+    Ok(())
+}
+
+/// Remove one sender→target Automation row entirely.
+pub fn remove_automation_grant(sender: &str, target: &str) -> Result<()> {
+    let (client, client_type) = resolve_client(sender);
+    let path = db_for_service("kTCCServiceAppleEvents")?;
+    if !path.exists() {
+        return Err(Error::Unsupported("TCC.db missing"));
+    }
+    let schema_version = ensure_schema(&path)?;
+    backup_db(&path, schema_version)?;
+    let client_sql = sql_literal(&client)?;
+    let target_sql = sql_literal(target)?;
+    let sql = with_wal_checkpoint(format!(
+        "DELETE FROM access WHERE service='kTCCServiceAppleEvents' AND client='{client_sql}' \
+         AND client_type={client_type} AND indirect_object_identifier='{target_sql}';"
+    ));
+    if path.starts_with("/Library/") {
+        sqlite_privileged(&path, &sql)?;
+    } else {
+        sqlite(&path, &sql)?;
+    }
+    reload_tccd();
+    Ok(())
+}
+
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
+    if let Some(rest) = key.strip_prefix("automation:") {
+        let (sender, target) = rest
+            .rsplit_once(':')
+            .ok_or(Error::Unsupported("automation key is sender:target"))?;
+        ensure_grant_unmanaged("kTCCServiceAppleEvents", sender)?;
+        return match next {
+            "ask" | "reset" => reset_automation_grant(sender, target),
+            "remove" => remove_automation_grant(sender, target),
+            other => automation_grant(
+                sender,
+                target,
+                matches!(other, "on" | "allow" | "1" | "true"),
+            ),
+        };
+    }
     if let Some(rest) = key.strip_prefix("grant:") {
         let (service, client) = rest
             .split_once(':')
@@ -3846,6 +4077,9 @@ mod tests {
             last_modified: 0,
             scope: "user".into(),
             code_requirement: None,
+            indirect_object: None,
+            indirect_object_type: 0,
+            indirect_identity: None,
         }
     }
 
@@ -3870,6 +4104,42 @@ mod tests {
         );
         assert_eq!(super::decode_hex("FADE"), Some(vec![0xFA, 0xDE]));
         assert_eq!(super::decode_hex("FAE"), None);
+    }
+
+    #[test]
+    fn automation_rows_keep_the_controlled_app() {
+        let grants = super::parse_grants(
+            "kTCCServiceAppleEvents|com.todesktop.230313mzl4w4u92|0|2|1700000000||0|com.apple.Preview|FADE0C00\n\
+             kTCCServiceAppleEvents|com.todesktop.230313mzl4w4u92|0|0|1700000001||0|com.apple.systemevents|FADE0C01\n\
+             kTCCServiceAppleEvents|/bin/sh|1|2|1700000002||0|com.apple.systemevents|\n\
+             kTCCServiceCamera|com.example.app|0|2|1700000003||0|UNUSED|\n",
+            "user",
+        );
+        assert_eq!(grants.len(), 4);
+        assert_eq!(grants[0].indirect_object.as_deref(), Some("com.apple.Preview"));
+        assert!(grants[0].allowed());
+        assert!(!grants[1].allowed());
+        assert_eq!(grants[2].client_type, 1);
+        assert_eq!(grants[2].indirect_object.as_deref(), Some("com.apple.systemevents"));
+        assert_eq!(grants[3].indirect_object, None);
+        assert!(grants[0].automation_visible());
+        assert!(!grants[2].automation_visible());
+        assert_eq!(
+            grants[0].key(),
+            "automation:com.todesktop.230313mzl4w4u92:com.apple.Preview"
+        );
+        assert_ne!(grants[0].key(), grants[1].key());
+        assert_eq!(grants[3].key(), "grant:kTCCServiceCamera:com.example.app");
+    }
+
+    #[test]
+    fn automation_key_round_trips_path_senders() {
+        let key = super::automation_key("/bin/sh", "com.apple.systemevents");
+        assert_eq!(key, "automation:/bin/sh:com.apple.systemevents");
+        let rest = key.strip_prefix("automation:").unwrap();
+        let (sender, target) = rest.rsplit_once(':').unwrap();
+        assert_eq!(sender, "/bin/sh");
+        assert_eq!(target, "com.apple.systemevents");
     }
 
     #[test]

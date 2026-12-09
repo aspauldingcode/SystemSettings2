@@ -144,6 +144,73 @@ opt-in — `ss2 get privacy` does not run it — because it executes `csreq` and
 answer when the client path cannot be resolved. The Settings↔`tccd` prompt
 after a re-sign, and a policy for unpinned rows, remain open.
 
+### Automation target grants (PS-22, Golden Gate 27.2.1)
+
+Automation is the only privacy group whose row is a **pair**: the requesting app
+(`access.client`) plus the controlled app
+(`access.indirect_object_identifier`). Golden Gate 27.2.1 stores the pair like
+this in the per-user database:
+
+| Column | Value |
+| --- | --- |
+| `service` | `kTCCServiceAppleEvents` |
+| `client` | sender bundle id, or absolute executable path for shells/CLIs |
+| `client_type` | `0` bundle id, `1` absolute path |
+| `auth_value` | `2` On, `0` Off (`1` prompt/unset) |
+| `indirect_object_identifier_type` | `0` (bundle identifier) |
+| `indirect_object_identifier` | target bundle id, e.g. `com.apple.finder` |
+| `indirect_object_code_identity` | **target app's** requirement blob (`FADE0C00…`) |
+| `csreq` | **sender** requirement blob |
+| `flags` | `NULL` for a Settings-written pair |
+
+`indirect_object_code_identity` is mandatory. The privacy appex builds the
+row's indirect-object identity from it; a row with the pair but a `NULL`
+identity is silently dropped. The appex strings name the failure paths
+(`createAppDataAuthorizationRecord: No indirect object in record`,
+`indirectObjectIdentityDict: Missing indirect object`,
+`Indirect object is not a bundle identifier`). Proven live: a row
+`Cursor → Calculator` was invisible until the blob was filled, then appeared;
+deleting the blob removed it from the pane again without a `tccd` restart.
+
+Store location: Golden Gate moved the per-user TCC database out of
+`$HOME/Library/Application Support/com.apple.TCC/TCC.db` (that path no longer
+exists; `REG.db` still lists it) into a per-user
+`ProtectedSystem/<container UUID>/Data/Library/Application Support/com.apple.TCC/TCC.db`.
+The UUID is not derivable, so the crate scans `ProtectedSystem` for the
+database owned by `getuid()` and takes the most recently modified match. A root
+run cannot claim a user's database, and no host login is hardcoded.
+
+`killall tccd` does **not** restart Golden Gate's `tccd` (both the user and
+system instances ignore SIGTERM; their PIDs survive). It is not needed for the
+Automation pane: the appex reads committed database state when the pane loads,
+so closing and reopening Settings is enough. The crate keeps the existing
+reload/notify for the older restart path.
+
+Live proof (host baseline: 219 access rows, 26 AppleEvents pairs, 9 groups):
+
+- Settings → crate: pressed Cursor's `Preview` switch `1 → 0`; the per-user
+  database changed `auth_value 2 → 0` for
+  `(com.todesktop.230313mzl4w4u92, com.apple.Preview)`.
+- Crate → Settings: `ss2 set privacy automation:…:com.apple.Preview on` moved
+  the live switch `0 → 1` and wrote `auth_value = 2`; no relaunch.
+- Insert: `automation:com.apple.Terminal:com.apple.calculator on` created the
+  pair with a 48-byte sender `csreq` and a 48-byte target identity, and added a
+  tenth group to the pane. `automation:com.apple.Terminal:com.apple.finder on`
+  repeated it (Finder rows `1 → 2`). Removing both returned the pane to nine
+  groups and the database to 219 rows.
+- `ss2 get privacy` now prints one `automation:<sender>:<target>=on|off` line
+  per pair the pane can render; `ss2 set privacy <automation key> on|off|ask|remove`
+  writes, resets to prompt (`auth_value = 1`) or deletes the pair. The crate's
+  `ask`/`remove` tokens are extensions: the pane itself only toggles.
+
+The 219-row baseline above is the count during the probe. The database now
+holds 220 rows because a `kTCCServiceBluetoothAlways`/`com.apple.Terminal` row
+appeared at 22:22 on 2026-12-07, after the AppleEvents work; it is unrelated to
+these probes and was left in place. `Cursor → Preview` is back at `auth_value 2`
+(its `last_modified` records the two real toggles). Reload is
+`launchctl kickstart -k gui/<uid>/com.apple.tccd`; the uid is resolved at
+runtime and `killall tccd` is only a fallback for hosts that honor SIGTERM.
+
 ### Managed / restricted environment (2026-12-06)
 
 PS-39. Settings locks a privacy control for independent reasons, so the crate
@@ -542,7 +609,7 @@ Folders, Contacts, Media, Passkeys, Calendars, Full Disk Access, Reminders, Home
 | 19 | Remote Desktop | `kTCCServiceRemoteDesktop` | `requiresAdmin` | real remote access proof |
 | 20 | Screen & System Audio Recording | `kTCCServiceScreenCapture` + `AudioCapture` | `PrivacyRecordingService` | screen vs audio-only and relaunch |
 | 21 | Passkeys Access for Web Browsers | `kTCCServiceWebBrowserPublicKeyCredential` | loctable row | generic row only |
-| 22 | Automation | `kTCCServiceAppleEvents` | `TCCServiceAutomation` | sender→target pairs; current SQL uses `UNUSED` |
+| 22 | Automation | `kTCCServiceAppleEvents` | `TCCServiceAutomation` | sender→target pairs implemented (PS-22): pair + `indirect_object_code_identity`; pane-following toggle proven |
 | 23 | App Management | `kTCCServiceSystemPolicyAppBundles` | `requiresAdmin`, add/delete | admin authorization |
 | 24 | Developer Tools | `kTCCServiceDeveloperTool` | `TCCServiceDeveloperTools` | Processor Trace / RDMA subviews |
 | 25 | Paste from Other Apps | `kTCCServicePasteboard` | `PrivacyPasteboardService` | multi-state choices, not a bool |

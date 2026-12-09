@@ -1,8 +1,26 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Privacy URL
-routing and the decision event (PS-37). `privacy::route_url` resolves Apple
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Automation
+target grants (PS-22). Automation rows are sender→target pairs in the per-user
+TCC database; Golden Gate keeps that database in
+`ProtectedSystem/<uuid>/Data/Library/Application Support/com.apple.TCC/TCC.db`
+and the crate resolves the container owned by `getuid()` instead of the retired
+`$HOME` path. The pair is `client` (sender: bundle id or absolute path) plus
+`indirect_object_identifier` (controlled bundle id, type 0), and Golden Gate
+also requires the controlled app's requirement in
+`indirect_object_code_identity`; without that blob the privacy appex silently
+drops the pair even though the `access` row exists. `automation_grant`,
+`reset_automation_grant` and `remove_automation_grant` write `auth_value`
+2/1/delete, `TccGrant::automation_visible` mirrors the pane filter, and `ss2`
+prints `automation:<sender>:<target>` with `on`/`off`/`ask`/`remove`; Slint
+shows `Sender → Target`. Live two-way: a Settings switch wrote 0 and `ss2`
+wrote 2 back into the live switch; inserting `Terminal → Calculator`/`Finder`
+added a tenth group and removing both restored 9 groups / 219 rows.
+`killall tccd` is a no-op on Golden Gate and is not needed for the pane.
+Actual AppleEvent enforcement after an out-of-band write is still open.
+Prior slice: Privacy URL routing and the
+decision event (PS-37). `privacy::route_url` resolves Apple
 `Privacy_*` links and `ss2://privacy?...` to `PrivacyRoute { page, group,
 service, client, anchor }`, accepting case and `_`/`-` variants and erroring on
 an unknown token; a unit test proves every permission group has a route.
@@ -12,8 +30,7 @@ Settings itself writes through the entitled
 ad-hoc probe returned `false` without writing, and a synchronous prompt reply
 stays inside `tccd`'s `TCCAccessRequest`. A direct database write now posts
 `com.apple.tcc.access.changed` after the `tccd` reload, matching the notify name
-`tccd` publishes. Prior slice: TCC snapshot
-correctness (PS-38). Backups now go through SQLite's online backup API
+`tccd` publishes. Earlier slice: TCC snapshot correctness (PS-38). Backups now go through SQLite's online backup API
 (`.timeout` + `.backup`) instead of `fs::copy`, the snapshot must pass
 `PRAGMA integrity_check`, and a failed snapshot aborts the write instead of
 being ignored. A unit test holds a live WAL writer open; a live grant/remove

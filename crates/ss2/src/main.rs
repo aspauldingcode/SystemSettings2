@@ -1389,6 +1389,25 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             let limited = privacy::limited(&status);
             print_one("tcc-grants", key, status.user_grants.len());
             print_one("system-grants", key, status.system_grants.len());
+            if let Ok(path) = privacy::user_tcc_db_path() {
+                print_one("tcc-user-db", key, path.display());
+            }
+            if key.is_none() || key.is_some_and(|want| want.starts_with("automation")) {
+                for grant in status
+                    .user_grants
+                    .iter()
+                    .chain(status.system_grants.iter())
+                    .filter(|grant| grant.service == "kTCCServiceAppleEvents")
+                    .filter(|grant| grant.automation_visible())
+                {
+                    let target = grant.indirect_object.as_deref().unwrap_or_default();
+                    print_one(
+                        &privacy::automation_key(&grant.client, target),
+                        key,
+                        if grant.allowed() { "on" } else { "off" },
+                    );
+                }
+            }
             print_one("pending", key, pending.len());
             print_one("denied", key, denied.len());
             print_one("limited", key, limited.len());
@@ -1965,6 +1984,11 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
             if key.is_none() || key.is_some_and(|value| value.starts_with("grant:")) {
                 for grant in status.user_grants.iter().chain(status.system_grants.iter()) {
                     let row = grant.key();
+                    // Automation rows are emitted by the dedicated block above,
+                    // which also filters rows the pane cannot render.
+                    if row.starts_with("automation:") {
+                        continue;
+                    }
                     if key.is_none() || key == Some(row.as_str()) {
                         println!(
                             "{row}={} type={} scope={}",

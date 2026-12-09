@@ -244,6 +244,21 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 - [ ] Library Name write parity: needs a supported service path that agrees with native Settings.
 - [ ] Next Sharing candidate: verify the photo sharing write path independently, or inspect Bluetooth receive/browse options when hardware is available.
 
+### RE finding — Automation sender→target grants (PS-22)
+
+| Field | Value |
+| --- | --- |
+| Store | Per-user `TCC.db` `access` rows with `service = kTCCServiceAppleEvents` |
+| Path | Golden Gate moved the user DB into `ProtectedSystem/<container UUID>/Data/Library/Application Support/com.apple.TCC/TCC.db`; `$HOME/Library/Application Support/com.apple.TCC/TCC.db` is gone and `REG.db` still lists it |
+| Resolve | Scan `ProtectedSystem` for a `com.apple.TCC/TCC.db` owned by `libc::getuid()`, take the newest mtime; no uid, login or UUID hardcoded |
+| Row | `client` = sender bundle id (`client_type 0`) or absolute executable path (`client_type 1`); `indirect_object_identifier` = controlled bundle id (`indirect_object_identifier_type 0`); `csreq` = sender requirement |
+| Required blob | `indirect_object_code_identity` must hold the **controlled app's** requirement (`FADE0C00…`). A pair without it is silently dropped: rows=10/calc=1 invisible, blob added → calc=2 visible, no `tccd` restart |
+| Appex strings | `createAppDataAuthorizationRecord: No indirect object in record`, `indirectObjectIdentityDict: Missing indirect object`, `Indirect object is not a bundle identifier` |
+| Crate | `automation_grant(sender, target, allow)` writes pair + target identity; `reset_automation_grant` sets `auth_value 1`; `remove_automation_grant` deletes; `TccGrant::automation_visible()` mirrors the pane filter |
+| Public | `ss2 get privacy` prints `automation:<sender>:<target>=on|off`; `ss2 set privacy <key> on|off|ask|remove`; Slint shows `Sender → Target` |
+| Live proof | Settings switch moved Cursor→Preview `2→0` in the DB; `ss2 … on` moved the live switch `0→1`; inserting `Terminal→Calculator`/`Finder` added a tenth group; removing both restored 9 groups / 219 rows |
+| Wall | `killall tccd` does not restart Golden Gate's user or system `tccd` (SIGTERM ignored, PIDs unchanged); the Automation pane re-reads committed DB state on load, so no restart is needed. Actual AppleEvent delivery after an out-of-band write is still unproven |
+
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
 

@@ -40,9 +40,10 @@ the section module.
 | `remove` | `remove_client` | `remove:<service>:<client>`, or `grant:…` = `remove` | per-client menu `remove` |
 | analytics / advertising / location report | read + write | `analytics-share-mac`, `analytics-share-developers`, `advertising-personalized`, `location-access-report` (`off`/`7-days`) | toggles / cycle |
 | Gatekeeper source | `gatekeeper_source` / `set_gatekeeper_source` | `gatekeeper-source` | cycle |
+| Automation pairs | `get` / `automation_grant` / `reset_automation_grant` / `remove_automation_grant` | `automation:<sender>:<target>` = `on` / `off` / `ask` / `remove` | per-target row |
 
 Still open from the contract: category-level `state`, scopes (limited photos,
-folder scopes, automation target pairs), picker identity checks, managed/MDM
+folder scopes), picker identity checks, managed/MDM
 overrides, authorization gates, request lifecycle, and the per-app detail sheet.
 
 ## Target API surface
