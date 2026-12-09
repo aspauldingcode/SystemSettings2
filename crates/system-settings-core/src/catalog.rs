@@ -1553,7 +1553,7 @@ const ITEMS: &[CatalogItem] = &[
     item("privacy", "Focus", "add:focus", "Add", Access::Set, false),
     item(
         "privacy",
-        "Accessibility",
+        "Device Control and Data Access",
         "add:accessibility",
         "Add",
         Access::Set,

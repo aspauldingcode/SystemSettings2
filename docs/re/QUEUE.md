@@ -1,9 +1,26 @@
 # Outer loop queue
 
 Sidebar inventory for waves 0–9 is catalogued. **Replacement work is not
-done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Location System
-Services read-only detail (PS-26). The sheet is nine toggles plus the Control
-Center location-icon option; the crate now carries all ten with Settings
+done.** See [`REMAINING.md`](./REMAINING.md). Current slice: Privacy category
+identity (PS-17 / PS-14). Golden Gate's Privacy pane draws the Accessibility
+category as **Device Control and Data Access**: `Localizable.loctable` key
+`ACCESSIBILITY` carries that title, `TCCServiceList.plist` maps the row to
+`{serviceClass: TCCServiceAccessibility}` without a `serviceName`, and the class
+supplies the key (`SecurityPrivacyExtension.TCCServiceAccessibility`,
+`TCCServiceAccessibility.swift`). The AX navigator and URL token are unchanged
+(`Device Control and Data Access_Navigator`, `Privacy_Accessibility`), so the
+crate group and `ss2 route` now use the live title while the services stay
+`kTCCServiceAccessibility` + `kTCCServicePostEvent`. Separately,
+`PrivacyServicesProvider.swift` lists `SystemPolicyAppDataDetailed` and
+`FileProviderDomain` beside the five folder services, matching
+`FILE_ACCESS_COMBINED_SUMMARY` ("files, folders, and other app data"), so
+`kTCCServiceSystemPolicyAppData` now files under Files & Folders with an
+**App Data** scope; `FileProviderDomain` stays a lead. The external AX dump
+tool was fixed to start from windows, guard the
+`AXApplication -> AXApplication` self-loop and truncate its output, but the host
+still exposes no usable pane window, so a nested live capture remains blocked on
+inject/Frida. Prior slice: Location System Services read-only detail (PS-26). The sheet is nine toggles plus the Control
+Center location-icon option; the crate carries all ten with Settings
 English labels and AX identifiers (`location::SYSTEM_SERVICE_ROWS`) and `ss2`
 prints `location-system-services=10` plus one
 `location-system-service:<slug>=settings-only` row each; Slint renders the
@@ -13,7 +30,7 @@ entitled `CLInternalService -promoteSystemServiceWithBundlePath:` path, and
 every press raises the administrator password sheet, so writes stay
 `Unsupported`. The 16 `isSystemService` store entries remain a diagnostic
 (`location-system-clients` / `location-system-client:<key>`), never the sheet
-state. Prior slice: Automation
+state. Earlier: Automation
 target grants (PS-22). Automation rows are sender→target pairs in the per-user
 TCC database; Golden Gate keeps that database in
 `ProtectedSystem/<uuid>/Data/Library/Application Support/com.apple.TCC/TCC.db`

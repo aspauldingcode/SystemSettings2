@@ -45,6 +45,10 @@ func dump(_ el: AXUIElement, depth: Int, file: FileHandle, count: inout Int) {
   line += "\n"
   if let data = line.data(using: .utf8) { file.write(data) }
 
+  // Stop the `AXApplication -> AXApplication` self-loop Golden Gate exposes.
+  if depth > 0, (axAttr(el, kAXRoleAttribute as CFString) as? String) == "AXApplication" {
+    return
+  }
   if let children = axChildren(el) as [AXUIElement]? {
     for child in children {
       dump(child, depth: depth + 1, file: file, count: &count)
@@ -85,11 +89,18 @@ guard pid > 0 else {
 
 FileManager.default.createFile(atPath: outPath, contents: nil)
 guard let fh = FileHandle(forWritingAtPath: outPath) else { exit(3) }
+try? fh.truncate(atOffset: 0)
 let header = "# ss2 external AX dump\n# pid=\(pid)\n# time=\(Date())\n\n"
 fh.write(header.data(using: .utf8)!)
 let app = AXUIElementCreateApplication(pid)
 var count = 0
-dump(app, depth: 0, file: fh, count: &count)
+// Golden Gate's `System Settings` exposes the application element as its own
+// child (AXApplication -> AXApplication -> ...), so dumping from the app burns
+// the 25k node budget before the pane content. Start from the windows instead.
+let windows = axAttr(app, kAXWindowsAttribute as CFString) as? [AXUIElement] ?? []
+for window in windows {
+  dump(window, depth: 0, file: fh, count: &count)
+}
 fh.write("\n# ax_nodes=\(count)\n".data(using: .utf8)!)
 try fh.close()
 print("wrote \(outPath) nodes=\(count)")

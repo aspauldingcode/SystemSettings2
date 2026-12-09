@@ -545,22 +545,39 @@ The native `AXUIElement` inventory captured 30 of 40 candidate nested
 destinations on macOS 27.2.1 (26B131). It pressed navigation rows only; no
 permission switch, approval, Add, Remove, or security setting was activated.
 The saved snapshots redact account/application names and grant-state values. The manifest records
-six unresolved rows and four destinations still pending.
+six unresolved rows and three destinations still pending.
 
 The live base pane includes **Device Control and Data Access**, absent from the
-previous static category list. This is an observed label only: its nested
-controls, store, and managed behavior remain unknown. Add it to the acceptance
-inventory before claiming exhaustive coverage. `Allow applications from` is a
-popup control rather than a nested destination. Rows not exposed by the AX
-tree in this capture remain unknown; absence from this host snapshot is not
-proof that the system has no such control.
+previous static category list. **Resolved (2026-12-09): it is the renamed
+Accessibility category, not a new row.** `Localizable.loctable` maps the key
+`ACCESSIBILITY` to `Device Control and Data Access`; `ACCESSIBILITY_EMPTY_APP_LIST`
+still says "Applications that have requested access to control your computer
+will appear here"; `TCCServiceList.plist` carries the matching
+`{serviceClass: TCCServiceAccessibility}` entry **without** a `serviceName`
+(the class supplies `ACCESSIBILITY`, which also explains the
+`missing 'serviceName' key` log). The AX navigator stays
+`Device Control and Data Access_Navigator`, the URL token stays
+`Privacy_Accessibility`, and the appex class stays
+`SecurityPrivacyExtension.TCCServiceAccessibility` (`TCCServiceAccessibility.swift`,
+`isAppPathManaged(appPath:managedBundleIDs:)`). Its services are
+`kTCCServiceAccessibility` + `kTCCServicePostEvent`; no App Data symbol is
+referenced from that source file. `Allow applications from` is a popup control
+rather than a nested destination. Rows not exposed by the AX tree in this
+capture remain unknown; absence from this host snapshot is not proof that the
+system has no such control.
+
+The same `PrivacyServicesProvider.swift` list adds
+`SystemPolicyAppDataDetailed` and `FileProviderDomain` beside the five folder
+services, matching `FILE_ACCESS_COMBINED_SUMMARY` ("files, folders, and other
+app data"). The crate therefore files `kTCCServiceSystemPolicyAppData` under
+Files & Folders with an "App Data" scope; `FileProviderDomain` stays a lead
+until a live Files & Folders capture proves its row.
 
 Static catalog follow-up found a separate `Device Connections` resource label
 and pairing copy in the same extension. The binary includes a `DevicesView.swift`
 source path and says paired devices can access settings and data over USB or
-Wi-Fi. This is a lead for device-pairing UI only; no evidence yet ties it to the
-AX category `Device Control and Data Access`. Keep that destination pending
-until its nested AX tree or analyzed implementation establishes the link.
+Wi-Fi. This is a lead for device-pairing UI only; no evidence ties it to the
+renamed Accessibility category.
 
 ### Privacy UI model
 
@@ -609,10 +626,10 @@ Folders, Contacts, Media, Passkeys, Calendars, Full Disk Access, Reminders, Home
 | 11 | Home | `kTCCServiceWillow` | `com.apple.Home.PrivacySettingsExtension`, `requiresAdmin` | extension handoff |
 | 12 | Speech Recognition | `kTCCServiceSpeechRecognition` | loctable row | generic row only |
 | 13 | Media & Apple Music | `kTCCServiceMediaLibrary` | `requiresAdmin`, add/delete | admin authorization |
-| 14 | Files & Folders | combined folder services | `TCCServiceSystemPolicyAllFiles` class entry | per-folder scopes and combined UI |
+| 14 | Files & Folders | combined folder services + `SystemPolicyAppData` | `TCCServiceSystemPolicyAllFiles` class entry | per-folder scopes and combined UI |
 | 15 | Full Disk Access | `kTCCServiceSystemPolicyAllFiles` | `requiresAdmin`, add/delete | authenticated add/remove and relaunch |
 | 16 | Focus | `kTCCServiceFocusStatus` | loctable row | generic row only |
-| 17 | Accessibility | `kTCCServiceAccessibility` + `PostEvent` | `TCCServiceAccessibility` | trust prompt and event scopes |
+| 17 | Device Control and Data Access | `kTCCServiceAccessibility` + `PostEvent` | `TCCServiceAccessibility` | trust prompt and event scopes |
 | 18 | Input Monitoring | `kTCCServiceListenEvent` | `requiresAdmin`, add/delete | restart/relaunch behavior |
 | 19 | Remote Desktop | `kTCCServiceRemoteDesktop` | `requiresAdmin` | real remote access proof |
 | 20 | Screen & System Audio Recording | `kTCCServiceScreenCapture` + `AudioCapture` | `PrivacyRecordingService` | screen vs audio-only and relaunch |

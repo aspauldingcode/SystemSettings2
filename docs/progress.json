@@ -79,7 +79,7 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 499,
+    "features": 500,
     "states": {
       "verified": 393,
       "partial": 14,
@@ -90,7 +90,7 @@
       "crate": 6,
       "identified": 8,
       "implemented": 4,
-      "read": 34,
+      "read": 35,
       "slint": 16
     },
     "ps_items": 42,
@@ -4513,15 +4513,15 @@
         "state": "open",
         "acceptance": "store-proven"
       },
-      "feature_count": 36,
+      "feature_count": 37,
       "counts": {
         "verified": 16,
         "partial": 8,
-        "read": 9,
+        "read": 10,
         "unimplemented": 3
       },
-      "reversed_count": 33,
-      "reversed_share": 0.917,
+      "reversed_count": 34,
+      "reversed_share": 0.919,
       "features": [
         {
           "id": "tcc-user-inventory",
@@ -4967,6 +4967,20 @@
             "url:ss2://privacy",
             "binary:SecurityPrivacyExtension",
             "cli:ss2 route"
+          ]
+        },
+        {
+          "id": "privacy-category-identity",
+          "label": "Privacy category identity",
+          "kind": "read",
+          "state": "read",
+          "notes": "Golden Gate draws the Accessibility Privacy category as 'Device Control and Data Access' (loctable key ACCESSIBILITY; ACCESSIBILITY_EMPTY_APP_LIST still says 'control your computer'). TCCServiceList.plist maps it to serviceClass TCCServiceAccessibility with no serviceName, so the class supplies the key; TCCServiceAccessibility.swift + isAppPathManaged(appPath:managedBundleIDs:) confirm the class, and the URL token stays Privacy_Accessibility. The crate group title, ss2 route and Slint use the live title while the services remain kTCCServiceAccessibility + kTCCServicePostEvent. PrivacyServicesProvider.swift also adds SystemPolicyAppDataDetailed and FileProviderDomain beside the five folder services, matching FILE_ACCESS_COMBINED_SUMMARY ('files, folders, and other app data'); kTCCServiceSystemPolicyAppData is now filed under Files & Folders with an App Data scope, while FileProviderDomain remains a lead.",
+          "store": "Localizable.loctable key -> visible category title; TCCServiceList.plist serviceClass/serviceName; AX <title>_Navigator; Privacy_<token> reveal key",
+          "sources": [
+            "resource:SecurityPrivacyExtension Localizable.loctable",
+            "resource:SecurityPrivacyExtension TCCServiceList.plist",
+            "appex:SecurityPrivacyExtension TCCServiceAccessibility",
+            "artifact:artifacts/goldengate-inventory/privacy-ax.txt"
           ]
         },
         {
@@ -7791,7 +7805,7 @@
         "—"
       ],
       "ready": 2,
-      "detail": "Separate Desktop, Documents, Downloads, network and removable volumes per app; retain each scope."
+      "detail": "Separate Desktop, Documents, Downloads, network and removable volumes per app; retain each scope. Golden Gate's combined category also covers `SystemPolicyAppData` (\"other app data\"), now filed under this group with an **App Data** scope; `FileProviderDomain` stays a lead."
     },
     {
       "id": "PS-15",
@@ -7820,14 +7834,14 @@
     {
       "id": "PS-17",
       "url": "https://github.com/aspauldingcode/SystemSettings2/issues/124",
-      "title": "Accessibility",
+      "title": "Device Control and Data Access",
       "readiness": [
         "P",
         "P",
         "—"
       ],
       "ready": 2,
-      "detail": "Trusted-client state, add/remove, event-control behavior and privilege boundary."
+      "detail": "Golden Gate draws the Accessibility privacy category as **Device Control and Data Access** (`Localizable.loctable` key `ACCESSIBILITY`, `TCCServiceAccessibility`), while the AX navigator stays `Device Control and Data Access_Navigator` and the URL token stays `Privacy_Accessibility`. The crate group, `ss2 route` and Slint now use the live title; services are `kTCCServiceAccessibility` + `kTCCServicePostEvent`. Trusted-client state, add/remove, event-control behavior and privilege boundary remain open."
     },
     {
       "id": "PS-18",

@@ -19,7 +19,7 @@
     "attempted": 36,
     "captured": 30,
     "missing": 6,
-    "pending": 4
+    "pending": 3
   },
   "views": [
     {
@@ -865,7 +865,7 @@
   "failures": [
     {
       "label": "Accessibility",
-      "reason": "navigation row not present"
+      "reason": "navigation row not present; Golden Gate renamed this row to 'Device Control and Data Access' (see resolutions)"
     },
     {
       "label": "Paste from Other Apps",
@@ -891,7 +891,20 @@
   "pending": [
     "Advanced…",
     "Privacy Indicators",
-    "Blocked Contacts",
-    "Device Control and Data Access"
+    "Blocked Contacts"
+  ],
+  "resolutions": [
+    {
+      "label": "Device Control and Data Access",
+      "identity": "Renamed Accessibility Privacy category; TCC services kTCCServiceAccessibility + kTCCServicePostEvent; AX navigator Device Control and Data Access_Navigator; URL token Privacy_Accessibility",
+      "evidence": [
+        "Localizable.loctable: ACCESSIBILITY => 'Device Control and Data Access'",
+        "Localizable.loctable: ACCESSIBILITY_EMPTY_APP_LIST => 'Applications that have requested access to control your computer will appear here.'",
+        "TCCServiceList.plist: {serviceClass: TCCServiceAccessibility} with no serviceName key",
+        "SecurityPrivacyExtension binary: TCCServiceAccessibility.swift and isAppPathManaged(appPath:managedBundleIDs:)",
+        "artifacts/goldengate-inventory/privacy-ax.txt line 164"
+      ],
+      "note": "Resolved statically; the live nested AX capture is still blocked because Golden Gate's host process exposes no usable AX window on this host."
+    }
   ]
 }

@@ -454,6 +454,20 @@
       "notes": "route_url accepts Apple and ss2 forms, is case/separator tolerant, preserves the ss2 client, and covers every PERMISSION_GROUPS title (unit-tested). ss2 route prints the destination and Slint selects the group/client through field-index at launch. Return-to-app remains tccd's TCCAccessRequest reply: Settings uses the entitled TCCAccessSet/Reset manager API, and an ad-hoc TCCAccessSetForPath probe returned false without writing. reload_tccd posts com.apple.tcc.access.changed after a direct database write."
     },
     {
+      "id": "privacy-category-identity",
+      "label": "Privacy category identity",
+      "kind": "read",
+      "sources": [
+        "resource:SecurityPrivacyExtension Localizable.loctable",
+        "resource:SecurityPrivacyExtension TCCServiceList.plist",
+        "appex:SecurityPrivacyExtension TCCServiceAccessibility",
+        "artifact:artifacts/goldengate-inventory/privacy-ax.txt"
+      ],
+      "store": "Localizable.loctable key -> visible category title; TCCServiceList.plist serviceClass/serviceName; AX <title>_Navigator; Privacy_<token> reveal key",
+      "state": "read",
+      "notes": "Golden Gate draws the Accessibility Privacy category as 'Device Control and Data Access' (loctable key ACCESSIBILITY; ACCESSIBILITY_EMPTY_APP_LIST still says 'control your computer'). TCCServiceList.plist maps it to serviceClass TCCServiceAccessibility with no serviceName, so the class supplies the key; TCCServiceAccessibility.swift + isAppPathManaged(appPath:managedBundleIDs:) confirm the class, and the URL token stays Privacy_Accessibility. The crate group title, ss2 route and Slint use the live title while the services remain kTCCServiceAccessibility + kTCCServicePostEvent. PrivacyServicesProvider.swift also adds SystemPolicyAppDataDetailed and FileProviderDomain beside the five folder services, matching FILE_ACCESS_COMBINED_SUMMARY ('files, folders, and other app data'); kTCCServiceSystemPolicyAppData is now filed under Files & Folders with an App Data scope, while FileProviderDomain remains a lead."
+    },
+    {
       "id": "automation-grants",
       "label": "Automation sender to target grants",
       "kind": "toggle",

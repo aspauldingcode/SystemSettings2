@@ -22,7 +22,7 @@ ROWS = [
     'Location Services', 'Contacts', 'Calendars', 'Reminders', 'Photos',
     'Bluetooth', 'Local Network', 'Microphone', 'Camera', 'Motion & Fitness',
     'Home', 'Speech Recognition', 'Media & Apple Music', 'Files & Folders',
-    'Full Disk Access', 'Focus', 'Accessibility', 'Input Monitoring',
+    'Full Disk Access', 'Focus', 'Device Control and Data Access', 'Input Monitoring',
     'Remote Desktop', 'Screen & System Audio Recording',
     'Passkeys Access for Web Browsers', 'Automation', 'App Management',
     'Developer Tools', 'Paste from Other Apps', 'Analytics & Improvements',
@@ -30,7 +30,7 @@ ROWS = [
     'Sensitive Content Warning', 'Accessories',
     'Background Security Improvements', 'System Extensions', 'Profiles',
     'Apple Intelligence Report', 'Advanced…', 'Privacy Indicators',
-    'Blocked Contacts', 'Device Control and Data Access',
+    'Blocked Contacts',
 ]
 
 

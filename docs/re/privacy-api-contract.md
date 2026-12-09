@@ -119,10 +119,10 @@ correct. `missing` is the minimum work before the row can leave `—`.
 | 11 | Home | Generic TCC rows | Home extension handoff |
 | 12 | Speech Recognition | Generic TCC rows | Detail and effective recognition |
 | 13 | Media & Apple Music | Generic TCC rows | Admin gate and add/delete |
-| 14 | Files & Folders | Generic folder services | Combined desktop/documents/downloads/network/removable UI and per-scope rows |
+| 14 | Files & Folders | Generic folder services plus `SystemPolicyAppData` | Combined desktop/documents/downloads/network/removable/App Data UI and per-scope rows |
 | 15 | Full Disk Access | Generic TCC rows | Authenticated add/remove, bundle + binary identity, relaunch |
 | 16 | Focus | Generic TCC rows | Detail and effective Focus status |
-| 17 | Accessibility | Generic TCC rows | Trust prompt, event posting, privilege boundary |
+| 17 | Device Control and Data Access | Generic TCC rows for `kTCCServiceAccessibility` + `kTCCServicePostEvent` | Trust prompt, event posting, privilege boundary; Golden Gate renames the Accessibility category to this title |
 | 18 | Input Monitoring | Generic TCC rows | Admin gate, restart/relaunch, listen-vs-post scopes |
 | 19 | Remote Desktop | Generic TCC rows | Admin gate and real remote access |
 | 20 | Screen & System Audio Recording | Generic TCC rows | Screen-plus-audio vs audio-only, reminders, relaunch |

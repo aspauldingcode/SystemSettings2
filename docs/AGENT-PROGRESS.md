@@ -272,6 +272,19 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Public | `location-system-services` + `location-system-service:<slug>=settings-only`; `location-system-clients` + `location-system-client:<key>=allow|ask|never`; every write `Unsupported`; Slint shows the 10 Settings rows as fixed |
 | Evidence | Appex arm64e thin slice literal pool re-confirms the labels/identifiers; `Suggestions & Search` = CoreParsec display name, `Find My Mac`/`Mac Analytics` = `Localizable.loctable`; host sheet baseline was restored with no `Authorized` diffs |
 
+### RE finding — Device Control and Data Access is the renamed Accessibility category (PS-17)
+
+| Field | Value |
+| --- | --- |
+| Observed row | Live Privacy base pane draws `Device Control and Data Access` (AX `Device Control and Data Access_Navigator`, alphabetically where Accessibility used to be) |
+| Resolution | `Localizable.loctable` key `ACCESSIBILITY` → `Device Control and Data Access`; `ACCESSIBILITY_EMPTY_APP_LIST` still says "Applications that have requested access to control your computer will appear here." |
+| Class | `TCCServiceList.plist` entry `{serviceClass: TCCServiceAccessibility}` has no `serviceName`, so the class supplies `ACCESSIBILITY` (the `missing 'serviceName' key` log). `SecurityPrivacyExtension.TCCServiceAccessibility`, source `TCCServiceAccessibility.swift`, `isAppPathManaged(appPath:managedBundleIDs:)` |
+| Identity | AX navigator/id and the URL token do **not** change: `Device Control and Data Access_Navigator`, `Privacy_Accessibility`, serviceClass `TCCServiceAccessibility` |
+| Services | `kTCCServiceAccessibility` + `kTCCServicePostEvent`; no `SystemPolicyAppData` symbol in `TCCServiceAccessibility.swift` |
+| Files & Folders | `PrivacyServicesProvider.swift` adds `SystemPolicyAppDataDetailed` and `FileProviderDomain` beside the five folder services; `FILE_ACCESS_COMBINED_SUMMARY` says "files, folders, and other app data". `kTCCServiceSystemPolicyAppData` now files under Files & Folders with an App Data scope; `FileProviderDomain` stays a lead |
+| Crate | Renamed the `PERMISSION_GROUPS` title and `URL_ROUTES` entry; `ss2 route …?Privacy_Accessibility` prints `group=Device Control and Data Access`; Slint uses the same title |
+| AX wall | Golden Gate's `System Settings` app element is its own AX child (`AXApplication -> AXApplication`); `kAXWindowsAttribute` returns that same app element and the real window's children are only `[app, AXMenuBar]`, so the pane body is unreachable from the external AX API on this host. Dump tool now starts at windows, guards the self-loop and truncates, but a nested live capture still needs inject/Frida |
+
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.
 

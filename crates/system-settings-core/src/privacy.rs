@@ -201,6 +201,11 @@ pub const PERMISSION_GROUPS: &[PermissionGroup] = &[
             "kTCCServiceSystemPolicyDownloadsFolder",
             "kTCCServiceSystemPolicyNetworkVolumes",
             "kTCCServiceSystemPolicyRemovableVolumes",
+            // Golden Gate's combined Files & Folders category also covers
+            // `SystemPolicyAppData` ("other app data" in
+            // `FILE_ACCESS_COMBINED_SUMMARY`); the appex provider adds the
+            // `SystemPolicyAppDataDetailed` variant beside the folder services.
+            "kTCCServiceSystemPolicyAppData",
         ],
         add_alias: Some("documents"),
     },
@@ -217,7 +222,12 @@ pub const PERMISSION_GROUPS: &[PermissionGroup] = &[
         add_alias: Some("focus"),
     },
     PermissionGroup {
-        title: "Accessibility",
+        // Golden Gate's `Localizable.loctable` maps key `ACCESSIBILITY` to this
+        // title (the appex's `TCCServiceAccessibility` class supplies it), while
+        // the AX navigator stays `Device Control and Data Access_Navigator` and
+        // the URL token stays `Privacy_Accessibility`. This is the renamed
+        // Accessibility category, not a separate row.
+        title: "Device Control and Data Access",
         summary: "Allow the applications below to control your computer.",
         services: &["kTCCServiceAccessibility", "kTCCServicePostEvent"],
         add_alias: Some("accessibility"),
@@ -299,6 +309,7 @@ pub fn service_scope_label(service: &str) -> Option<&'static str> {
         "kTCCServiceSystemPolicyDownloadsFolder" => "Downloads Folder",
         "kTCCServiceSystemPolicyNetworkVolumes" => "Network Volumes",
         "kTCCServiceSystemPolicyRemovableVolumes" => "Removable Volumes",
+        "kTCCServiceSystemPolicyAppData" => "App Data",
         "kTCCServicePhotosAdd" => "Add Only Access",
         "kTCCServiceAudioCapture" => "System Audio Recording",
         "kTCCServiceScreenCapture" => "Screen Recording",
@@ -2349,7 +2360,7 @@ const URL_ROUTES: &[(&str, &str, &str)] = &[
     ("appcontainer", "Full Disk Access", "full-disk-access"),
     ("allfiles", "Full Disk Access", "full-disk-access"),
     ("focus", "Focus", "focus"),
-    ("accessibility", "Accessibility", "accessibility"),
+    ("accessibility", "Device Control and Data Access", "accessibility"),
     ("listenevent", "Input Monitoring", "input-monitoring"),
     ("inputmonitoring", "Input Monitoring", "input-monitoring"),
     ("remotedesktop", "Remote Desktop", "remote-desktop"),
@@ -3704,9 +3715,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::{
-        parse_request_url, resolve_client, resolve_service, route_url, AdvertisingStatus,
-        DiagnosticsStatus, FileVaultStatus, GatekeeperStatus, LockdownStatus,
-        ReportDuration, SensitiveContentStatus, PERMISSION_GROUPS, URL_ROUTES,
+        group_for_service, parse_request_url, resolve_client, resolve_service, route_url,
+        service_scope_label, service_title, AdvertisingStatus, DiagnosticsStatus, FileVaultStatus,
+        GatekeeperStatus, LockdownStatus, ReportDuration, SensitiveContentStatus,
+        PERMISSION_GROUPS, URL_ROUTES,
     };
     use std::fs;
     use std::process::Command;
@@ -3813,6 +3825,40 @@ mod tests {
             assert_eq!(route.service.as_deref(), service, "{token}");
             assert!(!route.anchor.is_empty(), "{token}");
         }
+    }
+
+    #[test]
+    fn golden_gate_renamed_accessibility_category() {
+        // Golden Gate's Privacy pane draws the accessibility category as
+        // "Device Control and Data Access" (`Localizable.loctable` key
+        // `ACCESSIBILITY`), while the URL token stays `Privacy_Accessibility`.
+        assert_eq!(
+            service_title("kTCCServiceAccessibility"),
+            "Device Control and Data Access"
+        );
+        assert_eq!(
+            service_title("kTCCServicePostEvent"),
+            "Device Control and Data Access"
+        );
+        let route = route_url(
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
+        )
+        .unwrap();
+        assert_eq!(route.group, "Device Control and Data Access");
+        assert_eq!(route.anchor, "accessibility");
+    }
+
+    #[test]
+    fn files_and_folders_include_app_data() {
+        // `FILE_ACCESS_COMBINED_SUMMARY` says "files, folders, and other app
+        // data", and the appex provider lists SystemPolicyAppData beside the
+        // folder services.
+        let group = group_for_service("kTCCServiceSystemPolicyAppData").expect("app data");
+        assert_eq!(group.title, "Files & Folders");
+        assert_eq!(
+            service_scope_label("kTCCServiceSystemPolicyAppData"),
+            Some("App Data")
+        );
     }
 
     #[test]
