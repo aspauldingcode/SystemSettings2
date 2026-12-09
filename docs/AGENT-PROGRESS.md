@@ -257,7 +257,8 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 | Crate | `automation_grant(sender, target, allow)` writes pair + target identity; `reset_automation_grant` sets `auth_value 1`; `remove_automation_grant` deletes; `TccGrant::automation_visible()` mirrors the pane filter |
 | Public | `ss2 get privacy` prints `automation:<sender>:<target>=on|off`; `ss2 set privacy <key> on|off|ask|remove`; Slint shows `Sender → Target` |
 | Live proof | Settings switch moved Cursor→Preview `2→0` in the DB; `ss2 … on` moved the live switch `0→1`; inserting `Terminal→Calculator`/`Finder` added a tenth group; removing both restored 9 groups / 219 rows |
-| Wall | `killall tccd` does not restart Golden Gate's user or system `tccd` (SIGTERM ignored, PIDs unchanged); the Automation pane re-reads committed DB state on load, so no restart is needed. Actual AppleEvent delivery after an out-of-band write is still unproven |
+| Reload | `killall tccd` does not restart Golden Gate's user or system `tccd` (SIGTERM ignored, PIDs unchanged); `launchctl kickstart -k gui/<uid>/com.apple.tccd` does replace the user instance. The Automation pane re-reads committed DB state on load, so no restart is needed there |
+| Enforcement | `OpenCode → System Events` off → `osascript` fails `-1743 Not authorized to send Apple events`; on → the same command succeeds. TCC attributes the event to the responsible GUI app, so toggling the `/bin/zsh` row did not change it |
 
 **Safety:** never authorize Lockdown Mode, erase/reset, FileVault off, Startup
 Disk bless, or other host-breaking sheets — even with `passwd.file`.

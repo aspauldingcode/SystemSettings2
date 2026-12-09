@@ -202,6 +202,14 @@ Live proof (host baseline: 219 access rows, 26 AppleEvents pairs, 9 groups):
   per pair the pane can render; `ss2 set privacy <automation key> on|off|ask|remove`
   writes, resets to prompt (`auth_value = 1`) or deletes the pair. The crate's
   `ask`/`remove` tokens are extensions: the pane itself only toggles.
+- Enforcement: with `ai.opencode.desktop → com.apple.systemevents` set `off` by
+  the crate, `osascript -e 'tell application "System Events" to get name of
+  first process'` failed `-1743 Not authorized to send Apple events to System
+  Events`; setting the same pair `on` made the identical command succeed. This
+  proves an out-of-band write controls real AppleEvent delivery, not just the
+  pane. Toggling `/bin/zsh` did **not** affect the same command: TCC attributes
+  the event to the responsible GUI app, so test the responsible app's pair, not
+  the shell that launched the script.
 
 The 219-row baseline above is the count during the probe. The database now
 holds 220 rows because a `kTCCServiceBluetoothAlways`/`com.apple.Terminal` row
