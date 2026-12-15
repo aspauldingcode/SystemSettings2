@@ -6,6 +6,14 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2026-12-15: Wallpaper static recheck
+
+The headless GhidraVibe import of the 26B131 Wallpaper arm64e slice allowed
+decompilation of the previously identified sheet candidate at `0x10004b45c`. The inline Lock Screen
+Settings link's action remains unproven; its feature stays partial. Binary
+hashes and the limits of the scan are in
+[the static recheck](re/wallpaper-26B131-static.md).
+
 ## Session 2026-12-05
 
 ### Infra shipped this session

@@ -140,7 +140,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `displays` — [Displays](docs/re/displays.features.json) | 4 / [#15](https://github.com/aspauldingcode/SystemSettings2/issues/15) · [GG #70](https://github.com/aspauldingcode/SystemSettings2/issues/70) | 4 verified | Arrangement, mirroring, scaling/refresh, HDR, color profiles, rotation, Night Shift schedules, external/wireless displays and hardware conditions. | get-smoke |
 | `menu-bar` — [Menu Bar](docs/re/menu-bar.features.json) | 4 / [#16](https://github.com/aspauldingcode/SystemSettings2/issues/16) · [GG #71](https://github.com/aspauldingcode/SystemSettings2/issues/71) | 5 verified | Every module and third-party item, clock details, auto-hide conditions and Golden Gate additions. | store-proven |
 | `spotlight` — [Spotlight](docs/re/spotlight.features.json) | 4 / [#17](https://github.com/aspauldingcode/SystemSettings2/issues/17) · [GG #72](https://github.com/aspauldingcode/SystemSettings2/issues/72) | 2 verified | All result categories, privacy exclusions, indexing actions, shortcuts and newly exposed search controls. | get-smoke |
-| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 17 verified, 4 statically identified | 27.2 AX exposes Show on all Spaces while ON (Tahoe hid it) and adds a Golden Gate gallery tile; OFF is now trapped and the crate rebuilds the per-Space Index shape from live Space/display UUIDs. Nested-sheet/routes remain open. | partial |
+| `wallpaper` — [Wallpaper](docs/re/wallpaper.features.json) | 1 / [#3](https://github.com/aspauldingcode/SystemSettings2/issues/3) · [GG #73](https://github.com/aspauldingcode/SystemSettings2/issues/73) | 20 verified, 1 partial | 27.2.1 evidence covers the all-spaces store, sheet navigation and timing warning. The inline Lock Screen Settings link still needs a live hit test; [static recheck](docs/re/wallpaper-26B131-static.md) did not resolve its action. | partial |
 | `notifications` — [Notifications](docs/re/notifications.features.json) | 3 / [#10](https://github.com/aspauldingcode/SystemSettings2/issues/10) · [GG #74](https://github.com/aspauldingcode/SystemSettings2/issues/74) | 8 verified | Per-app delivery, previews, grouping, sounds, summaries, exceptions and usernoted authorization; all nested app options. | get-smoke |
 | `sound` — [Sound](docs/re/sound.features.json) | 3 / [#11](https://github.com/aspauldingcode/SystemSettings2/issues/11) · [GG #75](https://github.com/aspauldingcode/SystemSettings2/issues/75) | 4 implemented, 10 verified | Revalidate device switching, balance, alert routing, input processing and device-dependent controls. | get-smoke |
 | `focus` — [Focus](docs/re/focus.features.json) | 3 / [#12](https://github.com/aspauldingcode/SystemSettings2/issues/12) · [GG #76](https://github.com/aspauldingcode/SystemSettings2/issues/76) | 6 verified | Activation, create/delete modes, people/apps exceptions, schedules/triggers, filters and cross-device behavior. | get-smoke |
@@ -676,11 +676,11 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>Wallpaper — 17 historical verified + 4 identified feature records</summary>
+<summary>Wallpaper — 20 verified + 1 partial feature records</summary>
 
 [Source ledger](docs/re/wallpaper.features.json)
 
-| Feature ID | Control | Historical state | R | S | G |
+| Feature ID | Control | Feature state | R | S | G |
 | --- | --- | --- | --- | --- | --- |
 | `all-spaces` | Show on all Spaces | verified | — | — |
 | `placement` | Style / Fill Screen | verified | — | — |
@@ -699,9 +699,9 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `clock-large` | Show large clock | verified | — | — |
 | `clock-font` | Clock font | verified | — | — |
 | `clock-weight` | Weight | verified | — | — |
-| `screen-saver-button` | Screen Saver… | identified | — | — |
-| `clock-appearance-button` | Clock Appearance… | identified | — | — |
-| `sleep-timing-warning` | Display sleep timing warning | identified | — | — |
+| `screen-saver-button` | Screen Saver… | verified | — | — |
+| `clock-appearance-button` | Clock Appearance… | verified | — | — |
+| `sleep-timing-warning` | Display sleep timing warning | verified | — | — |
 | `lock-screen-settings-link` | Lock Screen Settings… | partial | — | — |
 
 </details>
