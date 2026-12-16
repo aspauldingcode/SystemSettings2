@@ -14,6 +14,17 @@ Settings link's action remains unproven; its feature stays partial. Binary
 hashes and the limits of the scan are in
 [the static recheck](re/wallpaper-26B131-static.md).
 
+## Session 2026-12-15: Appearance ledger reconciliation
+
+Reconciled the README dashboard with `appearance.features.json`: the existing
+Golden Gate evidence ledger contains 13 verified feature records, including
+the Accessibility → Display handoff and Liquid Glass Tint Amount. A read-only
+`ss2 get appearance` / `defaults` spot check on macOS 27.2.1 (26B131) confirmed
+the recorded current values for the checked keys; it did not change settings
+or expand the prior acceptance scope. GG #67 remains partial pending the full
+replacement acceptance gates. Details and limits are in
+[the Appearance evidence](re/appearance.md#read-only-current-store-spot-check-2026-12-15).
+
 ## Session 2026-12-05
 
 ### Infra shipped this session

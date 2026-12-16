@@ -123,3 +123,20 @@ re-entry; prove used relaunch).
 prefs after a crate restore — **cold `killall 'System Settings'`** then write
 `0` → relaunch → AX `0`. Swift AX scripts still broken (`-target-arch-variant`);
 use `/tmp/ss2-ax-slider` (ApplicationServices C) or Computer Use.
+
+## Read-only current store spot check (2026-12-15)
+
+On macOS 27.2.1 (26B131), `cargo run -p ss2 -- get appearance` read the current
+settings without writing them. The reported values were theme `dark`, Liquid
+Glass `clear`, tint amount `0`, accent `blue`, highlight `blue`, icon style
+`tinted`, icon theme `light`, icon tint `Other`, sidebar `medium`, wallpaper
+tint `on`, scroll bars `automatic`, and scroll click `next-page`. Paired
+read-only `defaults` queries agreed for the checked underlying representations:
+`AppleInterfaceStyle=Dark`, `NSGlassTintAmount=0`, `AppleAccentColor=4`,
+`AppleHighlightColor` held the Blue RGBA value, `AppleIconAppearanceTintColor`
+was `Other`, `AppleIconAppearanceTheme` was `TintedLight`, and
+`AppleScrollerPagingBehavior=0`.
+
+This is a current CLI/store consistency spot check, not a new Settings UI or
+visual-effect acceptance pass. It does not establish that every Appearance
+control is accepted in the Rust and Slint replacement; GG #67 remains partial.

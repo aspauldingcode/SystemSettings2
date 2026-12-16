@@ -134,7 +134,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `classroom` — [Classroom](docs/re/classroom.features.json) | 9 / [#51](https://github.com/aspauldingcode/SystemSettings2/issues/51) · [GG #64](https://github.com/aspauldingcode/SystemSettings2/issues/64) | 1 verified | Enrollment, class/session access, teacher permissions and managed-device variants. | → General |
 | `general` — [General](docs/re/general.features.json) | 1 / [#4](https://github.com/aspauldingcode/SystemSettings2/issues/4) · [GG #65](https://github.com/aspauldingcode/SystemSettings2/issues/65) | 16 verified | 27.2 live AX confirms all 14 hub rows in crate order, including Passwords; conditional visibility, child routes and deep links remain open. | pane |
 | `accessibility` — [Accessibility](docs/re/accessibility.features.json) | 4 / [#18](https://github.com/aspauldingcode/SystemSettings2/issues/18) · [GG #66](https://github.com/aspauldingcode/SystemSettings2/issues/66) | 6 verified | Every vision, hearing, motor and speech subtree: VoiceOver, Zoom, Display, Audio, captions, Voice Control, keyboard, pointer, Switch Control, speech and shortcuts; utility handoffs need explicit contracts. | pane |
-| `appearance` — [Appearance](docs/re/appearance.features.json) | 1 / [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) · [GG #67](https://github.com/aspauldingcode/SystemSettings2/issues/67) | 11 historical verified, 2 identified | 27.2.1 roundtrips cover accent and scroll click; the Accessibility link opens Display. Headless Ghidra identifies the Liquid Glass slider’s 0–1 model clamp and preview/commit paths; persistent store and system effect remain open. | partial |
+| `appearance` — [Appearance](docs/re/appearance.features.json) | 1 / [#2](https://github.com/aspauldingcode/SystemSettings2/issues/2) · [GG #67](https://github.com/aspauldingcode/SystemSettings2/issues/67) | 13 feature records verified | 27.2.1 traps cover the Liquid Glass tint store and slider, accent and scroll click roundtrips, and the Accessibility → Display handoff. A read-only CLI/store spot check is recorded in `docs/re/appearance.md`; full replacement acceptance remains partial. | partial |
 | `siri` — [Apple Intelligence & Siri](docs/re/siri.features.json) | 4 / [#19](https://github.com/aspauldingcode/SystemSettings2/issues/19) · [GG #68](https://github.com/aspauldingcode/SystemSettings2/issues/68) | 5 crate, 3 identified, 2 verified | Keyboard shortcut writes, delete history, ChatGPT/extensions, downloads/languages, Suggestions scopes and availability gates. | get-smoke |
 | `desktop-dock` — [Desktop & Dock](docs/re/desktop-dock.features.json) | 4 / [#14](https://github.com/aspauldingcode/SystemSettings2/issues/14) · [GG #69](https://github.com/aspauldingcode/SystemSettings2/issues/69) | 15 verified | Stage Manager, Mission Control, Hot Corners, tiling, Spaces, widgets and default browser; resolve live-state lag. | store-proven |
 | `displays` — [Displays](docs/re/displays.features.json) | 4 / [#15](https://github.com/aspauldingcode/SystemSettings2/issues/15) · [GG #70](https://github.com/aspauldingcode/SystemSettings2/issues/70) | 4 verified | Arrangement, mirroring, scaling/refresh, HDR, color profiles, rotation, Night Shift schedules, external/wireless displays and hardware conditions. | get-smoke |
@@ -567,7 +567,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>Appearance — 11 historical verified + 2 identified feature records</summary>
+<summary>Appearance — 13 verified feature records</summary>
 
 [Source ledger](docs/re/appearance.features.json)
 
@@ -584,7 +584,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `wallpaper-tint` | Tint window background with wallpaper color | verified | — | — |
 | `scroll-bars` | Show scroll bars | verified | — | — |
 | `scroll-click` | Click in the scroll bar to | verified | — | — |
-| `accessibility-settings-link` | More in Accessibility Settings… | identified | — | — |
+| `accessibility-settings-link` | More in Accessibility Settings… | verified | — | — |
 | `liquid-glass-tint-amount` | Liquid Glass Tint Amount | verified | — | — |
 
 </details>
