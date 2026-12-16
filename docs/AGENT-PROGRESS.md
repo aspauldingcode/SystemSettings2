@@ -25,6 +25,16 @@ or expand the prior acceptance scope. GG #67 remains partial pending the full
 replacement acceptance gates. Details and limits are in
 [the Appearance evidence](re/appearance.md#read-only-current-store-spot-check-2026-12-15).
 
+## Session 2026-12-16: General ledger reconciliation
+
+The General feature ledger has 15 `verified` entries and one `partial` entry:
+AutoFill & Passwords. The README had marked all 16 verified even though the
+ledger records conditional visibility across account and management states as
+open. Corrected the dashboard count and row to preserve that gap; no account,
+profile, or device-management state was changed or probed. Source evidence is
+in [the General catalog](re/general.md) and
+[`general.features.json`](re/general.features.json).
+
 ## Session 2026-12-05
 
 ### Infra shipped this session
