@@ -45,6 +45,16 @@ not a new Settings AX or visual-effect acceptance result. GG #67 remains
 partial; evidence and exact values are in
 [the Appearance recheck](re/appearance.md#read-only-store-regression-recheck-2026-12-19).
 
+## Session 2026-12-19: Wallpaper artifact provenance recheck
+
+On macOS 27.2.1 (26B131), the Wallpaper appex still hashes to the recorded
+universal binary SHA-256. Its Info.plist reports bundle version 313.1.14.401,
+platform 27.2, build 26B112; the English warning and “Lock Screen Settings…”
+CTA remain in `Localizable.loctable`. This confirms artifact identity and
+localized copy, not the inline link's action. Headless Ghidra health was
+unavailable during this pass, so the remaining live hit test stays open. See
+[the static recheck](re/wallpaper-26B131-static.md).
+
 ## Session 2026-12-05
 
 ### Infra shipped this session
