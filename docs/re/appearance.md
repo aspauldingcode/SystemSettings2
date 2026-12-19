@@ -140,3 +140,21 @@ was `Other`, `AppleIconAppearanceTheme` was `TintedLight`, and
 This is a current CLI/store consistency spot check, not a new Settings UI or
 visual-effect acceptance pass. It does not establish that every Appearance
 control is accepted in the Rust and Slint replacement; GG #67 remains partial.
+
+## Read-only store regression recheck (2026-12-19)
+
+**Source:** clean checkout at `ee6dcbac2898256762079e3eba920c766bf0a0ad`, built
+with `cargo run --locked -p ss2 -- get appearance`. **Host:** `sw_vers` reported
+macOS 27.2.1 (26B131).
+
+The CLI returned theme `dark`, Liquid Glass `clear`, tint amount `0`, accent
+`blue`, highlight `blue`, icon tint `Other`, icon style `tinted`, icon theme
+`light`, sidebar `medium`, wallpaper tint `on`, scroll bars `automatic`, and
+scroll click `next-page`. Read-only `defaults` queries matched the checked
+store values: `AppleInterfaceStyle=Dark`, `NSGlassTintAmount=0`,
+`AppleAccentColor=4`, Blue `AppleHighlightColor`,
+`AppleIconAppearanceTintColor=Other`, `AppleIconAppearanceTheme=TintedLight`,
+and `AppleScrollerPagingBehavior=0`.
+
+The command only read settings. This is API/store regression evidence, not a
+live Settings AX or visual-effect check, and does not expand GG #67 acceptance.

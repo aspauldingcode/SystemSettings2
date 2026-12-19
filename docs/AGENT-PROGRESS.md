@@ -35,6 +35,16 @@ profile, or device-management state was changed or probed. Source evidence is
 in [the General catalog](re/general.md) and
 [`general.features.json`](re/general.features.json).
 
+## Session 2026-12-19: Appearance store/API regression recheck
+
+From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,
+`cargo run --locked -p ss2 -- get appearance` read values on macOS 27.2.1
+(26B131); paired read-only `defaults` reads matched the same Appearance keys.
+No settings were written. This confirms current CLI/store consistency only,
+not a new Settings AX or visual-effect acceptance result. GG #67 remains
+partial; evidence and exact values are in
+[the Appearance recheck](re/appearance.md#read-only-store-regression-recheck-2026-12-19).
+
 ## Session 2026-12-05
 
 ### Infra shipped this session
