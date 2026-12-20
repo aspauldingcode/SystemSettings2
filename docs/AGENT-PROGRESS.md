@@ -14,6 +14,16 @@ Settings link's action remains unproven; its feature stays partial. Binary
 hashes and the limits of the scan are in
 [the static recheck](re/wallpaper-26B131-static.md).
 
+## Session 2026-12-19: General About API regression recheck
+
+Built clean source commit `4ab2be0ed7fb4188eb4a90ba61359deeafcd7b20` with
+`cargo run --locked -p ss2 -- get general`. It reported MacBook Air, Apple M1,
+16 GB, macOS Golden Gate 27.2.1 (26B131). Filtered `system_profiler` and
+`sysctl` reads confirmed the hardware family, chip, and memory without
+capturing the serial number. This is API/source consistency only; no current
+About-pane AX comparison was performed and GG #65 remains partial. Details are
+in [General evidence](re/general.md#golden-gate-about-api-recheck-2026-12-19).
+
 ## Session 2026-12-15: Appearance ledger reconciliation
 
 Reconciled the README dashboard with `appearance.features.json`: the existing

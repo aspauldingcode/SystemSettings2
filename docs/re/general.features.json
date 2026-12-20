@@ -20,7 +20,7 @@
       "store": "ComputerName + CPU Names + hw.* + IOPlatformSerialNumber + ProductUserVisibleVersion",
       "state": "verified",
       "home": null,
-      "notes": "Matches About AX: MacBook Air / M1, 2020 / Apple M1 / 16 GB / serial / macOS Tahoe / Version 26.5.1. model_id+build kept for CLI."
+      "notes": "Historical About AX matched MacBook Air / M1, 2020 / Apple M1 / 16 GB / serial / macOS Tahoe / Version 26.5.1. Read-only Golden Gate CLI recheck (2026-12-19, source 4ab2be0) returned MacBook Air, Apple M1, 16 GB, macOS Golden Gate 27.2.1 / 26B131; system_profiler and sysctl agreed on non-serial hardware values. No current About AX check was performed. model_id+build remain available for CLI."
     },
     {
       "id": "sip",

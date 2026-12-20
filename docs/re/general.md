@@ -94,6 +94,19 @@ Matches System Settings → General → About (AX 2026-09-02):
 
 Also keeps `hw.model` (`MacBookAir10,1`) and build (`25F80`) for CLI/doctor — not on the default About chrome.
 
+## Golden Gate About API recheck (2026-12-19)
+
+**Source:** clean checkout at `4ab2be0ed7fb4188eb4a90ba61359deeafcd7b20`,
+built with `cargo run --locked -p ss2 -- get general`. **Host:** macOS 27.2.1
+(26B131).
+
+The public GET returned `model=MacBook Air`, `chip=Apple M1`, `memory=16 GB`,
+`macos=macOS Golden Gate`, `version=27.2.1`, and `build=26B131`. `system_profiler
+SPHardwareDataType` agreed on MacBook Air, Apple M1, and 16 GB; `sysctl` agreed
+on Apple M1 and 17179869184 bytes. No serial number was captured. These reads
+confirm current CLI/source consistency only; About-pane AX was not compared in
+this recheck, so the historical verified status is unchanged.
+
 ## SIP
 
 `csr_get_active_config`. This host: SIP disabled (required for listener inject; product writes do not need inject). Proto lists `sip` after hub rows; it is **not** an Apple General control.
