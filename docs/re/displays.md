@@ -25,3 +25,18 @@ stuck both ways; restored 1680×1050.
 brightness token (`dim`/`medium`/`bright` from DisplayServices),
 `night-shift=off`, `true-tone=on`. Resolution GET uses the configured
 mode, not the process-local `CGDisplaySetDisplayMode` path.
+
+## Percent-token boundary regression (2026-12-20)
+
+The shared Slint `Kind::Slider` commits `round(level * 100)`, and the Displays
+catalog exposes Brightness as a numeric 0–100 public percentage. Source review
+found that `parse_brightness` treated numbers at or below 1 as normalized
+fractions, so token `1` was sent to DisplayServices as full brightness. The
+parser now treats numeric tokens consistently as percentages while retaining
+the named `dim`, `medium`, and `bright` tokens; non-finite numeric inputs are
+rejected.
+
+TDD first failed with `1 -> 1.0`; after the fix,
+`cargo test --locked -p system-settings-core --lib brightness_percent_tests`
+passed (1 test). No display setting was changed. This source test does not
+replace a live Settings↔crate brightness roundtrip on Golden Gate.

@@ -17,6 +17,17 @@ failed on the old mapping, then passed after the fix: 2 crate tests and 1 Slint
 app test. No host setting was changed and this source-level check did not claim
 live Settings acceptance. Details: [Appearance evidence](re/appearance.md#percent-token-boundary-regression-2026-12-20).
 
+## Session 2026-12-20: Display Brightness percent boundary
+
+While checking shared Slint slider semantics, the existing Displays source path
+showed the same boundary bug: Brightness is a public 0–100 percentage, but the
+crate parser interpreted token `1` as normalized 1.0 (100%). A focused crate
+test reproduced that failure before the change and passed after the parser was
+made consistently percentage-based; non-finite inputs now return an error.
+This is a source-level regression check only: no display setting was changed
+and no new live Golden Gate acceptance is claimed. Details:
+[Displays evidence](re/displays.md#percent-token-boundary-regression-2026-12-20).
+
 ## Session 2026-12-15: Wallpaper static recheck
 
 The headless GhidraVibe import of the 26B131 Wallpaper arm64e slice allowed

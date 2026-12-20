@@ -46,7 +46,7 @@
       ],
       "store": null,
       "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "notes": "Crate read matches this host. Source parser regression fixed 2026-12-20: numeric brightness tokens are consistently public percentages, so 1 means 1%; focused parser test passes. No new Golden Gate live write roundtrip is claimed."
     }
   ],
   "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."

@@ -286,10 +286,28 @@ fn parse_brightness(raw: &str) -> Result<f32> {
     let number: f32 = raw
         .parse()
         .map_err(|_| Error::Unsupported("brightness 0-100"))?;
-    if number > 1.0 {
-        Ok((number / 100.0).clamp(0.0, 1.0))
-    } else {
-        Ok(number.clamp(0.0, 1.0))
+    if !number.is_finite() {
+        return Err(Error::Unsupported("brightness 0-100"));
+    }
+    Ok((number / 100.0).clamp(0.0, 1.0))
+}
+
+#[cfg(test)]
+mod brightness_percent_tests {
+    use super::parse_brightness;
+
+    #[test]
+    fn numeric_brightness_is_always_a_public_percentage() {
+        for (input, expected) in [("0", 0.0), ("1", 0.01), ("50", 0.5), ("100", 1.0)] {
+            let actual = parse_brightness(input).expect("valid percent");
+            assert!((actual - expected).abs() < f32::EPSILON, "{input} -> {actual}");
+        }
+        for (input, expected) in [("dim", 0.25), ("medium", 0.55), ("bright", 0.85)] {
+            let actual = parse_brightness(input).expect("valid named brightness");
+            assert!((actual - expected).abs() < f32::EPSILON, "{input} -> {actual}");
+        }
+        assert!(parse_brightness("NaN").is_err());
+        assert!(parse_brightness("inf").is_err());
     }
 }
 
