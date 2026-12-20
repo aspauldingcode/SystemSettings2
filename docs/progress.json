@@ -2940,7 +2940,7 @@
           "label": "Liquid Glass Tint Amount",
           "kind": "slider",
           "state": "verified",
-          "notes": "Settings AXSlider increment commits NSGlassTintAmount 0.0→0.1→0.2 (buddy unchanged; AX set_value no-op). ss2 set 50 → defaults 0.5 → ss2 get 50; after Settings relaunch AXSlider value=0.5. Restored 0. Crate/ss2/Slint Kind::Slider share liquid-glass-tint-amount percent tokens.",
+          "notes": "Settings AXSlider increment commits NSGlassTintAmount 0.0→0.1→0.2 (buddy unchanged; AX set_value no-op). ss2 set 50 → defaults 0.5 → ss2 get 50; after Settings relaunch AXSlider value=0.5. Restored 0. Crate/ss2/Slint Kind::Slider share liquid-glass-tint-amount percent tokens. Source regression fixed 2026-12-20: public 1 means 1% on apply and Slint paint paths; focused regression tests pass.",
           "store": "NSGlobalDomain NSGlassTintAmount float 0...1; public percent 0...100",
           "sources": [
             "Appearance.appex:Localizable.loctable",

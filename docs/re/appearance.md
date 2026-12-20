@@ -158,3 +158,22 @@ and `AppleScrollerPagingBehavior=0`.
 
 The command only read settings. This is API/store regression evidence, not a
 live Settings AX or visual-effect check, and does not expand GG #67 acceptance.
+
+## Percent-token boundary regression (2026-12-20)
+
+**Source before fix:** `7aafecf9c0692700283e5fe071133e7dd60b5b4d`. The Slint
+`Kind::Slider` commit path sends `round(level * 100)`, defining public values as
+integer percentages from 0 through 100. The crate parser and UI paint function
+both treated inputs at or below 1 as normalized fractions. Thus public token
+`1` displayed and stored as 100% instead of 1%.
+
+The crate now parses every finite numeric input as a percentage and rejects
+non-finite input; the UI maps the same public percentage to its visual level.
+The `ss2` surface passes the public token through unchanged. TDD first reproduced
+the failure against the old behavior. After the fix, these focused tests passed:
+
+- `cargo test --locked -p system-settings-core --lib slider_percent_tests` — 2 passed.
+- `cargo test --locked -p system-settings --bin system-settings slider_percent_tests` — 1 passed.
+
+No host setting was changed. This is source-contract regression evidence, not a
+live Settings AX comparison or full Appearance acceptance result.

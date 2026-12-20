@@ -353,15 +353,14 @@ fn glass_tint_amount_token(value: f32) -> String {
 }
 
 fn parse_glass_tint_amount(raw: &str) -> Result<f32> {
+    // The public API and Slint slider both send a percent in the range 0…100.
     let number: f32 = raw
         .parse()
         .map_err(|_| Error::Unsupported("liquid-glass-tint-amount 0-100"))?;
-    if number > 1.0 {
-        Ok((number / 100.0).clamp(0.0, 1.0))
-    } else {
-        // Accept 0…1 float tokens from traps / Frida as well as percent.
-        Ok(number.clamp(0.0, 1.0))
+    if !number.is_finite() {
+        return Err(Error::Unsupported("liquid-glass-tint-amount 0-100"));
     }
+    Ok((number / 100.0).clamp(0.0, 1.0))
 }
 
 pub fn set_glass_tint_amount(raw: &str) -> Result<()> {
@@ -635,5 +634,25 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             _ => ScrollBarClick::NextPage,
         }),
         _ => Err(Error::Unsupported("appearance field")),
+    }
+}
+
+#[cfg(test)]
+mod slider_percent_tests {
+    use super::{glass_tint_amount_token, parse_glass_tint_amount};
+
+    #[test]
+    fn glass_tint_input_is_always_a_public_percentage() {
+        for (input, expected) in [("0", 0.0), ("1", 0.01), ("50", 0.5), ("100", 1.0)] {
+            let actual = parse_glass_tint_amount(input).expect("valid percent");
+            assert!((actual - expected).abs() < f32::EPSILON, "{input} -> {actual}");
+            assert_eq!(glass_tint_amount_token(actual), input);
+        }
+    }
+
+    #[test]
+    fn glass_tint_input_rejects_non_finite_numbers() {
+        assert!(parse_glass_tint_amount("NaN").is_err());
+        assert!(parse_glass_tint_amount("inf").is_err());
     }
 }

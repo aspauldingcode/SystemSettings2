@@ -5885,11 +5885,24 @@ fn slider_level(value: &str) -> f32 {
         "dim" => 0.25,
         "medium" => 0.55,
         "bright" => 0.85,
+        // Numeric Kind::Slider values use the public 0…100 percent contract.
         raw => match raw.parse::<f32>() {
-            Ok(number) if number > 1.0 => (number / 100.0).clamp(0.0, 1.0),
-            Ok(number) => number.clamp(0.0, 1.0),
+            Ok(number) if number.is_finite() => (number / 100.0).clamp(0.0, 1.0),
             Err(_) => 0.55,
+            Ok(_) => 0.55,
         },
+    }
+}
+
+#[cfg(test)]
+mod slider_percent_tests {
+    use super::slider_level;
+
+    #[test]
+    fn slider_level_reads_numeric_values_as_percentages() {
+        for (input, expected) in [("0", 0.0), ("1", 0.01), ("50", 0.5), ("100", 1.0)] {
+            assert!((slider_level(input) - expected).abs() < f32::EPSILON, "{input}");
+        }
     }
 }
 

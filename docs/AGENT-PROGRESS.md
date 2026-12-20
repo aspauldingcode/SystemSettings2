@@ -6,6 +6,17 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2026-12-20: Appearance percentage boundary regression
+
+A source-path recheck found that Slint sliders publish integer percentages, but
+the crate setter and UI paint path treated values from 0 through 1 as normalized
+fractions. Consequently the public token `1` meant 100% instead of 1%. The crate
+now parses public inputs consistently as percentages, the UI paints the same
+contract, and non-finite crate values are rejected. Regression tests first
+failed on the old mapping, then passed after the fix: 2 crate tests and 1 Slint
+app test. No host setting was changed and this source-level check did not claim
+live Settings acceptance. Details: [Appearance evidence](re/appearance.md#percent-token-boundary-regression-2026-12-20).
+
 ## Session 2026-12-15: Wallpaper static recheck
 
 The headless GhidraVibe import of the 26B131 Wallpaper arm64e slice allowed
