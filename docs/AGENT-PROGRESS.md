@@ -6,6 +6,17 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2026-12-21: Wallpaper link headless call-path follow-up
+
+GhidraVibe 5.14.2-headless recovered and loaded the 26B131 Wallpaper appex
+arm64e slice. The previous `0x10004b45c` candidate decompiles to generic view
+construction without revealing the inline Lock Screen link action. The link's
+view dependency, `WallpaperSettingsUI.framework`, is resident in the dyld shared
+cache and has no on-disk Mach-O; the GhidraVibe DSC importer found it but failed
+because no `GHIDRA_INSTALL_DIR` / Ghidra support tree is configured. The static
+action remains unproven and the feature stays partial. No UI or settings state
+was changed. See [the static record](re/wallpaper-26B131-static.md#headless-call-path-follow-up-2026-12-21).
+
 ## Session 2026-12-20: Appearance percentage boundary regression
 
 A source-path recheck found that Slint sliders publish integer percentages, but

@@ -37,3 +37,16 @@ could not connect (`127.0.0.1:8089` refused), so this recheck used only
 `sw_vers`, `shasum`, `plutil`, `strings`, and `plistlib`; no decompilation or UI
 interaction occurred. Keep `lock-screen-settings-link` partial until its live
 hit test is established.
+
+## Headless call-path follow-up (2026-12-21)
+
+GhidraVibe health recovered (`5.14.2-headless`). The Wallpaper appex arm64e
+slice loaded into the service, and the existing candidate at `0x10004b45c`
+decompiled to generic Screen Saver settings view construction; it did not name
+the attributed link action. `otool -L` shows the view dependency is
+`/System/Library/PrivateFrameworks/WallpaperSettingsUI.framework/Versions/A/WallpaperSettingsUI`,
+but that framework Mach-O is DSC-resident and absent from the on-disk framework
+path. `ghidra-vibe-dyld import --image WallpaperSettingsUI ... --no-analyze`
+resolved the cache image but stopped with `Cannot locate Ghidra support/ (set
+GHIDRA_INSTALL_DIR)`. The failed import gives no decompile evidence. The inline
+link remains partial pending a supported DSC import or live hit test.

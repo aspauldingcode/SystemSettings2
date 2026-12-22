@@ -3815,7 +3815,7 @@
           "label": "Lock Screen Settings…",
           "kind": "nav",
           "state": "partial",
-          "notes": "Inline attributed link in sleep-timing warning (no AXButton). Skylight click on link text did not navigate this pass. Same LockScreen.appex URL opens Lock Screen pane (AX window Lock Screen proven 2026-12-06). Crate Action `lock-screen-settings run` → /usr/bin/open that URL. Attributed-link hit-test still open.",
+          "notes": "Inline attributed link in sleep-timing warning (no AXButton). Skylight click on link text did not navigate this pass. Same LockScreen.appex URL opens Lock Screen pane (AX window Lock Screen proven 2026-12-06). Crate Action `lock-screen-settings run` → /usr/bin/open that URL. 2026-12-21 headless Ghidra follow-up: appex candidate `0x10004b45c` did not resolve the action; WallpaperSettingsUI is DSC-resident and the local importer lacks GHIDRA_INSTALL_DIR. Attributed-link hit-test still open.",
           "store": "preference URL com.apple.Lock-Screen-Settings.extension",
           "sources": [
             "Localizable.loctable:LOCK_SCREEN_SETTINGS",
