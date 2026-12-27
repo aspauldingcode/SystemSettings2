@@ -6,6 +6,16 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2026-12-27: Wallpaper shared-cache import route
+
+The previous missing `GHIDRA_INSTALL_DIR` blocker was resolved with the
+existing Ghidra 12.1.2 Nix store package. Setting it to the package's
+`lib/ghidra` directory allowed a headless import of WallpaperSettingsUI from
+the current dyld shared cache. Its 108-second analysis completed with 934
+functions, but procedure and string searches found no warning or link handler.
+The link remains partial pending a call path or live hit test. The updated
+route is recorded in the [Wallpaper static evidence](re/wallpaper-26B131-static.md#supported-dsc-import-follow-up-2026-12-27).
+
 ## Session 2026-12-21: Wallpaper link headless call-path follow-up
 
 GhidraVibe 5.14.2-headless recovered and loaded the 26B131 Wallpaper appex

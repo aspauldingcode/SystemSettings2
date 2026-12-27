@@ -50,3 +50,20 @@ path. `ghidra-vibe-dyld import --image WallpaperSettingsUI ... --no-analyze`
 resolved the cache image but stopped with `Cannot locate Ghidra support/ (set
 GHIDRA_INSTALL_DIR)`. The failed import gives no decompile evidence. The inline
 link remains partial pending a supported DSC import or live hit test.
+
+## Supported DSC import follow-up (2026-12-27)
+
+The existing Ghidra 12.1.2 package was present in the local Nix store at
+`/nix/store/b83amxwi7m0j2mnx5h4rjhfgz1yfjx5s-ghidra-12.1.2`. Its support tree is
+under `lib/ghidra`, so setting `GHIDRA_INSTALL_DIR` to that directory let
+`ghidra-vibe-dyld import --image WallpaperSettingsUI --project
+/tmp/ss2-wallpaper-project --project-name SS2Wallpaper --program
+WallpaperSettingsUI --no-analyze` import the cache image successfully. Opening
+`/tmp/ss2-wallpaper-project/SS2Wallpaper.gpr` in the running headless engine and
+running analysis completed in about 108 seconds with 934 functions.
+
+Procedure and string searches in the imported framework did not identify a
+Screen Saver warning or link handler. The appex candidate at `0x10004b45c`
+still only shows view construction. This extends the static record but does
+not establish the attributed link's action. Keep the feature partial pending
+a successful link call path or live hit test.
