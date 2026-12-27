@@ -90,6 +90,17 @@ profile, or device-management state was changed or probed. Source evidence is
 in [the General catalog](re/general.md) and
 [`general.features.json`](re/general.features.json).
 
+## Session 2026-12-27: General headless static recheck
+
+Rechecked the installed Golden Gate `GeneralSettings.appex` build and loaded
+the arm64e slice in headless Ghidra. The AutoFill row label remains referenced
+from the hub label switch, and managed-badge list refresh strings remain in
+the binary. The available analysis did not recover a usable body for the row
+visibility path, so conditional visibility across account and management
+states is still unproven. Kept `hosted-autofill` partial and made no host
+setting changes. Exact artifact digests and limits are in
+[the General evidence](re/general.md#golden-gate-headless-static-recheck-2026-12-27).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,

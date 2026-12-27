@@ -60,6 +60,22 @@ for all 14 known hub items in its string catalog. This is static inventory
 evidence; it does not establish current live AX order, conditional visibility,
 or deep-link behavior. Those remain in GG-65 acceptance.
 
+## Golden Gate headless static recheck (2026-12-27)
+
+The installed GeneralSettings executable is build `2027.1.1` on 27.2.1
+(26B131), with universal Mach-O SHA-256
+`170035265793b8c1a89cf1cc133d5192d8adb999517b848cc34a113e14306e14`.
+Headless Ghidra loaded its arm64e slice
+(`3d8d4f7be8ecf76bda9a980b6a3d0d0f0dcdddce33ba26675f88b827f68afef`).
+The `AutoFill & Passwords` title is referenced from the General row-label
+switch at `0x100004ae0`; the binary also contains the Passwords bundle ID and
+the managed-badge list-rebuild log string. These observations confirm that the
+row label and managed-state refresh code remain in this build. They do not
+show which account or management states suppress the row. The available
+headless analysis did not recover a usable function body for that path, so
+GG-65 conditional-visibility acceptance remains open and this feature stays
+partial. No account, profile, or device-management state was changed.
+
 ## Golden Gate live hub retest (2026-12-05)
 
 On macOS 27.2.1 (26B131), the live AX tree exposed all 14 hub rows in this
