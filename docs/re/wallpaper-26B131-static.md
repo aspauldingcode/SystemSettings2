@@ -62,8 +62,10 @@ WallpaperSettingsUI --no-analyze` import the cache image successfully. Opening
 `/tmp/ss2-wallpaper-project/SS2Wallpaper.gpr` in the running headless engine and
 running analysis completed in about 108 seconds with 934 functions.
 
-Procedure and string searches in the imported framework did not identify a
-Screen Saver warning or link handler. The appex candidate at `0x10004b45c`
-still only shows view construction. This extends the static record but does
-not establish the attributed link's action. Keep the feature partial pending
-a successful link call path or live hit test.
+Function searches for `ScreenSaver`, `Warning`, and `URL` found no named
+handler. The exact `LOCK_SCREEN_SETTINGS` string search returned no matches.
+Broader `openURL` and `NSWorkspace` string searches timed out after 20 seconds
+while the service health endpoint remained responsive. The appex candidate at
+`0x10004b45c` still only shows view construction. These results leave the
+attributed link's action unresolved. Keep the feature partial pending a
+successful link call path or live hit test.
