@@ -585,15 +585,17 @@ pub fn set_scroll_click(mode: ScrollBarClick) -> Result<()> {
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
-        "theme" => set_theme(match next {
-            "dark" => Theme::Dark,
-            "auto" => Theme::Auto,
-            _ => Theme::Light,
-        }),
-        "liquid-glass" => set_glass(match next {
-            "tinted" => GlassStyle::Tinted,
-            _ => GlassStyle::Clear,
-        }),
+        "theme" => match next {
+            "light" => set_theme(Theme::Light),
+            "dark" => set_theme(Theme::Dark),
+            "auto" => set_theme(Theme::Auto),
+            _ => Err(Error::Unsupported("theme")),
+        },
+        "liquid-glass" => match next {
+            "clear" => set_glass(GlassStyle::Clear),
+            "tinted" => set_glass(GlassStyle::Tinted),
+            _ => Err(Error::Unsupported("liquid-glass")),
+        },
         "liquid-glass-tint-amount" => set_glass_tint_amount(next),
         "accent" => {
             let c = AccentColor::ALL
@@ -611,28 +613,36 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
                 .ok_or(Error::Unsupported("icon-style"))?;
             set_icon_style(s)
         }
-        "icon-theme" => set_icon_theme(match next {
-            "light" => IconTheme::Light,
-            "dark" => IconTheme::Dark,
-            _ => IconTheme::Auto,
-        }),
+        "icon-theme" => match next {
+            "light" => set_icon_theme(IconTheme::Light),
+            "dark" => set_icon_theme(IconTheme::Dark),
+            "auto" => set_icon_theme(IconTheme::Auto),
+            _ => Err(Error::Unsupported("icon-theme")),
+        },
         "icon-tint" => set_icon_tint(next),
         "highlight" => set_highlight(highlight_store(next).unwrap_or(next)),
-        "sidebar" => set_sidebar(match next {
-            "small" => SidebarIconSize::Small,
-            "large" => SidebarIconSize::Large,
-            _ => SidebarIconSize::Medium,
-        }),
-        "wallpaper-tint" => set_wallpaper_tint(next == "on"),
-        "scroll-bars" => set_scroll_bars(match next {
-            "when-scrolling" => ScrollBars::WhenScrolling,
-            "always" => ScrollBars::Always,
-            _ => ScrollBars::Automatic,
-        }),
-        "scroll-click" => set_scroll_click(match next {
-            "jump" => ScrollBarClick::JumpToSpot,
-            _ => ScrollBarClick::NextPage,
-        }),
+        "sidebar" => match next {
+            "small" => set_sidebar(SidebarIconSize::Small),
+            "medium" => set_sidebar(SidebarIconSize::Medium),
+            "large" => set_sidebar(SidebarIconSize::Large),
+            _ => Err(Error::Unsupported("sidebar")),
+        },
+        "wallpaper-tint" => match next {
+            "on" => set_wallpaper_tint(true),
+            "off" => set_wallpaper_tint(false),
+            _ => Err(Error::Unsupported("wallpaper-tint expects on/off")),
+        },
+        "scroll-bars" => match next {
+            "automatic" => set_scroll_bars(ScrollBars::Automatic),
+            "when-scrolling" => set_scroll_bars(ScrollBars::WhenScrolling),
+            "always" => set_scroll_bars(ScrollBars::Always),
+            _ => Err(Error::Unsupported("scroll-bars")),
+        },
+        "scroll-click" => match next {
+            "next-page" => set_scroll_click(ScrollBarClick::NextPage),
+            "jump" => set_scroll_click(ScrollBarClick::JumpToSpot),
+            _ => Err(Error::Unsupported("scroll-click")),
+        },
         _ => Err(Error::Unsupported("appearance field")),
     }
 }

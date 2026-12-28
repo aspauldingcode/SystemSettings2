@@ -101,6 +101,16 @@ states is still unproven. Kept `hosted-autofill` partial and made no host
 setting changes. Exact artifact digests and limits are in
 [the General evidence](re/general.md#golden-gate-headless-static-recheck-2026-12-27).
 
+## Session 2026-12-28: Appearance public token validation
+
+Static review of the Appearance crate found picker and boolean inputs that
+silently mapped unrecognized values to valid settings. `apply_field` now
+accepts only the named enum values and `on` / `off`; invalid values return an
+error before any setter runs. The public tokens already exposed by `ss2` and
+Slint are unchanged. This source-only correction adds no Golden Gate Settings
+acceptance credit; no build, tests, or host setting changes were made. Details:
+[Appearance evidence](re/appearance.md#public-picker-token-validation-2026-12-28).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,

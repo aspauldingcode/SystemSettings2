@@ -177,3 +177,17 @@ the failure against the old behavior. After the fix, these focused tests passed:
 
 No host setting was changed. This is source-contract regression evidence, not a
 live Settings AX comparison or full Appearance acceptance result.
+
+## Public picker token validation (2026-12-28)
+
+Source baseline: `b5e00dc` (`docs(general): record headless Golden Gate recheck`).
+Static inspection of `appearance::apply_field` found that invalid values for
+theme, Liquid Glass, icon theme, sidebar size, scroll bars, scroll click, and
+wallpaper tint fell through to valid default values. The crate now accepts the
+named values returned by the corresponding Appearance enums (`light` / `dark`
+/ `auto`, `clear` / `tinted`, `small` / `medium` / `large`, `automatic` /
+`when-scrolling` / `always`, `next-page` / `jump`) and boolean `on` / `off`;
+other values return `Unsupported` before the setter runs. This keeps the
+existing Rust, `ss2`, and Slint token contract while preventing an input typo
+from writing a different setting. This is a source-only change: no build,
+tests, or live Settings probe were run, and GG #67 remains partial.
