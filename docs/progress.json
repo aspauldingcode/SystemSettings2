@@ -3561,7 +3561,7 @@
           "label": "Show on all Spaces",
           "kind": "toggle",
           "state": "verified",
-          "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle.",
+          "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values return Unsupported before writing.",
           "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
           "sources": [
             "loctable:SHOW_ON_ALL_SPACES"
@@ -3572,7 +3572,7 @@
           "label": "Style / Fill Screen",
           "kind": "enum",
           "state": "verified",
-          "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02.",
+          "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02. Source hardening 2026-12-28: apply_field accepts only fill/crop/fit/stretch/center; other values return Unsupported before writing.",
           "store": "Index.plist EncodedOptionValues values.placement.picker._0.id Crop|Fit|Stretch|Center",
           "sources": [
             "loctable:STYLE",

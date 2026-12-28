@@ -1113,8 +1113,18 @@ pub fn parse_idle_seconds(next: &str) -> i32 {
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
     match key {
-        "all-spaces" => set_show_on_all_spaces(next == "on"),
-        "placement" => set_placement(Placement::parse(next)),
+        "all-spaces" => match next {
+            "on" => set_show_on_all_spaces(true),
+            "off" => set_show_on_all_spaces(false),
+            _ => Err(Error::Unsupported("all-spaces expects on/off")),
+        },
+        "placement" => match next {
+            "fill" | "crop" => set_placement(Placement::Crop),
+            "fit" => set_placement(Placement::Fit),
+            "stretch" => set_placement(Placement::Stretch),
+            "center" => set_placement(Placement::Center),
+            _ => Err(Error::Unsupported("placement")),
+        },
         "saver-delay" => set_screen_saver_idle_seconds(parse_idle_seconds(next)),
         "saver-mode" | "use-screen-saver" => set_screen_saver_mode(ScreenSaverMode::parse(next)),
         "clock-large" => set_large_clock(next),

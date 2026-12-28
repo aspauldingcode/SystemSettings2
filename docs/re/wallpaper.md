@@ -312,3 +312,16 @@ Store: `EncodedOptionValues.values.shuffleFrequency.picker._0.id` (`thirtyMinute
 | `Wallpaper.framework` (DSC) | Client + XPC types |
 | `WallpaperTypes.framework` | `WallpaperChoiceRequest.image(URL)` |
 | `WallpaperAgent.app` | `com.apple.wallpaper.agent` |
+
+## Public token validation (2026-12-28)
+
+Source baseline: `ccf9b65` (`fix(appearance): reject invalid public option tokens`).
+Static review found that `wallpaper::apply_field` treated every `all-spaces`
+value other than `on` as `off`, and sent unrecognized placement values through
+the fallback parser as Fill Screen. The crate now accepts `on` / `off` for
+Show on all Spaces and the documented `fill` / `crop` / `fit` / `stretch` /
+`center` placement tokens; an unknown token returns `Unsupported` before a
+store setter runs. The `fill` and `crop` aliases both map to Settings' `Crop`
+identifier (Fill Screen), as documented above. The `ss2` and Slint token
+surfaces did not change. This source-only correction adds no live acceptance
+credit; no build, tests, or host settings were changed.

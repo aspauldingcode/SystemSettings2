@@ -111,6 +111,16 @@ Slint are unchanged. This source-only correction adds no Golden Gate Settings
 acceptance credit; no build, tests, or host setting changes were made. Details:
 [Appearance evidence](re/appearance.md#public-picker-token-validation-2026-12-28).
 
+## Session 2026-12-28: Wallpaper public token validation
+
+Static review found `all-spaces` treated any value other than `on` as `off`,
+while invalid placement tokens reached the Fill Screen fallback. The crate
+now accepts only `on` / `off` and the documented `fill` / `crop` / `fit` /
+`stretch` / `center` tokens; invalid values return before the store setter.
+`ss2` and Slint tokens are unchanged. This source-only correction does not
+change feature status or add Golden Gate acceptance credit; no build, tests,
+or host settings were changed. See [Wallpaper evidence](re/wallpaper.md#public-token-validation-2026-12-28).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,
