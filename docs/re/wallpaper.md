@@ -333,3 +333,12 @@ The public `set_large_clock` entry point enforces the same clock tokens, so a
 direct crate call cannot silently choose `on-lock-screen` either. Choosing
 `never` still uses the existing administrator-required write path for
 `ShowsBigClock=false`; this pass did not run that path.
+
+The same source pass traced the `saver-delay` token cycle. `ss2` formats a
+delay that is not divisible by a minute as `<seconds>s`, but the apply parser
+previously accepted only bare numeric seconds and defaulted an unrecognized
+token to 20 minutes. `apply_field` now accepts the getter's `s` form as well
+as numeric seconds and the existing minute/hour forms, and rejects malformed,
+negative, or overflowing values before the store setter. The legacy
+`parse_idle_seconds` helper keeps its `i32` signature for existing callers.
+This source-only check did not build or probe the live Settings pane.

@@ -1104,16 +1104,34 @@ pub fn parse_idle_seconds(next: &str) -> i32 {
         "30m" => 1800,
         "1h" => 3600,
         "2h" => 7200,
-        other => {
-            if let Some(h) = other.strip_suffix('h') {
-                h.parse::<i32>().map(|n| n * 3600).unwrap_or(1200)
-            } else if let Some(m) = other.strip_suffix('m') {
-                m.parse::<i32>().map(|n| n * 60).unwrap_or(1200)
-            } else {
-                other.parse().unwrap_or(1200)
-            }
-        }
+        other => parse_idle_seconds_token(other).unwrap_or(1200),
     }
+}
+
+fn parse_idle_seconds_token(next: &str) -> Result<i32> {
+    if next == "never" {
+        return Ok(0);
+    }
+
+    let (amount, multiplier) = if let Some(hours) = next.strip_suffix('h') {
+        (hours, 3600)
+    } else if let Some(minutes) = next.strip_suffix('m') {
+        (minutes, 60)
+    } else if let Some(seconds) = next.strip_suffix('s') {
+        (seconds, 1)
+    } else {
+        (next, 1)
+    };
+
+    let amount = amount
+        .parse::<i32>()
+        .map_err(|_| Error::Unsupported("saver-delay"))?;
+    if amount < 0 {
+        return Err(Error::Unsupported("saver-delay"));
+    }
+    amount
+        .checked_mul(multiplier)
+        .ok_or(Error::Unsupported("saver-delay"))
 }
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
@@ -1130,7 +1148,7 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             "center" => set_placement(Placement::Center),
             _ => Err(Error::Unsupported("placement")),
         },
-        "saver-delay" => set_screen_saver_idle_seconds(parse_idle_seconds(next)),
+        "saver-delay" => set_screen_saver_idle_seconds(parse_idle_seconds_token(next)?),
         "saver-mode" | "use-screen-saver" => match next {
             "automatic" => set_screen_saver_mode(ScreenSaverMode::Automatic),
             "custom" => set_screen_saver_mode(ScreenSaverMode::Custom),

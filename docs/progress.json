@@ -3696,7 +3696,7 @@
           "label": "Start Screen Saver… delay",
           "kind": "enum",
           "state": "verified",
-          "notes": "10 min=600; Never=0; 2.5h=9000. Restored After 20 minutes=1200.",
+          "notes": "10 min=600; Never=0; 2.5h=9000. Restored After 20 minutes=1200. Source hardening 2026-12-28: apply_field accepts never or nonnegative numeric s/m/h tokens, including the ss2 getter's 9000s form; malformed and overflowing values are rejected before writing.",
           "store": "ByHost com.apple.screensaver idleTime seconds; ScreenSaverDefaults.setDelay:",
           "sources": [
             "loctable:START_SCREEN_SAVER",
