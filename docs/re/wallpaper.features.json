@@ -22,7 +22,7 @@
       "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
       "state": "verified",
       "home": "on",
-      "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values return Unsupported before writing."
+      "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values are rejected before writing."
     },
     {
       "id": "placement",
@@ -32,7 +32,7 @@
       "store": "Index.plist EncodedOptionValues values.placement.picker._0.id Crop|Fit|Stretch|Center",
       "state": "verified",
       "home": "crop",
-      "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02. Source hardening 2026-12-28: apply_field accepts only fill/crop/fit/stretch/center; other values return Unsupported before writing."
+      "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02. Source hardening 2026-12-28: apply_field accepts only fill/crop/fit/stretch/center; other values are rejected before writing."
     },
     {
       "id": "desktop-image",
@@ -152,7 +152,7 @@
       "store": "Index Type=linked + Linked=<desktop node> (Automatic); Type=individual Desktop+Idle (Custom)",
       "state": "verified",
       "home": "custom",
-      "notes": "Trapped 2026-09-02. Automatic collapsed Idle. Restored via apply_desktop_and_idle."
+      "notes": "Trapped 2026-09-02. Automatic collapsed Idle. Restored via apply_desktop_and_idle. Source hardening 2026-12-28: apply_field accepts only automatic/custom; other values are rejected before writing."
     },
     {
       "id": "clock-large",
@@ -162,7 +162,7 @@
       "store": "/var/db/Wallpapers/<guid>/ClockSettings.plist ShowsBigClock + ByHost com.apple.screensaver showClock",
       "state": "verified",
       "home": "on-lock-screen",
-      "notes": "On Lock Screen = ShowsBigClock default true + showClock absent. Saver+lock writes showClock. Never writes ShowsBigClock=false (admin)."
+      "notes": "On Lock Screen = ShowsBigClock default true + showClock absent. Saver+lock writes showClock. The never choice stores ShowsBigClock=false through the administrator write path. Source hardening 2026-12-28: set_large_clock accepts only on-saver-and-lock/on-lock-screen/never; other values are rejected before writing."
     },
     {
       "id": "clock-font",

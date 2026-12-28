@@ -315,7 +315,7 @@ Store: `EncodedOptionValues.values.shuffleFrequency.picker._0.id` (`thirtyMinute
 
 ## Public token validation (2026-12-28)
 
-Source baseline: `ccf9b65` (`fix(appearance): reject invalid public option tokens`).
+Source baseline: `fac3938` (`fix(wallpaper): reject invalid public tokens`).
 Static review found that `wallpaper::apply_field` treated every `all-spaces`
 value other than `on` as `off`, and sent unrecognized placement values through
 the fallback parser as Fill Screen. The crate now accepts `on` / `off` for
@@ -325,3 +325,11 @@ store setter runs. The `fill` and `crop` aliases both map to Settings' `Crop`
 identifier (Fill Screen), as documented above. The `ss2` and Slint token
 surfaces did not change. This source-only correction adds no live acceptance
 credit; no build, tests, or host settings were changed.
+
+The same review found that `saver-mode` and `clock-large` also defaulted on
+unknown values. They now accept only the tokens their getters publish:
+`automatic` / `custom` and `on-saver-and-lock` / `on-lock-screen` / `never`.
+The public `set_large_clock` entry point enforces the same clock tokens, so a
+direct crate call cannot silently choose `on-lock-screen` either. Choosing
+`never` still uses the existing administrator-required write path for
+`ShowsBigClock=false`; this pass did not run that path.

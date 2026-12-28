@@ -347,7 +347,12 @@ pub fn set_clock_appearance(font: &str, weight: i32) -> Result<()> {
 }
 
 pub fn set_large_clock(choice: &str) -> Result<()> {
-    let large = LargeClock::parse(choice);
+    let large = match choice {
+        "on-saver-and-lock" => LargeClock::ScreenSaverAndLock,
+        "on-lock-screen" => LargeClock::LockScreen,
+        "never" => LargeClock::Never,
+        _ => return Err(Error::Unsupported("clock-large")),
+    };
     let current = clock_appearance();
     prefs::set_bool_app_current_host(
         SCREENSAVER_APP,
@@ -1126,7 +1131,11 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             _ => Err(Error::Unsupported("placement")),
         },
         "saver-delay" => set_screen_saver_idle_seconds(parse_idle_seconds(next)),
-        "saver-mode" | "use-screen-saver" => set_screen_saver_mode(ScreenSaverMode::parse(next)),
+        "saver-mode" | "use-screen-saver" => match next {
+            "automatic" => set_screen_saver_mode(ScreenSaverMode::Automatic),
+            "custom" => set_screen_saver_mode(ScreenSaverMode::Custom),
+            _ => Err(Error::Unsupported("saver-mode")),
+        },
         "clock-large" => set_large_clock(next),
         "clock-font" => {
             let weight = clock_appearance().weight;

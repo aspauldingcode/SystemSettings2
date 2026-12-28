@@ -72,7 +72,8 @@
       "kind": "write",
       "sources": ["crate"],
       "store": "ByHost com.apple.screensaver showClock + LUIClockSettings",
-      "state": "verified"
+      "state": "verified",
+      "notes": "Shared wallpaper::set_large_clock source hardening 2026-12-28: only on-saver-and-lock/on-lock-screen/never are accepted; other inputs are rejected before writing. The never choice uses the existing administrator write path."
     }
   ],
   "catalog_notes": "Password hints, lock message, login-window radio, power buttons identified on AX; stores not trapped this slice."

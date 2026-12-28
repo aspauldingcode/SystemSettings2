@@ -3561,7 +3561,7 @@
           "label": "Show on all Spaces",
           "kind": "toggle",
           "state": "verified",
-          "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values return Unsupported before writing.",
+          "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values are rejected before writing.",
           "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
           "sources": [
             "loctable:SHOW_ON_ALL_SPACES"
@@ -3572,7 +3572,7 @@
           "label": "Style / Fill Screen",
           "kind": "enum",
           "state": "verified",
-          "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02. Source hardening 2026-12-28: apply_field accepts only fill/crop/fit/stretch/center; other values return Unsupported before writing.",
+          "notes": "Crop = Fill Screen. Crate Fit→Crop roundtrip 2026-09-02. Source hardening 2026-12-28: apply_field accepts only fill/crop/fit/stretch/center; other values are rejected before writing.",
           "store": "Index.plist EncodedOptionValues values.placement.picker._0.id Crop|Fit|Stretch|Center",
           "sources": [
             "loctable:STYLE",
@@ -3722,7 +3722,7 @@
           "label": "Automatic / Custom screen saver",
           "kind": "enum",
           "state": "verified",
-          "notes": "Trapped 2026-09-02. Automatic collapsed Idle. Restored via apply_desktop_and_idle.",
+          "notes": "Trapped 2026-09-02. Automatic collapsed Idle. Restored via apply_desktop_and_idle. Source hardening 2026-12-28: apply_field accepts only automatic/custom; other values are rejected before writing.",
           "store": "Index Type=linked + Linked=<desktop node> (Automatic); Type=individual Desktop+Idle (Custom)",
           "sources": [
             "loctable:AUTOMATIC",
@@ -3735,7 +3735,7 @@
           "label": "Show large clock",
           "kind": "enum",
           "state": "verified",
-          "notes": "On Lock Screen = ShowsBigClock default true + showClock absent. Saver+lock writes showClock. Never writes ShowsBigClock=false (admin).",
+          "notes": "On Lock Screen = ShowsBigClock default true + showClock absent. Saver+lock writes showClock. The never choice stores ShowsBigClock=false through the administrator write path. Source hardening 2026-12-28: set_large_clock accepts only on-saver-and-lock/on-lock-screen/never; other values are rejected before writing.",
           "store": "/var/db/Wallpapers/<guid>/ClockSettings.plist ShowsBigClock + ByHost com.apple.screensaver showClock",
           "sources": [
             "loctable:SHOW_LARGE_CLOCK",
@@ -4486,7 +4486,7 @@
           "label": "Show large clock",
           "kind": "write",
           "state": "verified",
-          "notes": "",
+          "notes": "Shared wallpaper::set_large_clock source hardening 2026-12-28: only on-saver-and-lock/on-lock-screen/never are accepted; other inputs are rejected before writing. The never choice uses the existing administrator write path.",
           "store": "ByHost com.apple.screensaver showClock + LUIClockSettings",
           "sources": [
             "crate"

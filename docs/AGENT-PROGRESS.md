@@ -121,6 +121,15 @@ now accepts only `on` / `off` and the documented `fill` / `crop` / `fit` /
 change feature status or add Golden Gate acceptance credit; no build, tests,
 or host settings were changed. See [Wallpaper evidence](re/wallpaper.md#public-token-validation-2026-12-28).
 
+### Wallpaper enum token validation follow-up
+
+Static source review found `saver-mode` and `clock-large` also defaulted on
+unknown input. The public setter now accepts only `automatic` / `custom` and
+`on-saver-and-lock` / `on-lock-screen` / `never`; direct `set_large_clock`
+calls follow the same contract. Invalid values return before a store write.
+No token changed in `ss2` or Slint, and no build, tests, or host settings were
+changed. Evidence remains in [Wallpaper public token validation](re/wallpaper.md#public-token-validation-2026-12-28).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,
