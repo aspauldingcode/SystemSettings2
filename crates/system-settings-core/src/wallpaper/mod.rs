@@ -1161,7 +1161,12 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
         }
         "clock-weight" => {
             let font = clock_appearance().font;
-            let weight = next.parse::<i32>().unwrap_or(361).clamp(0, 1000);
+            let weight = next
+                .parse::<i32>()
+                .map_err(|_| Error::Unsupported("clock-weight"))?;
+            if !(0..=1000).contains(&weight) {
+                return Err(Error::Unsupported("clock-weight"));
+            }
             set_clock_appearance(&font, weight)
         }
         "desktop" | "idle" | "import-photo" => apply_picked_image(key, Path::new(next)),

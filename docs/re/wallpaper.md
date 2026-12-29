@@ -342,3 +342,14 @@ as numeric seconds and the existing minute/hour forms, and rejects malformed,
 negative, or overflowing values before the store setter. The legacy
 `parse_idle_seconds` helper keeps its `i32` signature for existing callers.
 This source-only check did not build or probe the live Settings pane.
+
+## Clock weight token validation (2026-12-29)
+
+Source baseline: `5f22876` (`fix(wallpaper): round-trip screen saver delay tokens`).
+The public clock-weight contract in the crate is an integer from 0 through
+1000. `apply_field` previously converted malformed input to the home value
+361 and clamped out-of-range integers before entering the administrator write
+path. It now returns an error for nonnumeric or out-of-range values and only
+calls the setter for 0…1000. The existing six Slint cycle options, CLI get
+value, and accepted numeric range are unchanged. No build, tests, or live
+clock settings were changed.

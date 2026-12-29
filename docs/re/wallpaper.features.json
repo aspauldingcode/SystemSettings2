@@ -182,7 +182,7 @@
       "store": "loginwindow ClockFontWeight + ClockSettings.plist FontWeight",
       "state": "verified",
       "home": 361,
-      "notes": "0–1000. Home 361. Privileged write; Settings proceeds without auth on failure."
+      "notes": "0–1000. Home 361. Privileged write; Settings proceeds without auth on failure. Source hardening 2026-12-29: apply_field rejects nonnumeric and out-of-range tokens before the privileged writer."
     },
     {
       "id": "screen-saver-button",

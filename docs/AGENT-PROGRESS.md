@@ -140,6 +140,16 @@ and overflowing values rejected before writes. The legacy parser signature
 and Slint option list remain unchanged. No build, tests, or host setting
 changes were made. Evidence: [Wallpaper public token validation](re/wallpaper.md#public-token-validation-2026-12-28).
 
+## Session 2026-12-29: Wallpaper clock-weight validation
+
+Static source review found that malformed clock-weight input silently selected
+361 and out-of-range values were clamped before the administrator write path.
+`apply_field` now rejects nonnumeric and out-of-range inputs and preserves the
+documented 0…1000 range. The CLI get format and Slint cycle choices are
+unchanged. This source-only correction did not invoke the privileged path or
+change Settings; no build or tests were run. Details:
+[Wallpaper evidence](re/wallpaper.md#clock-weight-token-validation-2026-12-29).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,
