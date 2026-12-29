@@ -72,7 +72,7 @@
       "store": "EncodedOptionValues values.shuffleFrequency.picker._0.id",
       "state": "verified",
       "home": "every-30-minutes",
-      "notes": "Visible only on Colors shuffle tile. Cases: fiveSeconds oneMinute fiveMinutes fifteenMinutes thirtyMinutes oneHour oneDay onLogin onWakeup. Crate wrote fiveMinutes; Agent kept EOV."
+      "notes": "Visible only on Colors shuffle tile. Cases: fiveSeconds oneMinute fiveMinutes fifteenMinutes thirtyMinutes oneHour oneDay onLogin onWakeup. Crate wrote fiveMinutes; Agent kept EOV. Source hardening 2026-12-29: set_shuffle_interval accepts only the public cycle tokens; store IDs and shorthand aliases remain read-side only."
     },
     {
       "id": "shuffle-randomly",

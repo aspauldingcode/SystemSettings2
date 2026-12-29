@@ -342,6 +342,13 @@ now accept only `on` / `off` and `automatic` / `light` / `dark`, respectively.
 Internal cache readers retain their existing fallback defaults. No wallpaper
 store was written during this source review.
 
+Follow-up source baseline: `c8e246f` (`fix(wallpaper): validate gallery option tokens`).
+`set_shuffle_interval` previously used its tolerant read-side parser for
+public writes, accepting store IDs and shorthand aliases not exposed by
+`SHUFFLE_INTERVAL_TOKENS`. It now accepts only the tokens in that public list;
+store IDs and legacy forms remain available for decoding the persisted
+WallpaperAgent values.
+
 The same source pass traced the `saver-delay` token cycle. `ss2` formats a
 delay that is not divisible by a minute as `<seconds>s`, but the apply parser
 previously accepted only bare numeric seconds and defaulted an unrecognized

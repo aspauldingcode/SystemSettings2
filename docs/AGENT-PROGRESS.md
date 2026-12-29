@@ -159,6 +159,14 @@ boolean aliases or silently fell back to automatic. Public tokens and the
 write wallpaper state or run build/tests. Details are in the
 [Wallpaper token record](re/wallpaper.md#public-token-validation-2026-12-28).
 
+### Wallpaper shuffle interval token validation
+
+`set_shuffle_interval` now accepts only the public `SHUFFLE_INTERVAL_TOKENS`
+values. Tolerant store-ID and shorthand parsing remains on the read side for
+WallpaperAgent state. This keeps the write API aligned with the Slint cycle
+and `ss2` public token list; no live state changed and no build/tests were run.
+Source baseline and details: [Wallpaper token record](re/wallpaper.md#public-token-validation-2026-12-28).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,

@@ -228,9 +228,11 @@ pub fn color_shuffle_from_index(root: &Dictionary, selection: &str) -> ColorShuf
 }
 
 pub fn set_shuffle_interval(raw: &str) -> Result<()> {
-    let Some(token) = parse_shuffle_interval(raw) else {
-        return Err(Error::Unsupported("shuffle-interval"));
-    };
+    let token = SHUFFLE_INTERVAL_TOKENS
+        .iter()
+        .copied()
+        .find(|token| *token == raw)
+        .ok_or(Error::Unsupported("shuffle-interval"))?;
     let mut shuffle = load_effective_shuffle()?;
     shuffle.interval = token.into();
     apply_color_shuffle(&shuffle)
