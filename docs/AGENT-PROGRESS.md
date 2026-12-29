@@ -150,6 +150,15 @@ unchanged. This source-only correction did not invoke the privileged path or
 change Settings; no build or tests were run. Details:
 [Wallpaper evidence](re/wallpaper.md#clock-weight-token-validation-2026-12-29).
 
+### Wallpaper gallery token validation
+
+Randomly and Gradient now accept only public `on` / `off` tokens; dynamic
+style accepts only `automatic` / `light` / `dark`. The previous setter accepted
+boolean aliases or silently fell back to automatic. Public tokens and the
+`ss2` / Slint surfaces are unchanged. This source-only correction did not
+write wallpaper state or run build/tests. Details are in the
+[Wallpaper token record](re/wallpaper.md#public-token-validation-2026-12-28).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,

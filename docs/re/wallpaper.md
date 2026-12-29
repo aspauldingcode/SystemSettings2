@@ -334,6 +334,14 @@ direct crate call cannot silently choose `on-lock-screen` either. Choosing
 `never` still uses the existing administrator-required write path for
 `ShowsBigClock=false`; this pass did not run that path.
 
+Gallery source baseline: `22b3ce6` (`fix(wallpaper): validate clock weight bounds`).
+Gallery setters also had looser parsing than their public surfaces: Randomly
+and Gradient accepted `true` / `false`, `yes` / `no`, and `1` / `0`, while
+dynamic style silently mapped unknown values to `automatic`. The public setters
+now accept only `on` / `off` and `automatic` / `light` / `dark`, respectively.
+Internal cache readers retain their existing fallback defaults. No wallpaper
+store was written during this source review.
+
 The same source pass traced the `saver-delay` token cycle. `ss2` formats a
 delay that is not divisible by a minute as `<seconds>s`, but the apply parser
 previously accepted only bare numeric seconds and defaulted an unrecognized

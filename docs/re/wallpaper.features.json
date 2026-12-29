@@ -82,7 +82,7 @@
       "store": "EncodedOptionValues values.shuffleRandomly.toggle._0",
       "state": "verified",
       "home": "on",
-      "notes": "Settings Randomly checkbox on Colors shuffle. Not color:random per-space. Agent kept toggle._0 after crate write."
+      "notes": "Settings Randomly checkbox on Colors shuffle. Not color:random per-space. Agent kept toggle._0 after crate write. Source hardening 2026-12-29: only on/off are accepted; boolean aliases are rejected."
     },
     {
       "id": "gradient",
@@ -92,7 +92,7 @@
       "store": "EncodedOptionValues values.shouldGenerateGradient.toggle._0",
       "state": "verified",
       "home": "off",
-      "notes": "WallpaperGradientExtension shouldGenerateGradient. Crate wrote on; Agent kept EOV. Restored tokyo/lake after probe."
+      "notes": "WallpaperGradientExtension shouldGenerateGradient. Crate wrote on; Agent kept EOV. Restored tokyo/lake after probe. Source hardening 2026-12-29: only on/off are accepted; boolean aliases are rejected."
     },
     {
       "id": "dynamic-style",
@@ -102,7 +102,7 @@
       "store": "TahoeLight/TahoeDark HEIC; Sequoia appearance; cache ss2-wallpaper/dynamic-style",
       "state": "verified",
       "home": "automatic",
-      "notes": "Applies on next dynamic tile set."
+      "notes": "Applies on next dynamic tile set. Source hardening 2026-12-29: the public setter accepts only automatic/light/dark."
     },
     {
       "id": "idle-image",

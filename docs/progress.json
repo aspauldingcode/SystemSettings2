@@ -3634,7 +3634,7 @@
           "label": "Randomly",
           "kind": "toggle",
           "state": "verified",
-          "notes": "Settings Randomly checkbox on Colors shuffle. Not color:random per-space. Agent kept toggle._0 after crate write.",
+          "notes": "Settings Randomly checkbox on Colors shuffle. Not color:random per-space. Agent kept toggle._0 after crate write. Source hardening 2026-12-29: only on/off are accepted; boolean aliases are rejected.",
           "store": "EncodedOptionValues values.shuffleRandomly.toggle._0",
           "sources": [
             "ax:Randomly",
@@ -3646,7 +3646,7 @@
           "label": "Gradient",
           "kind": "toggle",
           "state": "verified",
-          "notes": "WallpaperGradientExtension shouldGenerateGradient. Crate wrote on; Agent kept EOV. Restored tokyo/lake after probe.",
+          "notes": "WallpaperGradientExtension shouldGenerateGradient. Crate wrote on; Agent kept EOV. Restored tokyo/lake after probe. Source hardening 2026-12-29: only on/off are accepted; boolean aliases are rejected.",
           "store": "EncodedOptionValues values.shouldGenerateGradient.toggle._0",
           "sources": [
             "ax:Gradient",
@@ -3658,7 +3658,7 @@
           "label": "Automatic / Light / Dark",
           "kind": "enum",
           "state": "verified",
-          "notes": "Applies on next dynamic tile set.",
+          "notes": "Applies on next dynamic tile set. Source hardening 2026-12-29: the public setter accepts only automatic/light/dark.",
           "store": "TahoeLight/TahoeDark HEIC; Sequoia appearance; cache ss2-wallpaper/dynamic-style",
           "sources": [
             "loctable:AUTOMATIC",

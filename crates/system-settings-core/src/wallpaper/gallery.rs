@@ -256,9 +256,9 @@ fn shuffle_store_id(token: &str) -> Option<&'static str> {
 }
 
 fn parse_on_off(raw: &str) -> Result<String> {
-    match raw.trim().to_ascii_lowercase().as_str() {
-        "on" | "true" | "yes" | "1" => Ok("on".into()),
-        "off" | "false" | "no" | "0" => Ok("off".into()),
+    match raw {
+        "on" => Ok("on".into()),
+        "off" => Ok("off".into()),
         _ => Err(Error::Unsupported("on/off")),
     }
 }
@@ -366,7 +366,11 @@ fn eov_toggle(eov: &Dictionary, key: &str) -> Option<bool> {
 }
 
 pub fn set_dynamic_style(raw: &str) -> Result<()> {
-    let style = parse_dynamic_style(raw);
+    let style = DYNAMIC_STYLES
+        .iter()
+        .copied()
+        .find(|style| *style == raw)
+        .ok_or(Error::Unsupported("dynamic-style"))?;
     std::fs::create_dir_all(cache_dir())?;
     std::fs::write(cache_dir().join("dynamic-style"), style)?;
     let st = super::status()?;
