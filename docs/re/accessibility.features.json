@@ -16,7 +16,7 @@
       ],
       "store": null,
       "state": "verified",
-      "notes": "Source audit 2026-12-30: apply_field accepts only on/off; explicit on writes voiceOverOnOffKey and launches VoiceOver.app. The source path does not identify which caller requested on. No host setting was invoked during the audit."
+      "notes": "Source audit 2026-12-30: apply_field accepts only on/off; explicit on writes voiceOverOnOffKey and launches VoiceOver.app. No script or CLI invocation was found in the repository; this does not rule out runtime UI events or a system keyboard shortcut, and does not identify CLion as the caller. No host setting was invoked during the audit."
     },
     {
       "id": "grayscale",

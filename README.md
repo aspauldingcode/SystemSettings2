@@ -568,8 +568,9 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 
 Accessibility source audit (2026-12-30): the crate launches VoiceOver only from
 an explicit `voiceover=on` apply; invalid values are rejected before any write
-or launch. This source review did not identify an external caller or change the
-host’s Accessibility state. See [the evidence note](docs/re/accessibility.md#voiceover-activation-path-source-audit-2026-12-30).
+or launch. A repository-wide search found no script or CLI invocation, but it
+cannot identify runtime UI events or a system keyboard shortcut. No host state
+was changed. See [the evidence note](docs/re/accessibility.md#voiceover-activation-path-source-audit-2026-12-30).
 
 <details>
 <summary>Appearance — 12 verified and 1 partial feature record</summary>

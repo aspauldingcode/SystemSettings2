@@ -13,7 +13,10 @@ Read-only source inspection found the repo's explicit VoiceOver launch path:
 VoiceOver.app. Tightened accessibility boolean inputs to the public `on`/`off`
 tokens so malformed values cannot reach a write or launch. This does not show
 which external caller may have requested `on`; no host setting or app was
-invoked. See [Accessibility evidence](re/accessibility.md#voiceover-activation-path-source-audit-2026-12-30).
+invoked. A repository-wide literal search found no script or CLI command that
+requests `voiceover on`; runtime UI events and macOS keyboard shortcuts remain
+outside that evidence. See
+[Accessibility evidence](re/accessibility.md#voiceover-activation-path-source-audit-2026-12-30).
 
 ## Session 2026-12-27: Wallpaper shared-cache import route
 

@@ -33,3 +33,7 @@ the flag and asks `killall VoiceOver` to stop it. The call is reached through
 only the public `on` and `off` values for boolean controls; malformed values
 return before the write or app launch. This establishes the repo-side trigger
 path, but does not identify which external caller (if any) sent an `on` value.
+A repository-wide literal search found no script or CLI command that invokes
+`ss2 set accessibility voiceover on`; the search cannot rule out runtime UI
+events or a system keyboard shortcut, and does not establish that CLion sent
+the request.
