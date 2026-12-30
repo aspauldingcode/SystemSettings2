@@ -51,9 +51,9 @@
       "kind": "enum",
       "sources": ["loctable:Text highlight color", "searchTerms:Highlight color", "ax"],
       "store": "NSGlobalDomain AppleHighlightColor (named suffix e.g. Green); custom AppleOtherHighlightColor",
-      "state": "verified",
+      "state": "partial",
       "home": "0.2039 0.3294 0.5411 1.00",
-      "notes": "Preset trap wrote 0.752941 0.964706 0.678431 Green."
+      "notes": "Named preset trap wrote 0.752941 0.964706 0.678431 Green. The apply_field and Slint surfaces accept only the eight named presets. Custom highlight uses AppleOtherHighlightColor, but its public token and write path are not yet traced; raw input to apply_field is rejected before any store write."
     },
     {
       "id": "icon-style",

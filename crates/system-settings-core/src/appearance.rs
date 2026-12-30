@@ -628,7 +628,10 @@ pub fn apply_field(key: &str, next: &str) -> Result<()> {
             _ => Err(Error::Unsupported("icon-theme")),
         },
         "icon-tint" => set_icon_tint(next),
-        "highlight" => set_highlight(highlight_store(next).unwrap_or(next)),
+        "highlight" => {
+            let value = highlight_store(next).ok_or(Error::Unsupported("highlight"))?;
+            set_highlight(value)
+        }
         "sidebar" => match next {
             "small" => set_sidebar(SidebarIconSize::Small),
             "medium" => set_sidebar(SidebarIconSize::Medium),

@@ -567,7 +567,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 </details>
 
 <details>
-<summary>Appearance — 13 verified feature records</summary>
+<summary>Appearance — 12 verified and 1 partial feature record</summary>
 
 [Source ledger](docs/re/appearance.features.json)
 
@@ -576,7 +576,7 @@ Acceptance columns are independent: **R** = full Rust contract accepted, **S** =
 | `theme` | Appearance Light / Dark / Auto | verified | — | — |
 | `liquid-glass` | Liquid Glass Clear / Tinted | verified | — | — |
 | `accent` | Accent color | verified | — | — |
-| `highlight` | Text highlight color | verified | — | — |
+| `highlight` | Text highlight color | partial | — | — |
 | `icon-style` | Icon & widget style | verified | — | — |
 | `icon-theme` | Icon theme Light / Dark / Auto | verified | — | — |
 | `icon-tint` | Icon, widget & folder color | verified | — | — |

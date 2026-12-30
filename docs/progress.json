@@ -81,8 +81,8 @@
     "sections": 54,
     "features": 500,
     "states": {
-      "verified": 393,
-      "partial": 14,
+      "verified": 392,
+      "partial": 15,
       "catalogued": 10,
       "unimplemented": 11,
       "unsupported": 2,
@@ -2782,7 +2782,8 @@
       },
       "feature_count": 13,
       "counts": {
-        "verified": 13
+        "verified": 12,
+        "partial": 1
       },
       "reversed_count": 13,
       "reversed_share": 1.0,
@@ -2830,8 +2831,8 @@
           "id": "highlight",
           "label": "Text highlight color",
           "kind": "enum",
-          "state": "verified",
-          "notes": "Preset trap wrote 0.752941 0.964706 0.678431 Green.",
+          "state": "partial",
+          "notes": "Named preset trap wrote 0.752941 0.964706 0.678431 Green. The apply_field and Slint surfaces accept only the eight named presets. Custom highlight uses AppleOtherHighlightColor, but its public token and write path are not yet traced; raw input to apply_field is rejected before any store write.",
           "store": "NSGlobalDomain AppleHighlightColor (named suffix e.g. Green); custom AppleOtherHighlightColor",
           "sources": [
             "loctable:Text highlight color",
