@@ -692,9 +692,7 @@ fn appearance_fields() -> Vec<LiveField> {
         live(
             "icon-tint",
             &a.icon_tint,
-            Kind::Cycle(&[
-                "Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite",
-            ]),
+            Kind::Cycle(appearance::ICON_TINTS),
         ),
         live(
             "sidebar",

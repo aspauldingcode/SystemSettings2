@@ -6,6 +6,11 @@ use crate::prefs;
 use crate::skylight;
 use crate::{Error, Result};
 
+/// Settings → Icon, widget & folder color picker values.
+pub const ICON_TINTS: &[&str] = &[
+    "Other", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite",
+];
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Theme {
     Light,
@@ -543,6 +548,9 @@ fn highlight_store(name: &str) -> Option<&'static str> {
 
 /// Named tints: `Other`, `Red`, `Blue`, … Trapped 2026-09-02: menu item → `Red`.
 pub fn set_icon_tint(name: &str) -> Result<()> {
+    if !ICON_TINTS.contains(&name) {
+        return Err(Error::Unsupported("icon-tint"));
+    }
     prefs::set_string("AppleIconAppearanceTintColor", name)?;
     notify::post_icon_appearance()
 }

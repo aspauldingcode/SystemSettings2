@@ -80,7 +80,8 @@
       "sources": ["loctable:Icon, widget & folder color", "ax"],
       "store": "AppleIconAppearanceTintColor (Other home; Red trapped)",
       "state": "verified",
-      "home": "Other"
+      "home": "Other",
+      "notes": "Source hardening 2026-12-30: crate and Slint share the Settings picker option list; other values are rejected before writing."
     },
     {
       "id": "sidebar",

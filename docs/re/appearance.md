@@ -191,3 +191,14 @@ other values return `Unsupported` before the setter runs. This keeps the
 existing Rust, `ss2`, and Slint token contract while preventing an input typo
 from writing a different setting. This is a source-only change: no build,
 tests, or live Settings probe were run, and GG #67 remains partial.
+
+## Icon tint picker input validation (2026-12-30)
+
+Source baseline: `a29b694` (`fix(wallpaper): restrict shuffle interval writes`).
+The Appearance setter previously wrote any string to
+`AppleIconAppearanceTintColor`, while Slint exposed a fixed nine-item picker.
+The crate now publishes the Settings option list once, the Slint cycle uses
+that same list, and the setter accepts only those values (`Other`, Red, Orange,
+Yellow, Green, Blue, Purple, Pink, Graphite). Other inputs return before a
+preference write. The public option spelling and current store representation
+are unchanged. No build, tests, or live Settings probe were run.

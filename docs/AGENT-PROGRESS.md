@@ -167,6 +167,15 @@ WallpaperAgent state. This keeps the write API aligned with the Slint cycle
 and `ss2` public token list; no live state changed and no build/tests were run.
 Source baseline and details: [Wallpaper token record](re/wallpaper.md#public-token-validation-2026-12-28).
 
+## Session 2026-12-30: Appearance icon tint options
+
+The icon tint setter previously wrote arbitrary strings although the Slint
+control offered a fixed nine-item Settings picker. The crate now owns the
+picker list, Slint uses it directly, and invalid values are rejected before a
+preference write. Existing option spellings and the store value remain the
+same. No build, tests, or host setting changes were made. Details:
+[Appearance evidence](re/appearance.md#icon-tint-picker-input-validation-2026-12-30).
+
 ## Session 2026-12-19: Appearance store/API regression recheck
 
 From clean source commit `ee6dcbac2898256762079e3eba920c766bf0a0ad`,

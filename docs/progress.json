@@ -2868,7 +2868,7 @@
           "label": "Icon, widget & folder color",
           "kind": "enum",
           "state": "verified",
-          "notes": "",
+          "notes": "Source hardening 2026-12-30: crate and Slint share the Settings picker option list; other values are rejected before writing.",
           "store": "AppleIconAppearanceTintColor (Other home; Red trapped)",
           "sources": [
             "loctable:Icon, widget & folder color",
