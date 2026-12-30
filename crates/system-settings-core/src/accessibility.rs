@@ -127,6 +127,14 @@ fn announce() -> Result<()> {
     notify::post("com.apple.AppleAppearancePreferencesChanged")
 }
 
+fn parse_on_off(next: &str) -> Result<bool> {
+    match next {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        _ => Err(Error::Unsupported("on/off")),
+    }
+}
+
 fn set_voiceover(on: bool) -> Result<()> {
     write_flag("voiceOverOnOffKey", None, on)?;
     if on {
@@ -143,28 +151,39 @@ fn set_voiceover(on: bool) -> Result<()> {
 }
 
 pub fn apply_field(key: &str, next: &str) -> Result<()> {
-    let on = matches!(next, "on" | "true" | "1");
     match key {
-        "voiceover" => set_voiceover(on)?,
-        "grayscale" => write_flag("grayscale", Some("GrayscaleDisplay"), on)?,
-        "reduce-transparency" => write_flag("reduceTransparency", None, on)?,
-        "reduce-motion" => write_flag("reduceMotion", Some("ReduceMotionEnabled"), on)?,
+        "voiceover" => set_voiceover(parse_on_off(next)?)?,
+        "grayscale" => write_flag("grayscale", Some("GrayscaleDisplay"), parse_on_off(next)?)?,
+        "reduce-transparency" => write_flag("reduceTransparency", None, parse_on_off(next)?)?,
+        "reduce-motion" => {
+            write_flag("reduceMotion", Some("ReduceMotionEnabled"), parse_on_off(next)?)?
+        }
         "increase-contrast" => {
             write_flag(
                 "increaseContrast",
                 Some("EnhancedBackgroundContrastEnabled"),
-                on,
+                parse_on_off(next)?,
             )?;
         }
-        "invert-colors" => write_flag("whiteOnBlack", Some("InvertColorsEnabled"), on)?,
-        "differentiate-without-color" => {
-            write_flag("differentiateWithoutColor", Some("DifferentiateWithoutColor"), on)?;
+        "invert-colors" => {
+            write_flag("whiteOnBlack", Some("InvertColorsEnabled"), parse_on_off(next)?)?
         }
-        "button-shapes" => write_flag("buttonShapes", Some("ButtonShapesEnabled"), on)?,
-        "darken-colors" => write_flag("darkenSystemColors", Some("DarkenSystemColors"), on)?,
-        "hover-text" => write_flag("hoverTextEnabled", None, on)?,
-        "zoom-hotkeys" => write_flag("closeViewHotkeysEnabled", None, on)?,
-        "flash-screen" => write_flag("flashScreen", None, on)?,
+        "differentiate-without-color" => {
+            write_flag(
+                "differentiateWithoutColor",
+                Some("DifferentiateWithoutColor"),
+                parse_on_off(next)?,
+            )?;
+        }
+        "button-shapes" => {
+            write_flag("buttonShapes", Some("ButtonShapesEnabled"), parse_on_off(next)?)?
+        }
+        "darken-colors" => {
+            write_flag("darkenSystemColors", Some("DarkenSystemColors"), parse_on_off(next)?)?
+        }
+        "hover-text" => write_flag("hoverTextEnabled", None, parse_on_off(next)?)?,
+        "zoom-hotkeys" => write_flag("closeViewHotkeysEnabled", None, parse_on_off(next)?)?,
+        "flash-screen" => write_flag("flashScreen", None, parse_on_off(next)?)?,
         "zoom" => {
             if next == "off" {
                 write_flag("closeViewHotkeysEnabled", None, false)?;

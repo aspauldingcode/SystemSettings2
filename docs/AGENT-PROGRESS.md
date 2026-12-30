@@ -6,6 +6,15 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2026-12-30: VoiceOver apply path source audit
+
+Read-only source inspection found the repo's explicit VoiceOver launch path:
+`accessibility::apply_field("voiceover", "on")` writes the UA flag and opens
+VoiceOver.app. Tightened accessibility boolean inputs to the public `on`/`off`
+tokens so malformed values cannot reach a write or launch. This does not show
+which external caller may have requested `on`; no host setting or app was
+invoked. See [Accessibility evidence](re/accessibility.md#voiceover-activation-path-source-audit-2026-12-30).
+
 ## Session 2026-12-27: Wallpaper shared-cache import route
 
 The previous missing `GHIDRA_INSTALL_DIR` blocker was resolved with the

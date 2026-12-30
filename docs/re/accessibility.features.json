@@ -15,7 +15,8 @@
         "crate"
       ],
       "store": null,
-      "state": "verified"
+      "state": "verified",
+      "notes": "Source audit 2026-12-30: apply_field accepts only on/off; explicit on writes voiceOverOnOffKey and launches VoiceOver.app. The source path does not identify which caller requested on. No host setting was invoked during the audit."
     },
     {
       "id": "grayscale",
