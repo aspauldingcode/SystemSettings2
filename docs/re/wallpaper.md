@@ -292,6 +292,13 @@ Settings English sections, assembled from Desktop Pictures + aerials `entries.js
 
 **Download progress (crate + clients):** `wallpaper::selection_progress()` while `apply_selection` runs on a background thread from the Slint proto. Phases: `downloading` (curl `.part` size vs `Content-Length`), `unpacking` (MobileAsset zip), `applying` (Index commit). Public: `ss2 get wallpaper download-phase|download-percent|download-id|download-detail`. Proto row shows `phase N%` + bar on the active tile; errors surface in `download-detail`.
 
+The gallery downloader bounds the optional content-length request to 20 seconds
+to connect / 30 seconds total, and each video or MobileAsset transfer to 20
+seconds to connect / 30 minutes total. A child wait error kills and reaps
+`curl`, removes its `.part` file, and returns an error so progress can leave the
+active state. These are source-level failure bounds; no network download was
+started in the 2027-01-01 review.
+
 **Colors:** public tokens `black` … `yellow` (19), `shuffle` (Settings Colors tile, `{type=shuffle}`), `custom` / `#rrggbb`, `random`. **Random** writes a different preset into each Mission Control space (`com.apple.spaces` UUIDs) and ignores Show on all Spaces.
 
 **Colors shuffle extras** (only when selection is `color:shuffle`; otherwise `—`):

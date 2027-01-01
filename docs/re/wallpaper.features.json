@@ -52,7 +52,7 @@
       "store": "Index Choice Provider + Configuration; aerials videos/; MobileAsset DesktopPicture",
       "state": "verified",
       "home": null,
-      "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles. While downloading: ss2 get wallpaper download-phase|download-percent|download-id; Slint proto shows phase + % bar on the active tile (background thread, .part byte poll)."
+      "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles. While downloading: ss2 get wallpaper download-phase|download-percent|download-id; Slint proto shows phase + % bar on the active tile (background thread, .part byte poll). Source reliability review 2027-01-01: metadata request has 20s connect/30s total limits; asset transfer has 20s connect/30m total limits; child wait errors kill/reap curl and clean the partial file. No download was run."
     },
     {
       "id": "color",

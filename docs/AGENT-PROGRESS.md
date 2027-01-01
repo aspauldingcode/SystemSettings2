@@ -6,6 +6,19 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-01: Wallpaper gallery transfer bounds
+
+Source review found that the gallery's optional `curl -I` content-length request
+and asset transfer had no time limit, while download progress could remain
+active indefinitely on a stalled request. Added a 20-second connect limit, a
+30-second metadata limit, and a 30-minute transfer limit. Child wait errors now
+kill/reap the process, remove the partial file, and return an error. Public
+tokens and the crate/ss2/Slint surface are unchanged; no network download or
+Settings action was run. `cargo check --locked --workspace` passed. The changed
+region has no rustfmt 1.98 diff; whole-workspace `cargo fmt --all -- --check`
+reports existing formatting differences elsewhere in the repository. See
+[Wallpaper download progress](re/wallpaper.md#download-progress-crate--clients-sync).
+
 ## Session 2027-01-01: Wallpaper all-Spaces current-source/store check
 
 At source revision `2ec5b10a015b8d4e90a89b8d21104c958638162c`,

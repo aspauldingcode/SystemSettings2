@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::sync::{Mutex, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use plist::{Dictionary, Value};
 use serde_json::Value as Json;
@@ -27,6 +27,10 @@ const AERIAL_EARTH: &str = "55B7C95D-CEAF-4FD8-ADEF-F5BC657D8F6D";
 const AERIAL_MAC: &str = "8048287A-39E6-4093-87EC-B0DCE7CB4A29";
 const MOBILEASSET_XML: &str =
     "/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture/com_apple_MobileAsset_DesktopPicture.xml";
+const CURL_CONNECT_TIMEOUT_SECONDS: &str = "20";
+const CURL_METADATA_TIMEOUT_SECONDS: &str = "30";
+const CURL_REQUEST_TIMEOUT_SECONDS: &str = "1800";
+const CURL_REQUEST_TIMEOUT: Duration = Duration::from_secs(1800);
 
 /// Live progress while `apply_selection` downloads remote gallery tiles.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -106,7 +110,14 @@ fn gallery_item_needs_download(id: &str) -> bool {
 
 fn head_content_length(url: &str) -> u64 {
     let Ok(output) = Command::new("/usr/bin/curl")
-        .args(["-fsSIL", "--retry", "1", url])
+        .args([
+            "-fsSIL",
+            "--connect-timeout",
+            CURL_CONNECT_TIMEOUT_SECONDS,
+            "--max-time",
+            CURL_METADATA_TIMEOUT_SECONDS,
+            url,
+        ])
         .output()
     else {
         return 0;
@@ -128,22 +139,37 @@ fn head_content_length(url: &str) -> u64 {
     0
 }
 
-fn wait_curl_download(child: &mut Child, partial: &Path, total_bytes: u64, start_pct: u8, end_pct: u8) {
+fn wait_curl_download(
+    child: &mut Child,
+    partial: &Path,
+    total_bytes: u64,
+    start_pct: u8,
+    end_pct: u8,
+) -> Result<()> {
     let span = (end_pct.saturating_sub(start_pct)) as u64;
-    while child
-        .try_wait()
-        .ok()
-        .flatten()
-        .is_none()
-    {
-        let done = partial.metadata().map(|meta| meta.len()).unwrap_or(0);
-        let pct = if total_bytes > 0 {
-            start_pct as u64 + (done.saturating_mul(span) / total_bytes)
-        } else {
-            start_pct as u64
-        };
-        progress_phase("downloading", pct.min(end_pct as u64) as u8);
-        std::thread::sleep(Duration::from_millis(120));
+    let deadline = Instant::now() + CURL_REQUEST_TIMEOUT;
+    loop {
+        if Instant::now() >= deadline {
+            return Err(Error::Wallpaper(
+                "download timed out after 1800 seconds".into(),
+            ));
+        }
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(()),
+            Ok(None) => {
+                let done = partial.metadata().map(|meta| meta.len()).unwrap_or(0);
+                let pct = if total_bytes > 0 {
+                    start_pct as u64 + (done.saturating_mul(span) / total_bytes)
+                } else {
+                    start_pct as u64
+                };
+                progress_phase("downloading", pct.min(end_pct as u64) as u8);
+                std::thread::sleep(Duration::from_millis(120));
+            }
+            Err(error) => {
+                return Err(Error::Wallpaper(format!("download status failed: {error}")));
+            }
+        }
     }
 }
 
@@ -161,16 +187,23 @@ fn curl_to_path(url: &str, dest: &Path, start_pct: u8, end_pct: u8) -> Result<()
             "-fsSL",
             "--retry",
             "2",
+            "--connect-timeout",
+            CURL_CONNECT_TIMEOUT_SECONDS,
+            "--max-time",
+            CURL_REQUEST_TIMEOUT_SECONDS,
             "-o",
             partial.to_str().unwrap_or(""),
             url,
         ])
         .spawn()
         .map_err(|e| Error::Wallpaper(e.to_string()))?;
-    wait_curl_download(&mut child, &partial, total, start_pct, end_pct);
-    let status = child
-        .wait()
-        .map_err(|e| Error::Wallpaper(e.to_string()))?;
+    if let Err(error) = wait_curl_download(&mut child, &partial, total, start_pct, end_pct) {
+        let _ = child.kill();
+        let _ = child.wait();
+        let _ = std::fs::remove_file(&partial);
+        return Err(error);
+    }
+    let status = child.wait().map_err(|e| Error::Wallpaper(e.to_string()))?;
     if !status.success() || !partial.is_file() {
         let _ = std::fs::remove_file(&partial);
         return Err(Error::Wallpaper(format!("download failed for {url}")));
