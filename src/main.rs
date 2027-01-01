@@ -7139,40 +7139,25 @@ fn apply_route(state: &mut State) {
 }
 
 fn privacy_child_page_id(anchor: &str) -> Option<&'static str> {
-  match anchor {
-    "location" => Some("privacy-location"),
-    "location-system-services" => Some("privacy-location"),
-    "contacts" => Some("privacy-contacts"),
-    "calendars" => Some("privacy-calendars"),
-    "reminders" => Some("privacy-reminders"),
-    "photos" => Some("privacy-photos"),
-    "bluetooth" => Some("privacy-bluetooth"),
-    "local-network" => Some("privacy-local-network"),
-    "microphone" => Some("privacy-microphone"),
-    "camera" => Some("privacy-camera"),
-    "motion-fitness" => Some("privacy-motion-fitness"),
-    "home" => Some("privacy-home"),
-    "speech-recognition" => Some("privacy-speech-recognition"),
-    "media" => Some("privacy-media"),
-    "files-folders" => Some("privacy-files-folders"),
-    "full-disk-access" => Some("privacy-full-disk-access"),
-    "focus" => Some("privacy-focus"),
-    "accessibility" => Some("privacy-accessibility"),
-    "input-monitoring" => Some("privacy-input-monitoring"),
-    "remote-desktop" => Some("privacy-remote-desktop"),
-    "screen-recording" => Some("privacy-screen-recording"),
-    "passkeys" => Some("privacy-passkeys"),
-    "automation" => Some("privacy-automation"),
-    "app-management" => Some("privacy-app-management"),
-    "developer-tools" => Some("privacy-developer-tools"),
-    "pasteboard" => Some("privacy-pasteboard"),
-    "analytics" => Some("privacy-analytics"),
-    "advertising" => Some("privacy-advertising"),
-    "apple-intelligence-report" => Some("privacy-apple-intelligence-report"),
-    "location-access-report" => Some("privacy-location-access-report"),
-    "sensitive-content" => Some("privacy-security"),
-    _ => None,
-  }
+    let anchor = match anchor {
+        "location-system-services" => "location",
+        "sensitive-content" => "security",
+        other => other,
+    };
+    let id = privacy::nested_page_id(anchor);
+    privacy::PERMISSION_GROUPS
+        .iter()
+        .find(|group| privacy::group_anchor(group) == Some(anchor))
+        .and_then(|group| {
+            PRIVACY_SUBVIEWS
+                .iter()
+                .find_map(|(page_id, title)| (*title == group.title).then_some(*page_id))
+        })
+        .or_else(|| {
+            PRIVACY_SUBVIEWS
+                .iter()
+                .find_map(|(page_id, _)| (*page_id == id.as_str()).then_some(*page_id))
+        })
 }
 
 fn main() -> Result<(), slint::PlatformError> {

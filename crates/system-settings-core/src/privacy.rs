@@ -2390,13 +2390,12 @@ const URL_ROUTES: &[(&str, &str, &str)] = &[
     ("nuditydetection", "Security", "sensitive-content"),
 ];
 
-/// Stable proto / deep-link slug (`privacy-{anchor}`) for a permission group.
-pub fn group_anchor(group: &PermissionGroup) -> &'static str {
+/// Deep-link slug for a permission group when Settings has a mapped route.
+pub fn group_anchor(group: &PermissionGroup) -> Option<&'static str> {
     URL_ROUTES
         .iter()
         .find(|(_, title, _)| *title == group.title)
         .map(|(_, _, anchor)| *anchor)
-        .unwrap_or_else(|| group.add_alias.unwrap_or("privacy"))
 }
 
 /// Slint nested page id (`privacy-location`, …) for a route anchor.

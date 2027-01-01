@@ -6,6 +6,15 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-01: Privacy nested route mapping
+
+Replaced the 31-arm route-anchor switch with a join from the crate's
+`group_anchor()` / `nested_page_id()` to the registered proto subpage list.
+Preserved the explicit `location-system-services` → Location and
+`sensitive-content` → Security aliases. This is source mapping only; deep-link
+navigation and page content remain unaccepted against live Settings. No host
+settings were changed.
+
 ## Session 2027-01-01: Storage helper timeout and checkpoint build
 
 Source review found `storread_output_with_timeout` returned after its receiver
