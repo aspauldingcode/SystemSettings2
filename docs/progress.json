@@ -6692,7 +6692,7 @@
           "label": "Category list sizes",
           "kind": "read",
           "state": "unimplemented",
-          "notes": "STM XPC blocked (4097/137). Dev parity: inject snapshot + categories-source=inject-snapshot. Product runtime needs entitled reader or appex inject.",
+          "notes": "STM XPC blocked (4097/137). Dev parity: inject snapshot + categories-source=inject-snapshot. Product runtime needs entitled reader or appex inject. Source normalization now preserves dynamic sendSidebarItems order and membership; no live XPC read was established.",
           "store": "com.apple.StorageManagement.Service + STM extensions",
           "sources": [
             "crate",

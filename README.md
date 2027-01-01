@@ -1108,9 +1108,10 @@ was changed. See [the evidence note](docs/re/accessibility.md#voiceover-activati
 </details>
 
 Storage checkpoint (2027-01-01): `cargo check --locked --workspace` passed on
-the local working tree. The only changes in this pass were source cancellation
-hardening and evidence/dashboard updates; no tests or host Settings actions ran.
-STM XPC categories still need an entitled or in-process reader and live parity.
+the local working tree and was rerun after the source change. The pass hardened
+helper cancellation and preserved dynamic service row order; no tests or host
+Settings actions ran. STM XPC categories still need an entitled or in-process
+reader and live parity.
 
 <details>
 <summary>AppleCare & Warranty — 1 historical feature records</summary>

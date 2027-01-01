@@ -70,6 +70,10 @@ The crate waits up to 12 seconds for `ss2-storread`. Source audit on
 2027-01-01 replaced a detached `Command::output()` thread with a retained child
 process handle; timeout and wait errors now kill and reap the helper. This is
 source-level cancellation behavior, not a live timeout reproduction.
+The text adapter also preserves the order and membership of helper-reported
+`sendSidebarItems:` rows instead of appending every known category as a
+placeholder. It remains unimplemented in the feature ledger until the helper
+can read live STM data and match Settings.
 
 ### Inject-trapped category rows (2026-12-09 host)
 

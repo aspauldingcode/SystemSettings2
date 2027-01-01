@@ -55,6 +55,7 @@ fn storread_helper() -> Option<PathBuf> {
 fn categories_from_storread(text: &str) -> Option<Vec<StorageCategory>> {
     let mut labels: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     let mut sizes: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    let mut order = Vec::new();
     for line in text.lines() {
         let line = line.trim();
         if let Some(rest) = line.strip_prefix("category-label:") {
@@ -63,6 +64,9 @@ fn categories_from_storread(text: &str) -> Option<Vec<StorageCategory>> {
             }
         } else if let Some(rest) = line.strip_prefix("category:") {
             if let Some((id, size)) = rest.split_once('=') {
+                if !sizes.contains_key(id) {
+                    order.push(id.to_string());
+                }
                 sizes.insert(id.to_string(), size.to_string());
             }
         }
@@ -70,19 +74,20 @@ fn categories_from_storread(text: &str) -> Option<Vec<StorageCategory>> {
     if sizes.is_empty() {
         return None;
     }
+    // `sendSidebarItems:` is ordered and dynamic; don't synthesize known-but-
+    // absent rows from `CATEGORIES`.
     let mut out = Vec::new();
-    for &(id, default_label) in CATEGORIES {
-        let label = labels
-            .get(id)
-            .cloned()
-            .unwrap_or_else(|| default_label.to_string());
-        let size = sizes
-            .get(id)
-            .cloned()
-            .unwrap_or_else(|| "—".to_string());
+    for id in order {
+        let label = labels.get(&id).cloned().or_else(|| {
+            CATEGORIES
+                .iter()
+                .find(|(known_id, _)| *known_id == id.as_str())
+                .map(|(_, label)| (*label).to_string())
+        })?;
+        let size = sizes.get(&id)?.clone();
         let bar_weight = parse_size_display_to_bytes(&size).unwrap_or(0) as f64;
         out.push(StorageCategory {
-            id: id.into(),
+            id: id.clone(),
             label,
             size,
             bar_weight,

@@ -14,7 +14,9 @@ now retains `Child`, kills and reaps it on timeout or wait error. The existing
 workspace, including the partial Storage and Privacy changes, passed
 `cargo check --locked --workspace`; Slint emitted `close-on-click` and
 `padding-top` warnings, and two keyboard helpers emitted dead-code warnings.
-No tests or host settings were run. Storage remains partial: STM category bytes
+The STM text adapter also retains live service order/membership rather than
+inventing placeholder rows; a second workspace check passed after this change.
+No tests or host settings were run. Storage remains partial: a live XPC read
 and capacity-bar parity still depend on service/appex evidence. See
 [Storage evidence](re/storage.md).
 
