@@ -6,6 +6,20 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-01: C ABI last-error ownership contract
+
+On starting revision `dbae0c7f4eae41f8dee60fe41d33aa8abc8d4834`, source review
+confirmed that `ss2_last_error()` exposed a pointer into a global mutable
+`CString` after unlocking. Added a compatible `ss2_last_error_copy_v1` caller
+buffer API and per-thread error storage without removing legacy symbols.
+Focused mock tests cover size negotiation, short-buffer nonmutation, eight
+concurrent callers and cross-thread legacy-pointer stability. No live settings
+API was called. The locked workspace check passed; focused C ABI tests passed
+3/3, C header contract tests 3/3, and the treemap/atlas checks 8/8. Build/test
+results and SHA-256 evidence are in
+[`docs/re/foundation.md`](re/foundation.md#c-abi-error-copy-contract--2027-01-01).
+GG-00 remains open pending built-symbol and independent-client proof.
+
 ## Session 2027-01-01: Wallpaper gallery transfer bounds
 
 Source review found that the gallery's optional `curl -I` content-length request

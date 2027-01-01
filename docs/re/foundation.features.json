@@ -52,7 +52,7 @@
       "store": "ss2_* + wallpaperkit_apply_all_spaces / wallpaperkit_last_error",
       "state": "verified",
       "home": null,
-      "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases."
+      "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases. Source contract follow-up 2027-01-01 adds caller-owned ss2_last_error_copy_v1 and per-thread last-error storage; focused mock concurrency tests cover buffer lifetime/isolation. This does not prove a built dylib's exported symbols or complete API-client parity."
     },
     {
       "id": "hook",

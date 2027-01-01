@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Check that the public C declarations match the Rust C ABI source."""
+
+from pathlib import Path
+import re
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+HEADER = (ROOT / "include/ss2.h").read_text(encoding="utf-8")
+SOURCE = (ROOT / "crates/system-settings-core/src/cabi.rs").read_text(encoding="utf-8")
+
+
+class CAbiContractTests(unittest.TestCase):
+    def test_legacy_symbols_and_signatures_remain(self):
+        self.assertRegex(HEADER, r"const char\s*\*\s*ss2_last_error\(void\);")
+        self.assertRegex(HEADER, r"const char\s*\*\s*wallpaperkit_last_error\(void\);")
+        self.assertIn("pub extern \"C\" fn ss2_last_error()", SOURCE)
+        self.assertIn("pub extern \"C\" fn wallpaperkit_last_error()", SOURCE)
+
+    def test_versioned_copy_signature_and_results_are_documented(self):
+        self.assertRegex(
+            HEADER,
+            r"int\s+ss2_last_error_copy_v1\(char\s*\*out,\s*size_t\s+out_len,\s*size_t\s*\*required\);",
+        )
+        self.assertIn("pub extern \"C\" fn ss2_last_error_copy_v1(", SOURCE)
+        self.assertIn("Returns 0 after copying, 1 when the buffer is too small", SOURCE)
+        self.assertIn("return 2;", SOURCE)
+        self.assertIn("thread_local!", SOURCE)
+
+    def test_c_header_consumer_compiles(self):
+        result = subprocess.run(
+            ["cc", "-Iinclude", "-fsyntax-only", "tests/cabi_header_smoke.c"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

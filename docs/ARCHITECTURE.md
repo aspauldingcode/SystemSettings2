@@ -37,7 +37,15 @@ int ss2_sip_is_disabled(void);
 int ss2_appearance_set_theme(const char *light_dark_auto);
 int ss2_wallpaper_apply_all_spaces(const char *path, const char *scale, int also_idle);
 const char *ss2_last_error(void);
+int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
 ```
+
+`ss2_last_error_copy_v1` copies the calling thread's error into caller-owned
+memory and reports the required size including NUL. It returns `0` on copy,
+`1` when the buffer is too small (a null, zero-capacity buffer queries size),
+and `2` for invalid arguments. Existing error symbols remain available; their
+borrowed pointers are isolated per thread and remain valid until that thread
+next records or clears an error through an `ss2_*` or `wallpaperkit_*` call.
 
 Wallpaper C ABI matches [WallpaperKit](https://github.com/aspauldingcode/macos-wallpaper-daemon-rse/blob/main/include/wallpaperkit.h) so dendritic can switch from the Swift dylib to this crate without a new caller.
 

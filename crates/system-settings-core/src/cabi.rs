@@ -1,38 +1,72 @@
 //! C ABI for other languages / dendritic `dlopen`.
 //! Wallpaper symbols match macos-wallpaper-daemon-rse `wallpaperkit.h`.
 
+use std::cell::RefCell;
 use std::ffi::{CStr, CString};
 use std::os::raw::{c_char, c_int};
 use std::path::Path;
 use std::ptr;
-use std::sync::Mutex;
 
 use crate::appearance::{self, Theme};
 use crate::catalog;
 use crate::sip;
 use crate::wallpaper;
 
-static LAST_ERROR: Mutex<Option<CString>> = Mutex::new(None);
+thread_local! {
+    // The legacy pointer API is borrowed until the next error update on this
+    // same thread. Thread-local ownership prevents unrelated callers from
+    // invalidating it while preserving the original symbols and signature.
+    static LAST_ERROR: RefCell<Option<CString>> = RefCell::new(None);
+}
 
 fn set_err(msg: impl std::fmt::Display) {
-    if let Ok(mut g) = LAST_ERROR.lock() {
-        *g = CString::new(msg.to_string()).ok();
-    }
+    let message = msg.to_string().replace('\0', "�");
+    LAST_ERROR.with(|slot| *slot.borrow_mut() = CString::new(message).ok());
 }
 
 fn ok() -> c_int {
-    if let Ok(mut g) = LAST_ERROR.lock() {
-        *g = None;
-    }
+    LAST_ERROR.with(|slot| *slot.borrow_mut() = None);
     0
 }
 
 #[no_mangle]
 pub extern "C" fn ss2_last_error() -> *const c_char {
-    match LAST_ERROR.lock() {
-        Ok(g) => g.as_ref().map(|s| s.as_ptr()).unwrap_or(ptr::null()),
-        Err(_) => ptr::null(),
+    LAST_ERROR.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|message| message.as_ptr())
+            .unwrap_or(ptr::null())
+    })
+}
+
+/// Copies the calling thread's last error into caller-owned memory.
+///
+/// `required` is mandatory and receives the required byte count including NUL.
+/// Returns 0 after copying, 1 when the buffer is too small (including a null,
+/// zero-capacity size query), or 2 for an invalid `required` pointer or a null
+/// output pointer with nonzero capacity. A too-small buffer is left untouched.
+#[no_mangle]
+pub extern "C" fn ss2_last_error_copy_v1(
+    out: *mut c_char,
+    out_len: usize,
+    required: *mut usize,
+) -> c_int {
+    if required.is_null() || (out.is_null() && out_len != 0) {
+        return 2;
     }
+    LAST_ERROR.with(|slot| {
+        let stored = slot.borrow();
+        let bytes: &[u8] = stored
+            .as_ref()
+            .map(|message| message.as_bytes_with_nul())
+            .unwrap_or(b"\0");
+        unsafe { *required = bytes.len() };
+        if out_len < bytes.len() {
+            return 1;
+        }
+        unsafe { ptr::copy_nonoverlapping(bytes.as_ptr(), out.cast::<u8>(), bytes.len()) };
+        0
+    })
 }
 
 #[no_mangle]
@@ -213,6 +247,76 @@ mod tests {
 
     fn cstr(s: &str) -> CString {
         CString::new(s).unwrap()
+    }
+
+    #[test]
+    fn last_error_copy_v1_reports_size_and_copies_without_partial_output() {
+        set_err("mock failure");
+        let mut required = 0;
+        assert_eq!(ss2_last_error_copy_v1(ptr::null_mut(), 0, &mut required), 1);
+        assert_eq!(required, "mock failure".len() + 1);
+
+        let mut short = [b'!' as c_char; 4];
+        assert_eq!(
+            ss2_last_error_copy_v1(short.as_mut_ptr(), short.len(), &mut required),
+            1
+        );
+        assert_eq!(short, [b'!' as c_char; 4]);
+
+        let mut full = [0 as c_char; 32];
+        assert_eq!(
+            ss2_last_error_copy_v1(full.as_mut_ptr(), full.len(), &mut required),
+            0
+        );
+        assert_eq!(
+            unsafe { CStr::from_ptr(full.as_ptr()) }.to_bytes(),
+            b"mock failure"
+        );
+    }
+
+    #[test]
+    fn last_error_isolated_between_concurrent_callers() {
+        use std::sync::{Arc, Barrier};
+
+        let callers = 8;
+        let barrier = Arc::new(Barrier::new(callers));
+        let threads: Vec<_> = (0..callers)
+            .map(|index| {
+                let barrier = Arc::clone(&barrier);
+                std::thread::spawn(move || {
+                    let message = format!("mock error {index}");
+                    set_err(&message);
+                    barrier.wait();
+                    let mut buffer = [0 as c_char; 64];
+                    let mut required = 0;
+                    assert_eq!(
+                        ss2_last_error_copy_v1(buffer.as_mut_ptr(), buffer.len(), &mut required),
+                        0
+                    );
+                    assert_eq!(
+                        unsafe { CStr::from_ptr(buffer.as_ptr()) }.to_bytes(),
+                        message.as_bytes()
+                    );
+                    assert_eq!(required, message.len() + 1);
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn legacy_error_pointer_is_not_invalidated_by_another_thread() {
+        set_err("caller-owned error");
+        let pointer = ss2_last_error();
+        std::thread::spawn(|| set_err("other caller error"))
+            .join()
+            .unwrap();
+        assert_eq!(
+            unsafe { CStr::from_ptr(pointer) }.to_bytes(),
+            b"caller-owned error"
+        );
     }
 
     #[test]

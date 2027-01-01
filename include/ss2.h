@@ -8,8 +8,14 @@ extern "C" {
 #endif
 
 /* Last error from ss2_* / wallpaperkit_* (NUL if none). */
+/* Borrowed pointer: valid until this thread next records or clears an ABI error. */
 const char *ss2_last_error(void);
 const char *wallpaperkit_last_error(void);
+
+/* Stable, caller-owned copy of this thread's last error. `required` receives
+   bytes including NUL. Returns 0 on copy, 1 if too small (null/zero is a size
+   query), and 2 for invalid arguments. A short buffer is not modified. */
+int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
 
 /* 1 if SIP is disabled on this host. */
 int ss2_sip_is_disabled(void);
