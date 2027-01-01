@@ -337,7 +337,7 @@ fn nested_shell(
 
 fn seed() -> Vec<Page> {
     // Shells only — crate get() / scans run in refresh() for the visible page.
-    let pages = vec![
+    let mut pages = vec![
         settings_shell("apple-account"),
         nested_shell(
             "apple-account-personal",
@@ -526,121 +526,13 @@ fn seed() -> Vec<Page> {
         ),
         settings_shell("lock-screen"),
         settings_shell("privacy"),
-        nested_shell("privacy-location", "Location Services", "privacy", "privacy"),
-        nested_shell("privacy-contacts", "Contacts", "privacy", "privacy"),
-        nested_shell("privacy-calendars", "Calendars", "privacy", "privacy"),
-        nested_shell("privacy-reminders", "Reminders", "privacy", "privacy"),
-        nested_shell("privacy-photos", "Photos", "privacy", "privacy"),
-        nested_shell("privacy-bluetooth", "Bluetooth", "privacy", "privacy"),
-        nested_shell("privacy-local-network", "Local Network", "privacy", "privacy"),
-        nested_shell("privacy-microphone", "Microphone", "privacy", "privacy"),
-        nested_shell("privacy-camera", "Camera", "privacy", "privacy"),
-        nested_shell("privacy-motion-fitness", "Motion & Fitness", "privacy", "privacy"),
-        nested_shell("privacy-home", "Home", "privacy", "privacy"),
-        nested_shell(
-            "privacy-speech-recognition",
-            "Speech Recognition",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-media",
-            "Media & Apple Music",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell("privacy-files-folders", "Files & Folders", "privacy", "privacy"),
-        nested_shell(
-            "privacy-full-disk-access",
-            "Full Disk Access",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell("privacy-focus", "Focus", "privacy", "privacy"),
-        nested_shell(
-            "privacy-accessibility",
-            "Device Control and Data Access",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-input-monitoring",
-            "Input Monitoring",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-remote-desktop",
-            "Remote Desktop",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-screen-recording",
-            "Screen & System Audio Recording",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-passkeys",
-            "Passkeys Access for Web Browsers",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell("privacy-automation", "Automation", "privacy", "privacy"),
-        nested_shell(
-            "privacy-app-management",
-            "App Management",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-developer-tools",
-            "Developer Tools",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-pasteboard",
-            "Paste from Other Apps",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-analytics",
-            "Analytics & Improvements",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-advertising",
-            "Apple Advertising",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-apple-intelligence-report",
-            "Apple Intelligence Report",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell(
-            "privacy-location-access-report",
-            "Location Access Report",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell("privacy-security", "Security", "privacy", "privacy"),
-        nested_shell("privacy-advanced", "Advanced", "privacy", "privacy"),
-        nested_shell("privacy-managed", "Managed", "privacy", "privacy"),
-        nested_shell("privacy-accessories", "Accessories", "privacy", "privacy"),
-        nested_shell(
-            "privacy-system-software",
-            "System Software",
-            "privacy",
-            "privacy",
-        ),
-        nested_shell("privacy-other", "Other", "privacy", "privacy"),
+    ];
+    pages.extend(
+        PRIVACY_SUBVIEWS
+            .iter()
+            .map(|(id, label)| nested_shell(*id, *label, "privacy", "privacy")),
+    );
+    pages.extend([
         settings_shell("touch-id"),
         nested_shell("touch-id-password", "Password", "touch-id", "touch-id"),
         nested_shell("touch-id-print", "Fingerprint", "touch-id", "touch-id"),
@@ -728,7 +620,7 @@ fn seed() -> Vec<Page> {
             "transfer-reset",
             Vec::new(),
         ),
-    ];
+    ]);
     debug_assert_eq!(
         pages
             .iter()

@@ -10,10 +10,13 @@ Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
 Replaced the 31-arm route-anchor switch with a join from the crate's
 `group_anchor()` / `nested_page_id()` to the registered proto subpage list.
+The registry now also builds the nested shells and hub rows, removing the
+second hardcoded page list.
 Preserved the explicit `location-system-services` → Location and
 `sensitive-content` → Security aliases. This is source mapping only; deep-link
 navigation and page content remain unaccepted against live Settings. No host
-settings were changed.
+settings were changed. `cargo check --locked --workspace` passed; existing
+Slint deprecation/layout and keyboard dead-code warnings remain.
 
 ## Session 2027-01-01: Storage helper timeout and checkpoint build
 

@@ -596,11 +596,12 @@ allow/deny row cannot reproduce them.
 
 ### Proto deep-link subpage routing (2027-01-01)
 
-The Slint client now resolves route anchors through the crate's
-`group_anchor()` / `nested_page_id()` helpers and then matches the registered
-`PRIVACY_SUBVIEWS` page ids. `location-system-services` aliases to the Location
-Services page; `sensitive-content` aliases to Security. This is a source-level
-mapping only; no live Settings navigation or page-content acceptance was run.
+The Slint client resolves route anchors through the crate's `group_anchor()` /
+`nested_page_id()` helpers. The same `PRIVACY_SUBVIEWS` registry creates
+nested-page shells and hub rows and resolves the route to a registered page.
+`location-system-services` aliases to Location Services; `sensitive-content`
+aliases to Security. This is source-level mapping only; no live Settings
+navigation or page-content acceptance was run.
 
 ### Security body symbols
 
