@@ -526,6 +526,121 @@ fn seed() -> Vec<Page> {
         ),
         settings_shell("lock-screen"),
         settings_shell("privacy"),
+        nested_shell("privacy-location", "Location Services", "privacy", "privacy"),
+        nested_shell("privacy-contacts", "Contacts", "privacy", "privacy"),
+        nested_shell("privacy-calendars", "Calendars", "privacy", "privacy"),
+        nested_shell("privacy-reminders", "Reminders", "privacy", "privacy"),
+        nested_shell("privacy-photos", "Photos", "privacy", "privacy"),
+        nested_shell("privacy-bluetooth", "Bluetooth", "privacy", "privacy"),
+        nested_shell("privacy-local-network", "Local Network", "privacy", "privacy"),
+        nested_shell("privacy-microphone", "Microphone", "privacy", "privacy"),
+        nested_shell("privacy-camera", "Camera", "privacy", "privacy"),
+        nested_shell("privacy-motion-fitness", "Motion & Fitness", "privacy", "privacy"),
+        nested_shell("privacy-home", "Home", "privacy", "privacy"),
+        nested_shell(
+            "privacy-speech-recognition",
+            "Speech Recognition",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-media",
+            "Media & Apple Music",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell("privacy-files-folders", "Files & Folders", "privacy", "privacy"),
+        nested_shell(
+            "privacy-full-disk-access",
+            "Full Disk Access",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell("privacy-focus", "Focus", "privacy", "privacy"),
+        nested_shell(
+            "privacy-accessibility",
+            "Device Control and Data Access",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-input-monitoring",
+            "Input Monitoring",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-remote-desktop",
+            "Remote Desktop",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-screen-recording",
+            "Screen & System Audio Recording",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-passkeys",
+            "Passkeys Access for Web Browsers",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell("privacy-automation", "Automation", "privacy", "privacy"),
+        nested_shell(
+            "privacy-app-management",
+            "App Management",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-developer-tools",
+            "Developer Tools",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-pasteboard",
+            "Paste from Other Apps",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-analytics",
+            "Analytics & Improvements",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-advertising",
+            "Apple Advertising",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-apple-intelligence-report",
+            "Apple Intelligence Report",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell(
+            "privacy-location-access-report",
+            "Location Access Report",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell("privacy-security", "Security", "privacy", "privacy"),
+        nested_shell("privacy-advanced", "Advanced", "privacy", "privacy"),
+        nested_shell("privacy-managed", "Managed", "privacy", "privacy"),
+        nested_shell("privacy-accessories", "Accessories", "privacy", "privacy"),
+        nested_shell(
+            "privacy-system-software",
+            "System Software",
+            "privacy",
+            "privacy",
+        ),
+        nested_shell("privacy-other", "Other", "privacy", "privacy"),
         settings_shell("touch-id"),
         nested_shell("touch-id-password", "Password", "touch-id", "touch-id"),
         nested_shell("touch-id-print", "Fingerprint", "touch-id", "touch-id"),
@@ -1466,7 +1581,105 @@ fn trackpad_fields() -> Vec<LiveField> {
     ]
 }
 
+/// Privacy & Security hub rows → nested `privacy-*` subviews (Settings pane order).
+const PRIVACY_SUBVIEWS: &[(&str, &str)] = &[
+    ("privacy-location", "Location Services"),
+    ("privacy-contacts", "Contacts"),
+    ("privacy-calendars", "Calendars"),
+    ("privacy-reminders", "Reminders"),
+    ("privacy-photos", "Photos"),
+    ("privacy-bluetooth", "Bluetooth"),
+    ("privacy-local-network", "Local Network"),
+    ("privacy-microphone", "Microphone"),
+    ("privacy-camera", "Camera"),
+    ("privacy-motion-fitness", "Motion & Fitness"),
+    ("privacy-home", "Home"),
+    ("privacy-speech-recognition", "Speech Recognition"),
+    ("privacy-media", "Media & Apple Music"),
+    ("privacy-files-folders", "Files & Folders"),
+    ("privacy-full-disk-access", "Full Disk Access"),
+    ("privacy-focus", "Focus"),
+    ("privacy-accessibility", "Device Control and Data Access"),
+    ("privacy-input-monitoring", "Input Monitoring"),
+    ("privacy-remote-desktop", "Remote Desktop"),
+    ("privacy-screen-recording", "Screen & System Audio Recording"),
+    ("privacy-passkeys", "Passkeys Access for Web Browsers"),
+    ("privacy-automation", "Automation"),
+    ("privacy-app-management", "App Management"),
+    ("privacy-developer-tools", "Developer Tools"),
+    ("privacy-pasteboard", "Paste from Other Apps"),
+    ("privacy-analytics", "Analytics & Improvements"),
+    ("privacy-advertising", "Apple Advertising"),
+    ("privacy-apple-intelligence-report", "Apple Intelligence Report"),
+    ("privacy-location-access-report", "Location Access Report"),
+    ("privacy-security", "Security"),
+    ("privacy-advanced", "Advanced"),
+    ("privacy-managed", "Managed"),
+    ("privacy-accessories", "Accessories"),
+    ("privacy-system-software", "System Software"),
+    ("privacy-other", "Other"),
+];
+
 fn privacy_fields() -> Vec<LiveField> {
+    PRIVACY_SUBVIEWS
+        .iter()
+        .map(|(id, label)| row("", label, *id, "›", Kind::Enter, ""))
+        .collect()
+}
+
+fn privacy_subpage_fields(page_id: &str) -> Option<Vec<LiveField>> {
+  let (_, label) = PRIVACY_SUBVIEWS.iter().find(|(id, _)| *id == page_id)?;
+  let mut fields: Vec<LiveField> = privacy_all_fields()
+    .into_iter()
+    .filter(|field| privacy_field_belongs_to_subpage(page_id, label, field))
+    .collect();
+  if fields.is_empty() && page_id != "privacy-other" {
+    return Some(Vec::new());
+  }
+  if let Some(first) = fields.first_mut() {
+    if first.hint.is_empty() {
+      if let Some(group) = privacy::PERMISSION_GROUPS.iter().find(|g| g.title == *label) {
+        first.hint = group.summary.to_string();
+      }
+    }
+  }
+  for field in &mut fields {
+    field.group.clear();
+  }
+  Some(fields)
+}
+
+fn privacy_field_belongs_to_subpage(page_id: &str, label: &str, field: &LiveField) -> bool {
+  if page_id == "privacy-other" {
+    return privacy_orphan_field(field);
+  }
+  if field.group == label {
+    return true;
+  }
+  // Apple Advertising row hides on some hosts; group still matches when present.
+  page_id == "privacy-advertising" && field.key == "advertising-personalized"
+}
+
+fn privacy_orphan_field(field: &LiveField) -> bool {
+  if field.group.is_empty() {
+    return false;
+  }
+  if PRIVACY_SUBVIEWS
+    .iter()
+    .any(|(_, title)| field.group == *title)
+  {
+    return false;
+  }
+  if privacy::PERMISSION_GROUPS
+    .iter()
+    .any(|group| field.group == group.title)
+  {
+    return false;
+  }
+  field.key.starts_with("grant:")
+}
+
+fn privacy_all_fields() -> Vec<LiveField> {
     let status = privacy::get().ok();
     let mut used = std::collections::HashSet::<String>::new();
     let mut fields = Vec::new();
@@ -3441,30 +3654,7 @@ fn time_machine_fields() -> Vec<LiveField> {
 }
 
 fn storage_fields() -> Vec<LiveField> {
-    let status = storage::get().ok();
-    vec![
-        live(
-            "used",
-            status.as_ref().map(|s| s.boot_used.as_str()).unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "avail",
-            status
-                .as_ref()
-                .map(|s| s.boot_avail.as_str())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-        live(
-            "capacity",
-            status
-                .as_ref()
-                .map(|s| s.boot_capacity.as_str())
-                .unwrap_or("—"),
-            Kind::Fixed,
-        ),
-    ]
+    Vec::new()
 }
 
 fn passwords_fields() -> Vec<LiveField> {
@@ -6099,6 +6289,7 @@ fn page_fields(id: &str, print: &str, user: &str, device: &str, member: &str) ->
     Some(match id {
         "appearance" => appearance_fields(),
         "privacy" => privacy_fields(),
+        id if id.starts_with("privacy-") => privacy_subpage_fields(id).unwrap_or_default(),
         "about" => about_fields(),
         "general" => general_hub(),
         "trackpad" => trackpad_fields(),
@@ -6404,6 +6595,7 @@ fn paint(ui: &AppWindow, state: &State) {
     paint_wallpaper(ui, page.id);
     paint_account_photo(ui, page.id);
     paint_battery(ui, page.id);
+    paint_storage(ui, page.id);
     paint_enroll(ui, page.id, &state.touch_id_delete);
     let (demo_key, demo_value) = page
         .fields
@@ -6532,6 +6724,107 @@ fn paint_battery(ui: &AppWindow, page_id: &str) {
         .collect();
     ui.set_battery_level_bars(ModelRc::new(VecModel::from(levels)));
     ui.set_screen_on_bars(ModelRc::new(VecModel::from(screen)));
+}
+
+fn storage_hex_color(hex: &str) -> slint::Color {
+    let hex = hex.trim_start_matches('#');
+    u32::from_str_radix(hex, 16)
+        .map(|v| {
+            slint::Color::from_rgb_u8((v >> 16) as u8, ((v >> 8) & 0xff) as u8, (v & 0xff) as u8)
+        })
+        .unwrap_or(slint::Color::from_rgb_u8(0x6a, 0x67, 0x5c))
+}
+
+fn paint_storage(ui: &AppWindow, page_id: &str) {
+    let show = page_id == "storage";
+    if !show && !ui.get_show_storage() {
+        return;
+    }
+    ui.set_show_storage(show);
+    if !show {
+        ui.set_storage_volume_name(SharedString::from(""));
+        ui.set_storage_usage_line(SharedString::from(""));
+        ui.set_storage_bar_segments(ModelRc::new(VecModel::from(Vec::<StorageBarSegment>::new())));
+        ui.set_storage_recommendations(ModelRc::new(VecModel::from(
+            Vec::<StorageRecommendationRow>::new(),
+        )));
+        ui.set_storage_categories(ModelRc::new(VecModel::from(Vec::<StorageCategoryRow>::new())));
+        return;
+    }
+    let status = storage::get().ok();
+    let Some(status) = status else {
+        ui.set_storage_volume_name(s("Macintosh HD"));
+        ui.set_storage_usage_line(s("—"));
+        return;
+    };
+  if status.categories_pending {
+        storage::prefetch_categories();
+    }
+    ui.set_storage_volume_name(s(&status.volume_name));
+    ui.set_storage_usage_line(s(&status.usage_line));
+    let segments: Vec<StorageBarSegment> = status
+        .bar_segments
+        .iter()
+        .map(|seg| StorageBarSegment {
+            label: s(&seg.label),
+            share: seg.share as f32,
+            tint: storage_hex_color(seg.tint),
+        })
+        .collect();
+    ui.set_storage_bar_segments(ModelRc::new(VecModel::from(segments)));
+    let recs: Vec<StorageRecommendationRow> = status
+        .recommendations
+        .iter()
+        .map(|rec| {
+            let on = rec.state == "on";
+            let enabled = rec.state == "run" || rec.state == "off";
+            StorageRecommendationRow {
+                id: s(rec.id),
+                title: s(rec.title),
+                detail: s(rec.detail),
+                action: s(&rec.action),
+                enabled,
+                on,
+            }
+        })
+        .collect();
+    ui.set_storage_recommendations(ModelRc::new(VecModel::from(recs)));
+    let cats: Vec<StorageCategoryRow> = status
+        .categories
+        .iter()
+        .map(|cat| StorageCategoryRow {
+            id: s(&cat.id),
+            label: s(&cat.label),
+            size: s(&cat.size),
+            separator_after: cat.separator_after,
+        })
+        .collect();
+    ui.set_storage_categories(ModelRc::new(VecModel::from(cats)));
+}
+
+fn schedule_storage_refresh(ui: &AppWindow, state: &Rc<RefCell<State>>) {
+    let w = ui.as_weak();
+    let s = state.clone();
+    Timer::single_shot(std::time::Duration::from_millis(800), move || {
+        if let Some(ui) = w.upgrade() {
+            let on_storage = {
+                let st = s.borrow();
+                current_page(&st).id == "storage"
+            };
+            if !on_storage {
+                return;
+            }
+            storage::prefetch_categories();
+            let mut st = s.borrow_mut();
+            refresh(&mut st);
+            paint(&ui, &st);
+            let pending = storage::categories_scan_active()
+                || storage::get().ok().is_some_and(|st| st.categories_pending);
+            if pending {
+                schedule_storage_refresh(&ui, &s);
+            }
+        }
+    });
 }
 
 #[derive(Default)]
@@ -6728,6 +7021,47 @@ fn paint_wallpaper(ui: &AppWindow, page_id: &str) {
     }
     retain_cached_images(&keep);
     ui.set_wallpaper_tiles(ModelRc::new(VecModel::from(tiles)));
+    let prog = wallpaper::selection_progress();
+    if prog.active {
+        ui.set_wallpaper_download_id(s(&prog.id));
+        ui.set_wallpaper_download_percent(i32::from(prog.percent));
+        ui.set_wallpaper_download_phase(s(&prog.phase));
+        ui.set_wallpaper_download_detail(s(&prog.detail));
+    } else if prog.phase == "error" && !prog.detail.is_empty() {
+        ui.set_wallpaper_download_id(s(&prog.id));
+        ui.set_wallpaper_download_percent(-1);
+        ui.set_wallpaper_download_phase(s("error"));
+        ui.set_wallpaper_download_detail(s(&prog.detail));
+    } else {
+        ui.set_wallpaper_download_id(SharedString::from(""));
+        ui.set_wallpaper_download_percent(-1);
+        ui.set_wallpaper_download_phase(SharedString::from(""));
+        ui.set_wallpaper_download_detail(SharedString::from(""));
+    }
+}
+
+fn schedule_wallpaper_refresh(ui: &AppWindow, state: &Rc<RefCell<State>>) {
+    let w = ui.as_weak();
+    let s = state.clone();
+    Timer::single_shot(std::time::Duration::from_millis(120), move || {
+        if let Some(ui) = w.upgrade() {
+            let on_wallpaper = {
+                let st = s.borrow();
+                current_page(&st).id == "wallpaper"
+            };
+            let busy = wallpaper::selection_in_progress();
+            if on_wallpaper || busy {
+                let mut st = s.borrow_mut();
+                if on_wallpaper {
+                    refresh(&mut st);
+                }
+                paint(&ui, &st);
+            }
+            if busy {
+                schedule_wallpaper_refresh(&ui, &s);
+            }
+        }
+    });
 }
 
 fn open_page_from_args(pages: &[Page]) -> (usize, Option<usize>, Option<privacy::PrivacyRoute>) {
@@ -6781,22 +7115,64 @@ fn apply_route(state: &mut State) {
     let Some(route) = state.route.take() else {
         return;
     };
-    if current_page(state).id != route.page {
+    if route.page != "privacy" {
         return;
     }
-    let (client_row, group_row) = {
+    if let Some(child) = privacy_child_page_id(route.anchor) {
+        if let Some(nav) = state.pages.iter().position(|page| page.id == "privacy") {
+            state.nav = nav;
+        }
+        enter_section(state, child);
+    }
+    let (client_row, first_row) = {
         let fields = &current_page(state).fields;
         let client_row = route.client.as_ref().and_then(|client| {
-            fields.iter().position(|field| {
-                field.group == route.group && field.key.ends_with(&format!(":{client}"))
-            })
+            fields
+                .iter()
+                .position(|field| field.key.ends_with(&format!(":{client}")))
         });
-        let group_row = fields.iter().position(|field| field.group == route.group);
-        (client_row, group_row)
+        (client_row, (!fields.is_empty()).then_some(0))
     };
-    if let Some(index) = client_row.or(group_row) {
+    if let Some(index) = client_row.or(first_row) {
         state.field = index;
     }
+}
+
+fn privacy_child_page_id(anchor: &str) -> Option<&'static str> {
+  match anchor {
+    "location" => Some("privacy-location"),
+    "location-system-services" => Some("privacy-location"),
+    "contacts" => Some("privacy-contacts"),
+    "calendars" => Some("privacy-calendars"),
+    "reminders" => Some("privacy-reminders"),
+    "photos" => Some("privacy-photos"),
+    "bluetooth" => Some("privacy-bluetooth"),
+    "local-network" => Some("privacy-local-network"),
+    "microphone" => Some("privacy-microphone"),
+    "camera" => Some("privacy-camera"),
+    "motion-fitness" => Some("privacy-motion-fitness"),
+    "home" => Some("privacy-home"),
+    "speech-recognition" => Some("privacy-speech-recognition"),
+    "media" => Some("privacy-media"),
+    "files-folders" => Some("privacy-files-folders"),
+    "full-disk-access" => Some("privacy-full-disk-access"),
+    "focus" => Some("privacy-focus"),
+    "accessibility" => Some("privacy-accessibility"),
+    "input-monitoring" => Some("privacy-input-monitoring"),
+    "remote-desktop" => Some("privacy-remote-desktop"),
+    "screen-recording" => Some("privacy-screen-recording"),
+    "passkeys" => Some("privacy-passkeys"),
+    "automation" => Some("privacy-automation"),
+    "app-management" => Some("privacy-app-management"),
+    "developer-tools" => Some("privacy-developer-tools"),
+    "pasteboard" => Some("privacy-pasteboard"),
+    "analytics" => Some("privacy-analytics"),
+    "advertising" => Some("privacy-advertising"),
+    "apple-intelligence-report" => Some("privacy-apple-intelligence-report"),
+    "location-access-report" => Some("privacy-location-access-report"),
+    "sensitive-content" => Some("privacy-security"),
+    _ => None,
+  }
 }
 
 fn main() -> Result<(), slint::PlatformError> {
@@ -6936,8 +7312,13 @@ fn main() -> Result<(), slint::PlatformError> {
                         } else {
                             enter_section(&mut st, &key);
                         }
+                        let storage_page = current_page(&st).id == "storage";
                         refresh(&mut st);
                         paint(&ui, &st);
+                        if storage_page {
+                            storage::prefetch_categories();
+                            schedule_storage_refresh(&ui, &s);
+                        }
                     }
                     Some(Kind::Action) => {
                         let mut st = s.borrow_mut();
@@ -7106,10 +7487,16 @@ fn main() -> Result<(), slint::PlatformError> {
                     st.field = 0;
                     refresh(&mut st);
                     paint(&ui, &st);
-                    let wifi = current_page(&st).id == "wifi";
+                    let page_id = current_page(&st).id;
+                    let wifi = page_id == "wifi";
+                    let storage_page = page_id == "storage";
                     drop(st);
                     if wifi {
                         schedule_wifi_fill(&ui, &s);
+                    }
+                    if storage_page {
+                        storage::prefetch_categories();
+                        schedule_storage_refresh(&ui, &s);
                     }
                 }
             }
@@ -7117,12 +7504,37 @@ fn main() -> Result<(), slint::PlatformError> {
 
         let s = state.clone();
         let w = ui.as_weak();
-        ui.on_pick_wallpaper(move |id| {
+        ui.on_storage_action(move |id| {
             if let Some(ui) = w.upgrade() {
-                let _ = wallpaper::apply_field("selection", &id);
+                let token = id.to_string();
+                let (key, next) = if let Some(cat) = token.strip_prefix("category:") {
+                    (format!("category:{cat}"), "run")
+                } else {
+                    (token, "run".into())
+                };
+                if let Err(error) = storage::apply_field(&key, &next) {
+                    eprintln!("storage action {key} -> {error}");
+                }
                 let mut st = s.borrow_mut();
                 refresh(&mut st);
                 paint(&ui, &st);
+            }
+        });
+
+        let s = state.clone();
+        let w = ui.as_weak();
+        ui.on_pick_wallpaper(move |id| {
+            if let Some(ui) = w.upgrade() {
+                if wallpaper::selection_in_progress() {
+                    return;
+                }
+                let id = id.to_string();
+                std::thread::spawn(move || {
+                    if let Err(error) = wallpaper::apply_field("selection", &id) {
+                        eprintln!("wallpaper selection -> {error}");
+                    }
+                });
+                schedule_wallpaper_refresh(&ui, &s);
             }
         });
 

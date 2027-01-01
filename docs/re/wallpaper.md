@@ -278,6 +278,8 @@ Settings English sections, assembled from Desktop Pictures + aerials `entries.js
 
 **Download + set:** selecting a remote aerial `curl`s `url-4K-SDR-240FPS` into `aerials/videos/`. `.madesktop` stubs download MobileAsset `com.apple.MobileAsset.DesktopPicture` zips into `~/Library/Application Support/com.apple.mobileAssetDesktop/`. WallpaperAgent loads the **flat** file `mobileAssetDesktop/<DesktopPictureID>.heic` (not `AssetData/` inside the zip). The crate copies the unpacked HEIC there. Apply is `choice.dynamic` + `systemDesktopPicture` → the `.madesktop` URL. Extra config keys make the dynamic extension throw and the desktop falls back to Tahoe Day.
 
+**Download progress (crate + clients):** `wallpaper::selection_progress()` while `apply_selection` runs on a background thread from the Slint proto. Phases: `downloading` (curl `.part` size vs `Content-Length`), `unpacking` (MobileAsset zip), `applying` (Index commit). Public: `ss2 get wallpaper download-phase|download-percent|download-id|download-detail`. Proto row shows `phase N%` + bar on the active tile; errors surface in `download-detail`.
+
 **Colors:** public tokens `black` … `yellow` (19), `shuffle` (Settings Colors tile, `{type=shuffle}`), `custom` / `#rrggbb`, `random`. **Random** writes a different preset into each Mission Control space (`com.apple.spaces` UUIDs) and ignores Show on all Spaces.
 
 **Colors shuffle extras** (only when selection is `color:shuffle`; otherwise `—`):

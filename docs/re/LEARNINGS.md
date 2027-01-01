@@ -6,9 +6,10 @@ What this project actually taught. Not a generic RE textbook. Pair with
 
 **Agents:** follow [`.agents/skills/macos-settings-re/SKILL.md`](../../.agents/skills/macos-settings-re/SKILL.md)
 (Cursor: `.cursor/skills/macos-settings-re/SKILL.md`) before any further RE.
-New method, faster path, or wall + workaround: append that skill (and
-this essay if needed) before the slice is done. Same wall must not
-eat the next agent.
+**Facts-first laws:** [`.cursor/rules/re-facts-first.mdc`](../../.cursor/rules/re-facts-first.mdc)
+— no heuristic parity (`du`, path sums, plist folklore). New method, faster path, or
+wall + workaround: append that skill (and this essay if needed) before the slice is
+done. Same wall must not eat the next agent.
 
 Host: macOS Tahoe 26.5.x, SIP off, arm64e. Product: `system-settings-core`.
 Clients: `ss2` + Slint proto. Discovery only in hooks/Frida.
@@ -234,6 +235,31 @@ Near-term, high leverage:
 8. **Stop mid-slice context switches.** Edges RE paused for delete-auth
    mid-Frida. The log was luckily complete. Default: finish the trace
    file, then change product code.
+
+---
+
+## 6b. Storage / `du` — assumption backend (do not repeat)
+
+**What went wrong:** General → Storage shipped with `diskutil` header (ok for
+volume line) plus **timed `du` scans** for category GB, Slint bar, and `ss2 get`
+as if Settings used filesystem walks. Recommendations mixed **unrelated plists**
+(e.g. `com.apple.bird` `optimize-storage` treated like Store in iCloud). Ledger
+marked done while live Settings serves **`com.apple.StorageManagement.Service`**
+(STM XPC, extensions, `isFullySized`).
+
+**Why it fails:** Settings shows **indexed / service-sized** rows (Documents
+612 GB while AX still says “Calculating…” on others). That data is not “sum these
+folders.” Apple’s path is appex → `STMServiceProtocol` → sidebar items — not `du`.
+
+**Law (encoded in `re-facts-first.mdc`):**
+
+1. Trap mechanism (XPC class, mach name, key) **before** crate engine.
+2. Heuristic only as **`approximate-fallback`** in features.json + honest %.
+3. No conflating two UI recommendations onto one trapped key without two traps.
+4. UI that “looks done” with wrong numbers is **worse** than `calculating…` / `run`.
+
+**Corrective pattern:** `docs/re/storage.md`, reset `sections.json` %, `ss2-storread`
+as discovery; product read waits on entitlement/inject parity.
 
 ---
 

@@ -25,9 +25,9 @@ pub const CLOCK_WEIGHTS: &[&str] = &["200", "300", "361", "400", "500", "700"];
 
 mod gallery;
 pub use gallery::{
-    apply_custom_color, apply_selection, gallery, preview_png, set_dynamic_style, ColorShuffle,
-    GalleryItem, GalleryKind, GallerySection, COLOR_PRESETS, DYNAMIC_STYLES, SHUFFLE_INTERVALS,
-    SHUFFLE_INTERVAL_TOKENS,
+    apply_custom_color, apply_selection, gallery, preview_png, selection_in_progress,
+    selection_progress, set_dynamic_style, ColorShuffle, GalleryItem, GalleryKind, GallerySection,
+    SelectionProgress, COLOR_PRESETS, DYNAMIC_STYLES, SHUFFLE_INTERVALS, SHUFFLE_INTERVAL_TOKENS,
 };
 
 pub(crate) const PROVIDER_IMAGE: &str = "com.apple.wallpaper.choice.image";

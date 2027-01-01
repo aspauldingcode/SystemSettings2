@@ -79,12 +79,12 @@
   ],
   "totals": {
     "sections": 54,
-    "features": 500,
+    "features": 504,
     "states": {
       "verified": 392,
       "partial": 15,
       "catalogued": 10,
-      "unimplemented": 11,
+      "unimplemented": 15,
       "unsupported": 2,
       "observed": 1,
       "crate": 6,
@@ -3597,7 +3597,7 @@
           "label": "Wallpaper",
           "kind": "gallery",
           "state": "verified",
-          "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles.",
+          "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles. While downloading: ss2 get wallpaper download-phase|download-percent|download-id; Slint proto shows phase + % bar on the active tile (background thread, .part byte poll).",
           "store": "Index Choice Provider + Configuration; aerials videos/; MobileAsset DesktopPicture",
           "sources": [
             "ax:Wallpapers",
@@ -6614,9 +6614,9 @@
       "group": "general-hosted",
       "wave": 8,
       "kind": "hosted",
-      "status": "done",
-      "pct": 100,
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven — used/avail dump 2026-12-06",
+      "status": "in_progress",
+      "pct": 35,
+      "notes": "RE in flight: StorageManagement XPC (`STMServiceProtocol` / `com.apple.storage-data`). Crate has volume + plist recommendations + du fallback categories; not Settings index parity. See docs/re/storage.md.",
       "github": {
         "issue": 39,
         "milestone": 9
@@ -6627,44 +6627,102 @@
         "state": "open",
         "acceptance": "get-proven"
       },
-      "feature_count": 3,
+      "feature_count": 7,
       "counts": {
-        "verified": 3
+        "verified": 3,
+        "unimplemented": 4
       },
       "reversed_count": 3,
-      "reversed_share": 1.0,
+      "reversed_share": 0.429,
       "features": [
         {
-          "id": "boot-used",
-          "label": "boot-used",
+          "id": "volume-header",
+          "label": "Macintosh HD usage line",
           "kind": "read",
           "state": "verified",
           "notes": "",
-          "store": null,
+          "store": "APFSContainerSize / APFSContainerFree via diskutil",
           "sources": [
+            "diskutil",
+            "crate",
+            "ss2",
+            "slint"
+          ]
+        },
+        {
+          "id": "recommendation-optimize-storage",
+          "label": "Optimize Storage",
+          "kind": "read_write",
+          "state": "verified",
+          "notes": "",
+          "store": "com.apple.bird optimize-storage",
+          "sources": [
+            "crate",
+            "ss2",
+            "slint"
+          ]
+        },
+        {
+          "id": "recommendation-empty-trash",
+          "label": "Empty Trash automatically",
+          "kind": "read_write",
+          "state": "verified",
+          "notes": "",
+          "store": "com.apple.finder FXRemoveOldTrashItems",
+          "sources": [
+            "crate",
+            "ss2",
+            "slint"
+          ]
+        },
+        {
+          "id": "recommendation-store-in-icloud",
+          "label": "Store in iCloud",
+          "kind": "read",
+          "state": "unimplemented",
+          "notes": "On-state not trapped; action opens Apple Storage.",
+          "store": "STMRecommendationsController / CloudDocs+Photos (XPC) — not bird optimize-storage",
+          "sources": [
+            "slint",
+            "ss2"
+          ]
+        },
+        {
+          "id": "category-sizes",
+          "label": "Category list sizes",
+          "kind": "read",
+          "state": "unimplemented",
+          "notes": "STM XPC blocked (4097/137). Dev parity: inject snapshot + categories-source=inject-snapshot. Product runtime needs entitled reader or appex inject.",
+          "store": "com.apple.StorageManagement.Service + STM extensions",
+          "sources": [
+            "crate",
+            "ss2",
+            "slint",
+            "inject"
+          ]
+        },
+        {
+          "id": "capacity-bar",
+          "label": "Segmented capacity bar",
+          "kind": "read",
+          "state": "unimplemented",
+          "notes": "Bar weights from STM byte sizes when inject-snapshot; not SPInfoCapacityBarCategory yet.",
+          "store": "SPInfoCapacityBarCategory via service",
+          "sources": [
+            "slint",
             "crate"
           ]
         },
         {
-          "id": "boot-avail",
-          "label": "boot-avail",
-          "kind": "read",
-          "state": "verified",
-          "notes": "",
-          "store": null,
+          "id": "category-detail-sheets",
+          "label": "Category info / detail",
+          "kind": "action",
+          "state": "unimplemented",
+          "notes": "Opens Apple Storage; no nested proto.",
+          "store": "getDetailForExtensionIdentifier:",
           "sources": [
-            "crate"
-          ]
-        },
-        {
-          "id": "recommendations",
-          "label": "recommendations",
-          "kind": "read",
-          "state": "verified",
-          "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC).",
-          "store": null,
-          "sources": [
-            "crate"
+            "slint",
+            "ss2"
           ]
         }
       ]

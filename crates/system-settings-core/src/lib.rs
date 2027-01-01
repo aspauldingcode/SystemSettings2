@@ -664,7 +664,8 @@ mod tests {
         let tm = time_machine::get().expect("time machine");
         assert_eq!(tm.destinations, 0);
         let storage = storage::get().expect("storage");
-        assert!(!storage.boot_used.is_empty());
+        assert!(!storage.usage_line.is_empty());
+        assert!(!storage.volume_name.is_empty());
         let profiles = profiles::get().expect("profiles");
         assert!(!profiles.installed);
         let updates = software_update::get().expect("software update");

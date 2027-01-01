@@ -3,7 +3,9 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command};
+use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 
 use plist::{Dictionary, Value};
 use serde_json::Value as Json;
@@ -25,6 +27,161 @@ const AERIAL_EARTH: &str = "55B7C95D-CEAF-4FD8-ADEF-F5BC657D8F6D";
 const AERIAL_MAC: &str = "8048287A-39E6-4093-87EC-B0DCE7CB4A29";
 const MOBILEASSET_XML: &str =
     "/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture/com_apple_MobileAsset_DesktopPicture.xml";
+
+/// Live progress while `apply_selection` downloads remote gallery tiles.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SelectionProgress {
+    pub active: bool,
+    pub id: String,
+    /// `downloading` | `unpacking` | `applying` | `done` | `error`
+    pub phase: String,
+    pub percent: u8,
+    pub detail: String,
+}
+
+fn selection_progress_mutex() -> &'static Mutex<SelectionProgress> {
+    static PROGRESS: OnceLock<Mutex<SelectionProgress>> = OnceLock::new();
+    PROGRESS.get_or_init(|| Mutex::new(SelectionProgress::default()))
+}
+
+pub fn selection_progress() -> SelectionProgress {
+    selection_progress_mutex()
+        .lock()
+        .map(|guard| guard.clone())
+        .unwrap_or_default()
+}
+
+pub fn selection_in_progress() -> bool {
+    selection_progress().active
+}
+
+fn progress_start(id: &str, needs_download: bool) {
+    if let Ok(mut guard) = selection_progress_mutex().lock() {
+        *guard = SelectionProgress {
+            active: true,
+            id: id.to_string(),
+            phase: if needs_download {
+                "downloading".into()
+            } else {
+                "applying".into()
+            },
+            percent: if needs_download { 0 } else { 80 },
+            detail: String::new(),
+        };
+    }
+}
+
+fn progress_phase(phase: &str, percent: u8) {
+    if let Ok(mut guard) = selection_progress_mutex().lock() {
+        if guard.active {
+            guard.phase = phase.to_string();
+            guard.percent = percent.min(100);
+        }
+    }
+}
+
+fn progress_finish(result: &Result<()>) {
+    if let Ok(mut guard) = selection_progress_mutex().lock() {
+        match result {
+            Ok(()) => {
+                guard.phase = "done".into();
+                guard.percent = 100;
+                guard.active = false;
+                guard.detail.clear();
+            }
+            Err(error) => {
+                guard.phase = "error".into();
+                guard.active = false;
+                guard.detail = error.to_string();
+            }
+        }
+    }
+}
+
+fn gallery_item_needs_download(id: &str) -> bool {
+    find_item(id)
+        .map(|item| !item.downloaded)
+        .unwrap_or(false)
+}
+
+fn head_content_length(url: &str) -> u64 {
+    let Ok(output) = Command::new("/usr/bin/curl")
+        .args(["-fsSIL", "--retry", "1", url])
+        .output()
+    else {
+        return 0;
+    };
+    if !output.status.success() {
+        return 0;
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    for line in text.lines() {
+        let rest = line
+            .strip_prefix("Content-Length:")
+            .or_else(|| line.strip_prefix("content-length:"));
+        if let Some(rest) = rest {
+            if let Ok(bytes) = rest.trim().parse::<u64>() {
+                return bytes;
+            }
+        }
+    }
+    0
+}
+
+fn wait_curl_download(child: &mut Child, partial: &Path, total_bytes: u64, start_pct: u8, end_pct: u8) {
+    let span = (end_pct.saturating_sub(start_pct)) as u64;
+    while child
+        .try_wait()
+        .ok()
+        .flatten()
+        .is_none()
+    {
+        let done = partial.metadata().map(|meta| meta.len()).unwrap_or(0);
+        let pct = if total_bytes > 0 {
+            start_pct as u64 + (done.saturating_mul(span) / total_bytes)
+        } else {
+            start_pct as u64
+        };
+        progress_phase("downloading", pct.min(end_pct as u64) as u8);
+        std::thread::sleep(Duration::from_millis(120));
+    }
+}
+
+fn curl_to_path(url: &str, dest: &Path, start_pct: u8, end_pct: u8) -> Result<()> {
+    let partial = dest.with_extension(
+        dest.extension()
+            .map(|ext| format!("{}.part", ext.to_string_lossy()))
+            .unwrap_or_else(|| "part".into()),
+    );
+    let _ = std::fs::remove_file(&partial);
+    let total = head_content_length(url);
+    progress_phase("downloading", start_pct);
+    let mut child = Command::new("/usr/bin/curl")
+        .args([
+            "-fsSL",
+            "--retry",
+            "2",
+            "-o",
+            partial.to_str().unwrap_or(""),
+            url,
+        ])
+        .spawn()
+        .map_err(|e| Error::Wallpaper(e.to_string()))?;
+    wait_curl_download(&mut child, &partial, total, start_pct, end_pct);
+    let status = child
+        .wait()
+        .map_err(|e| Error::Wallpaper(e.to_string()))?;
+    if !status.success() || !partial.is_file() {
+        let _ = std::fs::remove_file(&partial);
+        return Err(Error::Wallpaper(format!("download failed for {url}")));
+    }
+    if dest.is_file() {
+        let _ = std::fs::remove_file(dest);
+    }
+    std::fs::rename(&partial, dest).map_err(|e| Error::Wallpaper(e.to_string()))?;
+    progress_phase("downloading", end_pct);
+    Ok(())
+}
 
 /// Settings → Colors presets (loctable + Solid Colors PNGs). RGB 0–255.
 pub const COLOR_PRESETS: &[(&str, &str, u8, u8, u8)] = &[
@@ -633,6 +790,22 @@ pub fn apply_selection(id: &str) -> Result<()> {
     if id.is_empty() || id == "—" {
         return Err(Error::Unsupported("wallpaper selection"));
     }
+    let needs_download = gallery_item_needs_download(id);
+    progress_start(id, needs_download);
+    let result = apply_selection_inner(id);
+    if needs_download || result.is_err() {
+        progress_finish(&result);
+    } else if let Ok(mut guard) = selection_progress_mutex().lock() {
+        if guard.active && guard.id == id {
+            guard.active = false;
+            guard.phase.clear();
+            guard.percent = 0;
+        }
+    }
+    result
+}
+
+fn apply_selection_inner(id: &str) -> Result<()> {
     if let Some(color) = id.strip_prefix("color:") {
         return apply_color(color);
     }
@@ -655,7 +828,7 @@ pub fn apply_selection(id: &str) -> Result<()> {
         return apply_local_image(Path::new(id));
     }
     if let Some(item) = find_item(id) {
-        return apply_selection(&item.id);
+        return apply_selection_inner(&item.id);
     }
     Err(Error::Unsupported("wallpaper selection"))
 }
@@ -788,7 +961,9 @@ fn apply_dynamic_desktop_picture(name: &str) -> Result<()> {
         PathBuf::from(DESKTOP_PICTURES).join(format!("{name}.heic"))
     };
     if made.is_file() {
-        let _ = download_mobile_asset(&pretty);
+        if let Ok(downloaded) = download_mobile_asset(&pretty) {
+            return apply_dynamic_system_picture(&downloaded);
+        }
         return apply_dynamic_system_picture(&made);
     }
     if heic.is_file() {
@@ -887,6 +1062,7 @@ fn apply_picture(name: &str) -> Result<()> {
         PathBuf::from(DESKTOP_PICTURES).join(format!("{name}.madesktop"))
     };
     if made.is_file() {
+        progress_phase("applying", 96);
         let dest = download_mobile_asset(&pretty)?;
         return apply_local_image(&dest);
     }
@@ -894,6 +1070,7 @@ fn apply_picture(name: &str) -> Result<()> {
 }
 
 fn apply_aerial(asset_id: &str) -> Result<()> {
+    progress_phase("applying", 96);
     let video = download_aerial(asset_id)?;
     if video.extension().and_then(|e| e.to_str()) == Some("mov") {
         if let Ok(still) = raster_still(&video) {
@@ -1040,30 +1217,15 @@ fn download_aerial(asset_id: &str) -> Result<PathBuf> {
         return Err(Error::Wallpaper(format!("unknown aerial {asset_id}")));
     };
     std::fs::create_dir_all(&videos)?;
-    let tmp = dest.with_extension("mov.part");
-    let status = Command::new("/usr/bin/curl")
-        .args([
-            "-fsSL",
-            "--retry",
-            "2",
-            "-o",
-            tmp.to_str().unwrap_or(""),
-            &asset.video_url,
-        ])
-        .status()?;
-    if !status.success() || !tmp.is_file() {
+    if let Err(error) = curl_to_path(&asset.video_url, &dest, 2, 90) {
         let thumb = aerials_dir()
             .join("thumbnails")
             .join(format!("{asset_id}.png"));
         if thumb.is_file() {
             return Ok(thumb);
         }
-        return Err(Error::Wallpaper(format!(
-            "aerial download failed for {}",
-            asset.label
-        )));
+        return Err(error);
     }
-    std::fs::rename(&tmp, &dest)?;
     Ok(dest)
 }
 
@@ -1078,17 +1240,17 @@ fn download_mobile_asset(id: &str) -> Result<PathBuf> {
     std::fs::create_dir_all(&dest_dir)?;
     let zip = dest_dir.join(format!("{}.zip", kebab(id)));
     let url = format!("{base}{rel}");
-    let status = Command::new("/usr/bin/curl")
-        .args(["-fsSL", "--retry", "2", "-o", zip.to_str().unwrap_or(""), &url])
-        .status()?;
-    if !status.success() {
-        return Err(Error::Wallpaper(format!("MobileAsset download failed for {id}")));
-    }
+    curl_to_path(&url, &zip, 4, 88)?;
+    progress_phase("unpacking", 92);
     let unpack = dest_dir.join(id);
     std::fs::create_dir_all(&unpack)?;
-    let _ = Command::new("/usr/bin/ditto")
+    let status = Command::new("/usr/bin/ditto")
         .args(["-x", "-k", zip.to_str().unwrap_or(""), unpack.to_str().unwrap_or("")])
         .status()?;
+    if !status.success() {
+        return Err(Error::Wallpaper(format!("MobileAsset unpack failed for {id}")));
+    }
+    progress_phase("unpacking", 95);
     if let Some(found) = find_downloaded_asset(&dest_dir, id) {
         return Ok(publish_flat_mobile_asset(&dest_dir, id, &found));
     }

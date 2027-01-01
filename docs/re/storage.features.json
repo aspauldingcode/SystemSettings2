@@ -8,36 +8,65 @@
   "home": {},
   "features": [
     {
-      "id": "boot-used",
-      "label": "boot-used",
+      "id": "volume-header",
+      "label": "Macintosh HD usage line",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "sources": ["diskutil", "crate", "ss2", "slint"],
+      "store": "APFSContainerSize / APFSContainerFree via diskutil",
       "state": "verified"
     },
     {
-      "id": "boot-avail",
-      "label": "boot-avail",
-      "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
+      "id": "recommendation-optimize-storage",
+      "label": "Optimize Storage",
+      "kind": "read_write",
+      "sources": ["crate", "ss2", "slint"],
+      "store": "com.apple.bird optimize-storage",
       "state": "verified"
     },
     {
-      "id": "recommendations",
-      "label": "recommendations",
+      "id": "recommendation-empty-trash",
+      "label": "Empty Trash automatically",
+      "kind": "read_write",
+      "sources": ["crate", "ss2", "slint"],
+      "store": "com.apple.finder FXRemoveOldTrashItems",
+      "state": "verified"
+    },
+    {
+      "id": "recommendation-store-in-icloud",
+      "label": "Store in iCloud",
       "kind": "read",
-      "sources": [
-        "crate"
-      ],
-      "store": null,
-      "state": "verified",
-      "notes": " Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC)."
+      "sources": ["slint", "ss2"],
+      "store": "STMRecommendationsController / CloudDocs+Photos (XPC) — not bird optimize-storage",
+      "state": "unimplemented",
+      "notes": "On-state not trapped; action opens Apple Storage."
+    },
+    {
+      "id": "category-sizes",
+      "label": "Category list sizes",
+      "kind": "read",
+      "sources": ["crate", "ss2", "slint", "inject"],
+      "store": "com.apple.StorageManagement.Service + STM extensions",
+      "state": "unimplemented",
+      "notes": "STM XPC blocked (4097/137). Dev parity: inject snapshot + categories-source=inject-snapshot. Product runtime needs entitled reader or appex inject."
+    },
+    {
+      "id": "capacity-bar",
+      "label": "Segmented capacity bar",
+      "kind": "read",
+      "sources": ["slint", "crate"],
+      "store": "SPInfoCapacityBarCategory via service",
+      "state": "unimplemented",
+      "notes": "Bar weights from STM byte sizes when inject-snapshot; not SPInfoCapacityBarCategory yet."
+    },
+    {
+      "id": "category-detail-sheets",
+      "label": "Category info / detail",
+      "kind": "action",
+      "sources": ["slint", "ss2"],
+      "store": "getDetailForExtensionIdentifier:",
+      "state": "unimplemented",
+      "notes": "Opens Apple Storage; no nested proto."
     }
   ],
-  "catalog_notes": "Collapsed off loctable stubs. Only live crate controls count."
+  "catalog_notes": "Do not mark 100% until STM XPC read path matches live Settings sidebar (inject + trap + verify)."
 }

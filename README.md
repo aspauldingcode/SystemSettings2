@@ -164,7 +164,7 @@ Raw snapshots: `artifacts/goldengate-inventory/` · manifest: [goldengate-invent
 | `home` — [Home](docs/re/home.features.json) | 9 / [#53](https://github.com/aspauldingcode/SystemSettings2/issues/53) · [GG #94](https://github.com/aspauldingcode/SystemSettings2/issues/94) | 2 verified | Per-app Home access, home/hub states and all conditional controls. | not captured |
 | `about` — [About](docs/re/about.features.json) | 8 / [#37](https://github.com/aspauldingcode/SystemSettings2/issues/37) · [GG #95](https://github.com/aspauldingcode/SystemSettings2/issues/95) | 5 verified | Computer-name changes, hardware/software/storage/display details and all linked destinations. | pane |
 | `software-update` — [Software Update](docs/re/software-update.features.json) | 8 / [#38](https://github.com/aspauldingcode/SystemSettings2/issues/38) · [GG #96](https://github.com/aspauldingcode/SystemSettings2/issues/96) | 2 verified | Check/download/install, automatic-update options, beta channels, progress, restart and failure/cancel states; installer write withheld. | pane |
-| `storage` — [Storage](docs/re/storage.features.json) | 8 / [#39](https://github.com/aspauldingcode/SystemSettings2/issues/39) · [GG #97](https://github.com/aspauldingcode/SystemSettings2/issues/97) | 3 verified | Category breakdown, recommendations, item review/delete, cloud optimization and storage-management sheets. | pane |
+| `storage` — [Storage](docs/re/storage.features.json) | 8 / [#39](https://github.com/aspauldingcode/SystemSettings2/issues/39) · [GG #97](https://github.com/aspauldingcode/SystemSettings2/issues/97) | 3 verified, 4 unimplemented | Volume header and two recommendation settings verified; category sizes, capacity bar, detail sheets and Store in iCloud remain open. | pane |
 | `coverage` — [AppleCare & Warranty](docs/re/coverage.features.json) | 8 / [#42](https://github.com/aspauldingcode/SystemSettings2/issues/42) · [GG #98](https://github.com/aspauldingcode/SystemSettings2/issues/98) | 1 verified | Coverage details for this Mac and associated devices; eligibility and external support actions. | pane |
 | `airdrop-handoff` — [AirDrop & Handoff](docs/re/airdrop-handoff.features.json) | 8 / [#40](https://github.com/aspauldingcode/SystemSettings2/issues/40) · [GG #99](https://github.com/aspauldingcode/SystemSettings2/issues/99) | 2 identified, 2 verified | AirDrop writes, Continuity options, iPhone widgets, AirPlay Receiver authorization, audience/password and related device conditions. | partial |
 | `date-time` — [Date & Time](docs/re/date-time.features.json) | 8 / [#44](https://github.com/aspauldingcode/SystemSettings2/issues/44) · [GG #100](https://github.com/aspauldingcode/SystemSettings2/issues/100) | 4 verified | Automatic/manual time, server, timezone, location-driven timezone and clock display options. | store-proven |
@@ -1091,17 +1091,26 @@ was changed. See [the evidence note](docs/re/accessibility.md#voiceover-activati
 </details>
 
 <details>
-<summary>Storage — 3 historical feature records</summary>
+<summary>Storage — 7 historical feature records</summary>
 
 [Source ledger](docs/re/storage.features.json)
 
 | Feature ID | Control | Historical state | R | S | G |
 | --- | --- | --- | --- | --- | --- |
-| `boot-used` | boot-used | verified | — | — |
-| `boot-avail` | boot-avail | verified | — | — |
-| `recommendations` | recommendations | verified | — | — |
+| `volume-header` | Macintosh HD usage line | verified | — | — |
+| `recommendation-optimize-storage` | Optimize Storage | verified | — | — |
+| `recommendation-empty-trash` | Empty Trash automatically | verified | — | — |
+| `recommendation-store-in-icloud` | Store in iCloud | unimplemented | — | — |
+| `category-sizes` | Category list sizes | unimplemented | — | — |
+| `capacity-bar` | Segmented capacity bar | unimplemented | — | — |
+| `category-detail-sheets` | Category info / detail | unimplemented | — | — |
 
 </details>
+
+Storage checkpoint (2027-01-01): `cargo check --locked --workspace` passed on
+the local working tree. The only changes in this pass were source cancellation
+hardening and evidence/dashboard updates; no tests or host Settings actions ran.
+STM XPC categories still need an entitled or in-process reader and live parity.
 
 <details>
 <summary>AppleCare & Warranty — 1 historical feature records</summary>

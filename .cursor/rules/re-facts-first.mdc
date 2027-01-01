@@ -1,0 +1,70 @@
+---
+description: No assumption backends — RE evidence before product implement (Storage/du class mistakes)
+alwaysApply: true
+---
+
+# Facts-first (anti-assumption laws)
+
+**Mistake class:** Reimplementing System Settings from folklore — `du`/`df` walks,
+diskutil alone, strings→plist guesses, AX snapshot once, “looks like” key mapping —
+then shipping Slint/`ss2`/crate as if parity. **That is not this project.**
+
+RE process stays in `re-mcp.mdc` + `macos-settings-re` skill. These are **hard laws**
+on what may enter the **product** path.
+
+## Laws
+
+1. **Same pipe as Settings.** A read or write in `system-settings-core` must use the
+   persistence or IPC path Settings uses (plist trap, XPC/service, sqlite, notify,
+   entitled helper mirroring a known class). **Forbidden as parity:** `du`, `find`,
+   path templates, `mdfind`, parsing `~/Library` trees, or “sum directories that
+   probably match the row” unless documented as **non-parity fallback only**.
+
+2. **Trap before token.** No new public key, Cycle option, or recommendation `on`/`off`
+   from static RE (strings, Ghidra, loctable) alone. Require **live trap**: Settings
+   flip or service callback → identified store/argument. One plist key does not get two
+   UI meanings without separate traps (e.g. `optimize-storage` ≠ Store in iCloud).
+
+3. **Evidence file before engine.** Before merging crate logic for a pane/control:
+   `docs/re/<section>.md` cites mechanism (class, mach service, key) + before/after
+   or inject/XPC dump; `docs/re/<section>.features.json` lists the control. No evidence
+   → no “engine” PR — catalog/docs only.
+
+4. **Honest ledger.** Heuristic or fallback reads are **`unimplemented`** or
+   **`approximate-fallback`** in `*.features.json`, with `notes` naming the real
+   mechanism still open. Never `verified` / `sections.json` `pct: 100` / README green
+   for heuristic backends. `treemap_data.py --check` honesty applies.
+
+5. **Labeled fallback only.** If entitlement/XPC blocks product read, allowed:
+   open Apple Settings (`run`), show `calculating…` / `—`, or explicit
+   `ss2 get` field `source=fallback`. **Forbidden:** numbers that look exact (e.g.
+   category GB from `du`) without UI copy or ledger saying approximate.
+
+6. **Opaque services.** Data from `*Service`, `storagekitd`, ExtensionKit appex models,
+   or private frameworks requires **inject, Frida, or XPC trap** on the live stack —
+   not static catalog + disk walk. Helper stub (`ss2-*read`) without successful
+   parity trap stays discovery-only.
+
+7. **Clients last, facts first.** Slint/`ss2` mirror the crate only **after** laws 1–6
+   for that slice (`clients-sync.mdc`). UI shell without RE backend is proto layout,
+   not “Storage done”.
+
+## Red flags (stop and RE)
+
+| Symptom | Likely assumption |
+| --- | --- |
+| Category sizes from timed `du` | StorageManagement / STM XPC not trapped |
+| Recommendation state from unrelated plist | Recommendation id not trapped |
+| `sections.json` done, `features.json` thin | Ledger lie |
+| AX sizes once, no inject | Indexed/served data missed |
+| “Same as last macOS” / blog / old pane | Tahoe appex differs |
+
+## Fix pattern (Storage-class)
+
+1. Document real stack in `docs/re/<id>.md` (mechanism + entitlement wall).
+2. Trap or inject parity read path; shrink or gate fallback.
+3. Reset `sections.json` / features to honest % until both-way verify.
+4. Sync `ss2` + Slint to **trapped** tokens only.
+
+Skill failure table: `.agents/skills/macos-settings-re/SKILL.md`. Essay:
+`docs/re/LEARNINGS.md` (Storage / `du`).

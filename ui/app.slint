@@ -43,6 +43,28 @@ export struct BatteryBar {
     charging: bool,
 }
 
+export struct StorageBarSegment {
+    label: string,
+    share: float,
+    tint: color,
+}
+
+export struct StorageRecommendationRow {
+    id: string,
+    title: string,
+    detail: string,
+    action: string,
+    enabled: bool,
+    on: bool,
+}
+
+export struct StorageCategoryRow {
+    id: string,
+    label: string,
+    size: string,
+    separator-after: bool,
+}
+
 component NavAvatar inherits Rectangle {
     in property <image> photo;
     in property <length> size;
@@ -168,11 +190,21 @@ export component AppWindow inherits Window {
     in-out property <[WallpaperTile]> wallpaper-tiles;
     in-out property <image> wallpaper-preview;
     in-out property <bool> show-wallpaper: false;
+    in-out property <string> wallpaper-download-id: "";
+    in-out property <int> wallpaper-download-percent: -1;
+    in-out property <string> wallpaper-download-phase: "";
+    in-out property <string> wallpaper-download-detail: "";
     in-out property <image> account-photo;
     in-out property <bool> show-account-photo: false;
     in-out property <image> trackpad-demo;
     in-out property <bool> show-trackpad: false;
     in-out property <bool> show-battery: false;
+    in-out property <bool> show-storage: false;
+    in-out property <string> storage-volume-name: "";
+    in-out property <string> storage-usage-line: "";
+    in-out property <[StorageBarSegment]> storage-bar-segments;
+    in-out property <[StorageRecommendationRow]> storage-recommendations;
+    in-out property <[StorageCategoryRow]> storage-categories;
     in-out property <bool> show-enroll: false;
     in-out property <bool> enroll-window-key: true;
     in-out property <int> enroll-percent: 0;
@@ -218,6 +250,7 @@ export component AppWindow inherits Window {
     callback run-enroll(string);
     callback finish-enroll(string);
     callback pick-wallpaper(string);
+    callback storage-action(string);
 
     property <color> ink: #0e0e0e;
     property <color> paper: #e8e4d4;
@@ -528,6 +561,13 @@ export component AppWindow inherits Window {
                                     }
                                 }
 
+                                if show-wallpaper && root.wallpaper-download-detail != "": Text {
+                                    text: root.wallpaper-download-detail;
+                                    color: mark;
+                                    font-size: unit * 0.68;
+                                    wrap: word-wrap;
+                                }
+
                                 if show-wallpaper: Rectangle {
                                     height: unit * 9.2;
                                     background: ink;
@@ -711,28 +751,42 @@ export component AppWindow inherits Window {
                                             Rectangle {
                                                 height: unit * 4.4;
                                                 background: tile.selected ? mark : ink;
-                                                HorizontalLayout {
+                                                VerticalLayout {
                                                     padding: unit * 0.12;
-                                                    spacing: unit * 0.35;
-                                                    Image {
-                                                        width: unit * 4.1;
-                                                        height: unit * 4.1;
-                                                        source: tile.preview;
-                                                        image-fit: cover;
-                                                        horizontal-stretch: 0;
-                                                    }
-                                                    VerticalLayout {
-                                                        alignment: center;
-                                                        Text {
-                                                            text: tile.label;
-                                                            color: tile.selected ? ink : paper;
-                                                            font-size: unit * 0.82;
-                                                            overflow: elide;
+                                                    spacing: unit * 0.1;
+                                                    HorizontalLayout {
+                                                        spacing: unit * 0.35;
+                                                        Image {
+                                                            width: unit * 4.1;
+                                                            height: unit * 4.1;
+                                                            source: tile.preview;
+                                                            image-fit: cover;
+                                                            horizontal-stretch: 0;
                                                         }
-                                                        Text {
-                                                            text: tile.downloaded ? "on disk" : "download";
-                                                            color: tile.selected ? ink : mute;
-                                                            font-size: unit * 0.62;
+                                                        VerticalLayout {
+                                                            alignment: center;
+                                                            Text {
+                                                                text: tile.label;
+                                                                color: tile.selected ? ink : paper;
+                                                                font-size: unit * 0.82;
+                                                                overflow: elide;
+                                                            }
+                                                            Text {
+                                                                text: tile.id == root.wallpaper-download-id && root.wallpaper-download-percent >= 0
+                                                                    ? root.wallpaper-download-phase + " " + root.wallpaper-download-percent + "%"
+                                                                    : (tile.downloaded ? "on disk" : "download");
+                                                                color: tile.selected ? ink : mute;
+                                                                font-size: unit * 0.62;
+                                                            }
+                                                        }
+                                                    }
+                                                    if tile.id == root.wallpaper-download-id && root.wallpaper-download-percent >= 0: Rectangle {
+                                                        height: unit * 0.2;
+                                                        background: tile.selected ? ink : mute;
+                                                        Rectangle {
+                                                            width: parent.width * min(1.0, root.wallpaper-download-percent / 100.0);
+                                                            height: 100%;
+                                                            background: tile.selected ? mark : mark;
                                                         }
                                                     }
                                                 }
@@ -741,7 +795,161 @@ export component AppWindow inherits Window {
                                     }
                                 }
 
-                                if !root.enroll-auth && !root.enroll-name-stage: VerticalLayout {
+                                if show-storage: VerticalLayout {
+                                    spacing: unit * 0.35;
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        Text {
+                                            text: root.storage-volume-name;
+                                            color: ink;
+                                            font-size: unit * 1.05;
+                                            font-weight: 700;
+                                            overflow: elide;
+                                        }
+                                        TouchArea {
+                                            clicked => { root.storage-action("all-volumes"); keys.focus(); }
+                                            Text {
+                                                text: "All Volumes…";
+                                                color: ink;
+                                                font-size: unit * 0.72;
+                                                horizontal-alignment: right;
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        text: root.storage-usage-line;
+                                        color: mute;
+                                        font-size: unit * 0.78;
+                                    }
+                                    Rectangle {
+                                        height: unit * 0.55;
+                                        clip: true;
+                                        border-radius: unit * 0.12;
+                                        HorizontalLayout {
+                                            spacing: 0;
+                                            padding: 0;
+                                            for seg in storage-bar-segments: Rectangle {
+                                                horizontal-stretch: seg.share * 1000;
+                                                height: 100%;
+                                                background: seg.tint;
+                                            }
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        spacing: unit * 0.12;
+                                        for seg in storage-bar-segments: HorizontalLayout {
+                                            spacing: unit * 0.15;
+                                            Rectangle {
+                                                width: unit * 0.35;
+                                                height: unit * 0.35;
+                                                background: seg.tint;
+                                            }
+                                            Text {
+                                                text: seg.label;
+                                                color: mute;
+                                                font-size: unit * 0.62;
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        text: "Recommendations";
+                                        color: ink;
+                                        font-size: unit * 0.88;
+                                        font-weight: 700;
+                                        padding-top: unit * 0.35;
+                                    }
+                                    Rectangle {
+                                        background: #1a1914;
+                                        border-radius: unit * 0.25;
+                                        VerticalLayout {
+                                            padding: unit * 0.35;
+                                            spacing: unit * 0.45;
+                                            for rec in storage-recommendations: VerticalLayout {
+                                                spacing: unit * 0.12;
+                                                HorizontalLayout {
+                                                    alignment: space-between;
+                                                    Text {
+                                                        text: rec.title;
+                                                        color: paper;
+                                                        font-size: unit * 0.82;
+                                                        font-weight: 700;
+                                                        horizontal-stretch: 1;
+                                                    }
+                                                    if rec.on: Text {
+                                                        text: "✓";
+                                                        color: mark;
+                                                        font-size: unit * 0.9;
+                                                        font-weight: 700;
+                                                    }
+                                                    if !rec.on && rec.enabled: TouchArea {
+                                                        clicked => {
+                                                            root.storage-action(rec.id);
+                                                            keys.focus();
+                                                        }
+                                                        Text {
+                                                            text: rec.action;
+                                                            color: mark;
+                                                            font-size: unit * 0.72;
+                                                            font-weight: 600;
+                                                        }
+                                                    }
+                                                }
+                                                Text {
+                                                    text: rec.detail;
+                                                    color: mute;
+                                                    font-size: unit * 0.65;
+                                                    wrap: word-wrap;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    for cat in storage-categories: VerticalLayout {
+                                        spacing: 0;
+                                        Rectangle {
+                                            height: row-h;
+                                            background: transparent;
+                                            HorizontalLayout {
+                                                padding-left: unit * 0.25;
+                                                padding-right: unit * 0.25;
+                                                alignment: stretch;
+                                                Text {
+                                                    text: cat.label;
+                                                    color: ink;
+                                                    font-size: unit * 0.88;
+                                                    horizontal-stretch: 1;
+                                                    overflow: elide;
+                                                }
+                                                Text {
+                                                    text: cat.size;
+                                                    color: mute;
+                                                    font-size: unit * 0.82;
+                                                    horizontal-alignment: right;
+                                                }
+                                                TouchArea {
+                                                    width: unit * 1.2;
+                                                    enabled: cat.size != "—" && cat.size != "calculating…";
+                                                    clicked => {
+                                                        root.storage-action("category:" + cat.id);
+                                                        keys.focus();
+                                                    }
+                                                    Text {
+                                                        text: "i";
+                                                        color: mute;
+                                                        font-size: unit * 0.72;
+                                                        horizontal-alignment: center;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if cat.separator-after: Rectangle {
+                                            height: 1px;
+                                            background: mute;
+                                            opacity: 0.35;
+                                        }
+                                    }
+                                }
+
+                                if !root.enroll-auth && !root.enroll-name-stage && !show-storage: VerticalLayout {
                                 for field[i] in fields: VerticalLayout {
                                     popup := PopupWindow {
                                         close-on-click: true;

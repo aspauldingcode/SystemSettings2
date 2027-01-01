@@ -6,6 +6,18 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-01: Storage helper timeout and checkpoint build
+
+Source review found `storread_output_with_timeout` returned after its receiver
+deadline while a detached thread could keep the XPC helper process alive. It
+now retains `Child`, kills and reaps it on timeout or wait error. The existing
+workspace, including the partial Storage and Privacy changes, passed
+`cargo check --locked --workspace`; Slint emitted `close-on-click` and
+`padding-top` warnings, and two keyboard helpers emitted dead-code warnings.
+No tests or host settings were run. Storage remains partial: STM category bytes
+and capacity-bar parity still depend on service/appex evidence. See
+[Storage evidence](re/storage.md).
+
 ## Session 2026-12-30: VoiceOver apply path source audit
 
 Read-only source inspection found the repo's explicit VoiceOver launch path:

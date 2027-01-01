@@ -52,7 +52,7 @@
       "store": "Index Choice Provider + Configuration; aerials videos/; MobileAsset DesktopPicture",
       "state": "verified",
       "home": null,
-      "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles."
+      "notes": "ss2 set wallpaper selection <id>. Undownloaded aerials/pictures download then set. Previews exist for remote tiles. While downloading: ss2 get wallpaper download-phase|download-percent|download-id; Slint proto shows phase + % bar on the active tile (background thread, .part byte poll)."
     },
     {
       "id": "color",

@@ -1086,13 +1086,13 @@
       "wave": 8,
       "kind": "hosted",
       "parent": "general",
-      "status": "done",
-      "pct": 100,
+      "status": "in_progress",
+      "pct": 35,
       "github": {
         "issue": 39,
         "milestone": 9
       },
-      "notes": "3/3 features verified. Crate read matches this host. Remaining writes are the same store Settings commits (plist/sqlite/TCC/XPC). GG 27.2.1: get-proven \u2014 used/avail dump 2026-12-06",
+      "notes": "RE in flight: StorageManagement XPC (`STMServiceProtocol` / `com.apple.storage-data`). Crate has volume + plist recommendations + du fallback categories; not Settings index parity. See docs/re/storage.md.",
       "golden_gate_tracking": {
         "issue": 97,
         "milestone": "GG-09",

@@ -2362,8 +2362,22 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         }
         "storage" => {
             let status = storage::get().map_err(|e| e.to_string())?;
+            print_one("volume-name", key, status.volume_name);
+            print_one("usage-line", key, status.usage_line);
             print_one("used", key, status.boot_used);
             print_one("avail", key, status.boot_avail);
+            print_one("capacity", key, status.boot_capacity);
+            if key.is_none() {
+                print_one("categories-source", key, &status.categories_source);
+                for rec in &status.recommendations {
+                    print_one(rec.id, key, &rec.state);
+                }
+                for cat in &status.categories {
+                    print_one(&format!("category:{}", cat.id), key, &cat.size);
+                }
+            } else if key == Some("categories-source") {
+                print_one("categories-source", None, &status.categories_source);
+            }
         }
         "airdrop-handoff" => {
             let status = airdrop::get().map_err(|e| e.to_string())?;
@@ -2860,6 +2874,45 @@ fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
     print_one("shuffle-interval", key, &w.shuffle_interval);
     print_one("shuffle-randomly", key, &w.shuffle_randomly);
     print_one("gradient", key, &w.gradient);
+    let progress = wallpaper::selection_progress();
+    print_one(
+        "download-id",
+        key,
+        if progress.id.is_empty() {
+            "—".to_string()
+        } else {
+            progress.id.clone()
+        },
+    );
+    print_one(
+        "download-phase",
+        key,
+        if progress.active {
+            progress.phase.clone()
+        } else if progress.phase == "error" {
+            "error".to_string()
+        } else {
+            "—".to_string()
+        },
+    );
+    print_one(
+        "download-percent",
+        key,
+        if progress.active {
+            progress.percent.to_string()
+        } else {
+            "—".to_string()
+        },
+    );
+    print_one(
+        "download-detail",
+        key,
+        if progress.detail.is_empty() {
+            "—".to_string()
+        } else {
+            progress.detail.clone()
+        },
+    );
     if key == Some("gallery") {
         match wallpaper::gallery() {
             Ok(sections) => {
@@ -2909,6 +2962,10 @@ fn print_wallpaper(w: &WallpaperStatus, key: Option<&str>) {
             "shuffle-interval",
             "shuffle-randomly",
             "gradient",
+            "download-id",
+            "download-phase",
+            "download-percent",
+            "download-detail",
             "gallery",
         ]
         .contains(&key.unwrap())

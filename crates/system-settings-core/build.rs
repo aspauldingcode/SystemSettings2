@@ -172,6 +172,7 @@ fn main() {
         compile_signed_helper(&manifest, &out, "ldread", None);
         compile_signed_helper(&manifest, &out, "crread", None);
         compile_signed_helper(&manifest, &out, "gkread", None);
+        compile_signed_helper(&manifest, &out, "storread", None);
         compile_trackpad_demo(&manifest, &out, &abi);
     }
 }
