@@ -29,13 +29,15 @@ class CAbiContractTests(unittest.TestCase):
         self.assertIn("thread_local!", SOURCE)
 
     def test_c_header_consumer_compiles(self):
-        result = subprocess.run(
-            ["cc", "-Iinclude", "-fsyntax-only", "tests/cabi_header_smoke.c"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
+        for source in ("tests/cabi_header_smoke.c", "tests/cabi_error_client.c"):
+            with self.subTest(source=source):
+                result = subprocess.run(
+                    ["cc", "-Iinclude", "-fsyntax-only", source],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

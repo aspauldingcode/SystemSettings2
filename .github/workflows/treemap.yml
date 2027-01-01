@@ -16,6 +16,7 @@ on:
       - "scripts/test_treemap.py"
       - "scripts/test_cabi_contract.py"
       - "tests/cabi_header_smoke.c"
+      - "tests/cabi_error_client.c"
       - "include/ss2.h"
       - "crates/system-settings-core/src/cabi.rs"
       - "scripts/publish_treemap.sh"
@@ -34,6 +35,7 @@ on:
       - "scripts/test_treemap.py"
       - "scripts/test_cabi_contract.py"
       - "tests/cabi_header_smoke.c"
+      - "tests/cabi_error_client.c"
       - "include/ss2.h"
       - "crates/system-settings-core/src/cabi.rs"
 

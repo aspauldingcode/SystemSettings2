@@ -15,10 +15,12 @@ buffer API and per-thread error storage without removing legacy symbols.
 Focused mock tests cover size negotiation, short-buffer nonmutation, eight
 concurrent callers and cross-thread legacy-pointer stability. No live settings
 API was called. The locked workspace check passed; focused C ABI tests passed
-3/3, C header contract tests 3/3, and the treemap/atlas checks 8/8. Build/test
-results and SHA-256 evidence are in
+3/3, C header contract tests 3/3, and the treemap/atlas checks 8/8. A separately
+linked C client used only the safe unknown-page rejection and read back its
+error through both legacy and copy APIs. Build/test results and SHA-256 evidence are in
 [`docs/re/foundation.md`](re/foundation.md#c-abi-error-copy-contract--2027-01-01).
-GG-00 remains open pending built-symbol and independent-client proof.
+GG-00 remains open pending typed registry and full client API proof; this
+checkpoint covers only C error receipt behavior.
 
 ## Session 2027-01-01: Wallpaper gallery transfer bounds
 
