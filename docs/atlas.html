@@ -215,6 +215,7 @@
       }
 
       function taskUrl(item) { return item.url || `${ROOT}/issues/${item.issue}`; }
+      function countedWorkItems(items) { return (items || []).filter(item => item.kind !== "rollup" && item.milestone); }
       function makeCard(section, feature, index) {
         const label = feature.label || feature.title || feature.name || feature.id || `Feature ${index + 1}`;
         const haystack = [section.title, section.id, label, feature.id, feature.kind, feature.state, feature.store, feature.notes, ...(feature.sources || [])].join(" ").toLowerCase();
@@ -252,7 +253,9 @@
             const verified = states.filter(feature => stateName(feature.state) === "verified").length;
             const width = sectionWidth(section, section.features.length);
             const work = section.workItems || [];
-            const workText = work.length ? `${work.filter(item => item.state === "closed" && item.state_reason === "completed").length}/${work.length} accepted` : "inventory";
+            const countedWork = countedWorkItems(work);
+            const unassignedWork = work.length - countedWork.length;
+            const workText = countedWork.length ? `${countedWork.filter(item => item.state === "closed" && item.state_reason === "completed").length}/${countedWork.length} assigned accepted${unassignedWork ? ` · ${unassignedWork} unassigned` : ""}` : (unassignedWork ? `${unassignedWork} unassigned` : "inventory");
             const cardsHtml = cards.map(card => {
               const feature = card.feature;
               const st = stateName(feature.state);
@@ -288,8 +291,9 @@
         document.querySelector("#dialogSubtitle").textContent = `${feature.id || "feature"} · Wave ${section.wave ?? "—"}`;
         const sources = Array.isArray(feature.sources) ? feature.sources.join("\n") : feature.sources;
         const note = feature.notes || feature.note;
-        const acceptance = section.workItems?.filter(item => item.kind !== "rollup") || [];
-        const body = `<p class="dialog-note">Historical ledger state only. It is not a current-build acceptance result. Golden Gate acceptance for this pane: <strong>${acceptance.filter(item => item.state === "closed" && item.state_reason === "completed").length}/${acceptance.length}</strong> accepted work items.</p><span class="pill ${classForState(state)}" style="--tone:${toneForState(state)}"><i class="pill-dot"></i>${escapeHtml(state)} · prior baseline</span><div class="detail-grid">${detailBox("Feature ID", feature.id)}${detailBox("Control type", feature.kind)}${detailBox("Committed store / behavior", feature.store, true)}${detailBox("Evidence sources", sources, true)}${detailBox("Notes", note, true)}</div><div class="dialog-links">${linksForFeature(card)}</div>`;
+        const acceptance = countedWorkItems(section.workItems);
+        const unassigned = (section.workItems || []).length - acceptance.length;
+        const body = `<p class="dialog-note">Historical ledger state only. It is not a current-build acceptance result. Golden Gate acceptance for this pane: <strong>${acceptance.filter(item => item.state === "closed" && item.state_reason === "completed").length}/${acceptance.length}</strong> assigned work items${unassigned ? `; ${unassigned} additional item unassigned` : ""}.</p><span class="pill ${classForState(state)}" style="--tone:${toneForState(state)}"><i class="pill-dot"></i>${escapeHtml(state)} · prior baseline</span><div class="detail-grid">${detailBox("Feature ID", feature.id)}${detailBox("Control type", feature.kind)}${detailBox("Committed store / behavior", feature.store, true)}${detailBox("Evidence sources", sources, true)}${detailBox("Notes", note, true)}</div><div class="dialog-links">${linksForFeature(card)}</div>`;
         document.querySelector("#dialogBody").innerHTML = body;
         dialog.showModal();
       }
@@ -297,13 +301,14 @@
         const section = sections.find(item => item.id === sectionId);
         if (!section) return;
         const work = section.workItems || [];
-        const accepted = work.filter(item => item.kind !== "rollup" && item.state === "closed" && item.state_reason === "completed").length;
+        const countedWork = countedWorkItems(work);
+        const accepted = countedWork.filter(item => item.state === "closed" && item.state_reason === "completed").length;
         const controls = section.features || [];
         const distribution = [...new Set(controls.map(item => stateName(item.state)))].map(state => `${state}: ${controls.filter(item => stateName(item.state) === state).length}`).join(" · ");
-        const tasks = work.length ? `<div class="detail-label" style="margin-top:17px">Current-build acceptance work · ${accepted}/${work.filter(item => item.kind !== "rollup").length} accepted</div><div class="task-list">${work.map(item => `<div class="task-row"><a href="${escapeHtml(taskUrl(item))}" target="_blank" rel="noreferrer">${escapeHtml(item.title || `Issue #${item.issue}`)}</a><span class="task-state">${escapeHtml(item.state || "open")}</span></div>`).join("")}</div>` : `<p class="dialog-note">No current acceptance issue is attached to this pane in the roadmap.</p>`;
+        const tasks = work.length ? `<div class="detail-label" style="margin-top:17px">Current-build acceptance work · ${accepted}/${countedWork.length} assigned accepted</div><div class="task-list">${work.map(item => `<div class="task-row"><a href="${escapeHtml(taskUrl(item))}" target="_blank" rel="noreferrer">${escapeHtml(item.title || `Issue #${item.issue}`)}</a><span class="task-state">${escapeHtml(item.milestone ? (item.state || "open") : "unassigned")}</span></div>`).join("")}</div>` : `<p class="dialog-note">No current acceptance issue is attached to this pane in the roadmap.</p>`;
         document.querySelector("#dialogKicker").textContent = `Section overview · wave ${section.wave ?? "—"}`;
         document.querySelector("#dialogTitle").textContent = section.title;
-        document.querySelector("#dialogSubtitle").textContent = `${controls.length} historical feature records · ${accepted}/${work.filter(item => item.kind !== "rollup").length} current acceptance tasks`;
+        document.querySelector("#dialogSubtitle").textContent = `${controls.length} historical feature records · ${accepted}/${countedWork.length} assigned current acceptance tasks`;
         document.querySelector("#dialogBody").innerHTML = `<p class="dialog-note">${escapeHtml(section.notes || "No section summary recorded.")}</p><div class="detail-grid">${detailBox("Historical ledger states", distribution, true)}${detailBox("Pane bundle", section.bundle)}${detailBox("Catalog URL", section.url)}${detailBox("Golden Gate target", roadmap?.target ? `${roadmap.target.name} ${roadmap.target.version} (${roadmap.target.build})` : "Golden Gate")}</div>${tasks}<div class="dialog-links"><a href="${escapeHtml(section.manifestPath || `re/${section.id}.features.json`)}" target="_blank" rel="noreferrer">Feature ledger ↗</a><a href="${ROOT}/tree/main/docs/re" target="_blank" rel="noreferrer">RE evidence directory ↗</a><a href="${ROOT}/blob/main/README.md" target="_blank" rel="noreferrer">Full completion dashboard ↗</a></div>`;
         dialog.showModal();
       }
@@ -334,7 +339,7 @@
           sections = entries;
           allCards = sections.flatMap(section => section.features.map((feature, index) => makeCard(section, feature, index)));
           allFeatures = allCards.length;
-          const countedItems = (plan.items || []).filter(item => item.kind !== "rollup");
+          const countedItems = countedWorkItems(plan.items);
           const acceptedItems = countedItems.filter(item => item.state === "closed" && item.state_reason === "completed").length;
           document.querySelector("#acceptedMetric").innerHTML = `${acceptedItems}<span class="metric-sub">/ ${countedItems.length} accepted work items · ${countedItems.length ? Math.round(acceptedItems / countedItems.length * 100) : 0}%</span>`;
           document.querySelector("#featureMetric").textContent = allFeatures.toLocaleString();

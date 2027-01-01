@@ -19,6 +19,8 @@ The target is complete functional parity with Apple’s System Settings: every p
 
 `docs/sections.json` and the old wave roadmap say `done`/`100%` for inventory milestones. [Remaining-work notes](docs/re/REMAINING.md) explicitly distinguish those flags from replacement readiness. Some feature manifests label identify-only or GET-only rows `verified`. These historical flags must never become a whole-product completion percentage.
 
+The live treemap labels feature-state totals as historical investigation and separately shows `verified`; its PS accepted count requires an explicit `✓`/`✔` in the R/S/G ledger (a `P` remains partial). The atlas denominator counts only issues assigned to a GitHub milestone; issue [#155](https://github.com/aspauldingcode/SystemSettings2/issues/155) remains visible as unassigned until its remote tracking is reconciled. See the [treemap validation record](docs/treemap-validation.md).
+
 | Measure | Current status | Completion requirement |
 | --- | --- | --- |
 | Section coverage | All existing catalog entries tracked below | Current OS sidebar, hosted panes and conditional panes reconciled |

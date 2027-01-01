@@ -105,7 +105,9 @@ def parse_ps(readme: str) -> list[dict]:
                 "url": url,
                 "title": title,
                 "readiness": marks,
-                "ready": sum(1 for mark in marks if mark.upper() == "P"),
+                # Only an explicit checkmark means this acceptance column has
+                # current evidence. P is a partial implementation marker.
+                "ready": sum(1 for mark in marks if mark.strip() in {"✓", "✔"}),
                 "detail": detail,
             }
         )
@@ -154,8 +156,9 @@ def section_payload(section: dict) -> dict:
                 }
             )
     total = len(features)
-    reversed_states = {"verified", "implemented", "crate", "slint", "read", "partial"}
-    reversed_count = sum(counts.get(state, 0) for state in reversed_states)
+    investigated_states = {"verified", "implemented", "crate", "slint", "read", "partial"}
+    investigated_count = sum(counts.get(state, 0) for state in investigated_states)
+    verified_count = counts.get("verified", 0)
     return {
         "id": section["id"],
         "title": section.get("title", section["id"]),
@@ -169,8 +172,10 @@ def section_payload(section: dict) -> dict:
         "gg": section.get("golden_gate_tracking"),
         "feature_count": total,
         "counts": counts,
-        "reversed_count": reversed_count,
-        "reversed_share": round(reversed_count / total, 3) if total else 0.0,
+        "reversed_count": investigated_count,  # compatibility for existing consumers
+        "reversed_share": round(investigated_count / total, 3) if total else 0.0,
+        "investigated_count": investigated_count,
+        "verified_count": verified_count,
         "features": features,
     }
 

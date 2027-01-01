@@ -128,6 +128,8 @@
   #status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 30px; }
   #status[hidden] { display: none; }
   #status.error { color: #f0b3b3; }
+  #status.search-status { inset: auto 12px 12px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #12161c; z-index: 4; }
+  #status.search-status button { margin-left: 10px; min-height: 36px; padding: 6px 12px; color: var(--ink); background: #1b222c; border: 1px solid #3b4552; border-radius: 6px; cursor: pointer; }
   @media (max-width: 760px) {
     body { overflow: auto; }
     header { flex-wrap: wrap; gap: 10px; padding: 12px; position: sticky; top: 0; z-index: 4; background: #0b0d10; }
@@ -322,7 +324,7 @@ function sectionTiles() {
     value: Math.max(section.feature_count, 1),
     color: colorFor(section.reversed_share),
     name: section.title,
-    sub: `${section.reversed_count}/${section.feature_count} reversed`,
+    sub: `${section.investigated_count ?? section.reversed_count}/${section.feature_count} historically investigated`,
     search: [
       section.title, section.id, section.notes,
       ...section.features.map((f) => `${f.label} ${f.state} ${f.notes} ${f.store}`)
@@ -354,25 +356,43 @@ function render() {
   $("#stats").innerHTML =
     `<span><b>${DATA.totals.sections}</b> sections</span>` +
     `<span><b>${DATA.totals.features}</b> features</span>` +
-    `<span><b>${DATA.totals.ps_ready}/${DATA.totals.ps_items}</b> PS ready</span>`;
+    `<span><b>${DATA.totals.ps_ready}/${DATA.totals.ps_items}</b> PS accepted</span>`;
   $("#legend-note").textContent = VIEW === "sections"
     ? (grid
       ? "List layout — every section is a full-width tap target."
-      : "Historical feature inventory; verified ≠ replacement readiness.")
+      : "Historical feature investigation; verified ≠ replacement readiness.")
     : "Privacy & Security acceptance: R/S/G from the README PS ledger.";
   $("#legend-states").style.display = VIEW === "sections" ? "flex" : "none";
   $("#legend-ps").style.display = VIEW === "sections" ? "none" : "flex";
 
   const items = VIEW === "sections" ? sectionTiles() : psTiles();
-  const filtered = items.map((item) => ({ ...item, dim: !matches(item.search) }));
+  const matchesNow = items.filter((item) => matches(item.search));
+  const filtered = QUERY ? matchesNow : items;
+  const searchStatus = $("#status");
+  if (QUERY) {
+    searchStatus.hidden = false;
+    searchStatus.className = "search-status";
+    searchStatus.setAttribute("aria-live", "polite");
+    searchStatus.innerHTML = matchesNow.length
+      ? `${matchesNow.length} of ${items.length} ${VIEW === "sections" ? "panes" : "acceptance items"} match <button type="button" id="reset-search">Clear search</button>`
+      : `No ${VIEW === "sections" ? "panes" : "acceptance items"} match “${esc(QUERY)}”. <button type="button" id="reset-search">Clear search</button>`;
+    $("#reset-search").addEventListener("click", () => { $("#search").value = ""; QUERY = ""; render(); $("#search").focus(); });
+  } else {
+    searchStatus.hidden = true;
+    searchStatus.className = "";
+    searchStatus.textContent = "";
+  }
   const box = map.getBoundingClientRect();
   const tiles = grid
     ? filtered.map((item) => ({ ...item, x: 0, y: 0, w: 200, h: 74 }))
     : squarify(filtered, 0, 0, Math.max(box.width, 1), Math.max(box.height, 1));
+  if (!grid && tiles.some((tile) => tile.w < 44 || tile.h < 36)) {
+    map.className = "grid";
+    tiles = filtered.map((item) => ({ ...item, x: 0, y: 0, w: 200, h: 74 }));
+    $("#legend-note").textContent = "All panes are shown in a scrollable layout at this size.";
+  }
   for (const tile of tiles) {
     if (!grid && (tile.w < 1 || tile.h < 1)) continue;
-    // Desktop treemap: skip crumbs smaller than a finger — use List for those.
-    if (!grid && (tile.w < 44 || tile.h < 36)) continue;
     const el = document.createElement("button");
     el.type = "button";
     el.className = "tile" + (!grid && (tile.w < 64 || tile.h < 44) ? " tiny" : "");
@@ -396,7 +416,13 @@ function render() {
       badge.title = "Golden Gate " + tile.payload.gg.acceptance;
       el.appendChild(badge);
     }
-    el.innerHTML = `<span class="name">${esc(tile.name)}</span><span class="sub">${esc(tile.sub)}</span>`;
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = tile.name;
+    const sub = document.createElement("span");
+    sub.className = "sub";
+    sub.textContent = tile.sub;
+    el.append(name, sub);
     el.addEventListener("click", () => select(tile.key, tile.payload));
     map.appendChild(el);
   }
@@ -418,7 +444,7 @@ function select(key, payload) {
       ? payload.gg.acceptance
       : null;
     $("#panel-meta").textContent =
-      `${payload.feature_count} features · ${payload.reversed_count} reversed · ` +
+      `${payload.feature_count} features · ${payload.investigated_count ?? payload.reversed_count} historically investigated · ${payload.verified_count ?? payload.counts.verified ?? 0} marked verified · ` +
       `wave ${payload.wave} · ${payload.status || "—"}` +
       (ggAcc
         ? ` · GG ✓ ${ggAcc}`

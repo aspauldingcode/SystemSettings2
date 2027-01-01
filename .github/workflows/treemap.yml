@@ -8,8 +8,12 @@ on:
       - "docs/re/**.features.json"
       - "README.md"
       - "docs/index.html"
+      - "docs/atlas.html"
+      - "docs/github-roadmap.json"
       - "docs/progress.json"
+      - "docs/treemap-validation.md"
       - "scripts/treemap_data.py"
+      - "scripts/test_treemap.py"
       - "scripts/publish_treemap.sh"
       - ".github/workflows/treemap.yml"
   pull_request:
@@ -18,8 +22,12 @@ on:
       - "docs/re/**.features.json"
       - "README.md"
       - "docs/index.html"
+      - "docs/atlas.html"
+      - "docs/github-roadmap.json"
       - "docs/progress.json"
+      - "docs/treemap-validation.md"
       - "scripts/treemap_data.py"
+      - "scripts/test_treemap.py"
 
 jobs:
   data:
@@ -32,6 +40,8 @@ jobs:
           python-version: "3.12"
       - name: Regenerate and compare
         run: python3 scripts/treemap_data.py --check
+      - name: Deterministic treemap and atlas checks
+        run: python3 scripts/test_treemap.py
       - name: Page and data are present
         run: |
           test -s docs/index.html
