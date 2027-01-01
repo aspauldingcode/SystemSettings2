@@ -43,6 +43,18 @@ Catalog `all-spaces` is `Access::Set`; ss2 + Slint Toggle.
 **Prove:** `ss2 set wallpaper all-spaces off` → Index Type=idle, 1 Space + 1
 Display (same UUIDs as Settings trap); `on` → individual + empty Spaces/Displays.
 
+### Current-source/store read check (2027-01-01)
+
+On macOS 27.2.1 (26B131), source revision
+`2ec5b10a015b8d4e90a89b8d21104c958638162c` built through the repository's Nix
+development shell; `cargo run --locked -p ss2 -- get wallpaper all-spaces`
+reported `on`. A read-only parse of the current user Index found
+`AllSpacesAndDisplays.Type=individual`, empty `Spaces` and `Displays`, and
+present `Desktop` and `Idle` children. This matches the persisted ON shape
+established by the 2026-12-05 Settings trap. It is a crate-to-store current
+source check only; no Settings AX comparison, write, or host change occurred.
+It does not add whole-pane acceptance credit.
+
 XPC (Settings, not our product path):
 
 ```

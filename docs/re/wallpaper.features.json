@@ -22,7 +22,7 @@
       "store": "Index.plist AllSpacesAndDisplays vs Spaces/Displays; WallpaperUserSettings.allDisplays",
       "state": "verified",
       "home": "on",
-      "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values are rejected before writing."
+      "notes": "ON+OFF 2026-12-05: trap Index-all-spaces-off.plist. Crate false→Spaces/Displays via space_uuids+ManagedDisplayID; true→enable_all_displays. Prove: ss2 off/on Index match; crate off→Settings AX toggle OFF (relaunch); crate on→Index individual+empty Spaces (Settings AX occluded this host — Index authoritative). Catalog Set; Slint Toggle. Source hardening 2026-12-28: apply_field accepts only on/off; other values are rejected before writing. Current-source/store read 2027-01-01 at 2ec5b10: `ss2 get` returned on; Index had Type=individual, empty Spaces/Displays, and Desktop+Idle. No pane UI or settings were changed; no new replacement acceptance credit."
     },
     {
       "id": "placement",

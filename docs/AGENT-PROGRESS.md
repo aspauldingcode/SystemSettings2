@@ -6,6 +6,17 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-01: Wallpaper all-Spaces current-source/store check
+
+At source revision `2ec5b10a015b8d4e90a89b8d21104c958638162c`,
+`nix develop --command cargo run --locked -p ss2 -- get wallpaper all-spaces`
+reported `on` on macOS 27.2.1 (26B131). A read-only parse of Index.plist found
+`AllSpacesAndDisplays.Type=individual`, empty `Spaces` and `Displays`, and
+present `Desktop` and `Idle` children. This agrees with the shape already
+established by the 2026-12-05 Settings trap. It is current-source-to-store
+consistency only; no AX comparison or write occurred and Wallpaper remains
+partial pending the inline-link hit test and full acceptance.
+
 ## Session 2027-01-01: Golden Gate baseline source build
 
 At source revision `d48a557ae61cbd0822d0c70d3e6158258cd46117`, the repository's
