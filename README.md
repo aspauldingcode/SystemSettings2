@@ -28,7 +28,7 @@ The target is complete functional parity with Apple’s System Settings: every p
 | Golden Gate | Host version identified; behavioral revalidation pending | Evidence bound to OS build, hardware, account and authorization context |
 | Privacy & Security | Generic permission management exists; complete parity pending | Every category, scope, authorization and actual target-app behavior proven |
 | GhidraVibe | `vibe_health` passed; analysis engine 5.14.2-headless | Use the custom fork’s dyld import/inspection/decompilation for framework RE |
-| Build (Golden Gate) | rustc 1.100.1 + SDK 27.2: workspace green; five helpers compile; `nix build .#system-settings` passes and the wrapped binary carries entitlements | GUI launch smoke + clean-machine build |
+| Build (Golden Gate) | Last full package record: rustc 1.100.1 + SDK 27.2, five helpers and `nix build .#system-settings` pass. Current source check: rustc 1.98.0 from this repo's Nix dev shell; `cargo check --locked --workspace` passes at `d48a557` (2027-01-01). | GUI launch smoke + clean-machine build |
 | Published status | README is the human-facing progress dashboard; the [live treemap](https://aspauldingcode.github.io/SystemSettings2/) is generated from the same ledgers | Update, commit and push all changes after each progress checkpoint |
 
 <!-- github-roadmap:start -->

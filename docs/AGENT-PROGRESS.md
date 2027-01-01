@@ -6,6 +6,18 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-01: Golden Gate baseline source build
+
+At source revision `d48a557ae61cbd0822d0c70d3e6158258cd46117`, the repository's
+Nix development shell reported rustc `1.98.0` on macOS `27.2.1`. A fresh
+`nix develop --command cargo check --locked --workspace` passed. It emitted
+the existing Slint `close-on-click` / ineffective `padding-top` warnings, two
+keyboard dead-code warnings, and the nix-wrapped hook compiler cross-target
+warning. This proves the source workspace compiles; it does not prove GUI
+launch, helper packaging, or live Settings behavior. No tests, Settings pane,
+or host setting were touched. This is the current GG-00 build checkpoint; the
+older full-package and entitlement result remains historical evidence.
+
 ## Session 2027-01-01: Privacy nested route mapping
 
 Replaced the 31-arm route-anchor switch with a join from the crate's
