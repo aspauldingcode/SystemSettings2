@@ -75,6 +75,15 @@ int main(int argc, char **argv) {
     if (argc == 2 && strcmp(argv[1], "--catalog-all") == 0) {
         return print_catalog(0);
     }
+    if (argc == 2 && strcmp(argv[1], "--appearance-theme") == 0) {
+        char theme[128];
+        if (ss2_get("appearance", "theme", theme, sizeof(theme)) != 0 ||
+            strncmp(theme, "theme=", 6) != 0) {
+            return 18;
+        }
+        puts(theme);
+        return 0;
+    }
     if (argc != 1) {
         return 17;
     }

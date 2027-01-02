@@ -45,6 +45,8 @@ def main() -> int:
     cli_full_catalog = run([str(TARGET / "debug/ss2"), "catalog"]).stdout
     cli_model = run([str(TARGET / "debug/ss2"), "get", "general", "model"]).stdout
     cli_serial = run([str(TARGET / "debug/ss2"), "get", "general", "serial"]).stdout
+    client_theme = run([str(CLIENT), "--appearance-theme"]).stdout
+    cli_theme = run([str(TARGET / "debug/ss2"), "get", "appearance", "theme"]).stdout
     if client_catalog != cli_catalog:
         raise SystemExit("C General descriptors differ from `ss2 catalog general`")
     if client_full_catalog != cli_full_catalog:
@@ -56,9 +58,11 @@ def main() -> int:
         raise SystemExit(f"C General model differs from ss2: {client_model!r} != {cli_model!r}")
     if cli_serial != "serial=••••••••\n":
         raise SystemExit("CLI General serial is not masked")
+    if client_theme != cli_theme:
+        raise SystemExit(f"C Appearance theme differs from ss2: {client_theme!r} != {cli_theme!r}")
     print(
         f"C/ss2 full catalog matches ({descriptor_count} descriptors); "
-        "General model matches; serial masked; error receipt passes"
+        "General model and Appearance theme match; serial masked; error receipt passes"
     )
     return 0
 

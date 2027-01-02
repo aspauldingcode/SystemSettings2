@@ -187,6 +187,34 @@ docs/re/foundation.features.json                 e914337f241250a3ee4cef5bcaf2de9
 target/debug/libsystem_settings_core.dylib        c7dd6e889ca778b9d82aa34d64f608842c4d99f6e50a78c0057c56ba5f2a9a4b
 ```
 
+## C client cross-section read parity — 2027-01-02
+
+Starting revision: `4fb894be5d7a1aa9fa97154c6f0db537bf82617c` (clean tree),
+macOS 27.2.1 build 26B131. The C fixture already checked General model and
+masked serial reads against the CLI. Added a read-only `--appearance-theme`
+path to the linked fixture and byte-compared its `ss2_get("appearance",
+"theme", ...)` result with `ss2 get appearance theme`.
+
+- Hypothesis: the non-Slint C read API and CLI agree for a second section backed
+  by a different existing module, without adding another value implementation.
+- Gates: C and CLI theme output match exactly; prior General model/masking,
+  unknown-page error receipt, and complete 525-descriptor catalog checks stay
+  green; C header/ABI contract checks pass; no host settings writes.
+- Results: the macOS linked-client harness passed and reported 525 descriptor
+  matches plus General model and Appearance theme parity; all four C ABI
+  contract checks passed; `git diff --check` passed. Theme was read from the
+  existing host state and not changed. This is a cross-client read check, not
+  live Settings two-way acceptance or Slint runtime proof.
+
+SHA-256:
+
+```text
+tests/cabi_error_client.c      edd2fddeaaf92e4077517ede4f69942a2cc44f0c7a7382347f80cdfa40db22e1
+scripts/test_cabi_client.py    681351fb022cbaa833a7cef5333628af11f893c3dce1401a12c79a4505ec2bea
+README.md                      d0f0117e327e3766c4df85cf93fdbd719089f9a486c5a194eb88694136f8969a
+docs/AGENT-PROGRESS.md         18814432a3669889c5e00e28ce64be3bbb2d56b8ff2be4f4f623769e7f635007
+```
+
 ## Golden Gate source build — 2027-01-01
 
 Source revision `d48a557ae61cbd0822d0c70d3e6158258cd46117` was checked on macOS

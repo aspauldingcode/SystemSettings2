@@ -6,6 +6,16 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: C client cross-section read parity
+
+Starting from clean `4fb894be5d7a1aa9fa97154c6f0db537bf82617c`, extended the
+independent linked C fixture to read `appearance/theme` and compare it exactly
+with `ss2 get appearance theme`. It passed on this host along with existing
+General model, serial masking, error receipt, and all 525 catalog row parity
+checks. The four C ABI contract checks passed. This was read-only and does not
+claim two-way Settings acceptance or runtime Slint parity. See
+[Foundation evidence](re/foundation.md#c-client-cross-section-read-parity--2027-01-02).
+
 ## Session 2027-01-02: typed C catalog enumeration
 
 Starting at clean `b6d656756d8c52752d417e9f2141ebc844afe654`, added versioned
