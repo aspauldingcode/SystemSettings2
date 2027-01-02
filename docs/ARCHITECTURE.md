@@ -38,6 +38,7 @@ int ss2_appearance_set_theme(const char *light_dark_auto);
 int ss2_wallpaper_apply_all_spaces(const char *path, const char *scale, int also_idle);
 const char *ss2_last_error(void);
 int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
+uint32_t ss2_last_error_code_v1(void);
 size_t ss2_catalog_count_v1(void);
 int ss2_catalog_item_v1(size_t index, ss2_catalog_descriptor_v1 *out);
 ```
@@ -48,6 +49,12 @@ memory and reports the required size including NUL. It returns `0` on copy,
 and `2` for invalid arguments. Existing error symbols remain available; their
 borrowed pointers are isolated per thread and remain valid until that thread
 next records or clears an error through an `ss2_*` or `wallpaperkit_*` call.
+
+`ss2_last_error_code_v1` returns the stable coarse category stored with the
+calling thread's last error state: none, invalid argument, unsupported,
+read-only, operation failed, or buffer too small. The string remains available
+for detail; backend-specific failures are grouped under operation failed
+unless the core reports `Unsupported`.
 
 The catalog enumerator returns typed access/sensitive flags with caller-owned
 strings, from the same ordered catalog consumed by `ss2 catalog`. Numeric

@@ -6,6 +6,18 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: typed C error categories
+
+Starting from clean `14d0a6b91f78c6f0daf38b2701d165c88c58c046`, added a
+versioned `ss2_last_error_code_v1` while preserving the existing string APIs.
+The C fixture checks unsupported, read-only, buffer-too-small and cleared
+success categories; the Rust mock checks transitions, including backend
+`Unsupported`. The linked C client passed with all 525 catalog rows and both
+General and Appearance reads matching the CLI. One initial fixture run failed
+because a later rejection replaced the error string before its receipt was
+checked; assertions were reordered and the full run passed. No host settings
+were written. See [Foundation evidence](re/foundation.md#typed-c-error-category--2027-01-02).
+
 ## Session 2027-01-02: C client cross-section read parity
 
 Starting from clean `4fb894be5d7a1aa9fa97154c6f0db537bf82617c`, extended the

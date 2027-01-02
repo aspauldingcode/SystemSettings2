@@ -1,7 +1,7 @@
 //! C ABI for other languages / dendritic `dlopen`.
 //! Wallpaper symbols match macos-wallpaper-daemon-rse `wallpaperkit.h`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::{CStr, CString};
 use std::os::raw::{c_char, c_int};
 use std::path::Path;
@@ -16,6 +16,13 @@ const CATALOG_OK: c_int = 0;
 const CATALOG_BUFFER_TOO_SMALL: c_int = 1;
 const CATALOG_INVALID_ARGUMENT: c_int = 2;
 const CATALOG_INDEX_OUT_OF_RANGE: c_int = 3;
+
+const ERROR_NONE: u32 = 0;
+const ERROR_INVALID_ARGUMENT: u32 = 1;
+const ERROR_UNSUPPORTED: u32 = 2;
+const ERROR_READ_ONLY: u32 = 3;
+const ERROR_OPERATION_FAILED: u32 = 4;
+const ERROR_BUFFER_TOO_SMALL: u32 = 5;
 
 /// Caller-buffer layout for the stable v1 catalog enumerator.
 #[repr(C)]
@@ -104,16 +111,38 @@ thread_local! {
     // same thread. Thread-local ownership prevents unrelated callers from
     // invalidating it while preserving the original symbols and signature.
     static LAST_ERROR: RefCell<Option<CString>> = RefCell::new(None);
+    static LAST_ERROR_CODE: Cell<u32> = const { Cell::new(ERROR_NONE) };
 }
 
+#[cfg(test)]
 fn set_err(msg: impl std::fmt::Display) {
+    set_err_code(ERROR_OPERATION_FAILED, msg);
+}
+
+fn set_err_code(code: u32, msg: impl std::fmt::Display) {
     let message = msg.to_string().replace('\0', "�");
     LAST_ERROR.with(|slot| *slot.borrow_mut() = CString::new(message).ok());
+    LAST_ERROR_CODE.with(|slot| slot.set(code));
+}
+
+fn set_backend_err(error: crate::Error) {
+    let code = match &error {
+        crate::Error::Unsupported(_) => ERROR_UNSUPPORTED,
+        _ => ERROR_OPERATION_FAILED,
+    };
+    set_err_code(code, error);
 }
 
 fn ok() -> c_int {
     LAST_ERROR.with(|slot| *slot.borrow_mut() = None);
+    LAST_ERROR_CODE.with(|slot| slot.set(ERROR_NONE));
     0
+}
+
+/// Stable coarse category stored with the calling thread's last error state.
+#[no_mangle]
+pub extern "C" fn ss2_last_error_code_v1() -> u32 {
+    LAST_ERROR_CODE.with(Cell::get)
 }
 
 #[no_mangle]
@@ -169,7 +198,7 @@ pub extern "C" fn ss2_sip_is_disabled() -> c_int {
 #[no_mangle]
 pub extern "C" fn ss2_appearance_set_theme(theme: *const c_char) -> c_int {
     if theme.is_null() {
-        set_err("null theme");
+        set_err_code(ERROR_INVALID_ARGUMENT, "null theme");
         return 1;
     }
     let s = unsafe { CStr::from_ptr(theme) }.to_string_lossy();
@@ -178,14 +207,14 @@ pub extern "C" fn ss2_appearance_set_theme(theme: *const c_char) -> c_int {
         "auto" => Theme::Auto,
         "light" => Theme::Light,
         _ => {
-            set_err("theme must be light|dark|auto");
+            set_err_code(ERROR_INVALID_ARGUMENT, "theme must be light|dark|auto");
             return 1;
         }
     };
     match appearance::set_theme(t) {
         Ok(()) => ok(),
         Err(e) => {
-            set_err(e);
+            set_backend_err(e);
             1
         }
     }
@@ -199,7 +228,7 @@ pub extern "C" fn ss2_apply(
     value: *const c_char,
 ) -> c_int {
     if page.is_null() || key.is_null() || value.is_null() {
-        set_err("null ss2_apply arg");
+        set_err_code(ERROR_INVALID_ARGUMENT, "null ss2_apply arg");
         return 1;
     }
     let page = unsafe { CStr::from_ptr(page) }.to_string_lossy();
@@ -207,17 +236,17 @@ pub extern "C" fn ss2_apply(
     let value = unsafe { CStr::from_ptr(value) }.to_string_lossy();
     if let Some(item) = catalog::find(&page, &key) {
         if item.access == catalog::Access::Get {
-            set_err(format!("{page}/{key} is GET"));
+            set_err_code(ERROR_READ_ONLY, format!("{page}/{key} is GET"));
             return 1;
         }
     } else if !catalog::known_section(&page) {
-        set_err("unknown ss2_apply page");
+        set_err_code(ERROR_UNSUPPORTED, "unknown ss2_apply page");
         return 1;
     }
     match catalog::apply(&page, &key, &value) {
         Ok(()) => ok(),
         Err(e) => {
-            set_err(e);
+            set_backend_err(e);
             1
         }
     }
@@ -225,19 +254,19 @@ pub extern "C" fn ss2_apply(
 
 fn write_cstring(out: *mut c_char, out_len: usize, body: &str) -> c_int {
     if out.is_null() || out_len == 0 {
-        set_err("null ss2_get buffer");
+        set_err_code(ERROR_INVALID_ARGUMENT, "null ss2_get buffer");
         return 1;
     }
     let cstr = match CString::new(body) {
         Ok(value) => value,
         Err(_) => {
-            set_err("get value has NUL");
+            set_err_code(ERROR_OPERATION_FAILED, "get value has NUL");
             return 1;
         }
     };
     let bytes = cstr.as_bytes_with_nul();
     if bytes.len() > out_len {
-        set_err("ss2_get buffer too small");
+        set_err_code(ERROR_BUFFER_TOO_SMALL, "ss2_get buffer too small");
         return 1;
     }
     unsafe {
@@ -255,7 +284,7 @@ pub extern "C" fn ss2_get(
     out_len: usize,
 ) -> c_int {
     if page.is_null() {
-        set_err("null ss2_get page");
+        set_err_code(ERROR_INVALID_ARGUMENT, "null ss2_get page");
         return 1;
     }
     let page = unsafe { CStr::from_ptr(page) }.to_string_lossy();
@@ -268,7 +297,7 @@ pub extern "C" fn ss2_get(
         match catalog::get_field(&page, key) {
             Ok(value) => format!("{key}={value}"),
             Err(e) => {
-                set_err(e);
+                set_backend_err(e);
                 return 1;
             }
         }
@@ -280,7 +309,7 @@ pub extern "C" fn ss2_get(
                 .collect::<Vec<_>>()
                 .join("\n"),
             Err(e) => {
-                set_err(e);
+                set_backend_err(e);
                 return 1;
             }
         }
@@ -296,7 +325,7 @@ pub extern "C" fn wallpaperkit_apply_all_spaces(
     also_idle: c_int,
 ) -> c_int {
     if path.is_null() {
-        set_err("null path");
+        set_err_code(ERROR_INVALID_ARGUMENT, "null path");
         return 1;
     }
     let path = unsafe { CStr::from_ptr(path) }
@@ -312,7 +341,7 @@ pub extern "C" fn wallpaperkit_apply_all_spaces(
     match wallpaper::apply_all_spaces(Path::new(&path), &scale, also_idle != 0) {
         Ok(()) => ok(),
         Err(e) => {
-            set_err(e);
+            set_backend_err(e);
             1
         }
     }
@@ -337,8 +366,24 @@ mod tests {
     }
 
     #[test]
+    fn last_error_code_v1_is_typed_and_clears_on_success() {
+        assert_eq!(ss2_last_error_code_v1(), ERROR_NONE);
+        set_err_code(ERROR_INVALID_ARGUMENT, "mock invalid argument");
+        assert_eq!(ss2_last_error_code_v1(), ERROR_INVALID_ARGUMENT);
+        set_backend_err(crate::Error::Unsupported("mock feature"));
+        assert_eq!(ss2_last_error_code_v1(), ERROR_UNSUPPORTED);
+        set_err_code(ERROR_READ_ONLY, "mock read-only field");
+        assert_eq!(ss2_last_error_code_v1(), ERROR_READ_ONLY);
+        set_err_code(ERROR_BUFFER_TOO_SMALL, "mock small buffer");
+        assert_eq!(ss2_last_error_code_v1(), ERROR_BUFFER_TOO_SMALL);
+        ok();
+        assert_eq!(ss2_last_error_code_v1(), ERROR_NONE);
+    }
+
+    #[test]
     fn last_error_copy_v1_reports_size_and_copies_without_partial_output() {
         set_err("mock failure");
+        assert_eq!(ss2_last_error_code_v1(), ERROR_OPERATION_FAILED);
         let mut required = 0;
         assert_eq!(ss2_last_error_copy_v1(ptr::null_mut(), 0, &mut required), 1);
         assert_eq!(required, "mock failure".len() + 1);
@@ -372,8 +417,14 @@ mod tests {
                 let barrier = Arc::clone(&barrier);
                 std::thread::spawn(move || {
                     let message = format!("mock error {index}");
-                    set_err(&message);
+                    let code = if index % 2 == 0 {
+                        ERROR_INVALID_ARGUMENT
+                    } else {
+                        ERROR_UNSUPPORTED
+                    };
+                    set_err_code(code, &message);
                     barrier.wait();
+                    assert_eq!(ss2_last_error_code_v1(), code);
                     let mut buffer = [0 as c_char; 64];
                     let mut required = 0;
                     assert_eq!(

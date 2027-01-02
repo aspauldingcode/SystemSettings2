@@ -28,6 +28,15 @@ class CAbiContractTests(unittest.TestCase):
         self.assertIn("return 2;", SOURCE)
         self.assertIn("thread_local!", SOURCE)
 
+    def test_versioned_error_category_contract(self):
+        self.assertRegex(HEADER, r"uint32_t\s+ss2_last_error_code_v1\(void\);")
+        self.assertIn("SS2_ERROR_INVALID_ARGUMENT", HEADER)
+        self.assertIn("SS2_ERROR_UNSUPPORTED", HEADER)
+        self.assertIn("SS2_ERROR_READ_ONLY", HEADER)
+        self.assertIn("SS2_ERROR_BUFFER_TOO_SMALL", HEADER)
+        self.assertIn("pub extern \"C\" fn ss2_last_error_code_v1()", SOURCE)
+        self.assertIn("LAST_ERROR_CODE", SOURCE)
+
     def test_typed_catalog_enumerator_is_versioned_and_uses_public_registry(self):
         self.assertIn("typedef struct ss2_catalog_descriptor_v1", HEADER)
         self.assertIn("uint32_t access", HEADER)

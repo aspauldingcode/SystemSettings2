@@ -215,6 +215,48 @@ README.md                      d0f0117e327e3766c4df85cf93fdbd719089f9a486c5a194e
 docs/AGENT-PROGRESS.md         18814432a3669889c5e00e28ce64be3bbb2d56b8ff2be4f4f623769e7f635007
 ```
 
+## Typed C error category — 2027-01-02
+
+Starting from clean revision `14d0a6b91f78c6f0daf38b2701d165c88c58c046` on
+macOS 27.2.1 build 26B131, the C ABI exposed only return status plus an error
+string. Added `ss2_last_error_code_v1()` with stable coarse categories
+(`none`, `invalid argument`, `unsupported`, `read-only`, `operation failed`,
+`buffer too small`), preserving the existing error string and symbols. Backend
+errors map to `unsupported` only for the core's `Error::Unsupported`; other
+backend errors remain `operation failed` with their string detail available.
+
+- Hypothesis: callers can branch on a versioned stable category while retaining
+  the existing detailed error text and ABI.
+- Gates: header and Rust declaration agree; Rust mock covers category
+  transitions and successful clear; linked C consumer observes unsupported,
+  read-only and short-buffer categories; prior string receipt and catalog/read
+  parity remain green; no setting is changed.
+- Results: focused Rust error-category test passed (1/1); C ABI contract checks
+  passed (5/5); focused Rust copy/error and concurrent-caller tests passed
+  (1/1 each). The linked C client passed and still matched all 525 descriptors,
+  General model, Appearance theme, and masked serial against the CLI; it
+  observed unsupported, read-only, buffer-too-small and cleared-success codes.
+  Treemap checks passed (8/8); generated data check passed. An initial C
+  harness run failed because its read-only check replaced the prior error
+  before receipt comparison; moving that assertion after the receipt check
+  fixed the fixture. A generated-data check also caught a stale payload after
+  updating the feature note; regeneration and the final check passed. All C
+  operations were rejects or reads; no host setting was written.
+
+SHA-256:
+
+```text
+crates/system-settings-core/src/cabi.rs  fbdbf5145e787e7040a1b9b8b3aa38bc00f819c78f01231061104820cf4daec9
+include/ss2.h                            507de42bd371b903438389544b57f3660929cba52430be07abaf2ab1d3e12dec
+tests/cabi_error_client.c                ea7ac5ce2c67df72cba4ddff01a1708d2c45568682cead13e068b07b53f29673
+scripts/test_cabi_contract.py            3b091768c3590c26684616b790e89d323c9f00cc4f01c1e61fc1ba89171d953d
+docs/ARCHITECTURE.md                     209d365ab19e89b57fe1faae5c7b78ca13095e3ff6f3b7686d1ddbe92a7e2839
+README.md                                8513dcc63f93851697a2aa5e81c9724e7e00afbdeb9be394938c3ea5ecbf5c9a
+docs/AGENT-PROGRESS.md                   b8abac74960156e24f702a2d35fda4f989f8b908e757b540260af2094405f4d0
+docs/re/foundation.features.json         8916fd3b5ab6737290a16d816bb881c68fe90c885538de401d8f4c7a7433830b
+docs/progress.json                       4cfd2fbb01edb38f2ff443fe22e6c1f7875151ef8737d794a45937e97f70c2f6
+```
+
 ## Golden Gate source build — 2027-01-01
 
 Source revision `d48a557ae61cbd0822d0c70d3e6158258cd46117` was checked on macOS

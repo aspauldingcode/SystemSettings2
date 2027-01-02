@@ -18,6 +18,15 @@ const char *wallpaperkit_last_error(void);
    query), and 2 for invalid arguments. A short buffer is not modified. */
 int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
 
+/* Coarse stable category stored with the calling thread's last error state. */
+#define SS2_ERROR_NONE 0u
+#define SS2_ERROR_INVALID_ARGUMENT 1u
+#define SS2_ERROR_UNSUPPORTED 2u
+#define SS2_ERROR_READ_ONLY 3u
+#define SS2_ERROR_OPERATION_FAILED 4u
+#define SS2_ERROR_BUFFER_TOO_SMALL 5u
+uint32_t ss2_last_error_code_v1(void);
+
 /* Typed metadata from the same stable registry used by `ss2 catalog`. Index
    order matches the CLI; persist section/subsection/key, not a numeric index.
    access: GET=0 / SET=1. flags bit 0 means sensitive. String required sizes

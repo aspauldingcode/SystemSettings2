@@ -90,7 +90,9 @@ int main(int argc, char **argv) {
     if (ss2_apply("ss2-test-unknown-pane", "unknown", "on") != 1) {
         return 1;
     }
-
+    if (ss2_last_error_code_v1() != SS2_ERROR_UNSUPPORTED) {
+        return 19;
+    }
     size_t required = 0;
     if (ss2_last_error_copy_v1(NULL, 0, &required) != 1 || required == 0) {
         return 2;
@@ -110,10 +112,22 @@ int main(int argc, char **argv) {
         return 4;
     }
 
+    if (ss2_apply("general", "model", "untouched") != 1 ||
+        ss2_last_error_code_v1() != SS2_ERROR_READ_ONLY) {
+        return 21;
+    }
+
     char model[512];
     if (ss2_get("general", "model", model, sizeof(model)) != 0 ||
-        strncmp(model, "model=", 6) != 0) {
+        strncmp(model, "model=", 6) != 0 ||
+        ss2_last_error_code_v1() != SS2_ERROR_NONE) {
         return 5;
+    }
+
+    char short_buffer[2];
+    if (ss2_get("general", "model", short_buffer, sizeof(short_buffer)) == 0 ||
+        ss2_last_error_code_v1() != SS2_ERROR_BUFFER_TOO_SMALL) {
+        return 20;
     }
 
     char serial[128];
