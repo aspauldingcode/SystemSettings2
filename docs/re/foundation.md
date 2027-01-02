@@ -215,6 +215,46 @@ README.md                      d0f0117e327e3766c4df85cf93fdbd719089f9a486c5a194e
 docs/AGENT-PROGRESS.md         18814432a3669889c5e00e28ce64be3bbb2d56b8ff2be4f4f623769e7f635007
 ```
 
+## Typed Appearance theme C read — 2027-01-02
+
+Starting from clean `a1173b2c396d82e5a8ba59fedeed62362c96780e` on macOS 27.2.1
+build 26B131, added `ss2_appearance_get_theme_v1(uint32_t *out_theme)` over the
+existing Rust `appearance::get()` result. The versioned enum is Light=0,
+Dark=1, Auto=2; the C consumer maps it back to the existing public token and
+compares it with `ss2 get appearance theme`. A null output pointer returns an
+error and sets `SS2_ERROR_INVALID_ARGUMENT`. This is a read-only, single-field
+typed API example. It does not add value/default/bounds descriptors for the
+remaining registry.
+
+- Hypothesis: a typed versioned C read can consume the existing Rust enum and
+  produce the same public token as the CLI without a duplicated preference
+  implementation.
+- Gates: pure Rust enum mapping test covers all three values; linked C client
+  output matches the CLI exactly; null pointer rejection carries the typed
+  invalid-argument code; existing 525-row catalog, General and Appearance
+  string-read parity, and error receipt stay green; no settings writes.
+- Results: `cargo check --locked --workspace` passed; focused enum mapping test
+  passed (1/1); linked C client passed with 525 catalog rows, General model,
+  string and typed Appearance theme reads, masked serial and error checks;
+  C ABI contract tests passed (6/6); treemap checks passed (8/8); generated
+  data check passed. The live value was only read, not changed. This is not
+  two-way Settings or runtime Slint acceptance.
+
+SHA-256:
+
+```text
+crates/system-settings-core/src/cabi.rs  2ed5d1f2fad88da11aadf1fc8bc877ed710518e9b8cfa5478219e8e790124e1f
+include/ss2.h                            c20861c9f1f25e1078840e55f497ca0783d7ae45437603b26a96e93e478d00aa
+tests/cabi_error_client.c                e7af3b410c073ff0ac2fccc5bce82564d604cd0c2f0b4ab9281f05dbc2def49b
+scripts/test_cabi_client.py              725f454d3f047cf23351a2c0344922bca73b6b55938a834743718da99096aa34
+scripts/test_cabi_contract.py            9d0a6c1760c3717b4b5b791339c5fbb592aad0459eab7c706a77b41d8d894675
+docs/ARCHITECTURE.md                     353fdc99525b4ea504b2bcfd7fe8e47b82e4facdf20cc6bbda57efce1a1ede03
+README.md                                ec9cbd7628a7aa7d0494b43241ee42e909f683b8952de6f5110a69f25ca0c31c
+docs/AGENT-PROGRESS.md                   4cb67e82a7c7591c9b8e8e96e46d998c4893473751be93cec6c465a27d54e07e
+docs/re/foundation.features.json         a72e2916da6dbd7f7e32b60d448aba9f8e5f729a53c5979b120c06e6eee78a89
+docs/progress.json                       692f907883b5438928daf5fc5101f0b5fd3d253176669d0596dd43d08850e810
+```
+
 ## Typed C error category — 2027-01-02
 
 Starting from clean revision `14d0a6b91f78c6f0daf38b2701d165c88c58c046` on

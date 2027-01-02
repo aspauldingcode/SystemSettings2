@@ -145,6 +145,35 @@ pub extern "C" fn ss2_last_error_code_v1() -> u32 {
     LAST_ERROR_CODE.with(Cell::get)
 }
 
+fn theme_wire_value(theme: Theme) -> u32 {
+    match theme {
+        Theme::Light => 0,
+        Theme::Dark => 1,
+        Theme::Auto => 2,
+    }
+}
+
+/// Reads the typed Appearance theme token. Output values are Light=0, Dark=1,
+/// Auto=2. Returns 0 on success and 1 on error; inspect the versioned error
+/// category and legacy detail string after a failure.
+#[no_mangle]
+pub extern "C" fn ss2_appearance_get_theme_v1(out_theme: *mut u32) -> c_int {
+    if out_theme.is_null() {
+        set_err_code(ERROR_INVALID_ARGUMENT, "null theme output");
+        return 1;
+    }
+    match appearance::get() {
+        Ok(value) => {
+            unsafe { *out_theme = theme_wire_value(value.theme) };
+            ok()
+        }
+        Err(error) => {
+            set_backend_err(error);
+            1
+        }
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn ss2_last_error() -> *const c_char {
     LAST_ERROR.with(|slot| {
@@ -378,6 +407,13 @@ mod tests {
         assert_eq!(ss2_last_error_code_v1(), ERROR_BUFFER_TOO_SMALL);
         ok();
         assert_eq!(ss2_last_error_code_v1(), ERROR_NONE);
+    }
+
+    #[test]
+    fn appearance_theme_v1_uses_stable_enum_values() {
+        assert_eq!(theme_wire_value(Theme::Light), 0);
+        assert_eq!(theme_wire_value(Theme::Dark), 1);
+        assert_eq!(theme_wire_value(Theme::Auto), 2);
     }
 
     #[test]

@@ -84,6 +84,20 @@ int main(int argc, char **argv) {
         puts(theme);
         return 0;
     }
+    if (argc == 2 && strcmp(argv[1], "--appearance-theme-v1") == 0) {
+        uint32_t theme = UINT32_MAX;
+        if (ss2_appearance_get_theme_v1(&theme) != 0) {
+            return 22;
+        }
+        const char *token = theme == SS2_THEME_LIGHT ? "light" :
+            theme == SS2_THEME_DARK ? "dark" :
+            theme == SS2_THEME_AUTO ? "auto" : NULL;
+        if (token == NULL) {
+            return 23;
+        }
+        printf("theme=%s\n", token);
+        return 0;
+    }
     if (argc != 1) {
         return 17;
     }
@@ -110,6 +124,11 @@ int main(int argc, char **argv) {
     free(message);
     if (!matches) {
         return 4;
+    }
+
+    if (ss2_appearance_get_theme_v1(NULL) != 1 ||
+        ss2_last_error_code_v1() != SS2_ERROR_INVALID_ARGUMENT) {
+        return 24;
     }
 
     if (ss2_apply("general", "model", "untouched") != 1 ||

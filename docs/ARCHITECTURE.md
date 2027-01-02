@@ -39,6 +39,7 @@ int ss2_wallpaper_apply_all_spaces(const char *path, const char *scale, int also
 const char *ss2_last_error(void);
 int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
 uint32_t ss2_last_error_code_v1(void);
+int ss2_appearance_get_theme_v1(uint32_t *out_theme);
 size_t ss2_catalog_count_v1(void);
 int ss2_catalog_item_v1(size_t index, ss2_catalog_descriptor_v1 *out);
 ```
@@ -55,6 +56,11 @@ calling thread's last error state: none, invalid argument, unsupported,
 read-only, operation failed, or buffer too small. The string remains available
 for detail; backend-specific failures are grouped under operation failed
 unless the core reports `Unsupported`.
+
+`ss2_appearance_get_theme_v1` is the first typed setting read in the C
+contract. It returns `SS2_THEME_LIGHT`, `SS2_THEME_DARK`, or `SS2_THEME_AUTO`
+from the existing Rust Appearance getter. The full registry still exposes
+metadata rather than a typed value/default/bounds contract for every key.
 
 The catalog enumerator returns typed access/sensitive flags with caller-owned
 strings, from the same ordered catalog consumed by `ss2 catalog`. Numeric

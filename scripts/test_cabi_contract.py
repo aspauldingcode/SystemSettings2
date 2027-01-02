@@ -37,6 +37,13 @@ class CAbiContractTests(unittest.TestCase):
         self.assertIn("pub extern \"C\" fn ss2_last_error_code_v1()", SOURCE)
         self.assertIn("LAST_ERROR_CODE", SOURCE)
 
+    def test_typed_appearance_theme_read_contract(self):
+        self.assertRegex(HEADER, r"int\s+ss2_appearance_get_theme_v1\(uint32_t\s*\*out_theme\);")
+        self.assertIn("SS2_THEME_LIGHT 0u", HEADER)
+        self.assertIn("SS2_THEME_DARK 1u", HEADER)
+        self.assertIn("SS2_THEME_AUTO 2u", HEADER)
+        self.assertIn("pub extern \"C\" fn ss2_appearance_get_theme_v1", SOURCE)
+
     def test_typed_catalog_enumerator_is_versioned_and_uses_public_registry(self):
         self.assertIn("typedef struct ss2_catalog_descriptor_v1", HEADER)
         self.assertIn("uint32_t access", HEADER)

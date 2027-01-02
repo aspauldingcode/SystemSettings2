@@ -6,6 +6,18 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: typed Appearance theme read
+
+From clean `a1173b2c396d82e5a8ba59fedeed62362c96780e`, added a versioned
+read-only C getter mapping the existing Rust `Theme` enum to Light=0, Dark=1,
+Auto=2. The independent C fixture maps that value back to the public token and
+matches `ss2 get appearance theme`; a null output pointer is rejected with the
+typed invalid-argument category. Workspace check, focused mapping test, linked
+C client, 6/6 ABI contract checks, 8/8 treemap checks and generated-data check
+passed. No preference was written. This proves one typed setting read on this
+build, not whole Appearance acceptance or runtime Slint parity. See
+[Foundation evidence](re/foundation.md#typed-appearance-theme-c-read--2027-01-02).
+
 ## Session 2027-01-02: typed C error categories
 
 Starting from clean `14d0a6b91f78c6f0daf38b2701d165c88c58c046`, added a

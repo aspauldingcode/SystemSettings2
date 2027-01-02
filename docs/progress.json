@@ -176,7 +176,7 @@
           "label": "C ABI dlopen",
           "kind": "engine",
           "state": "verified",
-          "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases. 2027-01-01: caller-owned ss2_last_error_copy_v1 and per-thread storage with mock concurrency proof. 2027-01-02: independent C client matches CLI General model and Appearance theme reads, confirms serial masking, enumerates all 525 catalog descriptors byte-for-byte, and checks versioned error categories. Details: docs/re/foundation.md.",
+          "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases. 2027-01-01: caller-owned ss2_last_error_copy_v1 and per-thread storage with mock concurrency proof. 2027-01-02: independent C client matches CLI General model and Appearance theme reads, confirms serial masking, enumerates all 525 catalog descriptors byte-for-byte, checks versioned error categories, and maps typed Appearance theme values to the CLI token. Details: docs/re/foundation.md.",
           "store": "ss2_* + wallpaperkit_apply_all_spaces / wallpaperkit_last_error",
           "sources": [
             "cabi.rs",
