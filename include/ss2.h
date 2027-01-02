@@ -33,6 +33,18 @@ uint32_t ss2_last_error_code_v1(void);
 #define SS2_THEME_AUTO 2u
 int ss2_appearance_get_theme_v1(uint32_t *out_theme);
 
+/* Typed read-only Appearance accent; see constants for stable values. */
+#define SS2_ACCENT_MULTICOLOR 0u
+#define SS2_ACCENT_BLUE 1u
+#define SS2_ACCENT_PURPLE 2u
+#define SS2_ACCENT_PINK 3u
+#define SS2_ACCENT_RED 4u
+#define SS2_ACCENT_ORANGE 5u
+#define SS2_ACCENT_YELLOW 6u
+#define SS2_ACCENT_GREEN 7u
+#define SS2_ACCENT_GRAPHITE 8u
+int ss2_appearance_get_accent_v1(uint32_t *out_accent);
+
 /* Typed metadata from the same stable registry used by `ss2 catalog`. Index
    order matches the CLI; persist section/subsection/key, not a numeric index.
    access: GET=0 / SET=1. flags bit 0 means sensitive. String required sizes

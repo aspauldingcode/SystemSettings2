@@ -215,6 +215,44 @@ README.md                      d0f0117e327e3766c4df85cf93fdbd719089f9a486c5a194e
 docs/AGENT-PROGRESS.md         18814432a3669889c5e00e28ce64be3bbb2d56b8ff2be4f4f623769e7f635007
 ```
 
+## Typed Appearance accent C read — 2027-01-02
+
+Starting from clean `15fb18e667ab018d4b1e32c60b86fe45af991f74` on macOS 27.2.1
+build 26B131, added `ss2_appearance_get_accent_v1(uint32_t *out_accent)` over
+the existing Rust `appearance::get().accent` enum. The stable v1 wire values
+are Multicolor=0, Blue=1, Purple=2, Pink=3, Red=4, Orange=5, Yellow=6,
+Green=7, Graphite=8. The independent C consumer maps the value to the existing
+public token and matches `ss2 get appearance accent`. Null output is rejected
+and reports the typed invalid-argument category.
+
+- Hypothesis: the non-Slint client can read a nine-option Rust enum through a
+  stable typed C contract and preserve the same public token as the CLI.
+- Gates: Rust mapping test covers every enum variant; C token mapping equals
+  the CLI; null output is rejected with invalid-argument; prior typed theme,
+  General read, error receipt, sensitive masking and all 525 catalog rows stay
+  green; no preference writes.
+- Results: `cargo check --locked --workspace` passed; all nine accent mappings
+  passed (1/1 focused Rust test); linked C client passed and matched accent
+  and theme tokens, General model, masked serial, error receipts and the full
+  525-entry catalog; C ABI contract tests passed (7/7). The tested accent was
+  only read. This is one more typed read contract, not full Appearance or
+  runtime Slint acceptance.
+
+SHA-256:
+
+```text
+crates/system-settings-core/src/cabi.rs  abc0198ff2b5f9ed527653c09542ac07211db351a1866d9ac980fbb4f8ebe6ae
+include/ss2.h                            f8ecf5c4e718f0f47d04df1b5488866290b00fe579b3f327c41b3981e91a6b46
+tests/cabi_error_client.c                39f5caa7f3fd105914af177d029af1c57c39f57271844c4fc1a18c17f49eb857
+scripts/test_cabi_client.py              d73ea698a9e1ae8fc209102bbe855b4d0dda577cb7c603bf3df61adb7638ff54
+scripts/test_cabi_contract.py            08b8e4fd2679efe9641f10bee9eefad6e829e7568a0a010c2ed64c6eced87fc0
+docs/ARCHITECTURE.md                     29682b00e2c2f17647618ef5a7e4b8a0dbf2b0a2a839dcca5e3353b4be9baf4f
+README.md                                b2ab29765cfc74741e561e939476d8b8d374b6549f6eddb89cf0243b8ecbd71f
+docs/AGENT-PROGRESS.md                   258a367cd50ad5cb067ec91463184326883d6c41a06513a6efbce5ceb797342d
+docs/re/foundation.features.json         a254a5f6a0ce8ef120fe58be068905c64a92c22ae4b8a96b7e5cb515927134ba
+docs/progress.json                       59ff47d790304925cf808f0f14e70cd08fd51787677b773307f22bd4f0f8e24e
+```
+
 ## Typed Appearance theme C read — 2027-01-02
 
 Starting from clean `a1173b2c396d82e5a8ba59fedeed62362c96780e` on macOS 27.2.1
@@ -238,7 +276,8 @@ remaining registry.
   string and typed Appearance theme reads, masked serial and error checks;
   C ABI contract tests passed (6/6); treemap checks passed (8/8); generated
   data check passed. The live value was only read, not changed. This is not
-  two-way Settings or runtime Slint acceptance.
+  two-way Settings or runtime Slint acceptance. Its GitHub workflow was queued
+  at the prior checkpoint and later completed successfully before this pass.
 
 SHA-256:
 

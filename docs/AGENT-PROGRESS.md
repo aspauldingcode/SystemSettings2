@@ -6,6 +6,17 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: typed Appearance accent read
+
+Starting at clean `15fb18e667ab018d4b1e32c60b86fe45af991f74`, added a
+versioned C getter for the existing Rust `AccentColor` enum with explicit
+stable values for all nine options. The independent C client maps the value to
+the public token and matches `ss2 get appearance accent`; its null-output path
+reports invalid argument. Workspace check, all nine mapping assertions, linked
+C/CLI harness (525 catalog entries plus General/theme/accent/error/masking),
+7/7 C contract tests, and 8/8 treemap checks passed. No preference was written.
+See [Foundation evidence](re/foundation.md#typed-appearance-accent-c-read--2027-01-02).
+
 ## Session 2027-01-02: typed Appearance theme read
 
 From clean `a1173b2c396d82e5a8ba59fedeed62362c96780e`, added a versioned

@@ -153,6 +153,20 @@ fn theme_wire_value(theme: Theme) -> u32 {
     }
 }
 
+fn accent_wire_value(accent: appearance::AccentColor) -> u32 {
+    match accent {
+        appearance::AccentColor::Multicolor => 0,
+        appearance::AccentColor::Blue => 1,
+        appearance::AccentColor::Purple => 2,
+        appearance::AccentColor::Pink => 3,
+        appearance::AccentColor::Red => 4,
+        appearance::AccentColor::Orange => 5,
+        appearance::AccentColor::Yellow => 6,
+        appearance::AccentColor::Green => 7,
+        appearance::AccentColor::Graphite => 8,
+    }
+}
+
 /// Reads the typed Appearance theme token. Output values are Light=0, Dark=1,
 /// Auto=2. Returns 0 on success and 1 on error; inspect the versioned error
 /// category and legacy detail string after a failure.
@@ -165,6 +179,26 @@ pub extern "C" fn ss2_appearance_get_theme_v1(out_theme: *mut u32) -> c_int {
     match appearance::get() {
         Ok(value) => {
             unsafe { *out_theme = theme_wire_value(value.theme) };
+            ok()
+        }
+        Err(error) => {
+            set_backend_err(error);
+            1
+        }
+    }
+}
+
+/// Reads the typed Appearance accent token. Values are Multicolor=0, Blue=1,
+/// Purple=2, Pink=3, Red=4, Orange=5, Yellow=6, Green=7, Graphite=8.
+#[no_mangle]
+pub extern "C" fn ss2_appearance_get_accent_v1(out_accent: *mut u32) -> c_int {
+    if out_accent.is_null() {
+        set_err_code(ERROR_INVALID_ARGUMENT, "null accent output");
+        return 1;
+    }
+    match appearance::get() {
+        Ok(value) => {
+            unsafe { *out_accent = accent_wire_value(value.accent) };
             ok()
         }
         Err(error) => {
@@ -414,6 +448,25 @@ mod tests {
         assert_eq!(theme_wire_value(Theme::Light), 0);
         assert_eq!(theme_wire_value(Theme::Dark), 1);
         assert_eq!(theme_wire_value(Theme::Auto), 2);
+    }
+
+    #[test]
+    fn appearance_accent_v1_uses_stable_enum_values() {
+        use appearance::AccentColor::*;
+        let values = [
+            (Multicolor, 0),
+            (Blue, 1),
+            (Purple, 2),
+            (Pink, 3),
+            (Red, 4),
+            (Orange, 5),
+            (Yellow, 6),
+            (Green, 7),
+            (Graphite, 8),
+        ];
+        for (accent, expected) in values {
+            assert_eq!(accent_wire_value(accent), expected);
+        }
     }
 
     #[test]

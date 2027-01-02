@@ -98,6 +98,26 @@ int main(int argc, char **argv) {
         printf("theme=%s\n", token);
         return 0;
     }
+    if (argc == 2 && strcmp(argv[1], "--appearance-accent-v1") == 0) {
+        uint32_t accent = UINT32_MAX;
+        if (ss2_appearance_get_accent_v1(&accent) != 0) {
+            return 25;
+        }
+        const char *token = accent == SS2_ACCENT_MULTICOLOR ? "multicolor" :
+            accent == SS2_ACCENT_BLUE ? "blue" :
+            accent == SS2_ACCENT_PURPLE ? "purple" :
+            accent == SS2_ACCENT_PINK ? "pink" :
+            accent == SS2_ACCENT_RED ? "red" :
+            accent == SS2_ACCENT_ORANGE ? "orange" :
+            accent == SS2_ACCENT_YELLOW ? "yellow" :
+            accent == SS2_ACCENT_GREEN ? "green" :
+            accent == SS2_ACCENT_GRAPHITE ? "graphite" : NULL;
+        if (token == NULL) {
+            return 26;
+        }
+        printf("accent=%s\n", token);
+        return 0;
+    }
     if (argc != 1) {
         return 17;
     }
@@ -129,6 +149,10 @@ int main(int argc, char **argv) {
     if (ss2_appearance_get_theme_v1(NULL) != 1 ||
         ss2_last_error_code_v1() != SS2_ERROR_INVALID_ARGUMENT) {
         return 24;
+    }
+    if (ss2_appearance_get_accent_v1(NULL) != 1 ||
+        ss2_last_error_code_v1() != SS2_ERROR_INVALID_ARGUMENT) {
+        return 27;
     }
 
     if (ss2_apply("general", "model", "untouched") != 1 ||

@@ -40,6 +40,7 @@ const char *ss2_last_error(void);
 int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
 uint32_t ss2_last_error_code_v1(void);
 int ss2_appearance_get_theme_v1(uint32_t *out_theme);
+int ss2_appearance_get_accent_v1(uint32_t *out_accent);
 size_t ss2_catalog_count_v1(void);
 int ss2_catalog_item_v1(size_t index, ss2_catalog_descriptor_v1 *out);
 ```
@@ -61,6 +62,8 @@ unless the core reports `Unsupported`.
 contract. It returns `SS2_THEME_LIGHT`, `SS2_THEME_DARK`, or `SS2_THEME_AUTO`
 from the existing Rust Appearance getter. The full registry still exposes
 metadata rather than a typed value/default/bounds contract for every key.
+`ss2_appearance_get_accent_v1` follows the same contract with explicit stable
+codes for all nine existing `AccentColor` variants.
 
 The catalog enumerator returns typed access/sensitive flags with caller-owned
 strings, from the same ordered catalog consumed by `ss2 catalog`. Numeric

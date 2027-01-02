@@ -44,6 +44,12 @@ class CAbiContractTests(unittest.TestCase):
         self.assertIn("SS2_THEME_AUTO 2u", HEADER)
         self.assertIn("pub extern \"C\" fn ss2_appearance_get_theme_v1", SOURCE)
 
+    def test_typed_appearance_accent_read_contract(self):
+        self.assertRegex(HEADER, r"int\s+ss2_appearance_get_accent_v1\(uint32_t\s*\*out_accent\);")
+        for token in ("MULTICOLOR", "BLUE", "PURPLE", "PINK", "RED", "ORANGE", "YELLOW", "GREEN", "GRAPHITE"):
+            self.assertIn(f"SS2_ACCENT_{token}", HEADER)
+        self.assertIn("pub extern \"C\" fn ss2_appearance_get_accent_v1", SOURCE)
+
     def test_typed_catalog_enumerator_is_versioned_and_uses_public_registry(self):
         self.assertIn("typedef struct ss2_catalog_descriptor_v1", HEADER)
         self.assertIn("uint32_t access", HEADER)

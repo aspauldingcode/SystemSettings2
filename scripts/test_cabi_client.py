@@ -47,7 +47,9 @@ def main() -> int:
     cli_serial = run([str(TARGET / "debug/ss2"), "get", "general", "serial"]).stdout
     client_theme = run([str(CLIENT), "--appearance-theme"]).stdout
     client_theme_v1 = run([str(CLIENT), "--appearance-theme-v1"]).stdout
+    client_accent_v1 = run([str(CLIENT), "--appearance-accent-v1"]).stdout
     cli_theme = run([str(TARGET / "debug/ss2"), "get", "appearance", "theme"]).stdout
+    cli_accent = run([str(TARGET / "debug/ss2"), "get", "appearance", "accent"]).stdout
     if client_catalog != cli_catalog:
         raise SystemExit("C General descriptors differ from `ss2 catalog general`")
     if client_full_catalog != cli_full_catalog:
@@ -65,9 +67,13 @@ def main() -> int:
         raise SystemExit(
             f"typed C Appearance theme differs from ss2: {client_theme_v1!r} != {cli_theme!r}"
         )
+    if client_accent_v1 != cli_accent:
+        raise SystemExit(
+            f"typed C Appearance accent differs from ss2: {client_accent_v1!r} != {cli_accent!r}"
+        )
     print(
         f"C/ss2 full catalog matches ({descriptor_count} descriptors); "
-        "General model and string/typed Appearance theme match; serial masked; error receipt passes"
+        "General model and typed Appearance theme/accent match; serial masked; error receipt passes"
     )
     return 0
 
