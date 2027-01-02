@@ -50,6 +50,14 @@ class CAbiContractTests(unittest.TestCase):
             self.assertIn(f"SS2_ACCENT_{token}", HEADER)
         self.assertIn("pub extern \"C\" fn ss2_appearance_get_accent_v1", SOURCE)
 
+    def test_generic_appearance_enum_dispatch_is_versioned(self):
+        self.assertRegex(HEADER, r"int\s+ss2_appearance_get_enum_v1\(uint32_t\s+field,\s*uint32_t\s*\*out_value\);")
+        self.assertIn("SS2_APPEARANCE_ENUM_THEME 0u", HEADER)
+        self.assertIn("SS2_APPEARANCE_ENUM_ACCENT 1u", HEADER)
+        self.assertIn("pub extern \"C\" fn ss2_appearance_get_enum_v1(", SOURCE)
+        self.assertIn("ss2_appearance_get_enum_v1(APPEARANCE_ENUM_THEME, out_theme)", SOURCE)
+        self.assertIn("ss2_appearance_get_enum_v1(APPEARANCE_ENUM_ACCENT, out_accent)", SOURCE)
+
     def test_typed_catalog_enumerator_is_versioned_and_uses_public_registry(self):
         self.assertIn("typedef struct ss2_catalog_descriptor_v1", HEADER)
         self.assertIn("uint32_t access", HEADER)

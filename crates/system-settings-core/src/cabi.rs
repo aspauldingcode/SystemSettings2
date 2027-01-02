@@ -23,6 +23,8 @@ const ERROR_UNSUPPORTED: u32 = 2;
 const ERROR_READ_ONLY: u32 = 3;
 const ERROR_OPERATION_FAILED: u32 = 4;
 const ERROR_BUFFER_TOO_SMALL: u32 = 5;
+const APPEARANCE_ENUM_THEME: u32 = 0;
+const APPEARANCE_ENUM_ACCENT: u32 = 1;
 
 /// Caller-buffer layout for the stable v1 catalog enumerator.
 #[repr(C)]
@@ -167,18 +169,25 @@ fn accent_wire_value(accent: appearance::AccentColor) -> u32 {
     }
 }
 
-/// Reads the typed Appearance theme token. Output values are Light=0, Dark=1,
-/// Auto=2. Returns 0 on success and 1 on error; inspect the versioned error
-/// category and legacy detail string after a failure.
+/// Reads one typed Appearance enum from the shared Rust Appearance snapshot.
 #[no_mangle]
-pub extern "C" fn ss2_appearance_get_theme_v1(out_theme: *mut u32) -> c_int {
-    if out_theme.is_null() {
-        set_err_code(ERROR_INVALID_ARGUMENT, "null theme output");
+pub extern "C" fn ss2_appearance_get_enum_v1(field: u32, out_value: *mut u32) -> c_int {
+    if out_value.is_null() {
+        set_err_code(ERROR_INVALID_ARGUMENT, "null appearance enum output");
+        return 1;
+    }
+    if field != APPEARANCE_ENUM_THEME && field != APPEARANCE_ENUM_ACCENT {
+        set_err_code(ERROR_UNSUPPORTED, "unsupported Appearance enum field");
         return 1;
     }
     match appearance::get() {
         Ok(value) => {
-            unsafe { *out_theme = theme_wire_value(value.theme) };
+            let encoded = if field == APPEARANCE_ENUM_THEME {
+                theme_wire_value(value.theme)
+            } else {
+                accent_wire_value(value.accent)
+            };
+            unsafe { *out_value = encoded };
             ok()
         }
         Err(error) => {
@@ -188,24 +197,16 @@ pub extern "C" fn ss2_appearance_get_theme_v1(out_theme: *mut u32) -> c_int {
     }
 }
 
-/// Reads the typed Appearance accent token. Values are Multicolor=0, Blue=1,
-/// Purple=2, Pink=3, Red=4, Orange=5, Yellow=6, Green=7, Graphite=8.
+/// Compatibility wrapper for the typed theme field in `ss2_appearance_get_enum_v1`.
+#[no_mangle]
+pub extern "C" fn ss2_appearance_get_theme_v1(out_theme: *mut u32) -> c_int {
+    ss2_appearance_get_enum_v1(APPEARANCE_ENUM_THEME, out_theme)
+}
+
+/// Compatibility wrapper for the typed accent field in `ss2_appearance_get_enum_v1`.
 #[no_mangle]
 pub extern "C" fn ss2_appearance_get_accent_v1(out_accent: *mut u32) -> c_int {
-    if out_accent.is_null() {
-        set_err_code(ERROR_INVALID_ARGUMENT, "null accent output");
-        return 1;
-    }
-    match appearance::get() {
-        Ok(value) => {
-            unsafe { *out_accent = accent_wire_value(value.accent) };
-            ok()
-        }
-        Err(error) => {
-            set_backend_err(error);
-            1
-        }
-    }
+    ss2_appearance_get_enum_v1(APPEARANCE_ENUM_ACCENT, out_accent)
 }
 
 #[no_mangle]
@@ -467,6 +468,16 @@ mod tests {
         for (accent, expected) in values {
             assert_eq!(accent_wire_value(accent), expected);
         }
+    }
+
+    #[test]
+    fn appearance_enum_v1_field_ids_are_stable_and_reject_unknown_fields() {
+        assert_eq!(APPEARANCE_ENUM_THEME, 0);
+        assert_eq!(APPEARANCE_ENUM_ACCENT, 1);
+        let mut value = 42;
+        assert_eq!(ss2_appearance_get_enum_v1(99, &mut value), 1);
+        assert_eq!(ss2_last_error_code_v1(), ERROR_UNSUPPORTED);
+        assert_eq!(value, 42);
     }
 
     #[test]

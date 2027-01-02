@@ -58,12 +58,12 @@ read-only, operation failed, or buffer too small. The string remains available
 for detail; backend-specific failures are grouped under operation failed
 unless the core reports `Unsupported`.
 
-`ss2_appearance_get_theme_v1` is the first typed setting read in the C
-contract. It returns `SS2_THEME_LIGHT`, `SS2_THEME_DARK`, or `SS2_THEME_AUTO`
-from the existing Rust Appearance getter. The full registry still exposes
-metadata rather than a typed value/default/bounds contract for every key.
-`ss2_appearance_get_accent_v1` follows the same contract with explicit stable
-codes for all nine existing `AccentColor` variants.
+`ss2_appearance_get_enum_v1` reads theme (`SS2_APPEARANCE_ENUM_THEME`) or
+accent (`SS2_APPEARANCE_ENUM_ACCENT`) from one existing Rust Appearance
+snapshot. The field-specific versioned functions are compatibility wrappers.
+Theme and accent values have explicit stable codes in `ss2.h`. The full
+registry still exposes metadata rather than typed value/default/bounds
+contracts for every key.
 
 The catalog enumerator returns typed access/sensitive flags with caller-owned
 strings, from the same ordered catalog consumed by `ss2 catalog`. Numeric

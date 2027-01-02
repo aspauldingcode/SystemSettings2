@@ -6,6 +6,18 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: shared typed Appearance enum contract
+
+Starting at clean `077a2c23bfdb1aa85b06fdd081c01e59292eaec2`, consolidated
+the two versioned typed Appearance reads behind `ss2_appearance_get_enum_v1`
+with stable field IDs for theme and accent. Existing specific symbols delegate
+to the shared dispatcher. The independent C client verifies generic and
+compatibility results agree, matches both public CLI tokens, and checks an
+unknown field returns unsupported without modifying its output. Locked
+workspace check, focused Rust test, 8/8 C contract tests and all existing
+client checks passed. See
+[Foundation evidence](re/foundation.md#shared-appearance-enum-c-contract--2027-01-02).
+
 ## Session 2027-01-02: typed Appearance accent read
 
 Starting at clean `15fb18e667ab018d4b1e32c60b86fe45af991f74`, added a

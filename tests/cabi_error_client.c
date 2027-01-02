@@ -86,7 +86,10 @@ int main(int argc, char **argv) {
     }
     if (argc == 2 && strcmp(argv[1], "--appearance-theme-v1") == 0) {
         uint32_t theme = UINT32_MAX;
-        if (ss2_appearance_get_theme_v1(&theme) != 0) {
+        uint32_t compatibility_theme = UINT32_MAX;
+        if (ss2_appearance_get_enum_v1(SS2_APPEARANCE_ENUM_THEME, &theme) != 0 ||
+            ss2_appearance_get_theme_v1(&compatibility_theme) != 0 ||
+            compatibility_theme != theme) {
             return 22;
         }
         const char *token = theme == SS2_THEME_LIGHT ? "light" :
@@ -100,7 +103,10 @@ int main(int argc, char **argv) {
     }
     if (argc == 2 && strcmp(argv[1], "--appearance-accent-v1") == 0) {
         uint32_t accent = UINT32_MAX;
-        if (ss2_appearance_get_accent_v1(&accent) != 0) {
+        uint32_t compatibility_accent = UINT32_MAX;
+        if (ss2_appearance_get_enum_v1(SS2_APPEARANCE_ENUM_ACCENT, &accent) != 0 ||
+            ss2_appearance_get_accent_v1(&compatibility_accent) != 0 ||
+            compatibility_accent != accent) {
             return 25;
         }
         const char *token = accent == SS2_ACCENT_MULTICOLOR ? "multicolor" :
@@ -153,6 +159,12 @@ int main(int argc, char **argv) {
     if (ss2_appearance_get_accent_v1(NULL) != 1 ||
         ss2_last_error_code_v1() != SS2_ERROR_INVALID_ARGUMENT) {
         return 27;
+    }
+    uint32_t unsupported_enum = UINT32_MAX;
+    if (ss2_appearance_get_enum_v1(99, &unsupported_enum) != 1 ||
+        ss2_last_error_code_v1() != SS2_ERROR_UNSUPPORTED ||
+        unsupported_enum != UINT32_MAX) {
+        return 28;
     }
 
     if (ss2_apply("general", "model", "untouched") != 1 ||

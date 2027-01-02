@@ -28,6 +28,9 @@ int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
 uint32_t ss2_last_error_code_v1(void);
 
 /* Typed read-only Appearance theme: Light=0, Dark=1, Auto=2. */
+#define SS2_APPEARANCE_ENUM_THEME 0u
+#define SS2_APPEARANCE_ENUM_ACCENT 1u
+int ss2_appearance_get_enum_v1(uint32_t field, uint32_t *out_value);
 #define SS2_THEME_LIGHT 0u
 #define SS2_THEME_DARK 1u
 #define SS2_THEME_AUTO 2u

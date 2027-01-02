@@ -215,6 +215,45 @@ README.md                      d0f0117e327e3766c4df85cf93fdbd719089f9a486c5a194e
 docs/AGENT-PROGRESS.md         18814432a3669889c5e00e28ce64be3bbb2d56b8ff2be4f4f623769e7f635007
 ```
 
+## Shared Appearance enum C contract — 2027-01-02
+
+Starting from clean `077a2c23bfdb1aa85b06fdd081c01e59292eaec2` on macOS 27.2.1
+build 26B131, consolidated the typed theme and accent reads into
+`ss2_appearance_get_enum_v1(field, out_value)`. Stable field IDs are Theme=0
+and Accent=1; each field retains its own stable value codes. The specific
+`ss2_appearance_get_theme_v1` and `ss2_appearance_get_accent_v1` functions now
+delegate to this dispatcher for compatibility. The dispatcher reads the
+existing shared `appearance::get()` snapshot once and selects the corresponding
+Rust enum encoding.
+
+- Hypothesis: one versioned field/value dispatcher can serve both typed C
+  reads while preserving existing field-specific symbols and avoiding
+  duplicated retrieval logic.
+- Gates: field IDs are fixed and documented; each generic result equals its
+  compatibility wrapper and CLI token; unknown field returns `unsupported`
+  without modifying output; all prior 525 catalog/read/error/masking checks
+  pass; no settings write.
+- Results: `cargo check --locked --workspace` passed; focused field-ID and
+  unknown-field test passed (1/1); C client verified generic/wrapper equality
+  for theme and accent, matches both CLI tokens, and passed the existing 525-row
+  catalog, General, error and masking checks; C ABI contract tests passed
+  (8/8). No settings were changed.
+
+SHA-256:
+
+```text
+crates/system-settings-core/src/cabi.rs  82021dd125024d62b493b0b6495bf04c8e35391c71a20cb120e79baf1afcaed7
+include/ss2.h                            f694f6b2f47381d48409a52f5d85ae4678e09a5592934343aecc1f16af3e510a
+tests/cabi_error_client.c                64ba1c709f5aa067d75365616f2e1b8ad8e3d174ecc9f7c21a05df5f087f67db
+scripts/test_cabi_client.py              d73ea698a9e1ae8fc209102bbe855b4d0dda577cb7c603bf3df61adb7638ff54
+scripts/test_cabi_contract.py            381efd80232578cd5d834217fed12727353b6e715dd5cd3e06982fa6e6400189
+docs/ARCHITECTURE.md                     8283eaa7d8dd1fd49046007b1b019a896a9a6b12722074aa2322f1112f4d5bd0
+README.md                                f086650028ccf3a1cc9e688df0e488226dcf5d3312bb692b11a04262c1fbf8de
+docs/AGENT-PROGRESS.md                   b2415a55bcda084158b442f15cee61aac419bbb3663a8a2d877e0ae544f73f50
+docs/re/foundation.features.json         2bc40821678be412d99a609611f9498f18f1d6c9ff6b1d007abbfa7fff97df05
+docs/progress.json                       d34631bff63f8f126f8de780e24ef3b845695276d804f050fc7a1e79170722fe
+```
+
 ## Typed Appearance accent C read — 2027-01-02
 
 Starting from clean `15fb18e667ab018d4b1e32c60b86fe45af991f74` on macOS 27.2.1
