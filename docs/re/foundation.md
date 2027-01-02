@@ -137,6 +137,56 @@ docs/progress.json                         b912a30a795f9d077fa26b925c7e97b2825cf
 docs/re/foundation.features.json           e660b166563c287de0dd54fe59aee8f7f8304f324075c2ac40293f0b7cecc918
 ```
 
+## Typed C catalog enumeration — 2027-01-02
+
+Starting revision: `b6d656756d8c52752d417e9f2141ebc844afe654` (clean tree),
+macOS 27.2.1 build 26B131. The independent C consumer could read selected
+General values, but there was no typed C surface for catalog traversal. Added
+versioned `ss2_catalog_count_v1` and `ss2_catalog_item_v1`, backed by the same
+cached sidebar-ordered `CatalogItem` registry used by the CLI and Slint source.
+The v1 descriptor exposes section, subsection, key, label, typed access and a
+sensitive flag with caller-owned output buffers. It is metadata discovery only;
+it does not define typed setting values, defaults, bounds, runtime capabilities,
+or authorization workflows.
+
+The linked C fixture enumerated 525 descriptors and its full `--catalog-all`
+output matched `ss2 catalog` byte-for-byte; the 11 General rows matched too.
+Rust checks cover descriptor size negotiation, no writes to short buffers,
+metadata/flags and out-of-range indices. The existing independent C read/error
+checks also passed. This establishes registry metadata parity between C and
+CLI on this build. It does not establish runtime Slint parity or current-build
+acceptance for pane behavior. No Settings store was read or written by the
+catalog enumeration itself.
+
+- Hypothesis: a versioned C descriptor over the shared catalog can give a
+  non-Slint consumer stable metadata without duplicating the feature registry.
+- Gates: 525-row count and complete enumeration; C output equals full CLI and
+  General catalog output; size-query and short-buffer behavior; typed access
+  and sensitive flags; out-of-range status; locked workspace check and scoped
+  deterministic tests.
+- Results: `cargo check --locked --workspace` passed; the focused descriptor
+  Rust test passed (1/1); C ABI contract tests passed (4/4); the linked C/CLI
+  harness passed; treemap checks passed (8/8); `treemap_data.py --check`
+  passed. The harness reported 525 descriptors. Added a macOS CI job to run the
+  focused Rust test and link/compare the independent C client. Build output
+  contains existing keyboard dead-code, clashing CFString declaration, and
+  Slint deprecated/ineffective-property warnings.
+
+SHA-256:
+
+```text
+crates/system-settings-core/src/catalog.rs       d36d87ef04cfc47cf62a15affdc4dab228f52b563b146f6e8a64123a07942023
+crates/system-settings-core/src/cabi.rs          a97e9abeda5ec9ca966b195f05808ab6fcda97b1ebb540ecf4033dd0aa3bc74d
+include/ss2.h                                    1074f5620b2fc0313092662f891f8d2c619b6f834b7e6c89956d699e139dd0d0
+scripts/test_cabi_client.py                      3da5f18eca6e682251744b1255a9b545c4bbbf9b81bfa7eab7c5186deb046063
+scripts/test_cabi_contract.py                    dc5c6ecd42692e2eb9add9f9bdf1b7f4792a9027a4b507a4cba70935940d00a1
+tests/cabi_error_client.c                        a91bedc4f05e4e18fe0c745adf5567cf22195a30da56cef38f62b1693b7b1783
+docs/progress.json                               7befbf302bd07462fe728780efd35cd17a74956cc116463df1860802487bdfb5
+docs/re/foundation.features.json                 e914337f241250a3ee4cef5bcaf2de9e8beecb14850a8a538d7f89c393f73b94
+.github/workflows/treemap.yml                    6a1cf7a5b1bd16642542051771a88bf2de4eade9c6140e71fddc2e11e32539ae
+target/debug/libsystem_settings_core.dylib        c7dd6e889ca778b9d82aa34d64f608842c4d99f6e50a78c0057c56ba5f2a9a4b
+```
+
 ## Golden Gate source build — 2027-01-01
 
 Source revision `d48a557ae61cbd0822d0c70d3e6158258cd46117` was checked on macOS

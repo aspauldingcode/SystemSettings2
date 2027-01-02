@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and compare the independent C client with the ss2 General reader.
+"""Build and compare the independent C client with the ss2 registry/reader.
 
 Run on macOS: the fixture reads General About fields and only submits an
 unknown-page request to the apply API, which is rejected before store access.
@@ -39,13 +39,27 @@ def main() -> int:
     )
 
     client_model = run([str(CLIENT)]).stdout
+    client_catalog = run([str(CLIENT), "--catalog"]).stdout
+    client_full_catalog = run([str(CLIENT), "--catalog-all"]).stdout
+    cli_catalog = run([str(TARGET / "debug/ss2"), "catalog", "general"]).stdout
+    cli_full_catalog = run([str(TARGET / "debug/ss2"), "catalog"]).stdout
     cli_model = run([str(TARGET / "debug/ss2"), "get", "general", "model"]).stdout
     cli_serial = run([str(TARGET / "debug/ss2"), "get", "general", "serial"]).stdout
+    if client_catalog != cli_catalog:
+        raise SystemExit("C General descriptors differ from `ss2 catalog general`")
+    if client_full_catalog != cli_full_catalog:
+        raise SystemExit("C descriptors differ from the full `ss2 catalog` output")
+    descriptor_count = len(client_full_catalog.splitlines())
+    if descriptor_count != len(cli_full_catalog.splitlines()):
+        raise SystemExit("C descriptor count differs from the full CLI catalog")
     if client_model != cli_model:
         raise SystemExit(f"C General model differs from ss2: {client_model!r} != {cli_model!r}")
     if cli_serial != "serial=••••••••\n":
         raise SystemExit("CLI General serial is not masked")
-    print("C/ss2 General model matches; serial remains masked; error receipt passes")
+    print(
+        f"C/ss2 full catalog matches ({descriptor_count} descriptors); "
+        "General model matches; serial masked; error receipt passes"
+    )
     return 0
 
 

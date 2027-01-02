@@ -63,3 +63,13 @@ jobs:
           test -s docs/index.html
           test -s docs/progress.json
           grep -q 'progress.json' docs/index.html
+  cabi-client:
+    name: linked C client matches the CLI catalog
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Focused C ABI descriptor test
+        run: cargo test --locked -p system-settings-core cabi::tests::catalog_descriptor_v1
+      - name: Link and compare independent C consumer
+        run: python3 scripts/test_cabi_client.py

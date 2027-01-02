@@ -4154,7 +4154,7 @@ fn item_index() -> &'static HashMap<(&'static str, &'static str), &'static Catal
 }
 
 /// Catalog rows in live System Settings sidebar order, then hosted leftovers.
-pub fn all_in_sidebar_order() -> Vec<&'static CatalogItem> {
+fn ordered_items() -> &'static Vec<&'static CatalogItem> {
     static ORDERED: OnceLock<Vec<&'static CatalogItem>> = OnceLock::new();
     ORDERED
         .get_or_init(|| {
@@ -4177,7 +4177,18 @@ pub fn all_in_sidebar_order() -> Vec<&'static CatalogItem> {
             }
             out
         })
-        .clone()
+}
+
+pub fn all_in_sidebar_order() -> Vec<&'static CatalogItem> {
+    ordered_items().clone()
+}
+
+pub fn sidebar_item_count() -> usize {
+    ordered_items().len()
+}
+
+pub fn sidebar_item_at(index: usize) -> Option<&'static CatalogItem> {
+    ordered_items().get(index).copied()
 }
 
 const PREFIX_KEYS: &[(&str, &str, &str)] = &[

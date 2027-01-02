@@ -6,6 +6,20 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: typed C catalog enumeration
+
+Starting at clean `b6d656756d8c52752d417e9f2141ebc844afe654`, added versioned
+`ss2_catalog_count_v1` / `ss2_catalog_item_v1` descriptors with typed access and
+sensitive flags and caller-owned strings. The implementation uses the existing
+sidebar-ordered catalog; the linked external C client enumerates 525 entries
+and matches the complete CLI catalog byte-for-byte (General's 11 rows also
+match). It checks size query, short-buffer nonmutation, copied metadata, and
+out-of-range status. Workspace check, focused Rust descriptor test, C contract
+tests 4/4, C/CLI runtime harness, treemap tests 8/8, and generated-data check
+passed. This is catalog metadata parity only; values/defaults/bounds/capabilities
+and runtime Slint parity remain open. No settings stores were written. Evidence
+and hashes: [Foundation](re/foundation.md#typed-c-catalog-enumeration--2027-01-02).
+
 ## Session 2027-01-02: General C ABI / CLI read parity
 
 A safe standalone C client exposed two source-level gaps: `ss2_get` had no

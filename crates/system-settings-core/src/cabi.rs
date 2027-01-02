@@ -12,6 +12,93 @@ use crate::catalog;
 use crate::sip;
 use crate::wallpaper;
 
+const CATALOG_OK: c_int = 0;
+const CATALOG_BUFFER_TOO_SMALL: c_int = 1;
+const CATALOG_INVALID_ARGUMENT: c_int = 2;
+const CATALOG_INDEX_OUT_OF_RANGE: c_int = 3;
+
+/// Caller-buffer layout for the stable v1 catalog enumerator.
+#[repr(C)]
+pub struct Ss2CatalogDescriptorV1 {
+    struct_size: usize,
+    access: u32,
+    flags: u32,
+    section_required: usize,
+    subsection_required: usize,
+    key_required: usize,
+    label_required: usize,
+    section: *mut c_char,
+    section_capacity: usize,
+    subsection: *mut c_char,
+    subsection_capacity: usize,
+    key: *mut c_char,
+    key_capacity: usize,
+    label: *mut c_char,
+    label_capacity: usize,
+}
+
+#[no_mangle]
+pub extern "C" fn ss2_catalog_count_v1() -> usize {
+    catalog::sidebar_item_count()
+}
+
+/// Copies one descriptor from the same cached registry used by `ss2 catalog`.
+#[no_mangle]
+pub extern "C" fn ss2_catalog_item_v1(
+    index: usize,
+    output: *mut Ss2CatalogDescriptorV1,
+) -> c_int {
+    if output.is_null() {
+        return CATALOG_INVALID_ARGUMENT;
+    }
+    let output = unsafe { &mut *output };
+    if output.struct_size < std::mem::size_of::<Ss2CatalogDescriptorV1>() {
+        return CATALOG_INVALID_ARGUMENT;
+    }
+    let Some(item) = catalog::sidebar_item_at(index) else {
+        return CATALOG_INDEX_OUT_OF_RANGE;
+    };
+
+    output.access = match item.access {
+        catalog::Access::Get => 0,
+        catalog::Access::Set => 1,
+    };
+    output.flags = if item.sensitive { 1 } else { 0 };
+    output.section_required = item.section.len() + 1;
+    output.subsection_required = item.subsection.len() + 1;
+    output.key_required = item.key.len() + 1;
+    output.label_required = item.label.len() + 1;
+
+    let buffers = [
+        (item.section.as_bytes(), output.section, output.section_capacity),
+        (
+            item.subsection.as_bytes(),
+            output.subsection,
+            output.subsection_capacity,
+        ),
+        (item.key.as_bytes(), output.key, output.key_capacity),
+        (item.label.as_bytes(), output.label, output.label_capacity),
+    ];
+    if buffers.iter().any(|(_, buffer, capacity)| {
+        (*buffer).is_null() && *capacity != 0
+    }) {
+        return CATALOG_INVALID_ARGUMENT;
+    }
+    if buffers
+        .iter()
+        .any(|(text, _, capacity)| text.len() + 1 > *capacity)
+    {
+        return CATALOG_BUFFER_TOO_SMALL;
+    }
+    for (text, buffer, _) in buffers {
+        unsafe {
+            ptr::copy_nonoverlapping(text.as_ptr(), buffer.cast::<u8>(), text.len());
+            *buffer.add(text.len()) = 0;
+        }
+    }
+    CATALOG_OK
+}
+
 thread_local! {
     // The legacy pointer API is borrowed until the next error update on this
     // same thread. Thread-local ownership prevents unrelated callers from
@@ -317,6 +404,68 @@ mod tests {
             unsafe { CStr::from_ptr(pointer) }.to_bytes(),
             b"caller-owned error"
         );
+    }
+
+    #[test]
+    fn catalog_descriptor_v1_uses_typed_flags_and_all_or_nothing_buffers() {
+        let items = catalog::all_in_sidebar_order();
+        let index = items
+            .iter()
+            .position(|item| item.section == "general" && item.key == "serial")
+            .expect("General serial catalog item");
+        let mut descriptor = Ss2CatalogDescriptorV1 {
+            struct_size: std::mem::size_of::<Ss2CatalogDescriptorV1>(),
+            access: u32::MAX,
+            flags: 0,
+            section_required: 0,
+            subsection_required: 0,
+            key_required: 0,
+            label_required: 0,
+            section: ptr::null_mut(),
+            section_capacity: 0,
+            subsection: ptr::null_mut(),
+            subsection_capacity: 0,
+            key: ptr::null_mut(),
+            key_capacity: 0,
+            label: ptr::null_mut(),
+            label_capacity: 0,
+        };
+        assert_eq!(ss2_catalog_item_v1(index, &mut descriptor), CATALOG_BUFFER_TOO_SMALL);
+        assert_eq!(descriptor.access, 0);
+        assert_eq!(descriptor.flags, 1);
+        assert_eq!(descriptor.section_required, "general".len() + 1);
+        assert_eq!(descriptor.subsection_required, "about".len() + 1);
+        assert_eq!(descriptor.key_required, "serial".len() + 1);
+
+        let mut section = [b'!' as c_char; 32];
+        let mut subsection = [b'!' as c_char; 32];
+        let mut key = [b'!' as c_char; 32];
+        let mut label = [b'!' as c_char; 32];
+        descriptor.section = section.as_mut_ptr();
+        descriptor.section_capacity = 1;
+        descriptor.subsection = subsection.as_mut_ptr();
+        descriptor.subsection_capacity = subsection.len();
+        descriptor.key = key.as_mut_ptr();
+        descriptor.key_capacity = key.len();
+        descriptor.label = label.as_mut_ptr();
+        descriptor.label_capacity = label.len();
+        assert_eq!(ss2_catalog_item_v1(index, &mut descriptor), CATALOG_BUFFER_TOO_SMALL);
+        assert_eq!(section[0], b'!' as c_char);
+        assert_eq!(subsection[0], b'!' as c_char);
+        assert_eq!(key[0], b'!' as c_char);
+        assert_eq!(label[0], b'!' as c_char);
+
+        descriptor.section_capacity = section.len();
+        assert_eq!(ss2_catalog_item_v1(index, &mut descriptor), CATALOG_OK);
+        assert_eq!(unsafe { CStr::from_ptr(section.as_ptr()) }.to_bytes(), b"general");
+        assert_eq!(unsafe { CStr::from_ptr(subsection.as_ptr()) }.to_bytes(), b"about");
+        assert_eq!(unsafe { CStr::from_ptr(key.as_ptr()) }.to_bytes(), b"serial");
+        assert_eq!(
+            unsafe { CStr::from_ptr(label.as_ptr()) }.to_bytes(),
+            b"Serial number"
+        );
+        assert_eq!(descriptor.flags & 1, 1);
+        assert_eq!(ss2_catalog_item_v1(items.len(), &mut descriptor), CATALOG_INDEX_OUT_OF_RANGE);
     }
 
     #[test]

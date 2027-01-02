@@ -28,6 +28,16 @@ class CAbiContractTests(unittest.TestCase):
         self.assertIn("return 2;", SOURCE)
         self.assertIn("thread_local!", SOURCE)
 
+    def test_typed_catalog_enumerator_is_versioned_and_uses_public_registry(self):
+        self.assertIn("typedef struct ss2_catalog_descriptor_v1", HEADER)
+        self.assertIn("uint32_t access", HEADER)
+        self.assertIn("uint32_t flags", HEADER)
+        self.assertRegex(HEADER, r"size_t\s+ss2_catalog_count_v1\(void\);")
+        self.assertIn("ss2_catalog_item_v1(size_t index", HEADER)
+        self.assertIn("pub extern \"C\" fn ss2_catalog_count_v1()", SOURCE)
+        self.assertIn("pub extern \"C\" fn ss2_catalog_item_v1(", SOURCE)
+        self.assertIn("catalog::sidebar_item_at(index)", SOURCE)
+
     def test_c_header_consumer_compiles(self):
         for source in ("tests/cabi_header_smoke.c", "tests/cabi_error_client.c"):
             with self.subTest(source=source):

@@ -4,7 +4,80 @@
 #include <stdio.h>
 #include <string.h>
 
-int main(void) {
+static int print_catalog(int general_only) {
+    const size_t count = ss2_catalog_count_v1();
+    if (count == 0) {
+        return 10;
+    }
+    ss2_catalog_descriptor_v1 out = {0};
+    out.struct_size = sizeof(out);
+    if (ss2_catalog_item_v1(count, &out) != SS2_CATALOG_INDEX_OUT_OF_RANGE) {
+        return 11;
+    }
+
+    size_t general_rows = 0;
+    for (size_t index = 0; index < count; index++) {
+        ss2_catalog_descriptor_v1 item = {0};
+        item.struct_size = sizeof(item);
+        if (ss2_catalog_item_v1(index, &item) != SS2_CATALOG_BUFFER_TOO_SMALL) {
+            return 12;
+        }
+        item.section = calloc(item.section_required, 1);
+        item.subsection = calloc(item.subsection_required, 1);
+        item.key = calloc(item.key_required, 1);
+        item.label = calloc(item.label_required, 1);
+        if (item.section == NULL || item.subsection == NULL ||
+            item.key == NULL || item.label == NULL) {
+            free(item.section);
+            free(item.subsection);
+            free(item.key);
+            free(item.label);
+            return 13;
+        }
+        item.section_capacity = item.section_required;
+        item.subsection_capacity = item.subsection_required;
+        item.key_capacity = item.key_required;
+        item.label_capacity = item.label_required;
+        if (ss2_catalog_item_v1(index, &item) != SS2_CATALOG_OK) {
+            free(item.section);
+            free(item.subsection);
+            free(item.key);
+            free(item.label);
+            return 14;
+        }
+        if (!general_only || strcmp(item.section, "general") == 0) {
+            const char *access = item.access == SS2_CATALOG_ACCESS_GET ? "GET" :
+                item.access == SS2_CATALOG_ACCESS_SET ? "SET" : NULL;
+            if (access == NULL) {
+                free(item.section);
+                free(item.subsection);
+                free(item.key);
+                free(item.label);
+                return 15;
+            }
+            printf("%s/%s/%s  %s  %s%s\n", item.section, item.subsection,
+                item.key, item.label, access,
+                (item.flags & SS2_CATALOG_FLAG_SENSITIVE) ? "  sensitive" : "");
+            general_rows++;
+        }
+        free(item.section);
+        free(item.subsection);
+        free(item.key);
+        free(item.label);
+    }
+    return general_only && general_rows == 0 ? 16 : 0;
+}
+
+int main(int argc, char **argv) {
+    if (argc == 2 && strcmp(argv[1], "--catalog") == 0) {
+        return print_catalog(1);
+    }
+    if (argc == 2 && strcmp(argv[1], "--catalog-all") == 0) {
+        return print_catalog(0);
+    }
+    if (argc != 1) {
+        return 17;
+    }
     if (ss2_apply("ss2-test-unknown-pane", "unknown", "on") != 1) {
         return 1;
     }

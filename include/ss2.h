@@ -2,6 +2,7 @@
 #define SS2_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,6 +17,41 @@ const char *wallpaperkit_last_error(void);
    bytes including NUL. Returns 0 on copy, 1 if too small (null/zero is a size
    query), and 2 for invalid arguments. A short buffer is not modified. */
 int ss2_last_error_copy_v1(char *out, size_t out_len, size_t *required);
+
+/* Typed metadata from the same stable registry used by `ss2 catalog`. Index
+   order matches the CLI; persist section/subsection/key, not a numeric index.
+   access: GET=0 / SET=1. flags bit 0 means sensitive. String required sizes
+   include NUL. Use NULL/0 buffers for the size query; a short buffer is not
+   partially written. Return: 0 copied, 1 buffer too small, 2 invalid
+   descriptor/pointer, 3 index out of range. */
+#define SS2_CATALOG_ACCESS_GET 0u
+#define SS2_CATALOG_ACCESS_SET 1u
+#define SS2_CATALOG_FLAG_SENSITIVE 1u
+#define SS2_CATALOG_OK 0
+#define SS2_CATALOG_BUFFER_TOO_SMALL 1
+#define SS2_CATALOG_INVALID_ARGUMENT 2
+#define SS2_CATALOG_INDEX_OUT_OF_RANGE 3
+
+typedef struct ss2_catalog_descriptor_v1 {
+    size_t struct_size;
+    uint32_t access;
+    uint32_t flags;
+    size_t section_required;
+    size_t subsection_required;
+    size_t key_required;
+    size_t label_required;
+    char *section;
+    size_t section_capacity;
+    char *subsection;
+    size_t subsection_capacity;
+    char *key;
+    size_t key_capacity;
+    char *label;
+    size_t label_capacity;
+} ss2_catalog_descriptor_v1;
+
+size_t ss2_catalog_count_v1(void);
+int ss2_catalog_item_v1(size_t index, ss2_catalog_descriptor_v1 *out);
 
 /* 1 if SIP is disabled on this host. */
 int ss2_sip_is_disabled(void);
