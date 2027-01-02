@@ -349,7 +349,7 @@ function psTiles() {
 
 function render() {
   map.innerHTML = "";
-  const grid = VIEW === "ps" || preferListLayout();
+  let grid = VIEW === "ps" || preferListLayout();
   map.className = grid ? "grid" : "";
   syncLayoutTabs();
   if (!DATA) return;
@@ -383,10 +383,11 @@ function render() {
     searchStatus.textContent = "";
   }
   const box = map.getBoundingClientRect();
-  const tiles = grid
+  let tiles = grid
     ? filtered.map((item) => ({ ...item, x: 0, y: 0, w: 200, h: 74 }))
     : squarify(filtered, 0, 0, Math.max(box.width, 1), Math.max(box.height, 1));
   if (!grid && tiles.some((tile) => tile.w < 44 || tile.h < 36)) {
+    grid = true;
     map.className = "grid";
     tiles = filtered.map((item) => ({ ...item, x: 0, y: 0, w: 200, h: 74 }));
     $("#legend-note").textContent = "All panes are shown in a scrollable layout at this size.";

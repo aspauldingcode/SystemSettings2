@@ -23,6 +23,8 @@ GG-00 source follow-up added caller-owned C ABI error copying and stable error c
 
 The live treemap labels feature-state totals as historical investigation and separately shows `verified`; its PS accepted count requires an explicit `✓`/`✔` in the R/S/G ledger (a `P` remains partial). The atlas denominator counts only issues assigned to a GitHub milestone; issue [#155](https://github.com/aspauldingcode/SystemSettings2/issues/155) remains visible as unassigned until its remote tracking is reconciled. See the [treemap validation record](docs/treemap-validation.md).
 
+The compact-map fallback now changes both its layout mode and tile geometry before rendering, so small tiles become scrollable tap targets instead of throwing while reassigning a constant. Deterministic data/source checks cover this fallback and the existing inventory, search, readiness, and atlas invariants; an actual browser runtime is unavailable locally, so rendered interaction remains unclaimed. Latest check: 9/9 treemap checks and generated-data validation pass.
+
 | Measure | Current status | Completion requirement |
 | --- | --- | --- |
 | Section coverage | All existing catalog entries tracked below | Current OS sidebar, hosted panes and conditional panes reconciled |

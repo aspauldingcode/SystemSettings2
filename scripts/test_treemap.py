@@ -35,6 +35,14 @@ class TreemapDataTests(unittest.TestCase):
         self.assertNotIn("if (!grid && (tile.w < 44 || tile.h < 36)) continue", self.index)
         self.assertIn("All panes are shown in a scrollable layout", self.index)
 
+    def test_small_map_fallback_rebuilds_all_tiles_before_rendering(self):
+        self.assertIn("let grid = VIEW === \"ps\" || preferListLayout()", self.index)
+        self.assertIn("let tiles = grid", self.index)
+        fallback = self.index.split("if (!grid && tiles.some((tile) => tile.w < 44 || tile.h < 36))", 1)[1]
+        self.assertIn("grid = true", fallback)
+        self.assertIn("tiles = filtered.map((item) => ({ ...item, x: 0, y: 0, w: 200, h: 74 }))", fallback)
+        self.assertIn("for (const tile of tiles)", fallback)
+
     def test_search_has_count_empty_and_keyboard_accessible_reset(self):
         self.assertIn('setAttribute("aria-live", "polite")', self.index)
         self.assertIn("No ${VIEW ===", self.index)

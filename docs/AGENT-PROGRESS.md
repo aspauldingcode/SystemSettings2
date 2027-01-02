@@ -6,6 +6,19 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: compact treemap fallback regression
+
+Starting from clean `299210452945a93c025803d9075cf31ae5959c9b`, fixed the
+small-map fallback in `docs/index.html`: `render()` changed the CSS class but
+then attempted to reassign `const tiles`, which throws exactly when cramped
+tiles should switch to the scrollable all-pane layout. The fallback now
+switches its mode and rebuilds every filtered tile at list dimensions before
+rendering. Added a deterministic regression check for that transition.
+`scripts/test_treemap.py` passes 9/9, `treemap_data.py --check` passes, and
+`git diff --check` passes. The existing suite validates source/data invariants,
+not a rendered browser session; no local browser runtime is installed. No
+settings were changed. Evidence and hashes: [treemap validation](treemap-validation.md#compact-treemap-fallback-regression--2027-01-02).
+
 ## Session 2027-01-02: shared typed Appearance enum contract
 
 Starting at clean `077a2c23bfdb1aa85b06fdd081c01e59292eaec2`, consolidated

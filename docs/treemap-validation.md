@@ -1,5 +1,29 @@
 # Treemap and atlas validation — 2027-01-01
 
+## Compact treemap fallback regression — 2027-01-02
+
+- Starting revision: `299210452945a93c025803d9075cf31ae5959c9b` (clean `main`).
+- Target: Golden Gate dashboard at macOS 27.2.1, build 26B131.
+- Hypothesis: when any squarified tile is below the 44×36 threshold, the code
+  changes the container to grid but tries to reassign a `const tiles` binding.
+  That throws before the fallback can render all 54 panes.
+- Gates: fallback mutably selects grid mode and rebuilds the complete filtered
+  tile list; deterministic regression plus all prior treemap checks pass;
+  generated data stays current; no host settings are touched.
+- Result: fallback now changes both `grid` and `tiles` before the loop. The
+  treemap suite passes 9/9, generated-data check and `git diff --check` pass.
+- Limitation: no browser runtime is installed locally, so this is source/data
+  regression evidence, not a rendered desktop/mobile interaction test.
+
+SHA-256:
+
+```text
+docs/index.html         f569864e6fa85696688473aa3afdb31efface8d1356e7b85868846274cc77965
+scripts/test_treemap.py 5b47304ebc8eb006dfd7b9a3a6db789d4a19f48c1039e4d56731cbeeb5de45fa
+README.md               c4fd887161e492f5c1b0c9c68a2e886f3739d5b550b221ddc2cf4bb1366d5e6c
+docs/AGENT-PROGRESS.md  934003fb784c5ec3f8d16dde302dc9581db2c4fea908057c486f1301955b472e
+```
+
 ## Pass record
 
 - Starting revision: `4e7bec5facc604a3d56c79795bb3050ceed4857d` (clean `main`).
