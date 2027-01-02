@@ -48,6 +48,28 @@ int ss2_appearance_get_theme_v1(uint32_t *out_theme);
 #define SS2_ACCENT_GRAPHITE 8u
 int ss2_appearance_get_accent_v1(uint32_t *out_accent);
 
+/* Stable enum option metadata. Count returns 0 for an unknown field. The
+   option call reports token size including NUL, does not partially copy, and
+   returns 0 copied, 1 too small, 2 invalid descriptor, 3 unknown index, or
+   4 unsupported field. */
+#define SS2_APPEARANCE_ENUM_OPTION_OK 0
+#define SS2_APPEARANCE_ENUM_OPTION_BUFFER_TOO_SMALL 1
+#define SS2_APPEARANCE_ENUM_OPTION_INVALID_ARGUMENT 2
+#define SS2_APPEARANCE_ENUM_OPTION_INDEX_OUT_OF_RANGE 3
+#define SS2_APPEARANCE_ENUM_OPTION_UNSUPPORTED_FIELD 4
+typedef struct ss2_appearance_enum_option_descriptor_v1 {
+    size_t struct_size;
+    uint32_t field;
+    uint32_t value;
+    size_t token_required;
+    char *token;
+    size_t token_capacity;
+} ss2_appearance_enum_option_descriptor_v1;
+
+size_t ss2_appearance_enum_option_count_v1(uint32_t field);
+int ss2_appearance_enum_option_v1(uint32_t field, size_t index,
+    ss2_appearance_enum_option_descriptor_v1 *out);
+
 /* Typed metadata from the same stable registry used by `ss2 catalog`. Index
    order matches the CLI; persist section/subsection/key, not a numeric index.
    access: GET=0 / SET=1. flags bit 0 means sensitive. String required sizes

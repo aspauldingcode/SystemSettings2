@@ -58,6 +58,16 @@ class CAbiContractTests(unittest.TestCase):
         self.assertIn("ss2_appearance_get_enum_v1(APPEARANCE_ENUM_THEME, out_theme)", SOURCE)
         self.assertIn("ss2_appearance_get_enum_v1(APPEARANCE_ENUM_ACCENT, out_accent)", SOURCE)
 
+    def test_versioned_appearance_enum_options_expose_typed_public_tokens(self):
+        self.assertIn("typedef struct ss2_appearance_enum_option_descriptor_v1", HEADER)
+        self.assertRegex(HEADER, r"size_t\s+ss2_appearance_enum_option_count_v1\(uint32_t\s+field\);" )
+        self.assertIn("ss2_appearance_enum_option_v1(uint32_t field, size_t index", HEADER)
+        self.assertIn("pub extern \"C\" fn ss2_appearance_enum_option_count_v1", SOURCE)
+        self.assertIn("pub extern \"C\" fn ss2_appearance_enum_option_v1", SOURCE)
+        self.assertIn("Theme::options()", SOURCE)
+        self.assertIn("appearance::AccentColor::options()", SOURCE)
+        self.assertIn("value.wire_value(), value.as_str()", SOURCE)
+
     def test_typed_catalog_enumerator_is_versioned_and_uses_public_registry(self):
         self.assertIn("typedef struct ss2_catalog_descriptor_v1", HEADER)
         self.assertIn("uint32_t access", HEADER)

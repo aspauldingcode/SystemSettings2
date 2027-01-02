@@ -48,6 +48,7 @@ def main() -> int:
     client_theme = run([str(CLIENT), "--appearance-theme"]).stdout
     client_theme_v1 = run([str(CLIENT), "--appearance-theme-v1"]).stdout
     client_accent_v1 = run([str(CLIENT), "--appearance-accent-v1"]).stdout
+    client_appearance_options = run([str(CLIENT), "--appearance-options"]).stdout
     cli_theme = run([str(TARGET / "debug/ss2"), "get", "appearance", "theme"]).stdout
     cli_accent = run([str(TARGET / "debug/ss2"), "get", "appearance", "accent"]).stdout
     if client_catalog != cli_catalog:
@@ -71,9 +72,16 @@ def main() -> int:
         raise SystemExit(
             f"typed C Appearance accent differs from ss2: {client_accent_v1!r} != {cli_accent!r}"
         )
+    expected_appearance_options = (
+        "theme/0=light\ntheme/1=dark\ntheme/2=auto\n"
+        "accent/0=multicolor\naccent/1=blue\naccent/2=purple\naccent/3=pink\n"
+        "accent/4=red\naccent/5=orange\naccent/6=yellow\naccent/7=green\naccent/8=graphite\n"
+    )
+    if client_appearance_options != expected_appearance_options:
+        raise SystemExit("C typed Appearance enum option descriptors differ from stable v1 values")
     print(
         f"C/ss2 full catalog matches ({descriptor_count} descriptors); "
-        "General model and typed Appearance theme/accent match; serial masked; error receipt passes"
+        "General model, typed Appearance values/options match; serial masked; error receipt passes"
     )
     return 0
 

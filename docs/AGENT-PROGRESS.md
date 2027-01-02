@@ -6,6 +6,21 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: versioned Appearance enum option metadata
+
+Starting at clean `45aa2e256a440923359bdab11cc05a89e9dc8b2a`, added a stable C
+ABI enumerator for Theme and Accent option IDs/tokens. Rust enum definitions
+now own option order and wire values; the existing typed reads use those same
+wire mappings, and the linked C client uses the enumerator rather than a
+duplicated token switch. Its 12 options match the documented stable v1 list;
+buffer-too-small leaves token memory unchanged, unknown fields/indices reject
+with the matching error categories. `cargo check --locked --workspace`, the
+focused option test, C/CLI runtime parity, 9/9 C contract checks, 9/9 treemap
+checks, and generated-data check pass. Existing workspace warnings remain. The
+API covers only Appearance theme/accent options and does not change Settings;
+no UI or full-registry metadata parity is claimed. See
+[Foundation evidence](re/foundation.md#versioned-c-appearance-enum-option-metadata--2027-01-02).
+
 ## Session 2027-01-02: compact treemap fallback regression
 
 Starting from clean `299210452945a93c025803d9075cf31ae5959c9b`, fixed the

@@ -19,6 +19,8 @@ pub enum Theme {
 }
 
 impl Theme {
+    const ALL: [Self; 3] = [Self::Light, Self::Dark, Self::Auto];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Light => "light",
@@ -27,8 +29,21 @@ impl Theme {
         }
     }
 
+    /// Stable v1 C ABI value used for typed Appearance enum reads.
+    pub const fn wire_value(self) -> u32 {
+        match self {
+            Self::Light => 0,
+            Self::Dark => 1,
+            Self::Auto => 2,
+        }
+    }
+
+    pub const fn options() -> &'static [Self] {
+        &Self::ALL
+    }
+
     pub fn cycle(self, delta: i32) -> Self {
-        cycle3(self, delta, &[Self::Light, Self::Dark, Self::Auto])
+        cycle3(self, delta, &Self::ALL)
     }
 }
 
@@ -95,6 +110,25 @@ impl AccentColor {
         Self::Green,
         Self::Graphite,
     ];
+
+    /// Stable v1 C ABI value used for typed Appearance enum reads.
+    pub const fn wire_value(self) -> u32 {
+        match self {
+            Self::Multicolor => 0,
+            Self::Blue => 1,
+            Self::Purple => 2,
+            Self::Pink => 3,
+            Self::Red => 4,
+            Self::Orange => 5,
+            Self::Yellow => 6,
+            Self::Green => 7,
+            Self::Graphite => 8,
+        }
+    }
+
+    pub const fn options() -> &'static [Self] {
+        &Self::ALL
+    }
 
     pub fn cycle(self, delta: i32) -> Self {
         let i = Self::ALL.iter().position(|a| *a == self).unwrap_or(0);

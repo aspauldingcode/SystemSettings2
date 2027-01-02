@@ -16,6 +16,51 @@ Verified 2026-09-02 as Appearance, Wallpaper, and General hub hit 100%:
 
 No orphan ABI. Hook is not the apply path.
 
+## Versioned C Appearance enum option metadata — 2027-01-02
+
+Starting from clean `45aa2e256a440923359bdab11cc05a89e9dc8b2a` on macOS
+27.2.1 build 26B131, added
+`ss2_appearance_enum_option_count_v1` and
+`ss2_appearance_enum_option_v1`. They expose Theme and Accent option tokens
+plus the stable numeric value IDs already used by the typed C reads. The
+Rust `Theme` and `AccentColor` enums own option order, public tokens and wire
+values; the C client now maps current values by looking them up in this API
+instead of carrying a second token switch.
+
+- Hypothesis: exposing the existing public enum options from the same Rust
+  definitions will let non-Slint clients build pickers and decode typed reads
+  without duplicating mappings.
+- Gates: preserve existing enum getter symbols and values; enumerate 3 Theme
+  and 9 Accent options with stable token/value pairs; reject unknown field and
+  out-of-range index; leave a short token buffer untouched; match the current
+  C read token against `ss2 get`; pass locked workspace, C ABI and treemap
+  checks; perform no setting writes.
+- Results: the focused Rust option test passed (1/1); locked workspace check
+  passed with existing Slint and dead-code warnings; linked C client printed
+  all 12 options and matched current typed Theme/Accent values with the CLI;
+  C ABI contract checks passed 9/9, treemap checks 9/9, and generated-data
+  check passed. Rust exercises unknown field/index and short-buffer
+  nonmutation; the linked C consumer checks unknown field/index and all options.
+  No UI or full-registry choice parity is claimed; no Settings
+  value was written.
+- Changed source: `appearance.rs` centralizes stable wire values and option
+  order; `cabi.rs` exports caller-buffer descriptors; `ss2.h` documents their
+  versioned contract; the C fixture consumes the option API directly.
+
+SHA-256:
+
+```text
+crates/system-settings-core/src/appearance.rs 519c4cf8ed5404bb06c23675eca5622dafcccfdb175dc744a0a6408fbbfe9f73
+crates/system-settings-core/src/cabi.rs       3face93aec92cbd32364371f08d3c571fcdc2cf4d0299c756f62aece7f883df0
+include/ss2.h                                 0205af3292258ae8f642f71099a0d7fe994d18337edf7179d3288f1c684583df
+tests/cabi_error_client.c                     0bf3d8111325bca08bec3e1111fdd3dc417e5e62123f17d4eda8c1bba83a3ad2
+scripts/test_cabi_client.py                   4b2ff53c63602d388b58e3a7b90116826088ab8d278801cfb5f80ee3c637f8c4
+scripts/test_cabi_contract.py                 6355919b8c3de2455ff412a057778e5f7c566244c8b808c61cb9ff7450f6977f
+docs/ARCHITECTURE.md                          fc94be9d51d569781e8bba85b1b4238f5d4be5e8ffa79babb7674cecc56d95c7
+README.md                                     5b327017be998fb6ac3a3b57e43679c77f0198b28adaf127706b3ab4e0a5e5e1
+docs/AGENT-PROGRESS.md                        e94c1ceb35915767d5e4fb3def8816d23ecb4d3aacfd6c04aca9f972bbed157a
+```
+
 ## C ABI error-copy contract — 2027-01-01
 
 The legacy `ss2_last_error()` returned a pointer into one global mutable

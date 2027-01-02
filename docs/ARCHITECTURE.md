@@ -65,6 +65,13 @@ Theme and accent values have explicit stable codes in `ss2.h`. The full
 registry still exposes metadata rather than typed value/default/bounds
 contracts for every key.
 
+`ss2_appearance_enum_option_count_v1` and
+`ss2_appearance_enum_option_v1` expose the stable value IDs and public tokens
+for those two enum fields. Their ordering, tokens and wire IDs come from the
+Rust `Theme` and `AccentColor` definitions, so a C client can populate a
+typed picker and map reads without maintaining a second token table. This is
+the first typed-option slice, not enum metadata for the full registry.
+
 The catalog enumerator returns typed access/sensitive flags with caller-owned
 strings, from the same ordered catalog consumed by `ss2 catalog`. Numeric
 indices are for one enumeration; clients should key durable records by the

@@ -16,6 +16,11 @@ const CATALOG_OK: c_int = 0;
 const CATALOG_BUFFER_TOO_SMALL: c_int = 1;
 const CATALOG_INVALID_ARGUMENT: c_int = 2;
 const CATALOG_INDEX_OUT_OF_RANGE: c_int = 3;
+const ENUM_OK: c_int = 0;
+const ENUM_BUFFER_TOO_SMALL: c_int = 1;
+const ENUM_INVALID_ARGUMENT: c_int = 2;
+const ENUM_INDEX_OUT_OF_RANGE: c_int = 3;
+const ENUM_UNSUPPORTED_FIELD: c_int = 4;
 
 const ERROR_NONE: u32 = 0;
 const ERROR_INVALID_ARGUMENT: u32 = 1;
@@ -25,6 +30,17 @@ const ERROR_OPERATION_FAILED: u32 = 4;
 const ERROR_BUFFER_TOO_SMALL: u32 = 5;
 const APPEARANCE_ENUM_THEME: u32 = 0;
 const APPEARANCE_ENUM_ACCENT: u32 = 1;
+
+/// Caller-buffer option descriptor for stable v1 Appearance enum metadata.
+#[repr(C)]
+pub struct Ss2AppearanceEnumOptionV1 {
+    struct_size: usize,
+    field: u32,
+    value: u32,
+    token_required: usize,
+    token: *mut c_char,
+    token_capacity: usize,
+}
 
 /// Caller-buffer layout for the stable v1 catalog enumerator.
 #[repr(C)]
@@ -148,25 +164,76 @@ pub extern "C" fn ss2_last_error_code_v1() -> u32 {
 }
 
 fn theme_wire_value(theme: Theme) -> u32 {
-    match theme {
-        Theme::Light => 0,
-        Theme::Dark => 1,
-        Theme::Auto => 2,
-    }
+    theme.wire_value()
 }
 
 fn accent_wire_value(accent: appearance::AccentColor) -> u32 {
-    match accent {
-        appearance::AccentColor::Multicolor => 0,
-        appearance::AccentColor::Blue => 1,
-        appearance::AccentColor::Purple => 2,
-        appearance::AccentColor::Pink => 3,
-        appearance::AccentColor::Red => 4,
-        appearance::AccentColor::Orange => 5,
-        appearance::AccentColor::Yellow => 6,
-        appearance::AccentColor::Green => 7,
-        appearance::AccentColor::Graphite => 8,
+    accent.wire_value()
+}
+
+fn appearance_enum_option_count(field: u32) -> usize {
+    match field {
+        APPEARANCE_ENUM_THEME => Theme::options().len(),
+        APPEARANCE_ENUM_ACCENT => appearance::AccentColor::options().len(),
+        _ => 0,
     }
+}
+
+/// Number of stable public options for an Appearance enum field (0 if unknown).
+#[no_mangle]
+pub extern "C" fn ss2_appearance_enum_option_count_v1(field: u32) -> usize {
+    appearance_enum_option_count(field)
+}
+
+/// Copies one public token and stable wire value from an Appearance enum.
+#[no_mangle]
+pub extern "C" fn ss2_appearance_enum_option_v1(
+    field: u32,
+    index: usize,
+    output: *mut Ss2AppearanceEnumOptionV1,
+) -> c_int {
+    if output.is_null() {
+        set_err_code(ERROR_INVALID_ARGUMENT, "null Appearance enum option output");
+        return ENUM_INVALID_ARGUMENT;
+    }
+    let output = unsafe { &mut *output };
+    if output.struct_size < std::mem::size_of::<Ss2AppearanceEnumOptionV1>()
+        || (output.token.is_null() && output.token_capacity != 0)
+    {
+        set_err_code(ERROR_INVALID_ARGUMENT, "invalid Appearance enum option descriptor");
+        return ENUM_INVALID_ARGUMENT;
+    }
+
+    let option = match field {
+        APPEARANCE_ENUM_THEME => Theme::options()
+            .get(index)
+            .map(|value| (value.wire_value(), value.as_str())),
+        APPEARANCE_ENUM_ACCENT => appearance::AccentColor::options()
+            .get(index)
+            .map(|value| (value.wire_value(), value.as_str())),
+        _ => {
+            set_err_code(ERROR_UNSUPPORTED, "unsupported Appearance enum field");
+            return ENUM_UNSUPPORTED_FIELD;
+        }
+    };
+    let Some((value, token)) = option else {
+        set_err_code(ERROR_UNSUPPORTED, "Appearance enum option index out of range");
+        return ENUM_INDEX_OUT_OF_RANGE;
+    };
+
+    output.field = field;
+    output.value = value;
+    output.token_required = token.len() + 1;
+    if output.token_capacity < output.token_required {
+        set_err_code(ERROR_BUFFER_TOO_SMALL, "Appearance enum option token buffer too small");
+        return ENUM_BUFFER_TOO_SMALL;
+    }
+    unsafe {
+        ptr::copy_nonoverlapping(token.as_ptr(), output.token.cast::<u8>(), token.len());
+        *output.token.add(token.len()) = 0;
+    }
+    ok();
+    ENUM_OK
 }
 
 /// Reads one typed Appearance enum from the shared Rust Appearance snapshot.
@@ -478,6 +545,64 @@ mod tests {
         assert_eq!(ss2_appearance_get_enum_v1(99, &mut value), 1);
         assert_eq!(ss2_last_error_code_v1(), ERROR_UNSUPPORTED);
         assert_eq!(value, 42);
+    }
+
+    #[test]
+    fn appearance_enum_options_v1_match_public_tokens_and_fail_closed() {
+        let expected = [
+            (APPEARANCE_ENUM_THEME, vec!["light", "dark", "auto"]),
+            (
+                APPEARANCE_ENUM_ACCENT,
+                vec![
+                    "multicolor", "blue", "purple", "pink", "red", "orange", "yellow",
+                    "green", "graphite",
+                ],
+            ),
+        ];
+        for (field, tokens) in expected {
+            assert_eq!(ss2_appearance_enum_option_count_v1(field), tokens.len());
+            for (index, expected_token) in tokens.iter().enumerate() {
+                let mut token = [b'!' as c_char; 16];
+                let mut option = Ss2AppearanceEnumOptionV1 {
+                    struct_size: std::mem::size_of::<Ss2AppearanceEnumOptionV1>(),
+                    field: u32::MAX,
+                    value: u32::MAX,
+                    token_required: 0,
+                    token: token.as_mut_ptr(),
+                    token_capacity: token.len(),
+                };
+                assert_eq!(ss2_appearance_enum_option_v1(field, index, &mut option), ENUM_OK);
+                assert_eq!(option.field, field);
+                assert_eq!(option.value, index as u32);
+                assert_eq!(option.token_required, expected_token.len() + 1);
+                assert_eq!(unsafe { CStr::from_ptr(token.as_ptr()) }.to_str().unwrap(), *expected_token);
+            }
+        }
+
+        let mut short = [b'!' as c_char; 1];
+        let mut option = Ss2AppearanceEnumOptionV1 {
+            struct_size: std::mem::size_of::<Ss2AppearanceEnumOptionV1>(),
+            field: 99,
+            value: 99,
+            token_required: 0,
+            token: short.as_mut_ptr(),
+            token_capacity: short.len(),
+        };
+        assert_eq!(
+            ss2_appearance_enum_option_v1(APPEARANCE_ENUM_THEME, 0, &mut option),
+            ENUM_BUFFER_TOO_SMALL
+        );
+        assert_eq!(short, [b'!' as c_char; 1]);
+        assert_eq!(option.token_required, "light".len() + 1);
+        assert_eq!(
+            ss2_appearance_enum_option_v1(APPEARANCE_ENUM_THEME, 3, &mut option),
+            ENUM_INDEX_OUT_OF_RANGE
+        );
+        assert_eq!(
+            ss2_appearance_enum_option_v1(99, 0, &mut option),
+            ENUM_UNSUPPORTED_FIELD
+        );
+        assert_eq!(ss2_appearance_enum_option_count_v1(99), 0);
     }
 
     #[test]

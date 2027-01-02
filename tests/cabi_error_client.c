@@ -4,6 +4,37 @@
 #include <stdio.h>
 #include <string.h>
 
+static int appearance_option(uint32_t field, size_t index, uint32_t *value,
+    char *token, size_t token_capacity) {
+    ss2_appearance_enum_option_descriptor_v1 option = {0};
+    option.struct_size = sizeof(option);
+    option.token = token;
+    option.token_capacity = token_capacity;
+    const int status = ss2_appearance_enum_option_v1(field, index, &option);
+    if (status != SS2_APPEARANCE_ENUM_OPTION_OK || option.field != field) {
+        return status ? status : SS2_APPEARANCE_ENUM_OPTION_INVALID_ARGUMENT;
+    }
+    *value = option.value;
+    return 0;
+}
+
+static int print_appearance_options(void) {
+    const uint32_t fields[] = { SS2_APPEARANCE_ENUM_THEME, SS2_APPEARANCE_ENUM_ACCENT };
+    const char *names[] = { "theme", "accent" };
+    for (size_t f = 0; f < 2; f++) {
+        const size_t count = ss2_appearance_enum_option_count_v1(fields[f]);
+        for (size_t index = 0; index < count; index++) {
+            uint32_t value = UINT32_MAX;
+            char token[32];
+            if (appearance_option(fields[f], index, &value, token, sizeof(token)) != 0) {
+                return 29;
+            }
+            printf("%s/%u=%s\n", names[f], value, token);
+        }
+    }
+    return 0;
+}
+
 static int print_catalog(int general_only) {
     const size_t count = ss2_catalog_count_v1();
     if (count == 0) {
@@ -92,10 +123,17 @@ int main(int argc, char **argv) {
             compatibility_theme != theme) {
             return 22;
         }
-        const char *token = theme == SS2_THEME_LIGHT ? "light" :
-            theme == SS2_THEME_DARK ? "dark" :
-            theme == SS2_THEME_AUTO ? "auto" : NULL;
-        if (token == NULL) {
+        char token[32];
+        int found = 0;
+        for (size_t index = 0; index < ss2_appearance_enum_option_count_v1(SS2_APPEARANCE_ENUM_THEME); index++) {
+            uint32_t option_value = UINT32_MAX;
+            if (appearance_option(SS2_APPEARANCE_ENUM_THEME, index, &option_value,
+                    token, sizeof(token)) != 0) {
+                return 23;
+            }
+            if (option_value == theme) { found = 1; break; }
+        }
+        if (!found) {
             return 23;
         }
         printf("theme=%s\n", token);
@@ -109,20 +147,24 @@ int main(int argc, char **argv) {
             compatibility_accent != accent) {
             return 25;
         }
-        const char *token = accent == SS2_ACCENT_MULTICOLOR ? "multicolor" :
-            accent == SS2_ACCENT_BLUE ? "blue" :
-            accent == SS2_ACCENT_PURPLE ? "purple" :
-            accent == SS2_ACCENT_PINK ? "pink" :
-            accent == SS2_ACCENT_RED ? "red" :
-            accent == SS2_ACCENT_ORANGE ? "orange" :
-            accent == SS2_ACCENT_YELLOW ? "yellow" :
-            accent == SS2_ACCENT_GREEN ? "green" :
-            accent == SS2_ACCENT_GRAPHITE ? "graphite" : NULL;
-        if (token == NULL) {
+        char token[32];
+        int found = 0;
+        for (size_t index = 0; index < ss2_appearance_enum_option_count_v1(SS2_APPEARANCE_ENUM_ACCENT); index++) {
+            uint32_t option_value = UINT32_MAX;
+            if (appearance_option(SS2_APPEARANCE_ENUM_ACCENT, index, &option_value,
+                    token, sizeof(token)) != 0) {
+                return 26;
+            }
+            if (option_value == accent) { found = 1; break; }
+        }
+        if (!found) {
             return 26;
         }
         printf("accent=%s\n", token);
         return 0;
+    }
+    if (argc == 2 && strcmp(argv[1], "--appearance-options") == 0) {
+        return print_appearance_options();
     }
     if (argc != 1) {
         return 17;
@@ -165,6 +207,18 @@ int main(int argc, char **argv) {
         ss2_last_error_code_v1() != SS2_ERROR_UNSUPPORTED ||
         unsupported_enum != UINT32_MAX) {
         return 28;
+    }
+
+    ss2_appearance_enum_option_descriptor_v1 option = {0};
+    option.struct_size = sizeof(option);
+    if (ss2_appearance_enum_option_count_v1(SS2_APPEARANCE_ENUM_THEME) != 3 ||
+        ss2_appearance_enum_option_count_v1(SS2_APPEARANCE_ENUM_ACCENT) != 9 ||
+        ss2_appearance_enum_option_count_v1(99) != 0 ||
+        ss2_appearance_enum_option_v1(99, 0, &option) != SS2_APPEARANCE_ENUM_OPTION_UNSUPPORTED_FIELD ||
+        ss2_last_error_code_v1() != SS2_ERROR_UNSUPPORTED ||
+        ss2_appearance_enum_option_v1(SS2_APPEARANCE_ENUM_THEME, 3, &option) !=
+            SS2_APPEARANCE_ENUM_OPTION_INDEX_OUT_OF_RANGE) {
+        return 30;
     }
 
     if (ss2_apply("general", "model", "untouched") != 1 ||
