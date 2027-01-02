@@ -4265,6 +4265,33 @@ pub fn get_pairs(section: &str) -> Result<Vec<(String, String)>> {
         (key.to_string(), value.to_string())
     }
     match section {
+        "general" => {
+            // The CLI and C ABI both read general::get(); serial stays masked
+            // in this generic C-facing token contract.
+            let status = crate::general::get();
+            let about = &status.about;
+            let mut pairs = vec![
+                pair("name", &about.name),
+                pair("model", &about.model_name),
+            ];
+            if !about.model_year.is_empty() {
+                pairs.push(pair("config", &about.model_year));
+            }
+            pairs.extend([
+                pair("model-id", &about.model_id),
+                pair("chip", &about.chip),
+                pair("memory", &about.memory),
+                pair("serial", mask_secret(&about.serial)),
+                pair("macos", &about.os_name),
+                pair("version", &about.os_version),
+                pair("build", &about.build),
+                pair("sip", status.sip),
+            ]);
+            for pane in crate::general::hosted_panes() {
+                pairs.push(pair(&format!("hosted.{}", pane.id), pane.title));
+            }
+            Ok(pairs)
+        }
         "appearance" => {
             let status = crate::appearance::get()?;
             Ok(vec![

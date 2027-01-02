@@ -1,6 +1,7 @@
 #include "ss2.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 int main(void) {
@@ -23,5 +24,21 @@ int main(void) {
         strcmp(message, "unknown ss2_apply page") == 0 &&
         strcmp(legacy, message) == 0;
     free(message);
-    return matches ? 0 : 4;
+    if (!matches) {
+        return 4;
+    }
+
+    char model[512];
+    if (ss2_get("general", "model", model, sizeof(model)) != 0 ||
+        strncmp(model, "model=", 6) != 0) {
+        return 5;
+    }
+
+    char serial[128];
+    if (ss2_get("general", "serial", serial, sizeof(serial)) != 0 ||
+        strcmp(serial, "serial=••••••••") != 0) {
+        return 6;
+    }
+    puts(model);
+    return 0;
 }

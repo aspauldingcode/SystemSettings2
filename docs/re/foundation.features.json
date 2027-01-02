@@ -52,7 +52,7 @@
       "store": "ss2_* + wallpaperkit_apply_all_spaces / wallpaperkit_last_error",
       "state": "verified",
       "home": null,
-      "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases. 2027-01-01 Golden Gate build exports ss2_last_error_copy_v1; an independent C client validates one safe unknown-page error receipt. Broader C ABI contract evidence is in docs/re/foundation.md."
+      "notes": "nm on libsystem_settings_core.dylib 2026-09-02: ss2_sip_is_disabled, ss2_appearance_set_theme, ss2_wallpaper_apply_all_spaces, wallpaperkit_* aliases. 2027-01-01: caller-owned ss2_last_error_copy_v1 and per-thread storage with mock concurrency proof. 2027-01-02: independent C client matches the CLI's filtered General model read and confirms both APIs mask serial. Details: docs/re/foundation.md."
     },
     {
       "id": "hook",

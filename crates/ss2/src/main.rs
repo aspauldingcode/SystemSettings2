@@ -2709,28 +2709,29 @@ fn cmd_get(page: &str, key: Option<&str>) -> Result<(), String> {
         "general" => {
             let g = general::get();
             let a = &g.about;
-            println!("name={}", a.name);
-            println!("model={}", a.model_name);
+            print_one("name", key, &a.name);
+            print_one("model", key, &a.model_name);
             if !a.model_year.is_empty() {
-                println!("config={}", a.model_year);
+                print_one("config", key, &a.model_year);
             }
-            println!("model-id={}", a.model_id);
-            println!("chip={}", a.chip);
-            println!("memory={}", a.memory);
-            println!(
-                "serial={}",
+            print_one("model-id", key, &a.model_id);
+            print_one("chip", key, &a.chip);
+            print_one("memory", key, &a.memory);
+            print_one(
+                "serial",
+                key,
                 if reveal_secrets() {
                     a.serial.as_str()
                 } else {
                     catalog::mask_secret(&a.serial)
-                }
+                },
             );
-            println!("macos={}", a.os_name);
-            println!("version={}", a.os_version);
-            println!("build={}", a.build);
-            println!("sip={}", g.sip);
+            print_one("macos", key, &a.os_name);
+            print_one("version", key, &a.os_version);
+            print_one("build", key, &a.build);
+            print_one("sip", key, &g.sip);
             for p in general::hosted_panes() {
-                println!("hosted.{}={}", p.id, p.title);
+                print_one(&format!("hosted.{}", p.id), key, p.title);
             }
         }
         _ => return Err(format!("unknown page '{page}'")),

@@ -91,6 +91,52 @@ docs/re/foundation.features.json       b638a974e36783af3423cbd28b367e406fa638abe
 target/debug/libsystem_settings_core.dylib 675722663007c76e8282d1b2a90b2f544aa25ef2c04dc85400762e0b5134f4fb
 ```
 
+## General read parity for an external C client — 2027-01-02
+
+Starting from `0f0b59aa2f196796309f4c3ed993bf42fc8e120b`, the first linked
+General read probe failed: `ss2_get("general", "model", ...)` could not find a
+General pair, while `ss2 get general model` printed every General field. Source
+inspection confirmed that the CLI already used `general::get()`, and the C ABI
+looked up fields through `catalog::get_pairs()`.
+
+Added General pairs to that existing catalog path, including hosted pane rows
+and serial masking. The CLI now honors its optional key filter while preserving
+its explicit `--reveal` behavior. The C fixture verifies the unknown-page error
+receipt, reads `general/model`, and checks the C serial result is the masked
+token. The macOS harness compares its model line byte-for-byte with
+`ss2 get general model` and verifies the CLI serial is masked too.
+
+- Build target: macOS 27.2.1, build 26B131 (`sw_vers`).
+- Hypothesis: routing both C reads and CLI presentation through `general::get()`
+  and the shared catalog pair conversion removes the observed API drift.
+- Gates: C `model` equals filtered CLI `model`; C and CLI serial are masked;
+  unknown-page rejection still returns the expected error; the locked workspace
+  check and targeted ABI/treemap tests pass; no settings stores are written.
+- Results: `cargo check --locked --workspace` passed; 3 focused C ABI Rust
+  tests passed; `scripts/test_cabi_client.py` passed; C ABI contract checks
+  passed 3/3; treemap/atlas checks passed 8/8. The C fixture output was exactly
+  the same model token as filtered CLI output. No Settings UI was used.
+- Slint source still reads `general::get()` directly; this is source-path
+  alignment only, not a runtime Slint comparison or whole-product acceptance.
+
+The first failed probe was useful regression evidence: before the fix, the C
+client exited 5, and the CLI returned all General keys despite a requested
+single key. Both checks now pass. The integrated error fixture remains under
+`tests/cabi_error_client.c`; its repeatable macOS harness is
+`scripts/test_cabi_client.py`.
+
+SHA-256 for this checkpoint:
+
+```text
+crates/system-settings-core/src/catalog.rs 241c20a3fa5678d284aca6bfab853e1bbefcb3abdd32d497ea85283ac495d082
+crates/ss2/src/main.rs                     2aaeed72297d7c43c437e730e434ef9cdaf7c5166e4dca11b539109e6ad4aee6
+tests/cabi_error_client.c                  4a821f1cb9efb8d142bfe1dad02feed57e305b4c300e7c85cd8c3b9f3d58f6e2
+scripts/test_cabi_client.py                fce0fa719a67d1e38e38b03a932043cdcc24d567c4e72dd372a1a8d89ec734b9
+target/debug/libsystem_settings_core.dylib de9b641b5bef73e9a66d060cfe929ea5ee206445e625b3c0b548ccfc021a20e5
+docs/progress.json                         b912a30a795f9d077fa26b925c7e97b2825cf6d2fc51d06edca1457e23e240f8
+docs/re/foundation.features.json           e660b166563c287de0dd54fe59aee8f7f8304f324075c2ac40293f0b7cecc918
+```
+
 ## Golden Gate source build — 2027-01-01
 
 Source revision `d48a557ae61cbd0822d0c70d3e6158258cd46117` was checked on macOS

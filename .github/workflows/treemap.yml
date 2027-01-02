@@ -15,6 +15,7 @@ on:
       - "scripts/treemap_data.py"
       - "scripts/test_treemap.py"
       - "scripts/test_cabi_contract.py"
+      - "scripts/test_cabi_client.py"
       - "tests/cabi_header_smoke.c"
       - "tests/cabi_error_client.c"
       - "include/ss2.h"
@@ -34,6 +35,7 @@ on:
       - "scripts/treemap_data.py"
       - "scripts/test_treemap.py"
       - "scripts/test_cabi_contract.py"
+      - "scripts/test_cabi_client.py"
       - "tests/cabi_header_smoke.c"
       - "tests/cabi_error_client.c"
       - "include/ss2.h"
@@ -54,6 +56,8 @@ jobs:
         run: python3 scripts/test_treemap.py
       - name: C ABI declarations and header consumer
         run: python3 scripts/test_cabi_contract.py
+      - name: C ABI macOS client harness parses
+        run: python3 -m py_compile scripts/test_cabi_client.py
       - name: Page and data are present
         run: |
           test -s docs/index.html

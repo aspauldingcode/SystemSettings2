@@ -19,7 +19,7 @@ The target is complete functional parity with Apple’s System Settings: every p
 
 `docs/sections.json` and the old wave roadmap say `done`/`100%` for inventory milestones. [Remaining-work notes](docs/re/REMAINING.md) explicitly distinguish those flags from replacement readiness. Some feature manifests label identify-only or GET-only rows `verified`. These historical flags must never become a whole-product completion percentage.
 
-GG-00 source follow-up on 2027-01-01 added a caller-owned C ABI last-error copy function, mock concurrency checks, a C-header CI smoke test, and one independent linked C error-receipt check. Full registry/client runtime proof remains open in the [Foundation evidence](docs/re/foundation.md#c-abi-error-copy-contract--2027-01-01).
+GG-00 source follow-up added a caller-owned C ABI last-error copy function, mock concurrency checks, a C-header CI smoke test, and an independent C client that matches the filtered General model read with `ss2` while confirming serial masking. Full typed-registry/client parity remains open in the [Foundation evidence](docs/re/foundation.md#c-abi-error-copy-contract--2027-01-01).
 
 The live treemap labels feature-state totals as historical investigation and separately shows `verified`; its PS accepted count requires an explicit `✓`/`✔` in the R/S/G ledger (a `P` remains partial). The atlas denominator counts only issues assigned to a GitHub milestone; issue [#155](https://github.com/aspauldingcode/SystemSettings2/issues/155) remains visible as unassigned until its remote tracking is reconciled. See the [treemap validation record](docs/treemap-validation.md).
 

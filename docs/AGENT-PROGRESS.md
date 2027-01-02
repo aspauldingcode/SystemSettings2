@@ -6,6 +6,18 @@ Living map. Update every checkpoint. Historical `sections.json` pct=100 is
 **Host now:** macOS **27.2.1 (26B131)** — Golden Gate. SIP off. Prior RE was
 Tahoe 26.5.x; many panes need **re-verify** and new 27.2 keys.
 
+## Session 2027-01-02: General C ABI / CLI read parity
+
+A safe standalone C client exposed two source-level gaps: `ss2_get` had no
+General catalog pair path, and `ss2 get general <key>` ignored the key filter.
+Added General reads through the shared catalog path and made CLI output honor
+the filter while retaining its serial reveal gate. The linked C fixture now
+matches `ss2 get general model` and confirms both APIs mask serial. `cargo
+check --locked --workspace`, three focused C ABI tests, 3/3 static C ABI checks,
+8/8 treemap checks, and the macOS client harness passed. No settings store was written. Full typed
+registry and runtime Slint parity remain open; see
+[`docs/re/foundation.md`](re/foundation.md#general-read-parity-for-an-external-c-client--2027-01-02).
+
 ## Session 2027-01-01: C ABI last-error ownership contract
 
 On starting revision `dbae0c7f4eae41f8dee60fe41d33aa8abc8d4834`, source review
